@@ -578,7 +578,7 @@ function towerStart(api) {
   /* torre: cada andar = meia volta da espiral com NS obstáculos (metade dos de antes); checkpoint com pergunta a cada CP andares */
   function build(seed) {
     E.clear(); var r = rng(seed), k, i;
-    pads = []; cpF = 0; maxF = 0; annDone = {};
+    pads = []; cpF = 0; maxF = 0; spF = 0; annDone = {};
     var pil = new T.Mesh(E.geo('pil', function () { return new T.CylinderGeometry(2.1, 2.6, 1, 22); }), new T.MeshLambertMaterial({ color: E.col(0xe2e8f0), map: E.cvTex('brick', 64, 128, function (g, w, h) { g.fillStyle = '#f8fafc'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(71,85,105,.45)'; g.lineWidth = 2; for (var yy = 0; yy < h; yy += 16) { g.beginPath(); g.moveTo(0, yy); g.lineTo(w, yy); g.stroke(); for (var xx = ((yy / 16) % 2) * 16; xx < w; xx += 32) { g.beginPath(); g.moveTo(xx, yy); g.lineTo(xx, yy + 16); g.stroke(); } } g.fillStyle = 'rgba(56,189,248,.35)'; g.fillRect(0, 0, w, 6); }, true) }));
     pil.material.map.repeat.set(6, FL * 2); E.own(pil.material); var ph = FL * FH + 10; pil.scale.set(1, ph, 1); pil.position.set(0, ph / 2 - 3, 0); E.add(pil);
     E.plat({ x: 0, y: 0, z: 0, shape: 'cyl', r: 12.5, h: 3, col: 0x4ade80 });
@@ -626,11 +626,13 @@ function towerStart(api) {
     var st = new T.Mesh(E.geo('star', function () { return new T.OctahedronGeometry(.45, 0); }), gold); st.position.set(pp.x, y + 2.2, pp.z); E.add(st); topStar = st;
     E.label('🏆 TOPO', pp.x, y + 3.4, pp.z, 1.5, 'rgba(161,98,7,.92)');
   }
-  var topStar = null;
+  var topStar = null, spF = 0;
 
   function onPad(p) {
     if (!running || finished) return; var k = p.fl;
-    if (k > maxF) { maxF = k; if (!p.gate && k < FL) E.toast('🏢 Andar ' + k + '/' + FL, 1000); }
+    if (k > maxF) { maxF = k; if (!p.gate && k < FL) E.toast('🚩 Andar ' + k + '/' + FL + ': checkpoint salvo!', 1100); }
+    /* cada andar numerado é um checkpoint: caiu, volta para o último andar alcançado */
+    if (k > spF && k < FL) { spF = k; var sp2 = padPos(k); E.setSpawn(sp2.x, k * FH, sp2.z, Math.atan2(Math.sin(sp2.th), -Math.cos(sp2.th))); E.killY = k * FH - 4; }
     if (k === FL) { finish(); return; }
     if (p.gate && !p.gate.open && !asking) askCP(p);
   }
@@ -679,7 +681,7 @@ function towerStart(api) {
     try { L.stop(); } catch (e) { }
     build((Date.now() % 1000000) | 0); multi = false; finished = false; running = false; tm = 0; pen = 0; qOk = 0; qErr = 0; paid = false; E.deaths = 0; E.coins = 0; E.sb.style.display = 'none';
     var c = E.card(); E.el('h2', null, 'Tower of Sky ☁️', c);
-    E.el('p', null, 'Suba a torre de ' + FL + ' andares acima das nuvens! Plataformas que somem, giratórias, lava e raios. A cada ' + CP + ' andares há um checkpoint: acerte a pergunta para liberar. Caiu? Volta ao último checkpoint.', c);
+    E.el('p', null, 'Suba a torre de ' + FL + ' andares acima das nuvens! Plataformas que somem, giratórias, lava e raios. A cada ' + CP + ' andares há um checkpoint: acerte a pergunta para liberar. Cada andar numerado é um checkpoint: caiu, volta ao último andar alcançado.', c);
     E.el('p', null, E.isTouch ? '🕹️ Arraste à esquerda para andar, à direita para girar a câmera, botão amarelo para pular.' : '🕹️ WASD/setas andam · Espaço pula · Q/E ou arrastar o mouse giram a câmera.', c);
     rankTable(c, LS(RK) || [], null);
     E.btn(c, '▶ Jogar sozinho', '', function () { E.hide(); go(); });
