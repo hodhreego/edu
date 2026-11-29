@@ -1,0 +1,243 @@
+/* RobIox — Ilhas Flutuantes 🏝️ : a cada ilha aparece uma pergunta e um leque de ilhas com as respostas.
+   Pule na ilha da resposta certa: ela segura você, cresce e vira checkpoint; as erradas afundam (−1 vida) e você volta à ilha anterior.
+   12 ilhas, 3 vidas, cair do céu não custa vida. Obstáculo leve (ilhas que sobem e descem) só em METADE das perguntas.
+   Usa o motor 3D do kit (pulo turbo 3º/6º/7º, hiper pulo, câmera livre). Fantasmas dos colegas da turma; largada simultânea opcional.
+   Requer robiox-quiz-banco.js e robiox-quiz-kit.js. */
+(function () {
+  window.RBX_JOGOS = window.RBX_JOGOS || {};
+  var CORES = ['#e11d48', '#2563eb', '#ca8a04', '#16a34a'];
+
+  /* faixa com a pergunta e as alternativas numeradas (as mesmas cores das placas no cenário) */
+  function banner(wrap) {
+    var el = document.createElement('div');
+    el.style.cssText = 'position:absolute;left:50%;top:56px;transform:translateX(-50%);width:min(760px,calc(100% - 16px));z-index:18;background:linear-gradient(160deg,rgba(17,24,58,.93),rgba(33,20,70,.93));border:2px solid rgba(255,255,255,.2);border-radius:14px;padding:7px 10px 8px;display:none;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4)';
+    el.innerHTML = '<div class="bt" style="font:800 11px system-ui;letter-spacing:.06em;text-transform:uppercase;opacity:.8"></div><div class="bq" style="font:800 clamp(15px,3.8vw,21px)/1.25 system-ui;margin:3px 0 6px;text-shadow:0 2px 0 rgba(0,0,0,.35)"></div><div class="ba" style="display:flex;flex-wrap:wrap;gap:6px"></div>';
+    el.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    wrap.appendChild(el);
+    var $ = function (s) { return el.querySelector(s); }, chips = [];
+    return {
+      mostrar: function (tit, q, alts, onChip) {
+        $('.bt').textContent = tit; $('.bq').textContent = q; var a = $('.ba'); a.innerHTML = ''; chips = [];
+        alts.forEach(function (t, i) {
+          var b = document.createElement('button'); b.type = 'button';
+          b.style.cssText = 'flex:1 1 40%;min-height:34px;border:0;border-radius:10px;padding:4px 8px;color:#fff;font:800 clamp(13px,3.2vw,16px)/1.15 system-ui;text-align:left;background:' + CORES[i % 4] + ';cursor:' + (onChip ? 'pointer' : 'default') + ';box-shadow:0 3px 0 rgba(0,0,0,.3)';
+          b.textContent = (i + 1) + ') ' + t;
+          if (onChip) b.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); onChip(i); });
+          a.appendChild(b); chips.push(b);
+        });
+        el.style.display = 'block';
+      },
+      marcar: function (i, ok) { var b = chips[i]; if (!b) return; if (ok) { b.style.background = '#16a34a'; b.style.outline = '3px solid #bbf7d0'; b.textContent = '✅ ' + b.textContent; } else { b.style.background = '#7f1d1d'; b.style.opacity = '.6'; b.style.textDecoration = 'line-through'; } },
+      esconder: function () { el.style.display = 'none'; },
+      el: el
+    };
+  }
+  /* placa com texto (quebra em até 2 linhas e diminui a fonte se precisar) */
+  function placa(T, txt, cor) {
+    var c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 512; c.height = 168;
+    var fs = 50, lines = [];
+    function quebra() {
+      var ws = String(txt).split(/\s+/), L = [], cur = '';
+      ws.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > 470 && cur) { L.push(cur); cur = w; } else cur = t; });
+      if (cur) L.push(cur); return L;
+    }
+    do { g.font = '800 ' + fs + 'px system-ui,Arial'; lines = quebra(); fs -= 4; } while ((lines.length > 2 || lines.some(function (l) { return g.measureText(l).width > 480; })) && fs > 20);
+    g.fillStyle = cor; g.globalAlpha = .92; g.beginPath(); if (g.roundRect) g.roundRect(4, 4, 504, 160, 26); else g.rect(4, 4, 504, 160); g.fill(); g.globalAlpha = 1;
+    g.lineWidth = 6; g.strokeStyle = 'rgba(255,255,255,.85)'; g.stroke();
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 6;
+    var lh = fs + 8, y0 = 84 - (lines.length - 1) * lh / 2; lines.slice(0, 2).forEach(function (l, i) { g.fillText(l, 256, y0 + i * lh); });
+    var sp = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), transparent: true, depthTest: false })); sp.renderOrder = 5; sp.scale.set(4.4, 1.45, 1); return sp;
+  }
+
+  window.RBX_JOGOS.ilhas = {
+    nome: 'Ilhas Flutuantes 🏝️', icone: '🏝️', destaque: true, servidor: true,
+    desc: 'Pule na ilha da resposta certa: ela segura você, as erradas afundam!',
+    start: function (api) {
+      var K = window.RBX_QZKIT, QZ = window.RBX_QZ, T = window.THREE;
+      if (!K || !QZ || !T) { try { api.say('Ilhas Flutuantes: carregando…', 1800); } catch (e) {} if (api.onClose) api.onClose(); return; }
+      var wrap = K.wrap(), fechado = false;
+      var av = api.avatarColors || { skin: '#ffcc99', shirt: '#2563eb', pants: '#1e3a8a', hair: '#3f2a14' };
+      var O = K.obby(wrap, { cores: av, ceu: 0x93c5fd });
+      if (!O) { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); if (api.onClose) api.onClose(); return; }
+      var msg = K.msg(wrap), hud = K.hud(wrap), placar = K.placar(wrap), ban = banner(wrap);
+      placar.el.style.top = 'auto'; placar.el.style.bottom = '200px';
+      K.btnFechar(wrap, fechar);
+      var ANO = K.ano(api), TIER = api.tier ? api.tier() : 2, FACIL = api.easy ? api.easy() : false;
+      var SEL = (api && api.ANO >= 10) ? api.ANO : ANO, MN = QZ.nomeMateria(SEL), MATH = SEL <= 9;
+      var N = 12, G = null, S = null, lobby = null, menuEl = null, fimEl = null, pausaEl = null;
+      var ROCK = new T.ConeGeometry(1, 1, 7), ROCKM = new T.MeshLambertMaterial({ color: 0x8b5a2b }), TRK = new T.MeshLambertMaterial({ color: 0x92400e }), FOL = new T.MeshLambertMaterial({ color: 0x15803d });
+      var CORI = [0xe11d48, 0x2563eb, 0xca8a04, 0x16a34a];
+      function sk() { return 'il' + (MATH ? ANO : SEL); }
+
+      function onKey(e) {
+        if (e.key !== 'Escape') return; e.preventDefault();
+        if (G && !G.fim && !lobby && !menuEl) { if (pausaEl) despausar(); else pausar(); } else fechar();
+      }
+      window.addEventListener('keydown', onKey);
+      function pausar() {
+        if (pausaEl) return; O.pausar(true); if (G) G.pausa = true;
+        pausaEl = document.createElement('div'); pausaEl.className = 'qzl';
+        pausaEl.innerHTML = '<div class="box"><h2>⏸ Pausado</h2><p>Esc continua.</p><div class="row"><button class="g" data-a="c">▶ Continuar</button><button class="r" data-a="s">Sair</button></div></div>';
+        wrap.appendChild(pausaEl);
+        pausaEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+        pausaEl.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 's') fechar(); else despausar(); });
+      }
+      function despausar() { if (pausaEl && pausaEl.parentNode) pausaEl.parentNode.removeChild(pausaEl); pausaEl = null; if (G) G.pausa = false; O.pausar(false); }
+      var pbt = document.createElement('div'); pbt.className = 'qzx'; pbt.style.right = '62px'; pbt.textContent = '⏸'; pbt.title = 'Pausar (Esc)';
+      pbt.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); if (G && !G.fim) { if (pausaEl) despausar(); else pausar(); } });
+      wrap.appendChild(pbt);
+
+      function menu() {
+        ban.esconder();
+        menuEl = document.createElement('div'); menuEl.className = 'qzl';
+        var h = '<div class="box"><h2>🏝️ Ilhas Flutuantes · ' + MN + '</h2><p>' + (MATH ? 'Resolva a conta' : 'Leia a pergunta') + ' e <b>pule na ilha com a resposta certa</b>. A certa segura você e vira checkpoint; a errada afunda (−1 vida). Chegue à ilha ' + N + '!</p><p>' + (MATH ? 'Ano das contas:' : '') + '</p><div class="row">';
+        if (MATH) [6, 7, 8, 9].forEach(function (a) { h += '<button data-a="' + a + '" class="' + (a === ANO ? 'y' : 'k') + '">' + a + 'º ano</button>'; });
+        h += '</div><div class="row"><button class="g" data-m="j">▶ Jogar</button><button data-m="l">👥 Largada com a turma</button></div><p style="font-size:12px;opacity:.75">Setas/WASD + Espaço (3º pulo seguido = turbo) · celular: joystick + PULAR · arraste para girar a câmera · Esc pausa.</p></div>';
+        menuEl.innerHTML = h; wrap.appendChild(menuEl);
+        menuEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+        menuEl.addEventListener('click', function (e) {
+          var b = e.target.closest('button'); if (!b) return;
+          if (b.dataset.a) { ANO = +b.dataset.a; if (MATH) SEL = ANO; [].forEach.call(menuEl.querySelectorAll('[data-a]'), function (x) { x.className = +x.dataset.a === ANO ? 'y' : 'k'; }); return; }
+          tira();
+          if (b.dataset.m === 'j') jogar(null);
+          else lobby = K.lobby(wrap, { jogo: sk(), titulo: 'Ilhas Flutuantes · ' + MN + (MATH ? ' · ' + ANO + 'º ano' : ''), minimo: 2, onSolo: function () { lobby = null; jogar(null); }, onSair: function () { lobby = null; menu(); }, onLargada: function (info) { lobby = null; jogar(info); } });
+        });
+        O.pausar(true);
+      }
+      function tira() { if (menuEl && menuEl.parentNode) menuEl.parentNode.removeChild(menuEl); menuEl = null; }
+      function semDia() { var d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+
+      /* trajeto inteiro determinístico pela semente (todos da turma veem as mesmas ilhas e perguntas) */
+      function gerar(seed) {
+        var R0 = QZ.rng(seed), steps = [], hx = 0, hy = 0, hz = 0, vistos = {}, n = FACIL ? 3 : 4;
+        for (var i = 0; i < N; i++) {
+          var R = QZ.rng((seed * 7 + (i + 1) * 7919) >>> 0), nv = Math.max(1, Math.min(5, 1 + Math.floor(i / 3) + (TIER - 2))), q = null;
+          for (var t = 0; t < 6; t++) { q = QZ.porMateria(MATH ? ANO : SEL, nv, R); if (!vistos[q.q]) break; }
+          vistos[q.q] = 1;
+          var al = QZ.alts(q, n, R), ci = al.indexOf(q.a), isl = [], rad = 8.2, da = n === 4 ? .62 : .78;
+          if (ci < 0) ci = 0;
+          for (var j = 0; j < n; j++) { var ang = (j - (n - 1) / 2) * da; isl.push({ x: hx + Math.sin(ang) * rad, y: hy + (R0() - .5) * .8, z: hz - Math.cos(ang) * rad, txt: al[j], ok: j === ci }); }
+          steps.push({ q: q, alts: al, ci: ci, nv: nv, hub: { x: hx, y: hy, z: hz }, isl: isl, obst: i % 2 === 1, fase: R0() * 6 });
+          hx = isl[ci].x; hy = isl[ci].y; hz = isl[ci].z;
+        }
+        return { steps: steps, fim: { x: hx, y: hy, z: hz } };
+      }
+      function extra(m) { O.scene.add(m); G.extras.push(m); return m; }
+      function enfeitar(p, arvore) {   /* rocha embaixo e (nas ilhas-checkpoint) uma árvore */
+        var r = extra(new T.Mesh(ROCK, ROCKM)); r.rotation.x = Math.PI; p.rock = r;
+        if (arvore) { var tg = new T.Group(), tr = new T.Mesh(new T.BoxGeometry(.35, 1.4, .35), TRK); tr.position.y = .7; tg.add(tr); var fo = new T.Mesh(new T.SphereGeometry(.9, 7, 5), FOL); fo.position.y = 1.8; tg.add(fo); extra(tg); p.tree = tg; }
+        G.ilhas.push(p);
+      }
+      function jogar(info) {
+        O.limpar(); despausar();
+        var seed = info ? info.seed : semDia() + (MATH ? ANO : SEL) * 101 + (FACIL ? 7 : 0);
+        G = { M: gerar(seed), i: 0, vidas: 3, acertos: 0, moedas: 0, combo: 0, tent: 1, fim: false, pausa: false, ilhas: [], extras: [], resp: [], hub: null, t0: performance.now(), tag: info ? info.tag : 'solo' };
+        var p0 = O.plat({ x: 0, y: 0, z: 0, w: 7, d: 7, cor: 0x84cc16 }); enfeitar(p0, true); G.hub = p0; G.extras.push(O.bandeira(3, 0, 3, 0x22c55e));
+        if (info) S = info.sala; else { S = K.sala({ jogo: sk() }); if (!S.ativo) S = null; }
+        if (S) S.set({ p: 0, v: 3, s: G.tag });
+        O.onMoeda = function () { G.moedas++; };
+        O.onCair = cair;
+        O.spawn(0, .3, 2); O.pausar(false);
+        setTimeout(function () { etapa(); }, 500);
+      }
+      function etapa() {
+        if (!G || G.fim || fechado) return;
+        var st = G.M.steps[G.i]; G.tent = 1; G.resp = [];
+        st.isl.forEach(function (d, j) {
+          var p = O.plat({ x: d.x, y: d.y, z: d.z, w: 3.4, d: 3.4, cor: CORI[j % 4], tipo: st.obst ? 'sobe' : 'fixa', amp: 1.1, vel: .9 + st.nv * .06, fase: st.fase + j * 1.7 });
+          p.resp = j; p.ok = d.ok; enfeitar(p, false);
+          var lb = extra(placa(T, (j + 1) + ') ' + d.txt, CORES[j % 4])); p.lb = lb;
+          G.resp.push(p);
+        });
+        var hb = G.hub; O.moeda(hb.x, hb.y + 1.3, hb.z - 1.6);
+        ban.mostrar('🏝️ Ilha ' + (G.i + 1) + '/' + N + ' · ' + (MATH ? ANO + 'º ano' : MN) + (st.obst ? ' · ilhas que sobem e descem!' : ''), st.q.q, st.alts, null);
+        if (G.i === 0) msg('Pule na ilha da resposta certa!', 1800);
+      }
+      function pousou(p) {
+        var st = G.M.steps[G.i];
+        if (p.ok) {
+          p.resolvida = true; G.acertos++; G.combo++;
+          try { api.log(st.q, true, G.tent); } catch (e) {}
+          api.gain(Math.max(3, 8 + Math.min(G.combo, 8) - (G.tent - 1) * 3), 1);
+          ban.marcar(p.resp, true); K.beep(990, .15, 'triangle', .05);
+          msg(G.tent === 1 ? '✅ Certo! Checkpoint!' : '✅ Agora sim! Checkpoint!', 1200);
+          G.resp.forEach(function (o) { if (o !== p && !o.afunda) { o.afunda = 1; o.sumir = true; } });
+          p.tipo = 'fixa'; p.y = p.y0 = st.isl[p.resp].y; p.cresce = 1; G.hub = p; if (p.lb) p.lb.visible = false;
+          var tg = new T.Group(), tr = new T.Mesh(new T.BoxGeometry(.35, 1.4, .35), TRK); tr.position.y = .7; tg.add(tr); var fo = new T.Mesh(new T.SphereGeometry(.9, 7, 5), FOL); fo.position.y = 1.8; tg.add(fo); extra(tg); p.tree = tg;
+          G.i++; envia();
+          if (G.i >= N) { setTimeout(function () { if (G && !G.fim) { api.gain(40 + G.vidas * 10, 3); fimJogo(true); } }, 900); return; }
+          setTimeout(function () { if (G && !G.fim) etapa(); }, 1100);
+        } else {
+          p.afunda = 1; p.mesh.material = new T.MeshLambertMaterial({ color: 0x7f1d1d }); p.tipo = 'fixa';
+          G.combo = 0; G.vidas--; ban.marcar(p.resp, false); K.beep(150, .4, 'sawtooth', .05);
+          try { api.log(st.q, false, G.tent); } catch (e) {}
+          G.tent++; envia();
+          if (G.vidas <= 0) { setTimeout(function () { if (G && !G.fim) fimJogo(false); }, 900); return; }
+          msg('💔 Ilha errada! Ela afunda… −1 vida', 1500);
+        }
+      }
+      function cair() {
+        if (!G || G.fim) return;
+        var h = G.hub; G.combo = Math.max(0, G.combo - 1);
+        O.spawn(h.x, h.y + .3, h.z + 1); msg('↩️ De volta à ilha ' + G.i, 1000);
+      }
+      function envia() { if (!S || !G) return; S.set({ p: G.i * 1000 + Math.min(999, G.acertos), v: G.vidas }); }
+      function fimJogo(venceu) {
+        G.fim = true; O.pausar(true); ban.esconder(); envia(); if (S) { S.set({ s: 'fim' }); S.agoraJa(); }
+        if (G.moedas) api.gain(G.moedas, 0);
+        var t = (performance.now() - G.t0) / 1000;
+        fimEl = document.createElement('div'); fimEl.className = 'qzl';
+        fimEl.innerHTML = '<div class="box"><h2>' + (venceu ? '🏆 Você atravessou as ' + N + ' ilhas!' : '💀 Fim de jogo') + '</h2><p>' + (venceu ? 'Tempo: ' + Math.floor(t / 60) + ':' + ('0' + Math.floor(t % 60)).slice(-2) : 'Você chegou à ilha ' + G.i + ' de ' + N + '.') + '</p><p>✅ ' + G.acertos + ' acertos · 🪙 ' + G.moedas + ' · ❤️ ' + G.vidas + '</p><div class="row"><button class="g" data-a="r">Jogar de novo</button><button class="k" data-a="m">Menu</button><button class="r" data-a="s">Sair</button></div></div>';
+        wrap.appendChild(fimEl);
+        fimEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+        fimEl.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; fimEl.parentNode.removeChild(fimEl); fimEl = null; if (S) S.parar(); S = null; limparExtras(); G = null; if (b.dataset.a === 's') fechar(); else if (b.dataset.a === 'm') { O.limpar(); menu(); } else jogar(null); });
+      }
+      function limparExtras() { if (!G) return; G.extras.forEach(function (m) { O.scene.remove(m); }); G.extras = []; }
+      function hsh(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973; return h; }
+
+      var acc = 0;
+      O.loop(function (dt) {
+        if (!G) { hud([]); placar.mostrar(null); return; }
+        var sp = (window.RBX_SPEED || 1) * dt;
+        /* ilhas: rocha e árvore acompanham; erradas afundam; a certa cresce */
+        for (var k = G.ilhas.length - 1; k >= 0; k--) {
+          var p = G.ilhas[k];
+          if (p.afunda) {
+            p.afunda += sp; p.y -= sp * (p.sumir ? 6 : 3);
+            if (p.afunda > (p.sumir ? .9 : 1.4) && p.vivo) { p.vivo = false; p.mesh.visible = false; if (p.lb) p.lb.visible = false; if (p.rock) p.rock.visible = false; }
+          }
+          if (p.cresce && p.cresce < 2) { p.cresce = Math.min(2, p.cresce + sp * 2.5); var w = 3.4 + (6 - 3.4) * (p.cresce - 1); p.w = p.d = w; p.mesh.scale.set(w, p.h, w); }
+          if (p.rock) { p.rock.position.set(p.x, p.y - p.h - p.w * .55, p.z); p.rock.scale.set(p.w * .55, p.w * 1.1, p.w * .55); }
+          if (p.tree) { p.tree.position.set(p.x - p.w * .38, p.y, p.z + p.w * .38); p.tree.scale.setScalar(.75); }
+          if (p.lb) p.lb.position.set(p.x, p.y + 2.3, p.z);
+          if (!p.vivo && p.afunda > 2.5) G.ilhas.splice(k, 1);
+        }
+        if (!G.fim && !G.pausa) {
+          var c = O.P.chao;
+          if (c && c.resp != null && !c.resolvida && !c.afunda && G.resp.indexOf(c) >= 0) pousou(c);
+        }
+        acc += dt; if (acc > .5) { acc = 0; envia(); }
+        hud(['❤️'.repeat(Math.max(0, G.vidas)) + '🖤'.repeat(Math.max(0, 3 - G.vidas)), '🏝️ ' + G.i + '/' + N, '🔥 ' + G.combo, '🪙 ' + G.moedas]);
+        if (!S) { placar.mostrar(null); O.fantasmas([]); return; }
+        var lst = [], lin = [{ n: '⭐ ' + S.nick, v: 'Ilha ' + G.i + '/' + N, me: true }];
+        S.outros().forEach(function (x, i) {
+          var st = Math.floor(x.p / 1000);
+          lin.push({ n: x.n, v: x.s === 'fim' && st >= N ? '🏆' : 'Ilha ' + Math.min(st, N) + '/' + N });
+          var h = st >= N ? G.M.fim : (G.M.steps[st] && G.M.steps[st].hub);
+          if (h && Math.abs(st - G.i) <= 2) { var o = hsh(x.id); lst.push({ id: x.id, nome: x.n, x: h.x + ((o % 5) - 2) * .6, y: h.y, z: h.z + ((o % 3) - 1) * .6, i: i }); }
+        });
+        O.fantasmas(lst); placar.mostrar(lin);
+      });
+      function fechar() {
+        if (fechado) return; fechado = true;
+        if (lobby) try { lobby.fechar(); } catch (e) {}
+        if (S) try { S.parar(); } catch (e) {}
+        window.removeEventListener('keydown', onKey);
+        try { O.destruir(); } catch (e) {}
+        if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+        if (api.onClose) api.onClose();
+      }
+      menu();
+    }
+  };
+})();
