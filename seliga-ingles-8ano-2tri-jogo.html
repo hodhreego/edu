@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Se Liga 2º trimestre — Educação Financeira 8º ano - Jogo</title>
+<title>Se Liga 2º trimestre — Inglês 8º ano - Jogo</title>
 <script src="edu-aviso-ia.js?v=1"></script>
 <style>
 *{box-sizing:border-box}
@@ -39,7 +39,7 @@ body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;mi
 </style></head>
 <body>
 <div id="av">
- <div class="cab"><h1>Se Liga · 2º trimestre — Educação Financeira</h1><p>8º ano · Porcentagem, juros simples e compostos, inflação, descontos e parcelamento · 20 questões, 5 alternativas cada</p></div>
+ <div class="cab"><h1>Se Liga · 2º trimestre — Língua Inglesa</h1><p>8º ano · Will / going to, present continuous e pronomes objeto · 20 questões</p></div>
  <div id="jogo">
   <div class="barra"><span id="cont">Questão 1 de 20</span><div class="prog"><i id="pg"></i></div><span class="coin" id="coin">0 pontos</span></div>
   <div class="card">
@@ -61,30 +61,30 @@ body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;mi
 (function(){
  /* c = índice da alternativa correta (0 = primeira da lista) */
  var Q=[
- {h:'EF08MA04',t:'A conta de energia de uma casa é <b>R$ 480,00</b>. Com o uso consciente, a família quer reduzir <b>15%</b>. Quanto ela vai economizar por mês?',a:['R$ 60,00','R$ 48,00','R$ 72,00','R$ 84,00','R$ 120,00'],c:2},
- {h:'EF08MA04',t:'Uma fatura de <b>R$ 800,00</b> não paga rende <b>10% ao mês</b>. No mês seguinte vai para:',a:['R$ 810,00','R$ 900,00','R$ 80,00','R$ 880,00','R$ 1.600,00'],c:3},
- {h:'EF08MA04',t:'Uma dívida de <b>R$ 1.500,00</b> no cartão de crédito cobra <b>12% ao mês</b>. Quanto de juros ela rende no primeiro mês se nada for pago?',a:['R$ 120,00','R$ 180,00','R$ 150,00','R$ 240,00','R$ 360,00'],c:1},
- {h:'EF08MA04',t:'Quanto é <b>35%</b> de <b>R$ 1.200,00</b>?',a:['R$ 35,00','R$ 350,00','R$ 780,00','R$ 4.200,00','R$ 420,00'],c:4},
- {h:'EF08MA04',t:'Um valor de <b>R$ 2.000,00</b> é aplicado a <b>0,5% ao mês</b> em <b>juros compostos</b>. Qual é o saldo após <b>2 meses</b>?',a:['R$ 2.010,00','R$ 2.020,00','R$ 2.020,05','R$ 2.040,00','R$ 2.200,00'],c:2},
- {h:'EF08MA04',t:'A cesta básica de um bairro custava <b>R$ 400,00</b> e passou a custar <b>R$ 440,00</b>. Qual foi a inflação no período?',a:['4%','8%','11%','40%','10%'],c:4},
- {h:'EF08MA04',t:'Um empréstimo de <b>R$ 5.000,00</b> resultou em <b>R$ 6.200,00</b> pagos ao final. Qual foi o custo total do crédito, em percentual?',a:['20%','24%','12%','25%','124%'],c:1},
- {h:'EF08MA18',t:'O que significa dizer que a <b>inflação</b> foi de <b>6%</b> em um ano?',a:['Os salários subiram 6%.','Os preços caíram 6%.','Os juros do cartão ficaram em 6%.','O dólar subiu 6% e nada mais mudou.','Os preços, em média, subiram 6% e o dinheiro comprou menos.'],c:4},
- {h:'EF08MA04',t:'Um trabalhador recebe <b>R$ 2.000,00</b>. No ano, a inflação foi de <b>5%</b> e ele recebeu aumento de <b>4%</b>. O que aconteceu com o <b>poder de compra</b>?',a:['Aumentou, pois houve aumento de salário.','Ficou igual, pois 4% e 5% são próximos.','Caiu 9%, somando inflação e aumento.','Caiu, porque o aumento ficou 1 ponto abaixo da inflação.','Não é possível comparar inflação com salário.'],c:3},
- {h:'EF08MA04',t:'Um capital de <b>R$ 2.000,00</b> rende <b>5% ao mês</b> a juros compostos. Após <b>2 meses</b>, o montante é:',a:['R$ 2.200,00','R$ 2.205,00','R$ 2.100,00','R$ 2.250,00','R$ 2.020,00'],c:1},
- {h:'EF08MA04',t:'Uma aplicação de <b>R$ 1.000,00</b> a <b>10% ao ano</b>, em <b>juros compostos</b>, rende quanto em <b>2 anos</b>?',a:['R$ 1.100,00','R$ 1.200,00','R$ 1.210,00','R$ 1.331,00','R$ 1.220,00'],c:2},
- {h:'EF08MA04',t:'Um capital de <b>R$ 2.000,00</b> rende <b>3% ao mês</b> a juros simples. Em <b>4 meses</b> os juros somam:',a:['R$ 240,00','R$ 60,00','R$ 2.240,00','R$ 24,00','R$ 120,00'],c:0},
- {h:'EF08MA04',t:'Uma cesta de <b>R$ 500,00</b> sofre inflação de <b>4%</b>. Passa a custar:',a:['R$ 504,00','R$ 540,00','R$ 480,00','R$ 600,00','R$ 520,00'],c:4},
- {h:'EF08MA04',t:'O salário subiu <b>3%</b> e a inflação foi de <b>6%</b>. O poder de compra:',a:['diminuiu','aumentou','ficou igual','dobrou','zerou'],c:0},
- {h:'EF08MA04',t:'Um produto de <b>R$ 350,00</b> tem <b>12%</b> de desconto. O preço final é:',a:['R$ 338,00','R$ 42,00','R$ 392,00','R$ 308,00','R$ 300,00'],c:3},
- {h:'EF08MA04',t:'À vista: <b>R$ 400,00</b>. A prazo: <b>10 parcelas de R$ 45,00</b>. O acréscimo total é:',a:['R$ 450,00','R$ 5,00','R$ 50,00','R$ 45,00','R$ 400,00'],c:2},
- {h:'EF08MA04',t:'Uma pessoa pegou <b>R$ 1.000,00</b> emprestados e devolveu <b>R$ 1.100,00</b>. A taxa de juros foi de:',a:['10%','1,1%','100%','11%','9%'],c:0},
- {h:'EF08MA04',t:'Um aluguel de <b>R$ 250,00</b> tem acréscimo de <b>8%</b>. Passa a ser:',a:['R$ 270,00','R$ 258,00','R$ 20,00','R$ 230,00','R$ 330,00'],c:0},
- {h:'EF08MA04',t:'O preço de um produto foi de <b>R$ 40,00</b> para <b>R$ 50,00</b>. O aumento foi de:',a:['10%','25%','20%','125%','50%'],c:1},
- {h:'EF08MA04',t:'Com inflação de <b>5% ao ano</b>, o que custava <b>R$ 100,00</b> passará a custar em um ano:',a:['R$ 100,05','R$ 95,00','R$ 150,00','R$ 105,00','R$ 110,00'],c:3}
+ {h:'EF08LI16',t:'In a cartoon, the boy says: <b>“I’ll show ’em!”</b> What does <b>I’ll</b> mean?<br><small>PT · O que significa a forma “I’ll” na fala do menino?</small>',a:['I am','I had','I will','I have','I was'],c:2},
+ {h:'EF08LI16',t:'In a cartoon, Nemo is in Santa’s sack and says: <b>“He is ____ take me down this chimney!”</b> (something is about to happen).<br><small>PT · Complete a fala, indicando que algo está prestes a acontecer.</small>',a:['going','will','went to','goes to','going to'],c:4},
+ {h:'EF08LI18',t:'Complete with the present continuous: <b>“They ____ soccer now.”</b><br><small>PT · Complete a frase com o presente contínuo.</small>',a:['play','are playing','plays','is playing','played'],c:1},
+ {h:'EF08LI19',t:'Replace the object: <b>“I like Ana. I like ____.”</b><br><small>PT · Substitua o objeto pelo pronome adequado.</small>',a:['she','hers','her','him','they'],c:2},
+ {h:'EF08LI16',t:'Complete (plan): <b>“Tomorrow I ____ visit my grandmother. I have already bought the ticket.”</b><br><small>PT · Complete a frase, expressando um plano.</small>',a:['would','am going to','was','did','am'],c:1},
+ {h:'EF08LI16',t:'Complete (decision now): <b>“Wait! I ____ help you with the bags.”</b><br><small>PT · Complete a frase, expressando uma decisão tomada no momento da fala.</small>',a:['was','did','am','will','have'],c:3},
+ {h:'EF08LI16',t:'Make it negative: <b>“She will travel next week.”</b><br><small>PT · Qual é a forma negativa da frase?</small>',a:['She won’t travel next week.','She doesn’t will travel next week.','She not will travel next week.','She isn’t will travel next week.','She won’t travels next week.'],c:0},
+ {h:'EF08LI16',t:'Complete the question: <b>“____ you going to study tonight?”</b><br><small>PT · Complete corretamente a pergunta.</small>',a:['Do','Does','Is','Did','Are'],c:4},
+ {h:'EF08LI16',t:'Complete (prediction): <b>“I’m sure they ____ win the game.”</b><br><small>PT · Complete a frase, expressando uma previsão.</small>',a:['did','were','have','will','is'],c:3},
+ {h:'EF08LI16',t:'Which time expression is usually used with the <b>future</b>?<br><small>PT · Qual expressão de tempo é usada com o futuro?</small>',a:['yesterday','tomorrow','last week','ago','in 2010'],c:1},
+ {h:'EF08LI18',t:'Complete: <b>“Listen! Someone ____ at the door.”</b><br><small>PT · Complete corretamente a frase.</small>',a:['knocks','knocked','is knocking','are knocking','knock'],c:2},
+ {h:'EF08LI18',t:'Complete: <b>“I ____ my homework right now.”</b><br><small>PT · Complete corretamente a frase.</small>',a:['do','does','is doing','did','am doing'],c:4},
+ {h:'EF08LI18',t:'Make it negative: <b>“She is reading a book.”</b><br><small>PT · Qual é a forma negativa da frase?</small>',a:['She isn’t reading a book.','She doesn’t reading a book.','She not reading a book.','She aren’t reading a book.','She isn’t reads a book.'],c:0},
+ {h:'EF08LI18',t:'Complete the question: <b>“What ____ you doing now?”</b><br><small>PT · Complete corretamente a pergunta.</small>',a:['do','is','are','does','did'],c:2},
+ {h:'EF08LI18',t:'The present continuous of the verb <b>“run”</b> is:<br><small>PT · Qual é a forma do presente contínuo do verbo?</small>',a:['runing','runs','runned','running','runnning'],c:3},
+ {h:'EF08LI19',t:'Complete: <b>“I like my teachers. I like ____.”</b><br><small>PT · Complete com o pronome adequado.</small>',a:['them','they','their','theirs','him'],c:0},
+ {h:'EF08LI19',t:'Complete: <b>“Mom is calling Paulo. She is calling ____.”</b><br><small>PT · Complete com o pronome adequado.</small>',a:['he','his','her','them','him'],c:4},
+ {h:'EF08LI19',t:'Complete: <b>“Look at the photo of my dog and me. Look at ____.”</b><br><small>PT · Complete com o pronome adequado.</small>',a:['us','we','our','ours','them'],c:0},
+ {h:'EF08LI19',t:'Complete: <b>“Ana is my friend. I often call ____.”</b><br><small>PT · Complete com o pronome adequado.</small>',a:['she','hers','him','her','they'],c:3},
+ {h:'EF08LI19',t:'Complete: <b>“Can you help ____? I don’t understand this exercise.”</b><br><small>PT · Complete com o pronome adequado.</small>',a:['I','me','my','mine','myself'],c:1}
  ];
  var L='ABCDE',N=Q.length,PT=5;
  /* ordem embaralhada por aluno (fica igual se recarregar no mesmo aparelho) */
- var KEY='av_seliga_ef8_2tri',st=null;
+ var KEY='av_seliga_ing8_2tri',st=null;
  try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  function emb(n){var a=[];for(var i=0;i<n;i++)a.push(i);for(i=n-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
  if(!st||!st.ordem||st.ordem.length!==N){st={ordem:emb(N),alt:Q.map(function(q){return emb(q.a.length)}),resp:{},fim:false,i:0}}
@@ -123,5 +123,5 @@ body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;mi
  if(st.fim)fim();else mostra();
 })();
 </script>
-<script src="ident.js?v=6"></script><script src="config.js?v=7"></script><script src="catalogo.js?v=12"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=12"></script><script src="anticheat.js?v=8"></script>
+<script src="ident.js?v=6"></script><script src="config.js?v=7"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=12"></script><script src="anticheat.js?v=8"></script>
 </body></html>
