@@ -1,0 +1,385 @@
+/* RobIox — PONTE DE VIDRO 🌉 (2 servidores)
+   - pontevidro  : Spelling — duas placas de vidro por degrau, uma com a palavra em inglês escrita certa e outra errada.
+   - pontefrases : Frases — uma placa com a frase certa e outra com a frase errada (conteúdos das aulas de inglês).
+   Pulou na placa errada → o vidro quebra, o aluno cai e volta ao último checkpoint; aquele degrau ganha outra palavra/frase.
+   Só chega ao final quem acertar TODOS os degraus. Degraus à frente ficam "trancados" (não seguram) até chegar a vez deles,
+   e o hiper pulo fica desligado aqui (ninguém pula a ponte). Requer robiox-quiz-kit.js e THREE. */
+(function () {
+  window.RBX_JOGOS = window.RBX_JOGOS || {};
+
+  /* ---------- palavras: [português, certo, errado, ano] (6 = conteúdos do 6º ano; 8 = do 8º ano) ---------- */
+  var PAL = [
+    ['elefante', 'elephant', 'elefant', 6], ['girafa', 'giraffe', 'girafe', 6], ['macaco', 'monkey', 'monkei', 6], ['coelho', 'rabbit', 'rabit', 6],
+    ['tartaruga', 'turtle', 'turtel', 6], ['borboleta', 'butterfly', 'butterfli', 6], ['cavalo', 'horse', 'hourse', 6], ['galinha', 'chicken', 'chiken', 6],
+    ['ovelha', 'sheep', 'sheap', 6], ['rato', 'mouse', 'mause', 6], ['esquilo', 'squirrel', 'squirel', 6], ['cobra', 'snake', 'snaik', 6],
+    ['cabeça', 'head', 'hed', 6], ['ombro', 'shoulder', 'sholder', 6], ['joelho', 'knee', 'nee', 6], ['boca', 'mouth', 'mouf', 6],
+    ['dentes', 'teeth', 'teath', 6], ['dedo', 'finger', 'fingir', 6], ['barriga / estômago', 'stomach', 'stomac', 6], ['mãe', 'mother', 'mather', 6],
+    ['pai', 'father', 'fhater', 6], ['irmão', 'brother', 'brather', 6], ['filha', 'daughter', 'doughter', 6], ['avó', 'grandmother', 'grandmoter', 6],
+    ['tio', 'uncle', 'unkle', 6], ['primo / prima', 'cousin', 'cousen', 6], ['tia', 'aunt', 'aunte', 6],
+    ['camisa', 'shirt', 'shirte', 6], ['calça', 'trousers', 'trausers', 6], ['jaqueta', 'jacket', 'jaket', 6], ['suéter / blusa de frio', 'sweater', 'swetter', 6],
+    ['sapatos', 'shoes', 'shoos', 6], ['vestido', 'dress', 'dres', 6], ['saia', 'skirt', 'skurt', 6], ['meias', 'socks', 'sokcs', 6], ['luvas', 'gloves', 'gloovs', 6],
+    ['cachecol', 'scarf', 'skarf', 6], ['pão', 'bread', 'bred', 6], ['queijo', 'cheese', 'chese', 6], ['maçã', 'apple', 'aple', 6], ['morango', 'strawberry', 'strawbery', 6],
+    ['sanduíche', 'sandwich', 'sandwitch', 6], ['suco', 'juice', 'juise', 6], ['café da manhã', 'breakfast', 'brekfast', 6], ['legumes / verduras', 'vegetables', 'vegetebles', 6],
+    ['batata', 'potato', 'potatoe', 6], ['chocolate', 'chocolate', 'chocolat', 6], ['cozinha', 'kitchen', 'kitchin', 6], ['banheiro', 'bathroom', 'bathrom', 6],
+    ['quarto', 'bedroom', 'bedrum', 6], ['janela', 'window', 'windou', 6], ['cadeira', 'chair', 'chiar', 6], ['mesa', 'table', 'tabel', 6],
+    ['caderno', 'notebook', 'notbook', 6], ['lápis', 'pencil', 'pensil', 6], ['borracha', 'eraser', 'eracer', 6], ['professor(a)', 'teacher', 'teatcher', 6],
+    ['sala de aula', 'classroom', 'clasroom', 6], ['biblioteca', 'library', 'libary', 6], ['tesoura', 'scissors', 'sissors', 6], ['mochila', 'backpack', 'backpak', 6],
+    ['médico(a)', 'doctor', 'docter', 6], ['enfermeiro(a)', 'nurse', 'nurce', 6], ['bombeiro(a)', 'firefighter', 'firefigter', 6], ['engenheiro(a)', 'engineer', 'enginner', 6],
+    ['fazendeiro(a)', 'farmer', 'farmar', 6], ['advogado(a)', 'lawyer', 'lawer', 6], ['mecânico(a)', 'mechanic', 'mecanic', 6], ['garçom', 'waiter', 'waitter', 6],
+    ['carpinteiro(a)', 'carpenter', 'carpinter', 6], ['oito', 'eight', 'eigth', 6], ['doze', 'twelve', 'twelv', 6], ['quinze', 'fifteen', 'fivteen', 6],
+    ['quarenta', 'forty', 'fourty', 6], ['cinquenta', 'fifty', 'fivty', 6], ['cem', 'hundred', 'hundered', 6], ['mil', 'thousand', 'thousend', 6],
+    ['onze', 'eleven', 'eleaven', 6], ['treze', 'thirteen', 'thirdteen', 6], ['avião', 'airplane', 'airplain', 6], ['bicicleta', 'bicycle', 'bicicle', 6],
+    ['moto', 'motorcycle', 'motorcicle', 6], ['trem', 'train', 'trein', 6], ['helicóptero', 'helicopter', 'helicoptor', 6], ['caminhão', 'truck', 'truk', 6],
+    ['ensolarado', 'sunny', 'suny', 6], ['chuvoso', 'rainy', 'rainny', 6], ['nublado', 'cloudy', 'claudy', 6], ['tempo (clima)', 'weather', 'waether', 6],
+    ['futebol', 'soccer', 'socer', 6], ['basquete', 'basketball', 'basketbal', 6], ['vôlei', 'volleyball', 'voleyball', 6], ['nadando', 'swimming', 'swiming', 6],
+    ['correndo', 'running', 'runing', 6], ['dançando', 'dancing', 'danceing', 6], ['escrevendo', 'writing', 'writting', 6], ['fazendo', 'making', 'makeing', 6],
+    ['sentando', 'sitting', 'siting', 6], ['estudando', 'studying', 'studing', 6], ['amarelo', 'yellow', 'yelow', 6], ['roxo', 'purple', 'purpel', 6],
+    ['quarta-feira', 'Wednesday', 'Wensday', 6], ['quinta-feira', 'Thursday', 'Thurday', 6], ['sábado', 'Saturday', 'Saterday', 6], ['fevereiro', 'February', 'Febuary', 6],
+    ['bonito(a)', 'beautiful', 'beatiful', 6], ['amigo(a)', 'friend', 'freind', 6],
+    ['amanhã', 'tomorrow', 'tommorow', 8], ['provavelmente', 'probably', 'probaly', 8], ['muito (incontável)', 'much', 'mutch', 8], ['muitos (contável)', 'many', 'meny', 8],
+    ['suficiente', 'enough', 'enought', 8], ['um pouco', 'a little', 'a litle', 8], ['poucos', 'few', 'fiew', 8], ['porque', 'because', 'becouse', 8],
+    ['qual', 'which', 'wich', 8], ['através', 'through', 'throught', 8], ['acreditar', 'believe', 'beleive', 8], ['diferente', 'different', 'diferent', 8],
+    ['governo', 'government', 'goverment', 8], ['meio ambiente', 'environment', 'enviroment', 8], ['conhecimento', 'knowledge', 'knowlege', 8], ['idioma / língua', 'language', 'languaje', 8],
+    ['país', 'country', 'contry', 8], ['países', 'countries', 'countrys', 8], ['Escócia', 'Scotland', 'Scottland', 8], ['Irlanda', 'Ireland', 'Irland', 8],
+    ['Nova Zelândia', 'New Zealand', 'New Zeland', 8], ['Inglaterra', 'England', 'Ingland', 8], ['Estados Unidos', 'United States', 'United Staits', 8], ['Austrália', 'Australia', 'Austrailia', 8],
+    ['desistir', 'give up', 'guive up', 8], ['acordar', 'wake up', 'wake op', 8], ['buscar (alguém)', 'pick up', 'pik up', 8], ['desligar', 'turn off', 'turn of', 8],
+    ['tirar (roupa)', 'take off', 'take of', 8], ['vestir', 'put on', 'put onn', 8], ['procurar', 'look for', 'look four', 8], ['viajar', 'travel', 'travell', 8],
+    ['próximo(a)', 'next', 'nekst', 8], ['semana', 'week', 'weak', 8], ['açúcar', 'sugar', 'shugar', 8], ['dinheiro', 'money', 'mony', 8]
+  ];
+
+  /* ---------- frases: [certa, errada, ano, dica] ---------- */
+  var FRA = [
+    ['She is reading a book now.', 'She are reading a book now.', 6, 'He/She/It → is.'],
+    ['I am playing soccer.', 'I is playing soccer.', 6, 'I → am.'],
+    ['They are watching TV.', 'They is watching TV.', 6, 'You/We/They → are.'],
+    ['We are dancing at the party.', 'We are danceing at the party.', 6, 'dance → dancing (tira o "e").'],
+    ['He is swimming in the pool.', 'He is swiming in the pool.', 6, 'swim → swimming (dobra o "m").'],
+    ['The dog is running in the park.', 'The dog running in the park.', 6, 'Falta o verbo to be: is running.'],
+    ['Are you studying English?', 'Is you studying English?', 6, 'You → are (Are you…?).'],
+    ['It is not raining today.', 'It not is raining today.', 6, 'Negativa: is + not + verbo-ing.'],
+    ['My mother is cooking dinner.', 'My mother is cook dinner.', 6, 'Present continuous: is + cooking.'],
+    ['I am not sleeping.', 'I not am sleeping.', 6, 'Negativa: am + not.'],
+    ['The children are playing outside.', 'The children is playing outside.', 6, 'children (plural) → are.'],
+    ['Look! The baby is crying.', 'Look! The baby is cry.', 6, 'is + crying.'],
+    ['She is writing a letter.', 'She is writeing a letter.', 6, 'write → writing (tira o "e").'],
+    ['What are you doing?', 'What you are doing?', 6, 'Pergunta: What + are + you + doing?'],
+    ['My father\'s sister is my aunt.', 'My father\'s sister is my uncle.', 6, 'aunt = tia; uncle = tio.'],
+    ['My mother\'s mother is my grandmother.', 'My mother\'s mother is my sister.', 6, 'A mãe da mãe é a avó (grandmother).'],
+    ['We wear gloves on our hands.', 'We wear gloves on our feet.', 6, 'gloves = luvas (mãos).'],
+    ['A doctor works in a hospital.', 'A doctor works in a bakery.', 6, 'bakery = padaria.'],
+    ['Twelve plus eight is twenty.', 'Twelve plus eight is thirty.', 6, '12 + 8 = 20 (twenty).'],
+    ['There are seven days in a week.', 'There are five days in a week.', 6, 'A semana tem 7 dias.'],
+    ['I see with my eyes.', 'I see with my ears.', 6, 'eyes = olhos; ears = orelhas.'],
+    ['An elephant is bigger than a mouse.', 'A mouse is bigger than an elephant.', 6, 'O elefante é maior que o rato.'],
+    ['It is cold. I am wearing a sweater.', 'It is cold. I am wearing a swimsuit.', 6, 'No frio: sweater (blusa de frio).'],
+    ['We cook in the kitchen.', 'We cook in the garage.', 6, 'kitchen = cozinha.'],
+    ['I will help you tomorrow.', 'I will helping you tomorrow.', 8, 'will + verbo sem -ing.'],
+    ['She is going to travel next week.', 'She going to travel next week.', 8, 'Falta o "is": is going to.'],
+    ['They are going to play soccer.', 'They is going to play soccer.', 8, 'They → are going to.'],
+    ['It will rain tomorrow.', 'It will rains tomorrow.', 8, 'Depois de will, o verbo fica sem "s".'],
+    ['We won\'t be late.', 'We willn\'t be late.', 8, 'will not = won\'t.'],
+    ['Will you come to the party?', 'Do you will come to the party?', 8, 'Pergunta: Will + sujeito + verbo?'],
+    ['I am going to study tonight.', 'I am going study tonight.', 8, 'going TO + verbo.'],
+    ['He will be a doctor one day.', 'He wills be a doctor one day.', 8, 'will não leva "s".'],
+    ['Look at the clouds! It is going to rain.', 'Look at the clouds! It going to rain.', 8, 'It is going to…'],
+    ['Next year I will be fourteen.', 'Next year I will to be fourteen.', 8, 'will + verbo, sem "to".'],
+    ['How much water do you drink?', 'How many water do you drink?', 8, 'water é incontável → much.'],
+    ['How many books do you have?', 'How much books do you have?', 8, 'books é contável → many.'],
+    ['There is a little milk in the fridge.', 'There is a few milk in the fridge.', 8, 'milk é incontável → a little.'],
+    ['I have a few friends at school.', 'I have a little friends at school.', 8, 'friends é contável → a few.'],
+    ['There isn\'t much sugar.', 'There isn\'t many sugar.', 8, 'sugar é incontável → much.'],
+    ['There are many students in the class.', 'There are much students in the class.', 8, 'students é contável → many.'],
+    ['I don\'t have any money.', 'I don\'t have some money.', 8, 'Na negativa usamos any.'],
+    ['There are some apples on the table.', 'There is some apples on the table.', 8, 'apples (plural) → there are.'],
+    ['We have enough chairs.', 'We have enought chairs.', 8, 'enough (sem "t" no final).'],
+    ['A lot of people like pizza.', 'A lot people like pizza.', 8, 'a lot OF.'],
+    ['Please turn off the lights.', 'Please turn of the lights.', 8, 'turn off = desligar.'],
+    ['Don\'t give up! You can do it.', 'Don\'t give on! You can do it.', 8, 'give up = desistir.'],
+    ['Can you pick me up at school?', 'Can you pick me on at school?', 8, 'pick up = buscar alguém.'],
+    ['Put on your jacket. It is cold.', 'Put off your jacket. It is cold.', 8, 'put on = vestir.'],
+    ['I am looking for my keys.', 'I am looking to my keys.', 8, 'look for = procurar.'],
+    ['Take off your shoes, please.', 'Take of your shoes, please.', 8, 'take off = tirar (roupa/sapato).'],
+    ['I wake up early every day.', 'I up wake early every day.', 8, 'wake up = acordar.'],
+    ['English is an official language in Canada.', 'English is the official language of Brazil.', 8, 'No Brasil a língua oficial é o português.'],
+    ['The capital of the United Kingdom is London.', 'The capital of the United Kingdom is Sydney.', 8, 'Sydney fica na Austrália.'],
+    ['Canberra is the capital of Australia.', 'Sydney is the capital of Australia.', 8, 'A capital da Austrália é Canberra.'],
+    ['Ottawa is the capital of Canada.', 'Toronto is the capital of Canada.', 8, 'A capital do Canadá é Ottawa.'],
+    ['Washington, D.C. is the capital of the USA.', 'New York is the capital of the USA.', 8, 'A capital dos EUA é Washington, D.C.'],
+    ['Dublin is the capital of Ireland.', 'Dublin is the capital of Scotland.', 8, 'A capital da Escócia é Edimburgo (Edinburgh).'],
+    ['Wellington is the capital of New Zealand.', 'Auckland is the capital of New Zealand.', 8, 'A capital da Nova Zelândia é Wellington.']
+  ];
+
+  var RES_PAL = '<h3>📖 Dicas de spelling</h3><ul>' +
+    '<li><b>-ing:</b> verbo terminado em <b>e</b> perde o e (dance → <b>dancing</b>, write → <b>writing</b>); verbo curto consoante-vogal-consoante dobra a última letra (swim → <b>swimming</b>, run → <b>running</b>, sit → <b>sitting</b>).</li>' +
+    '<li><b>Letras dobradas:</b> rabbit, giraffe, squirrel, apple, coffee, dress, scissors, tomorrow, volleyball.</li>' +
+    '<li><b>Letras mudas:</b> <b>k</b>nee, <b>k</b>nowledge, Wed<b>n</b>esday, Feb<b>r</b>uary, daug<b>h</b>ter, en<b>v</b>iro<b>n</b>ment, gover<b>n</b>ment.</li>' +
+    '<li><b>ie / ei:</b> fr<b>ie</b>nd, bel<b>ie</b>ve, e<b>i</b>ght.</li>' +
+    '<li><b>Números:</b> four mas <b>forty</b>; five mas <b>fifty</b> e <b>fifteen</b>; three mas <b>thirteen</b>.</li>' +
+    '<li><b>Plural com y:</b> country → <b>countries</b>; study → <b>studying</b> (o y fica antes do -ing).</li></ul>';
+  var RES_FRA = '<h3>📖 Resumo das frases</h3><ul>' +
+    '<li><b>Present continuous:</b> I <b>am</b> / he, she, it <b>is</b> / you, we, they <b>are</b> + verbo<b>-ing</b>. Negativa: am/is/are + <b>not</b>. Pergunta: <b>Are you</b> …ing?</li>' +
+    '<li><b>Futuro com will:</b> will + verbo puro (sem -ing, sem s, sem to). Negativa: <b>won\'t</b>.</li>' +
+    '<li><b>Futuro com going to:</b> am/is/are + <b>going to</b> + verbo (planos e previsões com evidência).</li>' +
+    '<li><b>Quantifiers:</b> contável → <b>many</b>, <b>a few</b>; incontável (water, milk, sugar, money) → <b>much</b>, <b>a little</b>; <b>some</b> na afirmativa, <b>any</b> na negativa e pergunta; <b>a lot of</b>.</li>' +
+    '<li><b>Phrasal verbs:</b> wake up (acordar), give up (desistir), pick up (buscar), turn on/off (ligar/desligar), put on (vestir), take off (tirar), look for (procurar).</li>' +
+    '<li><b>Países de língua inglesa e capitais:</b> UK – London; USA – Washington, D.C.; Canada – Ottawa; Australia – Canberra; Ireland – Dublin; New Zealand – Wellington; Scotland – Edinburgh.</li>' +
+    '<li><b>Família:</b> aunt (tia), uncle (tio), cousin (primo/prima), grandmother (avó).</li></ul>';
+
+  function embaralha(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  function criar(FRASE) {
+    return function (api) {
+      api = api || {};
+      var K = window.RBX_QZKIT;
+      if (!K || !window.THREE) { try { api.say('Ponte de Vidro: carregando…', 1800); } catch (e) {} if (api.onClose) api.onClose(); return; }
+      var T = THREE, wrap = K.wrap(), fechado = false;
+      wrap.classList.add('pvw');
+      var av = api.avatarColors || { skin: '#ffcc99', shirt: '#2563eb', pants: '#1e3a8a', hair: '#3f2a14' };
+      var O = K.obby(wrap, { cores: av, ceu: 0xbfe3ff, semHiper: true, velocidade: 6.2 });
+      if (!O) { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); if (api.onClose) api.onClose(); return; }
+      var msg = K.msg(wrap), hud = K.hud(wrap), placar = K.placar(wrap);
+      K.btnFechar(wrap, fechar);
+      function onEsc(e) { if (e.key === 'Escape') fechar(); }
+      window.addEventListener('keydown', onEsc);
+      var ANO = K.ano(api);
+      var ROWS = FRASE ? 12 : 15, SEC = FRASE ? 4 : 5, GAP = 2.0, PX = 2.05, PW = 2.8, PD = 3.2;
+      var NOME = FRASE ? 'Ponte de Vidro: Frases' : 'Ponte de Vidro: Spelling';
+
+      /* estilo próprio */
+      if (!document.getElementById('pv-css')) {
+        var cs = document.createElement('style'); cs.id = 'pv-css';
+        cs.textContent = '.pvw .qzb{top:auto;bottom:150px}.pvw .qzm{top:58%}' +
+          '.pvc{position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:30;width:min(640px,calc(100vw - 24px));background:rgba(15,23,42,.86);color:#fff;border:2px solid rgba(147,197,253,.55);border-radius:16px;padding:8px 14px;font:700 15px/1.35 system-ui,Arial;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}' +
+          '.pvc .t{font-size:13px;color:#bae6fd;font-weight:800}.pvc .h{font-size:clamp(20px,5vw,28px);font-weight:900;color:#fde047;margin:2px 0}' +
+          '.pvc .o{display:flex;flex-direction:column;gap:4px;margin-top:4px}.pvc .o div{display:flex;gap:8px;align-items:flex-start;min-width:0;overflow-wrap:anywhere}' +
+          '.pvc .l{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:24px;padding:0 6px;border-radius:8px;font-weight:900;color:#fff}' +
+          '.pvc .la{background:#2563eb}.pvc .lb{background:#ea580c}.pvc .s{font-size:12px;color:#cbd5e1;margin-top:4px}.pvc .x{margin-top:6px;padding:6px 8px;border-radius:10px;background:rgba(220,38,38,.25);border:1px solid #f87171;color:#fecaca;font-size:14px}' +
+          '.pvw .qzl h3{margin:6px 0;color:#fde047;font:900 18px system-ui}.pvw .qzl ul{text-align:left;margin:4px 0;padding-left:20px;font:600 14px/1.45 system-ui;color:#e2e8f0}.pvw .qzl li{margin:4px 0}';
+        document.head.appendChild(cs);
+      }
+      var card = document.createElement('div'); card.className = 'pvc'; card.style.display = 'none'; wrap.appendChild(card);
+
+      /* ---------- baralho conforme a turma (6º: só 6º; 8º: primeiro o do 8º, depois o do 6º; outras: tudo) ---------- */
+      var deck = [];
+      function puxa() {
+        if (!deck.length) {
+          var L = FRASE ? FRA : PAL, a6 = [], a8 = [];
+          L.forEach(function (it) { ((FRASE ? it[2] : it[3]) === 8 ? a8 : a6).push(it); });
+          if (ANO === 6) deck = embaralha(a6);
+          else if (ANO === 8) deck = embaralha(a8).concat(embaralha(a6));
+          else deck = embaralha(a6.concat(a8));
+        }
+        return deck.shift();
+      }
+
+      /* ---------- materiais e rótulos ---------- */
+      function vid(c, op) { return new T.MeshLambertMaterial({ color: c, transparent: true, opacity: op, emissive: 0x0b2540 }); }
+      var MAT = { a: vid(0x9cc9ff, .5), b: vid(0xffc79a, .5), ok: vid(0x4ade80, .72), tranca: vid(0xdbeafe, .16), ck: new T.MeshLambertMaterial({ color: 0x94a3b8 }), ckT: vid(0x94a3b8, .2), fim: new T.MeshLambertMaterial({ color: 0xfacc15 }), fimT: vid(0xfacc15, .22) };
+      function rotulo(txt, k) {
+        var curto = FRASE, c = document.createElement('canvas'), g = c.getContext('2d');
+        c.width = curto ? 128 : 512; c.height = 128;
+        g.fillStyle = k ? 'rgba(234,88,12,.92)' : 'rgba(37,99,235,.92)'; K.rr(g, 4, 10, c.width - 8, 108, 26); g.fill();
+        g.strokeStyle = '#fff'; g.lineWidth = 5; K.rr(g, 4, 10, c.width - 8, 108, 26); g.stroke();
+        g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        if (curto) { g.font = '900 78px system-ui,Arial'; g.fillText(k ? 'B' : 'A', 64, 66); }
+        else {
+          var s = (k ? 'B  ' : 'A  ') + txt, fs = 64; g.font = '900 ' + fs + 'px system-ui,Arial';
+          while (g.measureText(s).width > 480 && fs > 26) { fs -= 2; g.font = '900 ' + fs + 'px system-ui,Arial'; }
+          g.fillText(s, 256, 66);
+        }
+        var sp = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false, transparent: true }));
+        sp.scale.set(curto ? 1.1 : 3.3, curto ? 1.1 : .82, 1); sp.renderOrder = 5; return sp;
+      }
+
+      /* ---------- construção da ponte ---------- */
+      var G = null, linhas = [], ckps = [], fimP = null, start = null, deco = [], cacos = [];
+      var GEO = new T.BoxGeometry(1, 1, 1);
+      function enfeite(x, y, z, w, h, d, cor) { var m = new T.Mesh(GEO, new T.MeshLambertMaterial({ color: cor })); m.scale.set(w, h, d); m.position.set(x, y, z); O.scene.add(m); deco.push(m); return m; }
+      function construir() {
+        O.limpar(); deco.forEach(function (m) { O.scene.remove(m); }); deco = []; linhas.forEach(function (L) { (L.spr || []).forEach(function (s) { O.scene.remove(s); }); }); linhas = []; ckps = [];
+        start = O.plat({ x: 0, y: 0, z: 0, w: 9, d: 8, cor: 0x64748b }); start.mesh.material = MAT.ck;
+        deco.push(O.bandeira(-3.8, 0, -3.2, 0x22c55e));
+        var edge = -4;
+        for (var r = 0; r < ROWS; r++) {
+          edge -= GAP; var zc = edge - PD / 2; edge = zc - PD / 2;
+          var L = { r: r, z: zc, pans: [], spr: [], ok: false };
+          linhas.push(L); novaPergunta(L);
+          if ((r + 1) % SEC === 0) {
+            edge -= GAP;
+            var ult = r === ROWS - 1, dd = ult ? 9 : 5, p = O.plat({ x: 0, y: 0, z: edge - dd / 2, w: ult ? 10 : 8.5, d: dd, cor: ult ? 0xfacc15 : 0x94a3b8 });
+            p.ck = ult ? -1 : ckps.length; if (ult) fimP = p; else { ckps.push(p); deco.push(O.bandeira(-3.6, 0, edge - dd / 2, 0x3b82f6)); }
+            edge -= dd;
+          }
+        }
+        deco.push(O.bandeira(0, 0, fimP.z - 3.4, 0xef4444));
+        /* trilhos decorativos (não seguram ninguém) */
+        var zi = -4, zf = fimP.z + 4.5, len = zi - zf, zm = (zi + zf) / 2;
+        enfeite(-3.75, -.35, zm, .22, .22, len, 0x475569); enfeite(3.75, -.35, zm, .22, .22, len, 0x475569); enfeite(0, -.35, zm, .16, .16, len, 0x64748b);
+        trava();
+      }
+      function novaPergunta(L) {
+        L.pans.forEach(O.remover); L.spr.forEach(function (s) { O.scene.remove(s); }); L.pans = []; L.spr = []; L.quebrou = false;
+        var it = puxa(); L.it = it; L.lado = Math.random() < .5 ? 0 : 1;
+        var certo = FRASE ? it[0] : it[1], errado = FRASE ? it[1] : it[2];
+        L.op = L.lado === 0 ? [certo, errado] : [errado, certo];
+        for (var k = 0; k < 2; k++) {
+          var p = O.plat({ x: k ? PX : -PX, y: 0, z: L.z, w: PW, d: PD, h: .3, cor: k ? 0xffc79a : 0x9cc9ff });
+          p.row = L; p.k = k; L.pans.push(p);
+          var sp = rotulo(L.op[k], k); sp.position.set(k ? PX : -PX, FRASE ? 1.7 : 1.45, L.z); O.scene.add(sp); L.spr.push(sp);
+        }
+      }
+      function trava() {
+        var cur = G ? G.cur : 0;
+        linhas.forEach(function (L) {
+          L.pans.forEach(function (p) {
+            if (p.quebrada) { p.vivo = false; p.mesh.visible = false; return; }
+            var aberta = L.r <= cur; p.vivo = aberta; p.mesh.visible = true;
+            p.mesh.material = !aberta ? MAT.tranca : (L.ok && p.k === L.lado ? MAT.ok : (p.k ? MAT.b : MAT.a));
+          });
+          L.spr.forEach(function (s) { s.visible = !L.ok; s.material.opacity = L.r <= cur ? 1 : .45; });
+        });
+        ckps.forEach(function (p, i) { var ab = cur >= (i + 1) * SEC; p.vivo = ab; p.mesh.material = ab ? MAT.ck : MAT.ckT; });
+        if (fimP) { fimP.vivo = cur >= ROWS; fimP.mesh.material = fimP.vivo ? MAT.fim : MAT.fimT; }
+      }
+
+      /* ---------- painel de cima ---------- */
+      function mostraCard(erro) {
+        if (!G || G.fim) { card.style.display = 'none'; return; }
+        var L = linhas[G.cur]; if (!L) { card.style.display = 'none'; return; }
+        var h = '<div class="t">🌉 Degrau ' + (G.cur + 1) + '/' + ROWS + (FRASE ? ' · Qual frase está CERTA?' : ' · Como se escreve em inglês:') + '</div>';
+        if (!FRASE) h += '<div class="h">“' + L.it[0] + '”</div>';
+        h += '<div class="o"><div><span class="l la">A</span><span>' + L.op[0] + '</span></div><div><span class="l lb">B</span><span>' + L.op[1] + '</span></div></div>';
+        h += '<div class="s">⬅ A fica à esquerda · B fica à direita ➡ · Pule na placa certa: a errada quebra! 💥</div>';
+        if (erro) h += '<div class="x">' + erro + '</div>';
+        card.innerHTML = h; card.style.display = '';
+      }
+
+      /* ---------- efeitos ---------- */
+      function quebraVidro(p) {
+        p.quebrada = true; p.vivo = false; p.mesh.visible = false;
+        for (var i = 0; i < 12; i++) {
+          var m = new T.Mesh(GEO, p.k ? MAT.b : MAT.a); m.scale.set(.25 + Math.random() * .35, .08, .25 + Math.random() * .35);
+          m.position.set(p.x + (Math.random() - .5) * PW, p.y - .1, p.z + (Math.random() - .5) * PD); O.scene.add(m);
+          cacos.push({ m: m, vx: (Math.random() - .5) * 4, vy: Math.random() * 3, vz: (Math.random() - .5) * 4, rx: Math.random() * 8, vida: 1.6 });
+        }
+        K.beep(2600, .05, 'square', .03); setTimeout(function () { K.beep(1900, .06, 'triangle', .04); }, 50); setTimeout(function () { K.beep(3100, .05, 'square', .025); }, 110); setTimeout(function () { K.beep(1300, .12, 'sawtooth', .03); }, 170);
+      }
+
+      /* ---------- fluxo ---------- */
+      var menuEl = null, fimEl = null, S = null;
+      function caixa(html) { var el = document.createElement('div'); el.className = 'qzl'; el.innerHTML = '<div class="box">' + html + '</div>'; wrap.appendChild(el); el.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); return el; }
+      function tiraEl(el) { if (el && el.parentNode) el.parentNode.removeChild(el); }
+      function menu() {
+        O.pausar(true); card.style.display = 'none';
+        menuEl = caixa('<h2>' + (FRASE ? '🪟 ' : '🌉 ') + NOME + '</h2>' +
+          '<p>' + (FRASE ? 'Em cada degrau há duas placas de vidro com duas frases em inglês. Só a frase <b>certa</b> aguenta o seu peso!' : 'Em cada degrau aparece uma palavra em português e duas placas de vidro com o jeito de escrever em inglês. Só a escrita <b>certa</b> aguenta o seu peso!') + '</p>' +
+          '<p>Errou? O vidro quebra 💥, você volta ao último checkpoint e aquele degrau ganha outra ' + (FRASE ? 'frase' : 'palavra') + '. Só chega ao final quem acertar <b>todos os ' + ROWS + ' degraus</b>.</p>' +
+          '<div class="row"><button class="g" data-m="j">▶ Jogar</button><button data-m="r">📖 Resumo / dicas</button></div>' +
+          '<p style="font-size:12px;opacity:.75">Setas/WASD + Espaço · no celular: joystick + PULAR · controle: analógico + A. Nesta ponte não tem hiper pulo.</p>');
+        menuEl.addEventListener('click', function (e) {
+          var b = e.target.closest('button'); if (!b) return;
+          tiraEl(menuEl); menuEl = null;
+          if (b.dataset.m === 'j') jogar(); else resumo(menu);
+        });
+      }
+      function resumo(volta) {
+        var el = caixa(FRASE ? RES_FRA : RES_PAL + '<p style="font-size:12px">Palavras dos conteúdos: animais, corpo e família, roupas, comidas, casa e escola, profissões, números, transportes, tempo e esportes' + (ANO >= 8 ? ', futuro, quantifiers, phrasal verbs e países de língua inglesa' : '') + '.</p>') ;
+        el.querySelector('.box').insertAdjacentHTML('beforeend', '<div class="row"><button class="g" data-m="v">↩ Voltar</button></div>');
+        el.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; tiraEl(el); volta(); });
+      }
+      function jogar() {
+        G = { cur: 0, erros: 0, quedas: 0, t0: performance.now(), fim: false, ultimo: null, erroTxt: '' };
+        deck = []; construir();
+        S = K.sala({ jogo: FRASE ? 'pf' : 'pv' }); if (!S.ativo) S = null; if (S) S.set({ p: 0, v: 0, s: 'jog' });
+        O.onCair = cair;
+        O.spawn(0, .2, 1.5); O.pausar(false); O.camReset(); mostraCard();
+        msg('🌉 Pule na placa certa!', 1500);
+      }
+      function ondeVoltar() { var k = Math.floor(G.cur / SEC) - 1; return k >= 0 && ckps[k] ? ckps[k] : start; }
+      function cair() {
+        if (!G || G.fim) return;
+        G.quedas++;
+        linhas.forEach(function (L) { if (L.quebrou && !L.ok) novaPergunta(L); else if (L.quebrou) { L.quebrou = false; } });
+        linhas.forEach(function (L) { L.pans.forEach(function (p) { if (p.quebrada && L.ok) { p.quebrada = false; } }); });
+        trava();
+        var c = ondeVoltar(); O.spawn(0, .2, c === start ? 1.5 : c.z + 1);
+        mostraCard(G.erroTxt); G.erroTxt = '';
+        msg(c === start ? '↩️ De volta ao começo!' : '↩️ De volta ao checkpoint!', 1300);
+      }
+      function pisou(p) {
+        var L = p.row; if (!L || !G || G.fim) return;
+        if (p.k === L.lado) {
+          if (L.ok || L.r !== G.cur) return;
+          L.ok = true; G.cur++;
+          K.beep(880, .1, 'triangle', .05); setTimeout(function () { K.beep(1320, .12, 'triangle', .05); }, 90);
+          try { api.log({ q: FRASE ? 'Frase certa: ' + L.it[0] : 'Spelling: ' + L.it[0], a: FRASE ? L.it[0] : L.it[1], topic: FRASE ? 'Frases em inglês' : 'Spelling (inglês)', tier: 1 }, true, 1); } catch (e) {}
+          var sec = G.cur % SEC === 0;
+          try { api.gain(3, sec ? 1 : 0); } catch (e) {}
+          if (sec && G.cur < ROWS) msg('🚩 Checkpoint! ' + G.cur + '/' + ROWS, 1500); else if (G.cur < ROWS) msg('✅', 500);
+          trava(); mostraCard(); envia();
+        } else {
+          quebraVidro(p); L.quebrou = true; G.erros++;
+          var certo = FRASE ? L.it[0] : L.it[1];
+          G.erroTxt = FRASE ? '💥 A frase certa era: <b>' + certo + '</b><br>💡 ' + L.it[3] : '💥 “' + L.it[0] + '” se escreve <b>' + certo + '</b> (e não ' + L.it[2] + ').';
+          try { api.log({ q: FRASE ? 'Frase certa: ' + L.it[0] : 'Spelling: ' + L.it[0], a: certo, topic: FRASE ? 'Frases em inglês' : 'Spelling (inglês)', tier: 1 }, false, 1); } catch (e) {}
+          mostraCard(G.erroTxt); envia();
+        }
+      }
+      function vitoria() {
+        if (!G || G.fim) return; G.fim = true; O.pausar(true); card.style.display = 'none';
+        try { api.gain(30, 1); } catch (e) {}
+        envia(); if (S) { S.set({ s: 'fim' }); S.agoraJa(); }
+        var t = (performance.now() - G.t0) / 1000;
+        fimEl = caixa('<h2>🏆 Você atravessou a ponte!</h2><p>Acertou os ' + ROWS + ' degraus em ' + Math.floor(t / 60) + ':' + ('0' + Math.floor(t % 60)).slice(-2) + '.</p><p>💥 Vidros quebrados: ' + G.erros + '</p>' +
+          '<div class="row"><button class="g" data-a="n">🔁 Jogar de novo</button><button data-a="m">📋 Menu</button><button data-a="s">🚪 Sair</button></div>');
+        fimEl.addEventListener('click', function (e) {
+          var b = e.target.closest('button'); if (!b) return; tiraEl(fimEl); fimEl = null; if (S) S.parar(); S = null; G = null;
+          if (b.dataset.a === 's') fechar(); else if (b.dataset.a === 'm') menu(); else jogar();
+        });
+      }
+      function envia() { if (S && G) S.set({ p: (G.fim ? ROWS + 1 : G.cur) * 1000 + Math.min(999, G.erros), v: 0 }); }
+
+      /* ---------- laço ---------- */
+      var acc = 0;
+      function hsh(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973; return h; }
+      O.loop(function (dt) {
+        for (var i = cacos.length - 1; i >= 0; i--) { var c = cacos[i]; c.vy -= 24 * dt; c.m.position.x += c.vx * dt; c.m.position.y += c.vy * dt; c.m.position.z += c.vz * dt; c.m.rotation.x += c.rx * dt; c.vida -= dt; if (c.vida <= 0) { O.scene.remove(c.m); cacos.splice(i, 1); } }
+        if (!G) { hud([]); placar.mostrar(null); return; }
+        var ch = O.P.chao;
+        if (ch !== G.ultimo) { G.ultimo = ch; if (ch && ch.row) pisou(ch); }
+        if (ch && ch === fimP && G.cur >= ROWS && !G.fim) vitoria();
+        acc += dt; if (acc > .5) { acc = 0; envia(); }
+        var t = G.fim ? 0 : (performance.now() - G.t0) / 1000;
+        hud(['🌉 ' + Math.min(G.cur, ROWS) + '/' + ROWS, '💥 ' + G.erros, '⏱ ' + Math.floor(t / 60) + ':' + ('0' + Math.floor(t % 60)).slice(-2)]);
+        if (!S) { placar.mostrar(null); O.fantasmas([]); return; }
+        var lin = [{ n: '⭐ ' + S.nick, v: (G.fim ? '🏆' : 'Degrau ' + (G.cur + 1)), me: true }], lst = [];
+        S.outros().forEach(function (x, i) {
+          var f = Math.floor(x.p / 1000);
+          lin.push({ n: x.n, v: x.s === 'fim' || f > ROWS ? '🏆' : 'Degrau ' + Math.min(ROWS, f + 1) });
+          var L = linhas[Math.min(ROWS - 1, f)]; if (L && f <= ROWS) lst.push({ id: x.id, nome: x.n, x: ((hsh(x.id) % 7) - 3) * .5, y: 0, z: L.z + PD / 2 + 1, i: i });
+        });
+        O.fantasmas(lst); placar.mostrar(lin);
+      });
+      function fechar() {
+        if (fechado) return; fechado = true;
+        if (S) try { S.parar(); } catch (e) {}
+        cacos.forEach(function (c) { O.scene.remove(c.m); }); cacos = [];
+        O.destruir(); window.removeEventListener('keydown', onEsc);
+        if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+        if (api.onClose) api.onClose();
+      }
+      menu();
+    };
+  }
+
+  window.RBX_JOGOS.pontevidro = {
+    nome: 'Ponte de Vidro: Spelling 🌉', icone: '🌉', destaque: true, servidor: true,
+    desc: 'Pule só na placa de vidro com a palavra em inglês escrita certa. A errada quebra!',
+    start: criar(false)
+  };
+  window.RBX_JOGOS.pontefrases = {
+    nome: 'Ponte de Vidro: Frases 🪟', icone: '🪟', destaque: true, servidor: true,
+    desc: 'Duas frases em inglês por degrau: só a certa aguenta. Acerte todas para chegar ao final!',
+    start: criar(true)
+  };
+})();
