@@ -326,7 +326,9 @@ function OBBY(api, o) {
     if (E.frozen) return;
     var g = pl.gnd;
     if (g && pl.gr) { pl.x += g.dx; pl.y += g.dy; pl.z += g.dz; if (g.dyaw) { var rx = pl.x - g.x, rz = pl.z - g.z, c = Math.cos(g.dyaw), s2 = Math.sin(g.dyaw); pl.x = g.x + c * rx + s2 * rz; pl.z = g.z - s2 * rx + c * rz; pl.face += g.dyaw; } }
-    var kx = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0), kz = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0);
+    var gpx = 0, gpz = 0, gpH = false, gpJ = false; try { var gps = navigator.getGamepads ? navigator.getGamepads() : [], gp = null; for (var gi = 0; gi < gps.length; gi++) if (gps[gi] && gps[gi].connected) { gp = gps[gi]; break; } if (gp) { var GB = gp.buttons; if (Math.abs(gp.axes[0] || 0) > .2) gpx = gp.axes[0]; if (Math.abs(gp.axes[1] || 0) > .2) gpz = -gp.axes[1]; if (GB[14] && GB[14].pressed) gpx = -1; if (GB[15] && GB[15].pressed) gpx = 1; if (GB[12] && GB[12].pressed) gpz = 1; if (GB[13] && GB[13].pressed) gpz = -1; gpH = !!((GB[6] && (GB[6].pressed || GB[6].value > .4)) || (GB[7] && (GB[7].pressed || GB[7].value > .4))); gpJ = !!(GB[0] && GB[0].pressed) || gpH; if (Math.abs(gp.axes[2] || 0) > .25) { camYaw -= gp.axes[2] * 2.4 * dt; lastDrag = gt; } } } catch (e) { }   /* gamepad: analógico/direcional anda, A pula, LT/RT = hiper pulo, analógico direito gira a câmera */
+    if (gpJ && !E._gpJ) pl.jb = .15; if (gpJ) jHeld = true; else if (E._gpJ && !K.Space && !K.KeyJ && jId == null) jHeld = false; E._gpJ = gpJ;
+    var kx = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0), kz = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0); kx = Math.max(-1, Math.min(1, kx + gpx)); kz = Math.max(-1, Math.min(1, kz + gpz));
     var ax = kx + stk.x, az = kz + stk.y, m = Math.sqrt(ax * ax + az * az); if (m > 1) { ax /= m; az /= m; m = 1; }
     camYaw += ((K.KeyQ ? 1 : 0) - (K.KeyE ? 1 : 0)) * 2.4 * dt;
     var sy = Math.sin(camYaw), cy = Math.cos(camYaw), wx = -sy * az + cy * ax, wz = -cy * az - sy * ax;
@@ -338,7 +340,7 @@ function OBBY(api, o) {
     if (pl.gnd) pl.lg = pl.gnd; if (!jHeld) pl.hc = 0;
     if (pl.jb > 0 && pl.coy > 0) {   /* pulo turbo: 3º pulo seguido na mesma plataforma = alto, 6º = mais alto, 7º = bem mais alto */
       if (pl.lg !== pl.jplat) { pl.jn = 0; pl.jplat = pl.lg; }
-      pl.jn = ((pl.jn || 0) % 7) + 1; var jbm = pl.jn === 3 ? Math.SQRT2 : pl.jn === 6 ? Math.sqrt(3) : pl.jn === 7 ? 2.05 : 1; pl.hc = (pl.hc || 0) + 1; var hyp = !!K.KeyH || pl.hc % 10 === 0; if (hyp) jbm = Math.sqrt(20);   /* HIPER PULO 20x: 10º pulo sem soltar ou Espaço + H */
+      pl.jn = ((pl.jn || 0) % 7) + 1; var jbm = pl.jn === 3 ? Math.SQRT2 : pl.jn === 6 ? Math.sqrt(3) : pl.jn === 7 ? 2.05 : 1; pl.hc = (pl.hc || 0) + 1; var hyp = !!K.KeyH || gpH || pl.hc % 10 === 0; if (hyp) jbm = Math.sqrt(20);   /* HIPER PULO 20x: 10º pulo sem soltar ou Espaço + H */
       pl.vy = JV * jbm; pl.jb = 0; pl.coy = 0; pl.gr = false; pl.gnd = null; snd(jbm > 1 ? (pl.jn === 7 ? 820 : 660) : 520, .1, 'square', .03, 880);
       if (jbm > 1) { try { var tq = document.getElementById('rbxTurbo'); if (!tq) { tq = document.createElement('div'); tq.id = 'rbxTurbo'; tq.style.cssText = 'position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:2147483600;background:rgba(15,23,42,.82);color:#fde047;font:900 20px system-ui,Arial;padding:8px 16px;border-radius:12px;pointer-events:none;transition:opacity .3s;opacity:0'; document.body.appendChild(tq); } tq.textContent = hyp ? '⚡ HIPER PULO!' : pl.jn === 7 ? '🚀 SUPER PULO!' : '🚀 Pulo turbo!'; tq.style.opacity = 1; clearTimeout(tq._t); tq._t = setTimeout(function () { tq.style.opacity = 0; }, 900); } catch (e) {} }
     }

@@ -416,7 +416,7 @@
       if (!pausado) {
         if (keys.arrowleft || keys.a) ix -= 1; if (keys.arrowright || keys.d) ix += 1; if (keys.arrowup || keys.w) iz -= 1; if (keys.arrowdown || keys.s) iz += 1;
         ix += joy.x; iz += joy.y;
-        try { var gp = navigator.getGamepads ? navigator.getGamepads()[0] : null; if (gp) { if (Math.abs(gp.axes[0]) > .2) ix += gp.axes[0]; if (Math.abs(gp.axes[1]) > .2) iz += gp.axes[1]; var pr = gp.buttons[0] && gp.buttons[0].pressed; if (pr && !gpPrev) jumpQ = true; gpPrev = pr; if (gp.buttons[14] && gp.buttons[14].pressed) ix -= 1; if (gp.buttons[15] && gp.buttons[15].pressed) ix += 1; if (gp.buttons[12] && gp.buttons[12].pressed) iz -= 1; if (gp.buttons[13] && gp.buttons[13].pressed) iz += 1; } } catch (e) {}
+        try { var gp = navigator.getGamepads ? navigator.getGamepads()[0] : null; if (gp) { if (Math.abs(gp.axes[0]) > .2) ix += gp.axes[0]; if (Math.abs(gp.axes[1]) > .2) iz += gp.axes[1]; keys.gph = !!((gp.buttons[6] && (gp.buttons[6].pressed || gp.buttons[6].value > .4)) || (gp.buttons[7] && (gp.buttons[7].pressed || gp.buttons[7].value > .4))); var pr = (gp.buttons[0] && gp.buttons[0].pressed) || keys.gph; if (pr && !gpPrev) jumpQ = true; gpPrev = pr; if (gp.buttons[14] && gp.buttons[14].pressed) ix -= 1; if (gp.buttons[15] && gp.buttons[15].pressed) ix += 1; if (gp.buttons[12] && gp.buttons[12].pressed) iz -= 1; if (gp.buttons[13] && gp.buttons[13].pressed) iz += 1; } } catch (e) {}
         var m = Math.hypot(ix, iz); if (m > 1) { ix /= m; iz /= m; }
       } else jumpQ = false;
       if (camYaw) { var cyw = Math.cos(camYaw), syw = Math.sin(camYaw), rx = ix * cyw + iz * syw, rz = -ix * syw + iz * cyw; ix = rx; iz = rz; }
@@ -426,7 +426,7 @@
       if (P.chao) P.lg = P.chao;
       if (jumpQ && P.coyote > 0) {   /* pulo turbo igual ao obby principal: 3º pulo seguido na mesma plataforma = alto, 6º = mais alto, 7º = bem mais alto */
         if (P.lg !== P.jplat) { P.jn = 0; P.jplat = P.lg; }
-        P.jn = ((P.jn || 0) % 7) + 1; var jbm = P.jn === 3 ? Math.SQRT2 : P.jn === 6 ? Math.sqrt(3) : P.jn === 7 ? 2.05 : 1; P.hc = (P.hc || 0) + 1; var hyp = !!keys.h || P.hc % 10 === 0; if (hyp) jbm = Math.sqrt(20);   /* HIPER PULO 20x: 10º pulo sem soltar ou Espaço + H */
+        P.jn = ((P.jn || 0) % 7) + 1; var jbm = P.jn === 3 ? Math.SQRT2 : P.jn === 6 ? Math.sqrt(3) : P.jn === 7 ? 2.05 : 1; P.hc = (P.hc || 0) + 1; var hyp = !!keys.h || !!keys.gph || P.hc % 10 === 0; if (hyp) jbm = Math.sqrt(20);   /* HIPER PULO 20x: 10º pulo sem soltar ou Espaço + H */
         P.vy = 9.6 * jbm; P.coyote = 0; P.chao = null; K.beep(jbm > 1 ? (P.jn === 7 ? 820 : 660) : 520, .07, 'square', .025);
         if (jbm > 1) { try { (O.turboMsg = O.turboMsg || K.msg(wrap))(hyp ? '⚡ HIPER PULO!' : P.jn === 7 ? '🚀 SUPER PULO!' : '🚀 Pulo turbo!', 900); } catch (e) {} }
       }

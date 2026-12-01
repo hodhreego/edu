@@ -86,7 +86,7 @@
       + '<ul>'
       + '<li><b>Teclado:</b> <span class="k">←</span> <span class="k">→</span> ou <span class="k">A</span> <span class="k">D</span> para andar; '
       + '<span class="k">↑</span> / <span class="k">W</span> ou <span class="k">Espaço</span> para pular.</li>'
-      + '<li><b>Controle (gamepad):</b> direcional ou analógico para andar; <span class="k">A</span> para pular.</li>'
+      + '<li><b>Controle (gamepad):</b> direcional ou analógico para andar; <span class="k">A</span> para pular; <span class="k">LT</span> ou <span class="k">RT</span> = hiper pulo.</li>'
       + '<li><b>Toque:</b> arraste a bolinha amarela para andar e toque no botão de pular.</li>'
       + '<li>Leia a pergunta no chão e escolha a resposta certa para ganhar moedas.</li>'
       + '</ul>'
