@@ -603,9 +603,9 @@ function towerStart(api) {
       if (k === FL) break;
       var d = k / Math.max(1, FL - 1), prev = '';
       if (escInt(k)) {   /* 🪜 ATALHO: escada contínua encostada no pilar (sem obstáculos), em 3 trechos que somam ~20% da espiral; o caminho de fora continua com obstáculos */
-        var NE = 14, RI = 4.6, ult = !escInt(k + 1) || k + 1 >= FL;
-        for (var si = 0; si <= (ult ? NE : NE - 1); si++) { var tS = pp.th + Math.PI * si / NE, yS = y + FH * si / NE; E.plat({ x: Math.cos(tS) * RI, y: yS, z: Math.sin(tS) * RI, w: 3.4, d: 1.3, h: .45, yaw: -tS, col: si % 2 ? 0xf59e0b : 0xfbbf24 }).esc = 1; }
-        if (!escInt(k - 1)) E.label('🪜 ATALHO: PULE os degraus!', Math.cos(pp.th) * RI, y + 2.2, Math.sin(pp.th) * RI, 1.1, 'rgba(180,83,9,.92)');
+        var NE = 14, RI = 3.55, ult = !escInt(k + 1) || k + 1 >= FL;
+        for (var si = 0; si <= (ult ? NE : NE - 1); si++) { var tS = pp.th + Math.PI * si / NE, yS = y + FH * si / NE; var pnt = (si === 0 && !escInt(k - 1)) || si === NE, rS = pnt ? 4.6 : RI; E.plat({ x: Math.cos(tS) * rS, y: yS, z: Math.sin(tS) * rS, w: pnt ? 3.9 : 1.7, d: 1.0, h: .45, yaw: -tS, col: si % 2 ? 0xf59e0b : 0xfbbf24 }).esc = 1;   /* degraus estreitos colados no pilar; 1º e último degrau compridos ligam ao andar */ }
+        if (!escInt(k - 1)) E.label('🪜 PULE!', Math.cos(pp.th) * RI, y + 2.2, Math.sin(pp.th) * RI, 1.1, 'rgba(180,83,9,.92)');
       }
       for (i = 1; i <= NS; i++) {
         var th = pp.th + Math.PI * i / (NS + 1), t = pickT(d, k, prev, r); prev = t;
