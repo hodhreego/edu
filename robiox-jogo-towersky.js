@@ -1,4 +1,4 @@
-/* RobIox — Tower of Sky ☁️ (id 'towersky'): torre de obby aleatória nas nuvens, cronômetro, checkpoints com pergunta, ranking local e modo 'Jogar com a turma'. Visual e nome próprios. */
+/* RobIox —  ☁️ (id 'towersky'): torre de obby aleatória nas nuvens, cronômetro, checkpoints com pergunta, ranking local e modo 'Jogar com a turma'. Visual e nome próprios. */
 (function () {
 'use strict';
 /* ===== Motor OBBY 3D (Three.js r128 + RBX3D.shared) + modo "Jogar com a turma" (acao=rbxlive). Cópia idêntica em robiox-jogo-towersky.js e robiox-jogo-triviaobby.js ===== */
@@ -598,6 +598,10 @@ function towerStart(api) {
       }
       if (k === FL) break;
       var d = k / Math.max(1, FL - 1), prev = '';
+      if (k % 7 === 0) {   /* 🪜 segmento de escada fácil (~15% da espiral, 1 a cada 7 andares) só para dar o gostinho */
+        for (i = 1; i <= 7; i++) { var tS = pp.th + Math.PI * i / 8, yS = y + FH * i / 8; E.plat({ x: Math.cos(tS) * RR, y: yS, z: Math.sin(tS) * RR, w: 3.1, d: 3.1, h: .5, yaw: -tS, col: PAL[(k + i) % PAL.length] }); if (i % 2 === 0) E.coin(Math.cos(tS) * RR, yS + 1.2, Math.sin(tS) * RR); }
+        continue;
+      }
       for (i = 1; i <= NS; i++) {
         var th = pp.th + Math.PI * i / (NS + 1), t = pickT(d, k, prev, r); prev = t;
         var rad = (t === 'spin' || t === 'bar') ? RR : RR + (r() - .5) * 1.2, x = Math.cos(th) * rad, z = Math.sin(th) * rad, py = y + FH * i / (NS + 1), yaw = -th;
