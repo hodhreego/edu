@@ -259,7 +259,7 @@ function OBBY(api, o) {
     for (var i = 0; i < P.length; i++) {
       var p = P[i]; if (!p.solid || !near(p, pl.x, pl.z)) continue; var top = p.y + p.hh, bot = p.y - p.hh;
       if (pl.y >= top - .02 || pl.y + PH <= bot) continue;
-      if (top - pl.y < .32 && pl.vy <= .5 && inside(p, pl.x, pl.z, PR * .5)) { pl.y = top; pl.vy = 0; continue; }
+      if (top - pl.y < .32 && pl.vy <= .5 && inside(p, pl.x, pl.z, PR * .5)) { if (p.esc && pl.gr && !(pl.tripT > 0)) { pl.tripT = .6; if (Math.random() < .75) { var rr = Math.sqrt(pl.x * pl.x + pl.z * pl.z) || 1; pl.vx = -pl.x / rr * 7; pl.vz = -pl.z / rr * 7; pl.vy = 3.5; pl.gr = false; pl.gnd = null; pl.fallT = .5; try { E.toast('😵 Tropeçou e caiu! Na escada é preciso PULAR cada degrau.', 1800); } catch (x) { } continue; } pl.vx *= .1; pl.vz *= .1; try { E.toast('😬 Tropeçou! Ufa, não caiu… PULE os degraus!', 1500); } catch (x) { } continue; } pl.y = top; pl.vy = 0; continue; }   /* 🪜 escada do atalho: subir andando = tropeça (75% cai); pulando é seguro */
       var L = toL(p, pl.x, pl.z), lx = L[0], lz = L[1], W;
       if (p.cyl) { var dd = Math.sqrt(lx * lx + lz * lz), R = p.r + PR; if (dd < R) { if (dd < 1e-4) { lx = R; lz = 0; } else { lx *= R / dd; lz *= R / dd; } W = toW(p, lx, lz); pl.x = W[0]; pl.z = W[1]; } continue; }
       var px = p.hw + PR - Math.abs(lx), pz = p.hd + PR - Math.abs(lz); if (px <= 0 || pz <= 0) continue;
@@ -323,7 +323,7 @@ function OBBY(api, o) {
     if (window.RBXM) { if (!MCo) MCo = RBXM.campo(T, function (m) { LG.add(m); }, function (m) { LG.remove(m); }); if (mPend && P.length > 3) { mPend = false; var cand = P.filter(function (q) { return !q.cyl && !q.hid && q.solid && q.hw < 4 && q.hd < 4; }), nm = Math.max(3, Math.round(cand.length * .1)); for (var mi = 0; mi < nm && cand.length; mi++) { var qq = cand.splice(Math.floor(Math.random() * cand.length), 1)[0]; MCo.por(qq.x, qq.y + qq.hh + 1.1, qq.z, qq); } } MCo.step(dt, pl.x, pl.y + .9, pl.z, function (q) { return q.hid ? null : { x: q.x, y: q.y + q.hh + 1.1, z: q.z }; }); }   /* 🪙 moedas de R$ 1 aleatórias (~10% das plataformas) */
     for (i = 0; i < P.length; i++) { var p = P[i]; if (p.u) { var ox = p.x, oy = p.y, oz = p.z, oa = p.yaw; p.u(p, gt, dt); p.dx = p.x - ox; p.dy = p.y - oy; p.dz = p.z - oz; p.dyaw = p.yaw - oa; p.mesh.position.set(p.x, p.y, p.z); p.mesh.rotation.y = p.yaw; } }
     for (i = 0; i < HZ.length; i++) if (HZ[i].u) HZ[i].u(gt, dt);
-    if (pl.inv > 0) pl.inv -= dt;
+    if (pl.inv > 0) pl.inv -= dt; if (pl.tripT > 0) pl.tripT -= dt; if (pl.fallT > 0) pl.fallT -= dt;
     if (dying > 0) { dying -= dt; if (dying <= 0) E.respawn(); return; }
     if (E.frozen) return;
     var g = pl.gnd;
@@ -334,7 +334,7 @@ function OBBY(api, o) {
     var ax = kx + stk.x, az = kz + stk.y, m = Math.sqrt(ax * ax + az * az); if (m > 1) { ax /= m; az /= m; m = 1; }
     camYaw += ((K.KeyQ ? 1 : 0) - (K.KeyE ? 1 : 0)) * 2.4 * dt;
     var sy = Math.sin(camYaw), cy = Math.cos(camYaw), wx = -sy * az + cy * ax, wz = -cy * az - sy * ax;
-    var k = Math.min(1, (pl.gr ? 16 : 7) * dt); pl.vx += (wx * SPD - pl.vx) * k; pl.vz += (wz * SPD - pl.vz) * k;
+    var k = Math.min(1, (pl.gr ? 16 : 7) * dt); if (!(pl.fallT > 0)) { pl.vx += (wx * SPD - pl.vx) * k; pl.vz += (wz * SPD - pl.vz) * k; }
     if (m > .1) pl.face += angD(Math.atan2(wx, wz), pl.face) * Math.min(1, dt * 14);
     if (o.autoCam !== false && !camLivre && gt - lastDrag > 6 && az > .35 && m > .3) camYaw += angD(Math.atan2(-wx, -wz), camYaw) * Math.min(1, dt * 1.1 * az);
     if (pl.gr) pl.coy = .1; else pl.coy -= dt;
@@ -549,6 +549,8 @@ function LOBBY(E, L, title, onGo, onBack) {
 /* ===================== TOWER OF SKY ===================== */
 function towerStart(api) {
   var easy = !!(api.easy && api.easy()), FL = Number(window.TOWER_FL) || (easy ? 27 : 36), CP = (Number(window.TOWER_FL) >= 100 ? 5 : 2), FH = 3.6, RR = 8.6, NS = 3;
+  var EN = Math.max(3, Math.round(FL * .2)), ES1 = Math.ceil(EN / 3), ES2 = Math.ceil((EN - ES1) / 2), ES3 = EN - ES1 - ES2, EI = [[0, ES1], [Math.floor(FL / 2 - ES2 / 2), ES2], [FL - 1 - ES3 - 1, ES3]];   /* 🪜 atalho encostado no pilar: ~20% dos andares, 3 trechos (começo, meio, topo) */
+  function escInt(k) { if (k < 0 || k >= FL) return false; for (var q = 0; q < 3; q++) if (k >= EI[q][0] && k < EI[q][0] + EI[q][1]) return true; return false; }
   var login = String(window.RBX_LOGIN || ''), RK = 'rbx_towersky_rank' + (login ? '_' + login : '');
   var running = false, finished = false, tm = 0, pen = 0, cpF = 0, maxF = 0, qOk = 0, qErr = 0, paid = false, asking = false, hudT = 0, skyT = 0, multi = false, liveT = 0;
   var L = LIVE('tower'), annDone = {};
@@ -600,9 +602,10 @@ function towerStart(api) {
       }
       if (k === FL) break;
       var d = k / Math.max(1, FL - 1), prev = '';
-      if (k % 7 === 0) {   /* 🪜 segmento de escada fácil (~15% da espiral, 1 a cada 7 andares) só para dar o gostinho */
-        for (i = 1; i <= 7; i++) { var tS = pp.th + Math.PI * i / 8, yS = y + FH * i / 8; E.plat({ x: Math.cos(tS) * RR, y: yS, z: Math.sin(tS) * RR, w: 3.1, d: 3.1, h: .5, yaw: -tS, col: PAL[(k + i) % PAL.length] }); if (i % 2 === 0) E.coin(Math.cos(tS) * RR, yS + 1.2, Math.sin(tS) * RR); }
-        continue;
+      if (escInt(k)) {   /* 🪜 ATALHO: escada contínua encostada no pilar (sem obstáculos), em 3 trechos que somam ~20% da espiral; o caminho de fora continua com obstáculos */
+        var NE = 14, RI = 4.6, ult = !escInt(k + 1) || k + 1 >= FL;
+        for (var si = 0; si <= (ult ? NE : NE - 1); si++) { var tS = pp.th + Math.PI * si / NE, yS = y + FH * si / NE; E.plat({ x: Math.cos(tS) * RI, y: yS, z: Math.sin(tS) * RI, w: 3.4, d: 1.3, h: .45, yaw: -tS, col: si % 2 ? 0xf59e0b : 0xfbbf24 }).esc = 1; }
+        if (!escInt(k - 1)) E.label('🪜 ATALHO: PULE os degraus!', Math.cos(pp.th) * RI, y + 2.2, Math.sin(pp.th) * RI, 1.1, 'rgba(180,83,9,.92)');
       }
       for (i = 1; i <= NS; i++) {
         var th = pp.th + Math.PI * i / (NS + 1), t = pickT(d, k, prev, r); prev = t;
