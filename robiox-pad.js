@@ -495,6 +495,7 @@
         if (isGameActive()) {
           ansMode = (isGameActive.mini && !gpProprio) ? answerButtons() : null;
           if (!ansMode) {   /* jogando (sem pergunta na tela): o próprio jogo usa o controle */
+            if (gp.buttons[8] && gp.buttons[8].pressed && !prevButtons[8] && window.RBX_RESUMO) try { window.RBX_RESUMO(); } catch (x) { }   /* View/Back: resumo do conteúdo */
             var m9 = !!(gp.buttons[9] && gp.buttons[9].pressed);   /* botão Menu: abre a pausa/menu do jogo; só aí o controle navega pelas opções */
             if (m9 && !prevButtons[9] && !(isGameActive.mini && gpProprio)) { var mb = isGameActive.mini ? document.querySelector('[data-gp-menu]') : document.getElementById('pB'); if (mb) try { mb.click(); } catch (x) { } }
             stopAutoRepeat(); clearFocus();

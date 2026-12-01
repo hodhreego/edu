@@ -429,7 +429,7 @@
       if (P.chao) P.lg = P.chao;
       if (jumpQ && P.coyote > 0) {   /* pulo turbo igual ao obby principal: 3º pulo seguido na mesma plataforma = alto, 6º = mais alto, 7º = bem mais alto */
         if (P.lg !== P.jplat) { P.jn = 0; P.jplat = P.lg; }
-        P.jn = ((P.jn || 0) % 7) + 1; var jbm = P.jn === 3 ? Math.SQRT2 : P.jn === 6 ? Math.sqrt(3) : P.jn === 7 ? 2.05 : 1; P.hc = (P.hc || 0) + 1; var hyp = !!keys.h || !!keys.gph || P.hc % 10 === 0; if (!hyp && window.RBXM && RBXM.consumir()) hyp = true; if (hyp) jbm = Math.sqrt(20); if (keys.gpm) jbm = 20;   /* MEGA PULO: LT+RT juntos */   /* HIPER PULO 20x: 10º pulo sem soltar ou Espaço + H */
+        P.jn = ((P.jn || 0) % 7) + 1; var jbm = P.jn === 3 ? Math.SQRT2 : P.jn === 6 ? Math.sqrt(3) : P.jn === 7 ? 2.05 : 1; P.hc = (P.hc || 0) + 1; var hyp = !!keys.h || !!keys.gph || P.hc % 10 === 0; if (!hyp && window.RBXM && RBXM.consumir()) hyp = true; if (hyp) jbm = Math.sqrt(20); if (keys.gpm) jbm = Math.sqrt(200);   /* MEGA PULO: LT+RT juntos */   /* HIPER PULO 20x: 10º pulo sem soltar ou Espaço + H */
         P.vy = 9.6 * jbm; P.coyote = 0; P.chao = null; K.beep(jbm > 1 ? (P.jn === 7 ? 820 : 660) : 520, .07, 'square', .025);
         if (jbm > 1) { try { (O.turboMsg = O.turboMsg || K.msg(wrap))(hyp ? (keys.gpm ? '🌋 MEGA PULO!' : '⚡ HIPER PULO!') : P.jn === 7 ? '🚀 SUPER PULO!' : '🚀 Pulo turbo!', 900); } catch (e) {} }
       }
