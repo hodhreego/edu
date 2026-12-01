@@ -57,7 +57,7 @@ function OBBY(api, o) {
   document.body.appendChild(root);
   var hud = el('div', 'obh', null, root), bb = el('div', 'obb', null, root);
   var muted = !!LS('rbx_obby_mute');
-  var bMute = el('button', null, muted ? '🔇' : '🔊', bb), bPause = el('button', null, '⏸', bb), bClose = el('button', null, '✖', bb);
+  var bMute = el('button', null, muted ? '🔇' : '🔊', bb), bPause = el('button', null, '⏸', bb), bClose = el('button', null, '✖', bb); bPause.setAttribute('data-gp-menu', '1');
   var sb = el('div', 'obsb', null, root);
   var toastE = el('div', 'obt', null, root), flashE = el('div', 'obfl', null, root), stick = el('div', 'obs', null, root);
   var knob = el('i', null, null, stick), jumpB = el('button', 'obj', '⤒', root);

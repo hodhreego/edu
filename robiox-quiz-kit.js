@@ -296,7 +296,7 @@
     var sc = new T.Scene(), sky = new T.Color(o.ceu || 0x7cc8ff); sc.background = sky; sc.fog = new T.Fog(sky, 40, 120);
     var cam = new T.PerspectiveCamera(62, 1, .1, 300);
     sc.add(new T.HemisphereLight(0xffffff, 0x445566, .85)); var sun = new T.DirectionalLight(0xffffff, .65); sun.position.set(8, 20, 6); sc.add(sun);
-    function resize() { W = wrap.clientWidth || innerWidth; H = wrap.clientHeight || innerHeight; ren.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }
+    function resize() { W = wrap.clientWidth || innerWidth; H = wrap.clientHeight || innerHeight; ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowEnd ? 1 : 1.5, Math.sqrt(2.1e6 / Math.max(1, W * H)))); ren.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }
     resize(); window.addEventListener('resize', resize);
     var MC = {}; function mat(c) { return MC[c] || (MC[c] = new T.MeshLambertMaterial({ color: c })); }
     var BOX = new T.BoxGeometry(1, 1, 1);

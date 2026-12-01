@@ -193,8 +193,10 @@
       }
 
       if ((window.RBX_RUN ? window.RBX_RUN() : window.run) === true) {
-        var overlay = getActiveOverlay();
-        if (!overlay) return true;
+        /* obby principal rodando: o controle só navega se um menu/janela de verdade estiver aberto (ex.: Menu ⏸) */
+        var ovs = document.querySelectorAll('.ov, #modal, .modal, dialog[open], [role="dialog"]');
+        for (var oi = 0; oi < ovs.length; oi++) if (isElementVisible(ovs[oi])) return false;
+        return true;
       }
 
       return false;
@@ -206,10 +208,10 @@
       for (var i = 0; i < raw.length; i++) {
         var b = raw[i];
         if (!isElementVisible(b)) continue;
-        if (b.closest && (b.closest('.touch, .qzt, .obj, .ba, .rbx-moeda1, #rbx-pad-badge') || b.closest('[data-gp-proprio] .qzp'))) continue;
+        if (b.closest && (b.closest('.touch, .qzt, .obj, .ba, .obb, .rbx-moeda1, #rbx-pad-badge') || b.closest('[data-gp-proprio] .qzp'))) continue;
         if (/C.mera livre/.test(b.textContent || '')) continue;
         var r = b.getBoundingClientRect(); if (r.width < 60 || r.height < 28) continue;
-        var tp = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!tp || !(tp === b || b.contains(tp))) continue;
+        var tp = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!tp || !(tp === b || b.contains(tp) || tp.contains(b))) continue;
         out.push(b);
       }
       return out.length ? out : null;
@@ -493,6 +495,8 @@
         if (isGameActive()) {
           ansMode = (isGameActive.mini && !gpProprio) ? answerButtons() : null;
           if (!ansMode) {   /* jogando (sem pergunta na tela): o próprio jogo usa o controle */
+            var m9 = !!(gp.buttons[9] && gp.buttons[9].pressed);   /* botão Menu: abre a pausa/menu do jogo; só aí o controle navega pelas opções */
+            if (m9 && !prevButtons[9] && !(isGameActive.mini && gpProprio)) { var mb = isGameActive.mini ? document.querySelector('[data-gp-menu]') : document.getElementById('pB'); if (mb) try { mb.click(); } catch (x) { } }
             stopAutoRepeat(); clearFocus();
             prevButtons = []; for (var pi = 0; pi < (gp.buttons || []).length; pi++) prevButtons[pi] = !!(gp.buttons[pi] && gp.buttons[pi].pressed);
             requestAnimationFrame(pollGamepad);
@@ -546,7 +550,7 @@
         if (!ansMode && b3 && !prevButtons[3]) handleSearch();
         if (!ansMode && b4 && !prevButtons[4]) handleTabSwitch('prev');
         if (!ansMode && b5 && !prevButtons[5]) handleTabSwitch('next');
-        if (!ansMode && b9 && !prevButtons[9]) handleHome();
+        if (b9 && !prevButtons[9]) { if (ansMode) { var mb2 = null; for (var ci = 0; ci < ansMode.length; ci++) if (/Continuar|Voltar ao jogo/.test(ansMode[ci].textContent || '')) { mb2 = ansMode[ci]; break; } mb2 = mb2 || document.querySelector('[data-gp-menu]'); if (mb2) try { mb2.click(); } catch (x) { } } else if (!document.getElementById('pB')) handleHome(); }
 
         var rightStickY = axes[3] !== undefined ? axes[3] : (axes[2] !== undefined ? axes[2] : 0);
         handleRightStickScroll(rightStickY);
