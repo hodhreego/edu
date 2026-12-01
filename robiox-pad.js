@@ -206,7 +206,7 @@
       for (var i = 0; i < raw.length; i++) {
         var b = raw[i];
         if (!isElementVisible(b)) continue;
-        if (b.closest && (b.closest('.touch, .qzt, .obj, #rbx-pad-badge') || b.closest('[data-gp-proprio] .qzp'))) continue;
+        if (b.closest && (b.closest('.touch, .qzt, .obj, .ba, .rbx-moeda1, #rbx-pad-badge') || b.closest('[data-gp-proprio] .qzp'))) continue;
         if (/C.mera livre/.test(b.textContent || '')) continue;
         var r = b.getBoundingClientRect(); if (r.width < 60 || r.height < 28) continue;
         var tp = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!tp || !(tp === b || b.contains(tp))) continue;

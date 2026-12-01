@@ -61,6 +61,7 @@ function OBBY(api, o) {
   var sb = el('div', 'obsb', null, root);
   var toastE = el('div', 'obt', null, root), flashE = el('div', 'obfl', null, root), stick = el('div', 'obs', null, root);
   var knob = el('i', null, null, stick), jumpB = el('button', 'obj', '⤒', root);
+  var MCo = null, mPend = false; try { if (window.RBXM) RBXM.ligar(root, { right: '118px', bottom: '22px', size: 86 }, function () { if (!modal.classList.contains('on')) pl.jb = .15; }); } catch (e) { }   /* 🪙 botão-moeda do hiper pulo, à esquerda do pular */
   el('div', 'obhint', isT ? 'Arraste à esquerda: andar · à direita: girar câmera · botão: pular' : 'WASD/setas: andar · Espaço: pular · Q/E ou arrastar o mouse: câmera · Esc: pausa', root);
   var modal = el('div', 'obm', null, root);
   E.root = root; E.sb = sb; E.isTouch = isT;
@@ -197,7 +198,7 @@ function OBBY(api, o) {
   E.trig = function (t) { TR.push(t); return t; };
   var coinG = null, coinM = null;
   E.coin = function (x, y, z) { coinG = coinG || geo('coin', function () { var g = new T.CylinderGeometry(.42, .42, .12, 16); g.rotateX(Math.PI / 2); return g; }); coinM = coinM || lam(0xfacc15, { em: 0x8a5a00, nm: 1 }); var m = new T.Mesh(coinG, coinM); m.position.set(x, y, z); LG.add(m); var c = { m: m, x: x, y: y, z: z, got: false }; CO.push(c); return c; };
-  E.clear = function () { while (LG.children.length) LG.remove(LG.children[0]); LD.forEach(function (x) { try { x.dispose(); } catch (e) { } }); LD.length = 0; P.length = 0; HZ.length = 0; CO.length = 0; TR.length = 0; pl.gnd = null; };
+  E.clear = function () { while (LG.children.length) LG.remove(LG.children[0]); LD.forEach(function (x) { try { x.dispose(); } catch (e) { } }); LD.length = 0; P.length = 0; HZ.length = 0; CO.length = 0; TR.length = 0; pl.gnd = null; if (MCo) MCo.lista.length = 0; mPend = true; };
   function toL(p, x, z) { var dx = x - p.x, dz = z - p.z; if (!p.yaw) return [dx, dz]; var c = Math.cos(p.yaw), s2 = Math.sin(p.yaw); return [c * dx - s2 * dz, s2 * dx + c * dz]; }
   function toW(p, lx, lz) { if (!p.yaw) return [p.x + lx, p.z + lz]; var c = Math.cos(p.yaw), s2 = Math.sin(p.yaw); return [p.x + c * lx + s2 * lz, p.z - s2 * lx + c * lz]; }
   function inside(p, x, z, m) { var L = toL(p, x, z); if (p.cyl) return L[0] * L[0] + L[1] * L[1] <= (p.r + m) * (p.r + m); return Math.abs(L[0]) <= p.hw + m && Math.abs(L[1]) <= p.hd + m; }
@@ -319,6 +320,7 @@ function OBBY(api, o) {
   E.setCam = function (y) { camYaw = y; snapCam = true; };
   function step(dt) {
     gt += dt; var i;
+    if (window.RBXM) { if (!MCo) MCo = RBXM.campo(T, function (m) { LG.add(m); }, function (m) { LG.remove(m); }); if (mPend && P.length > 3) { mPend = false; var cand = P.filter(function (q) { return !q.cyl && !q.hid && q.solid && q.hw < 4 && q.hd < 4; }), nm = Math.max(3, Math.round(cand.length * .1)); for (var mi = 0; mi < nm && cand.length; mi++) { var qq = cand.splice(Math.floor(Math.random() * cand.length), 1)[0]; MCo.por(qq.x, qq.y + qq.hh + 1.1, qq.z, qq); } } MCo.step(dt, pl.x, pl.y + .9, pl.z, function (q) { return q.hid ? null : { x: q.x, y: q.y + q.hh + 1.1, z: q.z }; }); }   /* 🪙 moedas de R$ 1 aleatórias (~10% das plataformas) */
     for (i = 0; i < P.length; i++) { var p = P[i]; if (p.u) { var ox = p.x, oy = p.y, oz = p.z, oa = p.yaw; p.u(p, gt, dt); p.dx = p.x - ox; p.dy = p.y - oy; p.dz = p.z - oz; p.dyaw = p.yaw - oa; p.mesh.position.set(p.x, p.y, p.z); p.mesh.rotation.y = p.yaw; } }
     for (i = 0; i < HZ.length; i++) if (HZ[i].u) HZ[i].u(gt, dt);
     if (pl.inv > 0) pl.inv -= dt;
@@ -340,7 +342,7 @@ function OBBY(api, o) {
     if (pl.gnd) pl.lg = pl.gnd; if (!jHeld) pl.hc = 0;
     if (pl.jb > 0 && pl.coy > 0) {   /* pulo turbo: 3º pulo seguido na mesma plataforma = alto, 6º = mais alto, 7º = bem mais alto */
       if (pl.lg !== pl.jplat) { pl.jn = 0; pl.jplat = pl.lg; }
-      pl.jn = ((pl.jn || 0) % 7) + 1; var jbm = pl.jn === 3 ? Math.SQRT2 : pl.jn === 6 ? Math.sqrt(3) : pl.jn === 7 ? 2.05 : 1; pl.hc = (pl.hc || 0) + 1; var hyp = !!K.KeyH || gpH || pl.hc % 10 === 0; if (hyp) jbm = Math.sqrt(20); if (gpM) jbm = 20;   /* MEGA PULO: LT+RT juntos = 20x a altura do hiper pulo */   /* HIPER PULO 20x: 10º pulo sem soltar ou Espaço + H */
+      pl.jn = ((pl.jn || 0) % 7) + 1; var jbm = pl.jn === 3 ? Math.SQRT2 : pl.jn === 6 ? Math.sqrt(3) : pl.jn === 7 ? 2.05 : 1; pl.hc = (pl.hc || 0) + 1; var hyp = !!K.KeyH || gpH || pl.hc % 10 === 0; if (!hyp && window.RBXM && RBXM.consumir()) hyp = true; if (hyp) jbm = Math.sqrt(20); if (gpM) jbm = 20;   /* MEGA PULO: LT+RT juntos = 20x a altura do hiper pulo */   /* HIPER PULO 20x: 10º pulo sem soltar ou Espaço + H */
       pl.vy = JV * jbm; pl.jb = 0; pl.coy = 0; pl.gr = false; pl.gnd = null; snd(jbm > 1 ? (pl.jn === 7 ? 820 : 660) : 520, .1, 'square', .03, 880);
       if (jbm > 1) { try { var tq = document.getElementById('rbxTurbo'); if (!tq) { tq = document.createElement('div'); tq.id = 'rbxTurbo'; tq.style.cssText = 'position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:2147483600;background:rgba(15,23,42,.82);color:#fde047;font:900 20px system-ui,Arial;padding:8px 16px;border-radius:12px;pointer-events:none;transition:opacity .3s;opacity:0'; document.body.appendChild(tq); } tq.textContent = hyp ? (gpM ? '🌋 MEGA PULO!' : '⚡ HIPER PULO!') : pl.jn === 7 ? '🚀 SUPER PULO!' : '🚀 Pulo turbo!'; tq.style.opacity = 1; clearTimeout(tq._t); tq._t = setTimeout(function () { tq.style.opacity = 0; }, 900); } catch (e) {} }
     }
@@ -443,7 +445,7 @@ function OBBY(api, o) {
   /* ---------- fechar ---------- */
   E.close = function () {
     if (dead) return; if (o.beforeClose) { try { o.beforeClose(); } catch (e) { } }
-    dead = true; cancelAnimationFrame(raf);
+    dead = true; cancelAnimationFrame(raf); try { if (window.RBXM) RBXM.desligar(); } catch (e) { }
     window.removeEventListener('resize', onRs); window.removeEventListener('pointermove', pm); window.removeEventListener('pointerup', pu); window.removeEventListener('pointercancel', pu);
     window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('blur', bl);
     try {

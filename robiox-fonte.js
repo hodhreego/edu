@@ -86,7 +86,7 @@
       + '<ul>'
       + '<li><b>Teclado:</b> <span class="k">←</span> <span class="k">→</span> ou <span class="k">A</span> <span class="k">D</span> para andar; '
       + '<span class="k">↑</span> / <span class="k">W</span> ou <span class="k">Espaço</span> para pular.</li>'
-      + '<li><b>Controle (gamepad):</b> direcional ou analógico para andar; <span class="k">A</span> para pular; <span class="k">LT</span> ou <span class="k">RT</span> = hiper pulo; <span class="k">LT</span> + <span class="k">RT</span> juntos = mega pulo; analógico direito gira a câmera (lados, cima e baixo); nas perguntas, direcional escolhe e <span class="k">A</span> confirma.</li>'
+      + '<li><b>Controle (gamepad):</b> direcional ou analógico para andar; <span class="k">A</span> para pular; <span class="k">LT</span> ou <span class="k">RT</span> = hiper pulo; <span class="k">LT</span> + <span class="k">RT</span> juntos = mega pulo; analógico direito gira a câmera (lados, cima e baixo); nas perguntas, direcional escolhe e <span class="k">A</span> confirma.</li><li><b>🪙 Moeda de R$ 1:</b> pegue as moedas espalhadas; cada uma vale 1 hiper pulo. Use no botão da moeda (ao lado do pular), na tecla <span class="k">M</span> ou no <span class="k">Y</span> do controle.</li>'
       + '<li><b>Toque:</b> arraste a bolinha amarela para andar e toque no botão de pular.</li>'
       + '<li>Leia a pergunta no chão e escolha a resposta certa para ganhar moedas.</li>'
       + '</ul>'

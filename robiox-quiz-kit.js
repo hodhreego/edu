@@ -317,6 +317,7 @@
     var P = { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, chao: null, yaw: 0, coyote: 0, jb: 0 };
     var plats = [], coins = [], trig = [], ghosts = {}, pausado = false, keys = {}, joy = { x: 0, y: 0 }, jumpQ = false, mortos = false;
     var O = { P: P, scene: sc, cam: cam, plats: plats, onCair: null, onMoeda: null, velocidade: o.velocidade || 7.5 };
+    var MCo = window.RBXM ? RBXM.campo(T, function (m) { sc.add(m); }, function (m) { sc.remove(m); }) : null;   /* 🪙 moedas de R$ 1 */
     O.plat = function (q) {
       var c = q.cor != null ? q.cor : 0x22c55e, m = new T.Mesh(BOX, mat(c));
       var p = { x: q.x || 0, y: q.y || 0, z: q.z || 0, w: q.w || 4, d: q.d || 4, h: q.h || .8, tipo: q.tipo || 'fixa', amp: q.amp || 0, vel: q.vel || 1, fase: q.fase || 0, eixo: q.eixo || 'x', mesh: m, vivo: true, t: 0 };
@@ -325,7 +326,7 @@
       var ed = new T.Mesh(BOX, mat(0xffffff)); ed.scale.set(1.02, .12, 1.02); ed.position.y = .5; m.add(ed); ed.material = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .28 });
       if (p.tipo === 'gira') { var bar = new T.Mesh(BOX, mat(0xef4444)); bar.scale.set(p.w * .95, .3, .3); bar.position.set(p.x, p.y + .55, p.z); sc.add(bar); p.bar = bar; }
       if (p.tipo === 'some') m.material = new T.MeshLambertMaterial({ color: c, transparent: true, opacity: 1 });
-      plats.push(p); return p;
+      plats.push(p); if (MCo && plats.length > 1 && (Math.random() < .12 || (MCo.k = (MCo.k || 0) + 1) % 6 === 0) && p.w < 9 && p.d < 9) MCo.por(p.x, p.y + 1.1, p.z, p); return p;
     };
     O.remover = function (p) { sc.remove(p.mesh); if (p.bar) sc.remove(p.bar); var i = plats.indexOf(p); if (i >= 0) plats.splice(i, 1); };
     O.limpar = function () { plats.slice().forEach(O.remover); coins.forEach(function (c) { sc.remove(c.m); }); coins.length = 0; trig.length = 0; };
@@ -367,6 +368,7 @@
     function ku(e) { keys[e.key.toLowerCase()] = false; if (e.key === ' ') P.hc = 0; }
     window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
     var jb = document.createElement('div'); jb.className = 'qzt touch'; jb.style.cssText += 'right:16px;bottom:64px;width:84px;height:84px;font-size:15px'; jb.textContent = 'PULAR'; wrap.appendChild(jb);
+    try { if (window.RBXM) RBXM.ligar(wrap, { right: '112px', bottom: '64px', size: 84 }, function () { jumpQ = true; }); } catch (e) { }   /* 🪙 botão-moeda do hiper pulo, à esquerda do PULAR */
     jb.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); P.hc = 0; jumpQ = true; P.jb = 1; });
     jb.addEventListener('pointerup', function () { P.jb = 0; });
     var jbase = document.createElement('div'); jbase.className = 'qzt touch'; jbase.style.cssText += 'left:16px;bottom:64px;width:120px;height:120px;background:rgba(255,255,255,.1)'; var knob = document.createElement('div'); knob.style.cssText = 'width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.55);pointer-events:none'; jbase.appendChild(knob); wrap.appendChild(jbase);
@@ -401,6 +403,7 @@
     O.loop = function (fn) { upd = fn; };
     function step(dt) {
       var sp = window.RBX_SPEED || 1, dts = dt * sp; t += dts;
+      if (MCo) MCo.step(dts, P.x, P.y + .9, P.z, function (p) { return plats.indexOf(p) < 0 ? null : { x: p.x, y: p.y + 1.1, z: p.z }; });
       /* plataformas */
       plats.forEach(function (p) {
         var ox = p.x, oy = p.y, oz = p.z; p.t += dts;
@@ -426,7 +429,7 @@
       if (P.chao) P.lg = P.chao;
       if (jumpQ && P.coyote > 0) {   /* pulo turbo igual ao obby principal: 3º pulo seguido na mesma plataforma = alto, 6º = mais alto, 7º = bem mais alto */
         if (P.lg !== P.jplat) { P.jn = 0; P.jplat = P.lg; }
-        P.jn = ((P.jn || 0) % 7) + 1; var jbm = P.jn === 3 ? Math.SQRT2 : P.jn === 6 ? Math.sqrt(3) : P.jn === 7 ? 2.05 : 1; P.hc = (P.hc || 0) + 1; var hyp = !!keys.h || !!keys.gph || P.hc % 10 === 0; if (hyp) jbm = Math.sqrt(20); if (keys.gpm) jbm = 20;   /* MEGA PULO: LT+RT juntos */   /* HIPER PULO 20x: 10º pulo sem soltar ou Espaço + H */
+        P.jn = ((P.jn || 0) % 7) + 1; var jbm = P.jn === 3 ? Math.SQRT2 : P.jn === 6 ? Math.sqrt(3) : P.jn === 7 ? 2.05 : 1; P.hc = (P.hc || 0) + 1; var hyp = !!keys.h || !!keys.gph || P.hc % 10 === 0; if (!hyp && window.RBXM && RBXM.consumir()) hyp = true; if (hyp) jbm = Math.sqrt(20); if (keys.gpm) jbm = 20;   /* MEGA PULO: LT+RT juntos */   /* HIPER PULO 20x: 10º pulo sem soltar ou Espaço + H */
         P.vy = 9.6 * jbm; P.coyote = 0; P.chao = null; K.beep(jbm > 1 ? (P.jn === 7 ? 820 : 660) : 520, .07, 'square', .025);
         if (jbm > 1) { try { (O.turboMsg = O.turboMsg || K.msg(wrap))(hyp ? (keys.gpm ? '🌋 MEGA PULO!' : '⚡ HIPER PULO!') : P.jn === 7 ? '🚀 SUPER PULO!' : '🚀 Pulo turbo!', 900); } catch (e) {} }
       }
@@ -475,7 +478,7 @@
     K._ultObby = O;
     raf = requestAnimationFrame(frame);
     O.destruir = function () {
-      vivo = false; cancelAnimationFrame(raf); window.removeEventListener('resize', resize); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
+      vivo = false; cancelAnimationFrame(raf); try { if (window.RBXM) RBXM.desligar(); if (MCo) MCo.limpar(); } catch (e) { } window.removeEventListener('resize', resize); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
       try { sc.traverse(function (n) { if (n.geometry && n.geometry !== BOX) n.geometry.dispose(); if (n.material && n.material.map) n.material.map.dispose(); }); BOX.dispose(); ren.dispose(); if (ren.forceContextLoss) ren.forceContextLoss(); } catch (e) {}
     };
     return O;
