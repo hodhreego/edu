@@ -11,9 +11,9 @@
   try { var s = parseInt(localStorage.getItem(KEY), 10); if (s >= MIN && s <= MAX) val = s; } catch (e) { }
 
   var css = ''
-    + '#rbxFonteBar{position:fixed;z-index:2147483600;left:calc(10px / var(--rbxz,1));bottom:calc(10px / var(--rbxz,1));'
+    + '#rbxFonteBar{position:fixed;z-index:2147483600;left:calc(4px / var(--rbxz,1));bottom:calc(4px / var(--rbxz,1));opacity:.62;transition:opacity .18s'
     + 'display:flex;gap:calc(8px / var(--rbxz,1))}'
-    + '#rbxFonteBar button{width:calc(46px / var(--rbxz,1));height:calc(46px / var(--rbxz,1));border-radius:calc(14px / var(--rbxz,1));'
+    + '#rbxFonteBar:hover,#rbxFonteBar:focus-within{opacity:1}' + '#rbxFonteBar button{width:calc(38px / var(--rbxz,1));height:calc(38px / var(--rbxz,1));border-radius:calc(12px / var(--rbxz,1));'
     + 'border:2px solid rgba(255,255,255,.55);background:rgba(15,23,42,.92);color:#fff;'
     + 'font:900 calc(17px / var(--rbxz,1))/1 Arial,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45);'
     + 'touch-action:manipulation}'

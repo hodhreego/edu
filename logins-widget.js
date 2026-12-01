@@ -12,9 +12,9 @@
   var ESCOLAS = { cla: 'Colégio CLA', xus: 'Colégio XUS' };
 
   var css = `
-  .lgw-btn{position:fixed;left:12px;bottom:70px;z-index:2147483550;background:rgba(15,23,42,.94);color:#f8fafc;
-    border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:10px 14px;font:800 13px/1 Arial,sans-serif;
-    cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+  .lgw-btn{position:fixed;left:4px;bottom:50px;z-index:2147483550;opacity:.62;background:rgba(15,23,42,.94);color:#f8fafc;
+    border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:10px 14px;font:800 12px/1 Arial,sans-serif;padding:8px 10px;
+    cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.45)}.lgw-btn:hover,.lgw-btn:focus{opacity:1}
   .lgw-win{position:fixed;z-index:2147483560;left:50%;top:12%;transform:translateX(-50%);
     width:min(430px,calc(100vw - 24px));background:#111a33;color:#f8fafc;border:1px solid rgba(255,255,255,.22);
     border-radius:18px;padding:16px 18px;box-shadow:0 24px 60px rgba(0,0,0,.6);
