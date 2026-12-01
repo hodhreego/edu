@@ -257,7 +257,7 @@ function build(w){
   for(s=0;s<=N;s++){
     curS=s;GM=GM0*(s<1?.72:s<2?.82:s<3?.9:1);
     var pz=cur-5;safeZ[s]=pz;addP({x:0,z:pz,w:12,d:10,col:s===N?0xffd400:0x64748b,type:'safe',st:s,edge:true});
-    var sg=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex(s===N?'🏁 CHEGADA':'FASE '+(s+1)+' '+TLB[tierOf(s)].split(' ')[0],s===N?'#ffe600':'#fff'),transparent:true}));sg.scale.set(3.4,1.7,1);sg.position.set(0,3.4,pz);S.add(sg);SG.push(sg);
+    var sg=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex(s===N?'🏁 CHEGADA':'FASE '+(s+1)+' '+TLB[tierOf(s)].split(' ')[0],s===N?'#ffe600':'#fff'),transparent:true}));sg.scale.set(2.3,1.15,1);sg.position.set(0,3,pz);S.add(sg);SG.push(sg);
     cur-=10;if(s===N)break;
     segs(s).forEach(function(t,q){
       var x,d,k2;
