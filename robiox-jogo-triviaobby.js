@@ -331,14 +331,14 @@ function OBBY(api, o) {
     if (g && pl.gr) { pl.x += g.dx; pl.y += g.dy; pl.z += g.dz; if (g.dyaw) { var rx = pl.x - g.x, rz = pl.z - g.z, c = Math.cos(g.dyaw), s2 = Math.sin(g.dyaw); pl.x = g.x + c * rx + s2 * rz; pl.z = g.z - s2 * rx + c * rz; pl.face += g.dyaw; } }
     var gpx = 0, gpz = 0, gpH = false, gpM = false, gpJ = false; try { var gps = navigator.getGamepads ? navigator.getGamepads() : [], gp = null; for (var gi = 0; gi < gps.length; gi++) if (gps[gi] && gps[gi].connected) { gp = gps[gi]; break; } if (gp) { var GB = gp.buttons; if (Math.abs(gp.axes[0] || 0) > .2) gpx = gp.axes[0]; if (Math.abs(gp.axes[1] || 0) > .2) gpz = -gp.axes[1]; if (GB[14] && GB[14].pressed) gpx = -1; if (GB[15] && GB[15].pressed) gpx = 1; if (GB[12] && GB[12].pressed) gpz = 1; if (GB[13] && GB[13].pressed) gpz = -1; var gL = !!(GB[6] && (GB[6].pressed || GB[6].value > .4)), gR = !!(GB[7] && (GB[7].pressed || GB[7].value > .4)); gpH = gL || gR; gpM = gL && gR; gpJ = !!(GB[0] && GB[0].pressed) || gpH; if (Math.abs((window.RBX_GPAX ? RBX_GPAX(gp, 2) : 0)) > .25) { camYaw -= (window.RBX_GPAX ? RBX_GPAX(gp, 2) : 0) * 2.4 * dt; lastDrag = gt; } if (Math.abs((window.RBX_GPAX ? RBX_GPAX(gp, 3) : 0)) > .25) { E.camH = cl(E.camH - (window.RBX_GPAX ? RBX_GPAX(gp, 3) : 0) * 5 * dt, 1, 8); lastDrag = gt; } } } catch (e) { }   /* gamepad: analógico/direcional anda, A pula, LT/RT = hiper pulo, analógico direito gira a câmera */
     if (gpJ && !E._gpJ) pl.jb = .15; if (gpJ) jHeld = true; else if (E._gpJ && !K.Space && !K.KeyJ && jId == null) jHeld = false; E._gpJ = gpJ;
-    var kx = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0), kz = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0); kx = Math.max(-1, Math.min(1, kx + gpx)); kz = Math.max(-1, Math.min(1, kz + gpz));
+    var kx = (K.KeyD ? 1 : 0) - (K.KeyA ? 1 : 0), kz = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0); kx = Math.max(-1, Math.min(1, kx + gpx)); kz = Math.max(-1, Math.min(1, kz + gpz));
     var ax = kx + stk.x, az = kz + stk.y, m = Math.sqrt(ax * ax + az * az); if (m > 1) { ax /= m; az /= m; m = 1; }
-    camYaw += ((K.KeyQ ? 1 : 0) - (K.KeyE ? 1 : 0)) * 2.4 * dt;
-    /* controle "tanque": esquerda/direita só GIRAM o avatar; W/↑ anda para a frente (e gira junto se apertar a seta do lado); S/↓ anda para trás */
-    pl.face -= ax * 2.8 * dt;
-    var wx = Math.sin(pl.face) * az, wz = Math.cos(pl.face) * az; if (az < 0) { wx *= .6; wz *= .6; }
+    camYaw += ((K.KeyQ || K.ArrowLeft ? 1 : 0) - (K.KeyE || K.ArrowRight ? 1 : 0)) * 2.4 * dt;   /* como no Roblox: setas ← → giram a câmera */
+    /* como no Roblox: WASD anda em relação à câmera e o avatar vira para onde anda */
+    var sy = Math.sin(camYaw), cy = Math.cos(camYaw), wx = -sy * az + cy * ax, wz = -cy * az - sy * ax;
     var k = Math.min(1, (pl.gr ? 16 : 7) * dt); if (!(pl.fallT > 0)) { pl.vx += (wx * SPD - pl.vx) * k; pl.vz += (wz * SPD - pl.vz) * k; }
-    if (o.autoCam !== false && !camLivre && gt - lastDrag > 1.5 && (Math.abs(ax) > .1 || az > .1)) camYaw += angD(pl.face + Math.PI, camYaw) * Math.min(1, dt * 3);   /* câmera segue sozinha a direção do avatar */
+    if (m > .1) pl.face += angD(Math.atan2(wx, wz), pl.face) * Math.min(1, dt * 14);
+    if (o.autoCam !== false && !camLivre && (E.isTouch || window.RBX_PAD) && gt - lastDrag > 1.5 && az > .2 && m > .15) camYaw += angD(Math.atan2(-wx, -wz), camYaw) * Math.min(1, dt * 1.2 * az);   /* no celular/controle a câmera acompanha devagar (como o Roblox); no PC não gira sozinha */
     if (pl.gr) pl.coy = .1; else pl.coy -= dt;
     if (jHeld) pl.jb = Math.max(pl.jb, .06); if (pl.jb > 0) pl.jb -= dt;
     if (pl.gnd) pl.lg = pl.gnd; if (!jHeld) pl.hc = 0;
