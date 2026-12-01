@@ -180,13 +180,14 @@
     }
 
     function isGameActive() {
+      isGameActive.mini = false;
       var canvasFixed = document.querySelectorAll('div, section, main, header, container');
       for (var i = 0; i < canvasFixed.length; i++) {
         var el = canvasFixed[i];
         if (isElementVisible(el)) {
           var style = window.getComputedStyle ? window.getComputedStyle(el) : el.currentStyle;
-          if (style && style.position === 'fixed' && style.zIndex === '2147483000') {
-            if (el.querySelector('canvas')) return true;
+          if (style && style.position === 'fixed' && parseInt(style.zIndex, 10) >= 2147483000) {
+            if (el.querySelector('canvas')) { isGameActive.mini = true; return true; }
           }
         }
       }
@@ -199,7 +200,22 @@
       return false;
     }
 
+    var ansMode = null;
+    function answerButtons() {   /* dentro de um jogo: botões de alternativa/continuar/menu visíveis e por cima de tudo */
+      var raw = document.querySelectorAll('button, [role="button"]'), out = [];
+      for (var i = 0; i < raw.length; i++) {
+        var b = raw[i];
+        if (!isElementVisible(b)) continue;
+        if (b.closest && (b.closest('.touch, .qzt, .obj, #rbx-pad-badge') || b.closest('[data-gp-proprio] .qzp'))) continue;
+        if (/C.mera livre/.test(b.textContent || '')) continue;
+        var r = b.getBoundingClientRect(); if (r.width < 60 || r.height < 28) continue;
+        var tp = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!tp || !(tp === b || b.contains(tp))) continue;
+        out.push(b);
+      }
+      return out.length ? out : null;
+    }
     function getCandidates() {
+      if (ansMode) return ansMode;
       var selector = 'button, a[href], input, select, textarea, summary, [onclick], [role="button"], [tabindex]:not([tabindex="-1"])';
       var container = getActiveOverlay() || document;
       var raw = container.querySelectorAll(selector);
@@ -338,6 +354,7 @@
       if (tag === 'input' && (type === 'text' || type === 'number' || type === 'search' || type === 'password' || type === 'email' || type === 'tel')) {
         currentFocus.focus();
       } else {
+        if (ansMode) { try { var pe = new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'mouse', isPrimary: true }); if (!currentFocus.dispatchEvent(pe)) return; } catch (x) { } }   /* botões que respondem só ao toque (pointerdown) */
         currentFocus.click();
       }
     }
@@ -471,10 +488,17 @@
           setGamepad(gp);
         }
 
+        ansMode = null;
+        var gpProprio = /^RBX-(corrida|penalti|baloes|portas|basquete|quadro|infinita|torre|batatinha(-frita)?|tesouro|escorregador|carrinhos)$/.test((window.RBX_ATUAL && window.RBX_ATUAL.cod) || '');   /* esses jogos já escolhem a alternativa pelo controle */
         if (isGameActive()) {
-          stopAutoRepeat();
-          requestAnimationFrame(pollGamepad);
-          return;
+          ansMode = (isGameActive.mini && !gpProprio) ? answerButtons() : null;
+          if (!ansMode) {   /* jogando (sem pergunta na tela): o próprio jogo usa o controle */
+            stopAutoRepeat(); clearFocus();
+            prevButtons = []; for (var pi = 0; pi < (gp.buttons || []).length; pi++) prevButtons[pi] = !!(gp.buttons[pi] && gp.buttons[pi].pressed);
+            requestAnimationFrame(pollGamepad);
+            return;
+          }
+          if (!currentFocus || ansMode.indexOf(currentFocus) < 0) setFocus(ansMode[0]);   /* pergunta apareceu: já destaca a 1ª alternativa */
         }
 
         var buttons = gp.buttons || [];
@@ -518,11 +542,11 @@
         else stopAutoRepeat();
 
         if (b0 && !prevButtons[0]) handleConfirm();
-        if (b1 && !prevButtons[1]) handleBack();
-        if (b3 && !prevButtons[3]) handleSearch();
-        if (b4 && !prevButtons[4]) handleTabSwitch('prev');
-        if (b5 && !prevButtons[5]) handleTabSwitch('next');
-        if (b9 && !prevButtons[9]) handleHome();
+        if (!ansMode && b1 && !prevButtons[1]) handleBack();
+        if (!ansMode && b3 && !prevButtons[3]) handleSearch();
+        if (!ansMode && b4 && !prevButtons[4]) handleTabSwitch('prev');
+        if (!ansMode && b5 && !prevButtons[5]) handleTabSwitch('next');
+        if (!ansMode && b9 && !prevButtons[9]) handleHome();
 
         var rightStickY = axes[3] !== undefined ? axes[3] : (axes[2] !== undefined ? axes[2] : 0);
         handleRightStickScroll(rightStickY);
