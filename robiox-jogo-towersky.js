@@ -610,8 +610,8 @@ function towerStart(api) {
       }
       for (i = 1; i <= NS; i++) {
         var th = pp.th + Math.PI * i / (NS + 1), t = pickT(d, k, prev, r); prev = t;
-        var rad = (t === 'spin' || t === 'bar') ? RR : RR + (r() - .5) * 1.2, x = Math.cos(th) * rad, z = Math.sin(th) * rad, py = y + FH * i / (NS + 1), yaw = -th;
-        var s = (2.95 - .55 * d) * (.9 + r() * .2), col = PAL[(k + i) % PAL.length];
+        var rad = (t === 'spin' || t === 'bar') ? RR : RR + (r() - .5) * .6, x = Math.cos(th) * rad, z = Math.sin(th) * rad, py = y + FH * i / (NS + 1), yaw = -th;
+        var s = (3.7 - .5 * d) * (.95 + r() * .1)   /* plataformas maiores = menos vão entre elas */, col = PAL[(k + i) % PAL.length];
         var op = { col: col, ph: r() * 6, r: r, w: t === 'spin' ? .7 + .6 * d : t === 'bar' ? 1.1 + .8 * d : 1 + .6 * d, per: 3.9 - .45 * d };
         if (t === 'mov') { if (r() < .4) op.ay = .8; else { op.ax = Math.cos(th) * 1.3; op.az = Math.sin(th) * 1.3; } }
         E.obs(t, x, py, z, yaw, s, op);
