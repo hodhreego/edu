@@ -551,8 +551,12 @@ function LOBBY(E, L, title, onGo, onBack) {
 /* ===================== TOWER OF SKY ===================== */
 function towerStart(api) {
   var easy = !!(api.easy && api.easy()), FL = Number(window.TOWER_FL) || (easy ? 27 : 36), CP = (Number(window.TOWER_FL) >= 100 ? 5 : 2), FH = 3.6, RR = 8.6, NS = 3;
-  var EN = Math.max(3, Math.round(FL * .2)), ES1 = Math.ceil(EN / 3), ES2 = Math.ceil((EN - ES1) / 2), ES3 = EN - ES1 - ES2, EI = [[0, ES1], [Math.floor(FL / 2 - ES2 / 2), ES2], [FL - 1 - ES3 - 1, ES3]];   /* 🪜 atalho encostado no pilar: ~20% dos andares, 3 trechos (começo, meio, topo) */
-  function escInt(k) { if (k < 0 || k >= FL) return false; for (var q = 0; q < 3; q++) if (k >= EI[q][0] && k < EI[q][0] + EI[q][1]) return true; return false; }
+  /* 🪜 atalho encostado no pilar: 25% dos andares em trechos espalhados de tamanhos variados (5%, 10%, 8%, 4%, 6%...) */
+  var EN = Math.max(2, Math.round(FL * .25)), PCT = [.05, .10, .08, .04, .06], SEGS = [], soma = 0;
+  for (var qa = 0; soma < EN; qa++) { var sz = Math.max(1, Math.min(6, Math.round(PCT[qa % PCT.length] * FL))); if (soma + sz > EN) sz = EN - soma; SEGS.push(sz); soma += sz; }
+  var EI = [], zona = (FL - 1) / SEGS.length;
+  for (var qb = 0; qb < SEGS.length; qb++) { var st0 = Math.floor(zona * qb + (zona - SEGS[qb]) / 2); EI.push([Math.max(0, Math.min(FL - 1 - SEGS[qb], st0)), SEGS[qb]]); }
+  function escInt(k) { if (k < 0 || k >= FL) return false; for (var q = 0; q < EI.length; q++) if (k >= EI[q][0] && k < EI[q][0] + EI[q][1]) return true; return false; }
   var login = String(window.RBX_LOGIN || ''), RK = 'rbx_towersky_rank' + (login ? '_' + login : '');
   var running = false, finished = false, tm = 0, pen = 0, cpF = 0, maxF = 0, qOk = 0, qErr = 0, paid = false, asking = false, hudT = 0, skyT = 0, multi = false, liveT = 0;
   var L = LIVE('tower'), annDone = {};
@@ -605,8 +609,8 @@ function towerStart(api) {
       if (k === FL) break;
       var d = k / Math.max(1, FL - 1), prev = '';
       if (escInt(k)) {   /* 🪜 ATALHO: escada contínua encostada no pilar (sem obstáculos), em 3 trechos que somam ~20% da espiral; o caminho de fora continua com obstáculos */
-        var NE = 14, RI = 3.2, ult = !escInt(k + 1) || k + 1 >= FL;
-        for (var si = 0; si <= (ult ? NE : NE - 1); si++) { var tS = pp.th + Math.PI * si / NE, yS = y + FH * si / NE; var pnt = (si === 0 && !escInt(k - 1)) || si === NE, rS = pnt ? 4.75 : RI; E.plat({ x: Math.cos(tS) * rS, y: yS, z: Math.sin(tS) * rS, w: pnt ? 4.3 : 1.15, d: .9, h: .45, yaw: -tS, col: si % 2 ? 0xf59e0b : 0xfbbf24 }).esc = 1;   /* degraus estreitos colados no pilar; 1º e último degrau compridos ligam ao andar */ }
+        var NE = 14, RI = 3.35, ult = !escInt(k + 1) || k + 1 >= FL;
+        for (var si = 0; si <= (ult ? NE : NE - 1); si++) { var tS = pp.th + Math.PI * si / NE, yS = y + FH * si / NE; var pnt = (si === 0 && !escInt(k - 1)) || si === NE, rS = pnt ? 4.75 : RI; E.plat({ x: Math.cos(tS) * rS, y: yS, z: Math.sin(tS) * rS, w: pnt ? 4.3 : 1.45, d: .95, h: .45, yaw: -tS, col: si % 2 ? 0xf59e0b : 0xfbbf24 }).esc = 1;   /* degraus estreitos colados no pilar; 1º e último degrau compridos ligam ao andar */ }
         if (!escInt(k - 1)) E.label('🪜 PULE!', Math.cos(pp.th) * RI, y + 2.2, Math.sin(pp.th) * RI, 1.1, 'rgba(180,83,9,.92)');
       }
       for (i = 1; i <= NS; i++) {
