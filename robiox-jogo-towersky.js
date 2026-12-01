@@ -544,7 +544,7 @@ function LOBBY(E, L, title, onGo, onBack) {
 
 /* ===================== TOWER OF SKY ===================== */
 function towerStart(api) {
-  var easy = !!(api.easy && api.easy()), FL = easy ? 9 : 12, CP = 3, FH = 3.6, RR = 8.6, NS = 5;
+  var easy = !!(api.easy && api.easy()), FL = easy ? 27 : 36, CP = 2, FH = 3.6, RR = 8.6, NS = 3;
   var login = String(window.RBX_LOGIN || ''), RK = 'rbx_towersky_rank' + (login ? '_' + login : '');
   var running = false, finished = false, tm = 0, pen = 0, cpF = 0, maxF = 0, qOk = 0, qErr = 0, paid = false, asking = false, hudT = 0, skyT = 0, multi = false, liveT = 0;
   var L = LIVE('tower'), annDone = {};
@@ -570,7 +570,7 @@ function towerStart(api) {
     q.topic = q.topic || top; q._chip = (api.B && api.B.TN && api.B.TN[top]) || 'Pergunta'; return q;
   }
   function pickT(d, k, prev, r) {
-    var Lt = [['n', 4 - 2.4 * d], ['mov', k >= 1 ? 1 : 0], ['van', k >= 1 ? .9 : 0], ['spin', k >= 2 ? .9 : 0], ['lava', k >= 3 ? .9 : 0], ['bar', k >= 4 ? .8 : 0], ['zap', k >= 5 ? .8 : 0], ['beam', k >= 6 ? .6 : 0]], tot = 0, i;
+    var Lt = [['n', 4 - 2.4 * d], ['mov', 1], ['van', .9], ['spin', k >= 1 ? .9 : 0], ['lava', k >= 2 ? .9 : 0], ['bar', k >= 3 ? .8 : 0], ['zap', k >= 4 ? .8 : 0], ['beam', k >= 6 ? .6 : 0]], tot = 0, i;
     for (i = 0; i < Lt.length; i++) { if (Lt[i][0] === prev && prev !== 'n') Lt[i][1] *= .2; tot += Lt[i][1]; }
     var x = r() * tot; for (i = 0; i < Lt.length; i++) { x -= Lt[i][1]; if (x <= 0) return Lt[i][0]; } return 'n';
   }
@@ -599,8 +599,8 @@ function towerStart(api) {
       for (i = 1; i <= NS; i++) {
         var th = pp.th + Math.PI * i / (NS + 1), t = pickT(d, k, prev, r); prev = t;
         var rad = (t === 'spin' || t === 'bar') ? RR : RR + (r() - .5) * 1.2, x = Math.cos(th) * rad, z = Math.sin(th) * rad, py = y + FH * i / (NS + 1), yaw = -th;
-        var s = (2.75 - .75 * d) * (.9 + r() * .2), col = PAL[(k + i) % PAL.length];
-        var op = { col: col, ph: r() * 6, r: r, w: t === 'spin' ? .7 + .6 * d : t === 'bar' ? 1.1 + .8 * d : 1 + .6 * d, per: 3.6 - .6 * d };
+        var s = (2.95 - .55 * d) * (.9 + r() * .2), col = PAL[(k + i) % PAL.length];
+        var op = { col: col, ph: r() * 6, r: r, w: t === 'spin' ? .7 + .6 * d : t === 'bar' ? 1.1 + .8 * d : 1 + .6 * d, per: 3.9 - .45 * d };
         if (t === 'mov') { if (r() < .4) op.ay = .8; else { op.ax = Math.cos(th) * 1.3; op.az = Math.sin(th) * 1.3; } }
         E.obs(t, x, py, z, yaw, s, op);
         if ((t === 'n' || t === 'beam') && r() < .4) E.coin(x, py + 1.3, z);
