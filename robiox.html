@@ -22,8 +22,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#7ec8ff;font-family:Nu
 #joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#fffd;box-shadow:0 3px 0 #0004}
 #jmp{position:fixed;right:18px;bottom:26px;width:92px;height:92px;border-radius:50%;background:#ffd400;border:4px solid #fff;color:#111;font-weight:900;font-size:16px;z-index:7;display:none;box-shadow:0 5px 0 #0005;touch-action:none}
 #jmp:active{transform:translateY(3px)}
-.ov{position:fixed;inset:0;z-index:20;background:linear-gradient(180deg,#38bdf8dd,#1e3a8add);display:flex;align-items:center;justify-content:center;padding:10px}
-.box{background:#fff;border:4px solid #111;border-radius:20px;padding:14px;max-width:560px;width:100%;text-align:center;box-shadow:0 8px 0 #0006;max-height:96vh;overflow:auto;touch-action:pan-y}
+.ov{position:fixed;inset:0;z-index:20;background:linear-gradient(180deg,#38bdf8dd,#1e3a8add);display:flex;align-items:flex-start;justify-content:center;padding:14px 10px 28px;overflow-y:auto;overscroll-behavior:contain}
+.box{background:#fff;border:4px solid #111;border-radius:20px;padding:14px;max-width:560px;width:100%;text-align:center;box-shadow:0 8px 0 #0006;max-height:none;overflow:visible;touch-action:pan-y}
 .box h1{margin:0;font-size:clamp(26px,7vw,38px);letter-spacing:-1px}.box h1 b{color:#1e3a8a}
 .box p{margin:6px 0;color:#333;font-size:14px}
 .hd{display:flex;gap:8px;align-items:center;margin:8px 0;text-align:left}
