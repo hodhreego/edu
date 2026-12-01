@@ -259,7 +259,7 @@ function OBBY(api, o) {
     for (var i = 0; i < P.length; i++) {
       var p = P[i]; if (!p.solid || !near(p, pl.x, pl.z)) continue; var top = p.y + p.hh, bot = p.y - p.hh;
       if (pl.y >= top - .02 || pl.y + PH <= bot) continue;
-      if (top - pl.y < .32 && pl.vy <= .5 && inside(p, pl.x, pl.z, PR * .5)) { if (p.esc && pl.gr && !(pl.tripT > 0)) { pl.tripT = .6; if (Math.random() < .75) { var rr = Math.sqrt(pl.x * pl.x + pl.z * pl.z) || 1; pl.vx = pl.x / rr * 6.5; pl.vz = pl.z / rr * 6.5; pl.vy = 1.2; pl.gr = false; pl.gnd = null; pl.fallT = .9; pl.esc = 1;   /* escorrega para FORA da escada */ try { E.toast('😵 Tropeçou e caiu! Na escada é preciso PULAR cada degrau.', 1800); } catch (x) { } continue; } pl.vx *= .1; pl.vz *= .1; try { E.toast('😬 Tropeçou! Ufa, não caiu… PULE os degraus!', 1500); } catch (x) { } continue; } pl.y = top; pl.vy = 0; continue; }   /* 🪜 escada do atalho: subir andando = tropeça (75% cai); pulando é seguro */
+      if (p.esc && pl.gr && !(pl.tripT > 0) && top - pl.y > .02 && top - pl.y < .6 && inside(p, pl.x, pl.z, PR * 1.05)) { if (true) { pl.tripT = .6; if (Math.random() < .75) { var rr = Math.sqrt(pl.x * pl.x + pl.z * pl.z) || 1; pl.vx = pl.x / rr * 6.5; pl.vz = pl.z / rr * 6.5; pl.vy = 1.2; pl.gr = false; pl.gnd = null; pl.fallT = .9; pl.esc = 1;   /* escorrega para FORA da escada */ try { E.toast('😵 Tropeçou e caiu! Na escada é preciso PULAR cada degrau.', 1800); } catch (x) { } continue; } pl.vx *= .1; pl.vz *= .1; try { E.toast('😬 Tropeçou! Ufa, não caiu… PULE os degraus!', 1500); } catch (x) { } continue; } } if (top - pl.y < .32 && pl.vy <= .5 && inside(p, pl.x, pl.z, PR * .5)) { pl.y = top; pl.vy = 0; continue; }   /* 🪜 escada do atalho: subir andando = tropeça (75% cai); pulando é seguro */
       var L = toL(p, pl.x, pl.z), lx = L[0], lz = L[1], W;
       if (p.cyl) { var dd = Math.sqrt(lx * lx + lz * lz), R = p.r + PR; if (dd < R) { if (dd < 1e-4) { lx = R; lz = 0; } else { lx *= R / dd; lz *= R / dd; } W = toW(p, lx, lz); pl.x = W[0]; pl.z = W[1]; } continue; }
       var px = p.hw + PR - Math.abs(lx), pz = p.hd + PR - Math.abs(lz); if (px <= 0 || pz <= 0) continue;
@@ -318,6 +318,7 @@ function OBBY(api, o) {
   var STEP = 1 / 60, gt = 0, paused = false;
   E.gt = function () { return gt; }; E.isPaused = function () { return paused; };
   E.setCam = function (y) { camYaw = y; snapCam = true; };
+  if (/^(localhost|127.0.0.1)$/.test(location.hostname)) window.__obx = { pl: pl, P: P, face: function (dx, dz) { camYaw = Math.atan2(-dx, -dz); lastDrag = gt; } };   /* só no teste local */
   function step(dt) {
     gt += dt; var i;
     if (window.RBXM) { if (!MCo) MCo = RBXM.campo(T, function (m) { LG.add(m); }, function (m) { LG.remove(m); }); if (mPend && P.length > 3) { mPend = false; var cand = P.filter(function (q) { return !q.cyl && !q.hid && q.solid && q.hw < 4 && q.hd < 4; }), nm = Math.max(3, Math.round(cand.length * .1)); for (var mi = 0; mi < nm && cand.length; mi++) { var qq = cand.splice(Math.floor(Math.random() * cand.length), 1)[0]; MCo.por(qq.x, qq.y + qq.hh + 1.1, qq.z, qq); } } MCo.step(dt, pl.x, pl.y + .9, pl.z, function (q) { return q.hid ? null : { x: q.x, y: q.y + q.hh + 1.1, z: q.z }; }); }   /* 🪙 moedas de R$ 1 aleatórias (~10% das plataformas) */
@@ -336,7 +337,7 @@ function OBBY(api, o) {
     var sy = Math.sin(camYaw), cy = Math.cos(camYaw), wx = -sy * az + cy * ax, wz = -cy * az - sy * ax;
     var k = Math.min(1, (pl.gr ? 16 : 7) * dt); if (!(pl.fallT > 0)) { pl.vx += (wx * SPD - pl.vx) * k; pl.vz += (wz * SPD - pl.vz) * k; }
     if (m > .1) pl.face += angD(Math.atan2(wx, wz), pl.face) * Math.min(1, dt * 14);
-    if (o.autoCam !== false && !camLivre && gt - lastDrag > 6 && az > .35 && m > .3) camYaw += angD(Math.atan2(-wx, -wz), camYaw) * Math.min(1, dt * 1.1 * az);
+    if (o.autoCam !== false && !camLivre && gt - lastDrag > 1.5 && az > -.3 && m > .15) camYaw += angD(Math.atan2(-wx, -wz), camYaw) * Math.min(1, dt * 2.2);   /* câmera segue sozinha a direção do avatar */
     if (pl.gr) pl.coy = .1; else pl.coy -= dt;
     if (jHeld) pl.jb = Math.max(pl.jb, .06); if (pl.jb > 0) pl.jb -= dt;
     if (pl.gnd) pl.lg = pl.gnd; if (!jHeld) pl.hc = 0;
@@ -586,7 +587,7 @@ function towerStart(api) {
     E.clear(); var r = rng(seed), k, i;
     pads = []; cpF = 0; maxF = 0; spF = 0; annDone = {};
     var pil = new T.Mesh(E.geo('pil', function () { return new T.CylinderGeometry(2.1, 2.6, 1, 22); }), new T.MeshLambertMaterial({ color: E.col(0xe2e8f0), map: E.cvTex('brick', 64, 128, function (g, w, h) { g.fillStyle = '#f8fafc'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(71,85,105,.45)'; g.lineWidth = 2; for (var yy = 0; yy < h; yy += 16) { g.beginPath(); g.moveTo(0, yy); g.lineTo(w, yy); g.stroke(); for (var xx = ((yy / 16) % 2) * 16; xx < w; xx += 32) { g.beginPath(); g.moveTo(xx, yy); g.lineTo(xx, yy + 16); g.stroke(); } } g.fillStyle = 'rgba(56,189,248,.35)'; g.fillRect(0, 0, w, 6); }, true) }));
-    pil.material.map.repeat.set(6, FL * 2); E.own(pil.material); var ph = FL * FH + 10; pil.scale.set(1, ph, 1); pil.position.set(0, ph / 2 - 3, 0); E.add(pil);
+    pil.material.map.repeat.set(6, FL * 2); E.own(pil.material); var ph = FL * FH + 10; pil.scale.set(1, ph, 1); pil.position.set(0, ph / 2 - 3, 0); E.add(pil); var pilC = E.plat({ x: 0, y: ph - 3, z: 0, shape: 'cyl', r: 2.45, h: ph, col: 0xe2e8f0 }); pilC.mesh.visible = false;   /* pilar central sólido (não dá para atravessar) */
     E.plat({ x: 0, y: 0, z: 0, shape: 'cyl', r: 12.5, h: 3, col: 0x4ade80 });
     for (var ci = 0; ci < 10; ci++) { var ca = ci / 10 * 6.283; E.cloud(Math.cos(ca) * 13, -2.5, Math.sin(ca) * 13, 7, .9, null, true); }
     for (k = 0; k <= FL; k++) {

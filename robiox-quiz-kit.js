@@ -380,13 +380,13 @@
     jbase.addEventListener('pointerup', jend); jbase.addEventListener('pointercancel', jend);
     var gpPrev = false;
     /* câmera: arrastar (mouse esquerdo/direito ou dedo fora do joystick) gira; roda do mouse aproxima; botão "Câmera livre" gira só mexendo o mouse */
-    var camYaw = 0, camDist = 9, camH = 5.6, cdrag = null, camLivre = false, cvE = ren.domElement;
+    var camYaw = 0, camDist = 9, camH = 5.6, cdrag = null, camLivre = false, camT = 0, cvE = ren.domElement;
     function cl2(v, a, b) { return v < a ? a : v > b ? b : v; }
     wrap.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     wrap.addEventListener('pointerdown', function (e) { if (e.target !== cvE) return; cdrag = { id: e.pointerId, x: e.clientX, y: e.clientY }; if (camLivre && e.pointerType === 'mouse' && document.pointerLockElement !== cvE) try { cvE.requestPointerLock(); } catch (x) {} });
     function cmove(e) {
-      if (camLivre && document.pointerLockElement === cvE && e.pointerType === 'mouse') { camYaw -= (e.movementX || 0) * .006; camH = cl2(camH + (e.movementY || 0) * .015, 2, 12); return; }
-      if (!cdrag || e.pointerId !== cdrag.id) return; camYaw -= (e.clientX - cdrag.x) * .012; camH = cl2(camH + (e.clientY - cdrag.y) * .025, 2, 12); cdrag.x = e.clientX; cdrag.y = e.clientY;
+      if (camLivre && document.pointerLockElement === cvE && e.pointerType === 'mouse') { camT = performance.now(); camYaw -= (e.movementX || 0) * .006; camH = cl2(camH + (e.movementY || 0) * .015, 2, 12); return; }
+      if (!cdrag || e.pointerId !== cdrag.id) return; camT = performance.now(); camYaw -= (e.clientX - cdrag.x) * .012; camH = cl2(camH + (e.clientY - cdrag.y) * .025, 2, 12); cdrag.x = e.clientX; cdrag.y = e.clientY;
     }
     function cup(e) { if (cdrag && e.pointerId === cdrag.id) cdrag = null; }
     window.addEventListener('pointermove', cmove); window.addEventListener('pointerup', cup); window.addEventListener('pointercancel', cup);
@@ -422,7 +422,9 @@
         try { var gp = navigator.getGamepads ? navigator.getGamepads()[0] : null; if (gp) { if (Math.abs(gp.axes[0]) > .2) ix += gp.axes[0]; if (Math.abs(gp.axes[1]) > .2) iz += gp.axes[1]; var gL = !!(gp.buttons[6] && (gp.buttons[6].pressed || gp.buttons[6].value > .4)), gR = !!(gp.buttons[7] && (gp.buttons[7].pressed || gp.buttons[7].value > .4)); keys.gph = gL || gR; keys.gpm = gL && gR; if (Math.abs((window.RBX_GPAX ? RBX_GPAX(gp, 2) : 0)) > .25) camYaw -= (window.RBX_GPAX ? RBX_GPAX(gp, 2) : 0) * 2.4 * dt; if (Math.abs((window.RBX_GPAX ? RBX_GPAX(gp, 3) : 0)) > .25) camH = cl2(camH - (window.RBX_GPAX ? RBX_GPAX(gp, 3) : 0) * 7 * dt, 2, 12);   /* analógico direito: câmera para os lados e para cima/baixo */ var pr = (gp.buttons[0] && gp.buttons[0].pressed) || keys.gph; if (pr && !gpPrev) jumpQ = true; gpPrev = pr; if (gp.buttons[14] && gp.buttons[14].pressed) ix -= 1; if (gp.buttons[15] && gp.buttons[15].pressed) ix += 1; if (gp.buttons[12] && gp.buttons[12].pressed) iz -= 1; if (gp.buttons[13] && gp.buttons[13].pressed) iz += 1; } } catch (e) {}
         var m = Math.hypot(ix, iz); if (m > 1) { ix /= m; iz /= m; }
       } else jumpQ = false;
+      var rawZ = iz, rawM = Math.hypot(ix, iz);
       if (camYaw) { var cyw = Math.cos(camYaw), syw = Math.sin(camYaw), rx = ix * cyw + iz * syw, rz = -ix * syw + iz * cyw; ix = rx; iz = rz; }
+      if (!cdrag && !camLivre && rawM > .15 && rawZ < .3 && performance.now() - camT > 1500) { var cAlvo = Math.atan2(-ix, -iz), cDd = cAlvo - camYaw; cDd = Math.atan2(Math.sin(cDd), Math.cos(cDd)); camYaw += cDd * Math.min(1, dt * 2); }   /* câmera segue sozinha a direção do avatar */
       var v = O.velocidade * sp, ac = P.chao ? 14 : 6;
       P.vx += (ix * v - P.vx) * Math.min(1, ac * dt); P.vz += (iz * v - P.vz) * Math.min(1, ac * dt);
       if (P.chao) P.coyote = .12; else P.coyote -= dt;
