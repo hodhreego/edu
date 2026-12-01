@@ -334,10 +334,11 @@ function OBBY(api, o) {
     var kx = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0), kz = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0); kx = Math.max(-1, Math.min(1, kx + gpx)); kz = Math.max(-1, Math.min(1, kz + gpz));
     var ax = kx + stk.x, az = kz + stk.y, m = Math.sqrt(ax * ax + az * az); if (m > 1) { ax /= m; az /= m; m = 1; }
     camYaw += ((K.KeyQ ? 1 : 0) - (K.KeyE ? 1 : 0)) * 2.4 * dt;
-    var sy = Math.sin(camYaw), cy = Math.cos(camYaw), wx = -sy * az + cy * ax, wz = -cy * az - sy * ax;
+    /* controle "tanque": esquerda/direita só GIRAM o avatar; W/↑ anda para a frente (e gira junto se apertar a seta do lado); S/↓ anda para trás */
+    pl.face -= ax * 2.8 * dt;
+    var wx = Math.sin(pl.face) * az, wz = Math.cos(pl.face) * az; if (az < 0) { wx *= .6; wz *= .6; }
     var k = Math.min(1, (pl.gr ? 16 : 7) * dt); if (!(pl.fallT > 0)) { pl.vx += (wx * SPD - pl.vx) * k; pl.vz += (wz * SPD - pl.vz) * k; }
-    if (m > .1) pl.face += angD(Math.atan2(wx, wz), pl.face) * Math.min(1, dt * 14);
-    if (o.autoCam !== false && !camLivre && gt - lastDrag > 1.5 && az > -.3 && m > .15) camYaw += angD(Math.atan2(-wx, -wz), camYaw) * Math.min(1, dt * 2.2);   /* câmera segue sozinha a direção do avatar */
+    if (o.autoCam !== false && !camLivre && gt - lastDrag > 1.5 && (Math.abs(ax) > .1 || az > .1)) camYaw += angD(pl.face + Math.PI, camYaw) * Math.min(1, dt * 3);   /* câmera segue sozinha a direção do avatar */
     if (pl.gr) pl.coy = .1; else pl.coy -= dt;
     if (jHeld) pl.jb = Math.max(pl.jb, .06); if (pl.jb > 0) pl.jb -= dt;
     if (pl.gnd) pl.lg = pl.gnd; if (!jHeld) pl.hc = 0;

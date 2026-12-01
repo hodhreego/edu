@@ -422,9 +422,11 @@
         try { var gp = navigator.getGamepads ? navigator.getGamepads()[0] : null; if (gp) { if (Math.abs(gp.axes[0]) > .2) ix += gp.axes[0]; if (Math.abs(gp.axes[1]) > .2) iz += gp.axes[1]; var gL = !!(gp.buttons[6] && (gp.buttons[6].pressed || gp.buttons[6].value > .4)), gR = !!(gp.buttons[7] && (gp.buttons[7].pressed || gp.buttons[7].value > .4)); keys.gph = gL || gR; keys.gpm = gL && gR; if (Math.abs((window.RBX_GPAX ? RBX_GPAX(gp, 2) : 0)) > .25) camYaw -= (window.RBX_GPAX ? RBX_GPAX(gp, 2) : 0) * 2.4 * dt; if (Math.abs((window.RBX_GPAX ? RBX_GPAX(gp, 3) : 0)) > .25) camH = cl2(camH - (window.RBX_GPAX ? RBX_GPAX(gp, 3) : 0) * 7 * dt, 2, 12);   /* analógico direito: câmera para os lados e para cima/baixo */ var pr = (gp.buttons[0] && gp.buttons[0].pressed) || keys.gph; if (pr && !gpPrev) jumpQ = true; gpPrev = pr; if (gp.buttons[14] && gp.buttons[14].pressed) ix -= 1; if (gp.buttons[15] && gp.buttons[15].pressed) ix += 1; if (gp.buttons[12] && gp.buttons[12].pressed) iz -= 1; if (gp.buttons[13] && gp.buttons[13].pressed) iz += 1; } } catch (e) {}
         var m = Math.hypot(ix, iz); if (m > 1) { ix /= m; iz /= m; }
       } else jumpQ = false;
-      var rawZ = iz, rawM = Math.hypot(ix, iz);
-      if (camYaw) { var cyw = Math.cos(camYaw), syw = Math.sin(camYaw), rx = ix * cyw + iz * syw, rz = -ix * syw + iz * cyw; ix = rx; iz = rz; }
-      if (!cdrag && !camLivre && rawM > .15 && rawZ < .3 && performance.now() - camT > 1500) { var cAlvo = Math.atan2(-ix, -iz), cDd = cAlvo - camYaw; cDd = Math.atan2(Math.sin(cDd), Math.cos(cDd)); camYaw += cDd * Math.min(1, dt * 2); }   /* câmera segue sozinha a direção do avatar */
+      /* controle "tanque": esquerda/direita só GIRAM o avatar; W/↑ anda para a frente (e gira junto com a seta do lado); S/↓ anda para trás */
+      var rawX = ix, fwd = -iz;
+      P.yaw -= rawX * 2.8 * dt;
+      ix = -Math.sin(P.yaw) * fwd; iz = -Math.cos(P.yaw) * fwd; if (fwd < 0) { ix *= .6; iz *= .6; }
+      if (!cdrag && !camLivre && (Math.abs(rawX) > .1 || fwd > .1) && performance.now() - camT > 1500) { var cDd = P.yaw - camYaw; cDd = Math.atan2(Math.sin(cDd), Math.cos(cDd)); camYaw += cDd * Math.min(1, dt * 3); }   /* câmera segue sozinha a direção do avatar */
       var v = O.velocidade * sp, ac = P.chao ? 14 : 6;
       P.vx += (ix * v - P.vx) * Math.min(1, ac * dt); P.vz += (iz * v - P.vz) * Math.min(1, ac * dt);
       if (P.chao) P.coyote = .12; else P.coyote -= dt;
@@ -460,7 +462,7 @@
       trig.forEach(function (g) { if (g.on && Math.hypot(P.x - g.x, P.z - g.z) < g.r && P.y > g.y) { g.on = false; g.fn(); } });
       if (P.y < -14 && !mortos) { mortos = true; if (O.onCair) O.onCair(); }
       /* avatar */
-      var mv = Math.hypot(P.vx, P.vz); if (mv > .5) P.yaw = Math.atan2(-P.vx, -P.vz); anim += dt * mv * 1.3;
+      var mv = Math.hypot(P.vx, P.vz); anim += dt * mv * 1.3;   /* a direção do avatar vem do controle tanque */
       pg.position.set(P.x, P.y, P.z); pg.rotation.y += ((P.yaw - pg.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 12);
       la.rotation.x = Math.sin(anim) * .7 * Math.min(1, mv / 4); ra.rotation.x = -la.rotation.x;
       var ty = O.topoEm(P.x, P.z); blob.visible = ty != null && ty <= P.y + .05; if (blob.visible) blob.position.set(P.x, ty + .02, P.z);
