@@ -544,7 +544,7 @@ function LOBBY(E, L, title, onGo, onBack) {
 
 /* ===================== TOWER OF SKY ===================== */
 function towerStart(api) {
-  var easy = !!(api.easy && api.easy()), FL = easy ? 27 : 36, CP = 2, FH = 3.6, RR = 8.6, NS = 3;
+  var easy = !!(api.easy && api.easy()), FL = Number(window.TOWER_FL) || (easy ? 27 : 36), CP = (Number(window.TOWER_FL) >= 100 ? 5 : 2), FH = 3.6, RR = 8.6, NS = 3;
   var login = String(window.RBX_LOGIN || ''), RK = 'rbx_towersky_rank' + (login ? '_' + login : '');
   var running = false, finished = false, tm = 0, pen = 0, cpF = 0, maxF = 0, qOk = 0, qErr = 0, paid = false, asking = false, hudT = 0, skyT = 0, multi = false, liveT = 0;
   var L = LIVE('tower'), annDone = {};
@@ -731,8 +731,13 @@ function towerStart(api) {
 }
 window.RBX_JOGOS = window.RBX_JOGOS || {};
 window.RBX_JOGOS.towersky = {
-  nome: 'Tower of Sky ☁️', icone: '☁️', destaque: true, servidor: true,
-  desc: 'Escale a torre nas nuvens: obstáculos, cronômetro e checkpoints com perguntas. Jogue com a turma!',
-  start: function (api) { try { towerStart(api); } catch (e) { try { console.error(e); } catch (x) { } var b = document.querySelector('.obx'); if (b && b.parentNode) b.parentNode.removeChild(b); if (api && api.onClose) api.onClose(); } }
+  nome: 'Tower of Sky \u2601\uFE0F', icone: '\u2601\uFE0F', destaque: true, servidor: true,
+  desc: 'Escale a torre nas nuvens: obstaculos, cronometro e checkpoints com perguntas. Jogue com a turma!',
+  start: function (api) { window.TOWER_FL = 0; try { towerStart(api); } catch (e) { try { console.error(e); } catch (x) { } var b = document.querySelector('.obx'); if (b && b.parentNode) b.parentNode.removeChild(b); if (api && api.onClose) api.onClose(); } }
+};
+window.RBX_JOGOS.towersky200 = {
+  nome: 'Tower of Sky 200 \uD83C\uDFD9\uFE0F', icone: '\uD83C\uDFD9\uFE0F', destaque: true, servidor: true,
+  desc: 'A torre gigante: 200 andares, checkpoint com pergunta a cada 5 andares e todos os tipos de obstaculo misturados.',
+  start: function (api) { window.TOWER_FL = 200; try { towerStart(api); } catch (e) { try { console.error(e); } catch (x) { } var b = document.querySelector('.obx'); if (b && b.parentNode) b.parentNode.removeChild(b); if (api && api.onClose) api.onClose(); } }
 };
 })();
