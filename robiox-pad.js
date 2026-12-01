@@ -407,14 +407,9 @@
     }
 
     function handleTabSwitch(dir) {
-      var tabContainers = document.querySelectorAll('#mb, .tabs, [role="tablist"]');
-      var container = null;
-      for (var i = 0; i < tabContainers.length; i++) {
-        if (isElementVisible(tabContainers[i])) {
-          container = tabContainers[i];
-          break;
-        }
-      }
+      var container = null, sels = ['#mb .tabs', '.tabs', '[role="tablist"]'];   /* a barra de abas primeiro (antes era o menu inteiro) */
+      for (var si = 0; si < sels.length && !container; si++) { var cs = document.querySelectorAll(sels[si]); for (var i = 0; i < cs.length; i++) if (isElementVisible(cs[i])) { container = cs[i]; break; } }
+      if (!container) return; var ovl = getActiveOverlay(); if (ovl && !ovl.contains(container)) return;   /* não troca aba escondida atrás de outra janela */
       if (!container) container = document.querySelector('#mb') || document;
 
       var tabs = container.querySelectorAll('button, a, [role="tab"], .tab');
@@ -443,6 +438,7 @@
 
       visibleTabs[nextIndex].click();
       setFocus(visibleTabs[nextIndex]);
+      setTimeout(function () { try { var on = document.querySelector('#mb .tabs .on, #mb .tabs [aria-selected="true"]'); if (on && isElementVisible(on)) setFocus(on); } catch (x) { } }, 60);   /* o menu é redesenhado: foca a aba nova */
     }
 
     function handleHome() {
