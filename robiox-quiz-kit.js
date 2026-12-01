@@ -326,7 +326,7 @@
       var ed = new T.Mesh(BOX, mat(0xffffff)); ed.scale.set(1.02, .12, 1.02); ed.position.y = .5; m.add(ed); ed.material = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .28 });
       if (p.tipo === 'gira') { var bar = new T.Mesh(BOX, mat(0xef4444)); bar.scale.set(p.w * .95, .3, .3); bar.position.set(p.x, p.y + .55, p.z); sc.add(bar); p.bar = bar; }
       if (p.tipo === 'some') m.material = new T.MeshLambertMaterial({ color: c, transparent: true, opacity: 1 });
-      plats.push(p); if (MCo && plats.length > 1 && (Math.random() < .12 || (MCo.k = (MCo.k || 0) + 1) % 6 === 0) && p.w < 9 && p.d < 9) MCo.por(p.x, p.y + 1.1, p.z, p); return p;
+      plats.push(p); if (MCo && plats.length > 1 && (Math.random() < .03 || (MCo.k = (MCo.k || 0) + 1) % 20 === 0) && p.w < 9 && p.d < 9) MCo.por(p.x, p.y + 1.1, p.z, p); return p;
     };
     O.remover = function (p) { sc.remove(p.mesh); if (p.bar) sc.remove(p.bar); var i = plats.indexOf(p); if (i >= 0) plats.splice(i, 1); };
     O.limpar = function () { plats.slice().forEach(O.remover); coins.forEach(function (c) { sc.remove(c.m); }); coins.length = 0; trig.length = 0; };
