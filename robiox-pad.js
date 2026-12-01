@@ -472,6 +472,17 @@
       }
     }
 
+    var axBase = {}, userT = 0;
+    window.RBX_GPAX = function (gp, i) {   /* eixo "limpo": 0 se o eixo fica parado fora do centro (gatilho/drift) ou se é eixo 2/3 de controle não padrão */
+      try {
+        var v = gp.axes[i] || 0, k = gp.index + ':' + i;
+        if (i >= 2 && gp.mapping !== 'standard') return 0;
+        if (!(k in axBase)) axBase[k] = v;
+        if (Math.abs(axBase[k]) > .3) { if (Math.abs(v) < .15) axBase[k] = 0; else return 0; }
+        return v;
+      } catch (e) { return 0; }
+    };
+    ['wheel', 'touchstart', 'mousedown'].forEach(function (ev) { window.addEventListener(ev, function () { userT = Date.now(); if (currentFocus) clearFocus(); }, { passive: true, capture: true }); });   /* mouse/toque assumem: o controle não puxa a rolagem */
     function pollGamepad() {
       try {
         var gp = getActiveGamepad();
@@ -522,8 +533,8 @@
         var dLeft = isPressed(14);
         var dRight = isPressed(15);
 
-        var ax0 = axes[0] || 0;
-        var ax1 = axes[1] || 0;
+        var ax0 = window.RBX_GPAX(gp, 0);
+        var ax1 = window.RBX_GPAX(gp, 1);
         var deadzone = 0.5;
 
         var aLeft = ax0 < -deadzone;
@@ -549,7 +560,7 @@
         if (!ansMode && b5 && !prevButtons[5]) handleTabSwitch('next');
         if (b9 && !prevButtons[9]) { if (ansMode) { var mb2 = null; for (var ci = 0; ci < ansMode.length; ci++) if (/Continuar|Voltar ao jogo/.test(ansMode[ci].textContent || '')) { mb2 = ansMode[ci]; break; } mb2 = mb2 || document.querySelector('[data-gp-menu]'); if (mb2) try { mb2.click(); } catch (x) { } } else if (!document.getElementById('pB')) handleHome(); }
 
-        var rightStickY = axes[3] !== undefined ? axes[3] : (axes[2] !== undefined ? axes[2] : 0);
+        var rightStickY = window.RBX_GPAX(gp, 3);
         handleRightStickScroll(rightStickY);
 
         prevButtons = [];
@@ -557,7 +568,7 @@
           prevButtons[i] = isPressed(i);
         }
 
-        if (currentFocus && (!document.body.contains(currentFocus) || !isElementVisible(currentFocus))) {
+        if (Date.now() - userT > 3000 && currentFocus && (!document.body.contains(currentFocus) || !isElementVisible(currentFocus))) {
           clearFocus();
           moveFocus('down');
         }
