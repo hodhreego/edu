@@ -121,6 +121,9 @@
     function getActiveGamepad() {
       var gps = navigator.getGamepads ? navigator.getGamepads() : (navigator.webkitGetGamepads ? navigator.webkitGetGamepads() : []);
       if (!gps) return null;
+      var achou = false;
+      for (var k = 0; k < gps.length; k++) { if (gps[k]) { achou = true; break; } }
+      try { document.documentElement.classList.toggle('gp-on', achou); } catch (e) { }
       if (activePadIndex !== null && gps[activePadIndex]) {
         return gps[activePadIndex];
       }
@@ -540,12 +543,14 @@
     }
 
     window.addEventListener('gamepadconnected', function (e) {
+  try{document.documentElement.classList.add('gp-on')}catch(x){}
       try {
         setGamepad(e.gamepad);
       } catch (err) {}
     });
 
     window.addEventListener('gamepaddisconnected', function (e) {
+  try{document.documentElement.classList.remove('gp-on')}catch(x){}
       try {
         if (activePadIndex === e.gamepad.index) {
           setGamepad(null);
