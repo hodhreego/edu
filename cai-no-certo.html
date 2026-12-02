@@ -32,12 +32,17 @@
   <h1>Cai no Certo</h1>
   <p>Você cai por um poço e precisa aterrissar na plataforma da <b>resposta correta</b>.<br>
   Setas/WASD para se mover · no celular, arraste na tela.<br>Errou ou caiu no vazio? Volta ao checkpoint do poço.</p>
-  <button id="bt">▶ Começar</button>
+  <div style="display:flex;gap:8px;justify-content:center;margin-top:14px">
+    <button class="d" data-d="1" style="background:#16a34a;color:#fff;border:0;border-radius:12px;padding:10px 18px;font-weight:900;cursor:pointer">Fácil</button>
+    <button class="d" data-d="2" style="background:#1e293b;color:#fff;border:1px solid #ffffff33;border-radius:12px;padding:10px 18px;font-weight:900;cursor:pointer">Médio</button>
+    <button class="d" data-d="3" style="background:#1e293b;color:#fff;border:1px solid #ffffff33;border-radius:12px;padding:10px 18px;font-weight:900;cursor:pointer">Difícil</button>
+  </div>
+  <button id="bt">▶ Começar (Fácil)</button>
 </div></div>
 
 <script>
 (function(){
-  var ANO = 6, NIVEIS = 3, VIDAS = 3;
+  var ANO = 6, NIVEIS = 3, VIDAS = 3, DIF = 1; // DIF 1=facil 2=medio 3=dificil
   var QZ = window.RBX_QZ;
   var scene, cam, ren, pl, vel = {x:0,z:0}, qAtual = null, nivel = 0, vidas = VIDAS, rodando = false;
   var SHAFT_H = 34, RAIO = 8.2, alvo = null, plataformas = [], grupo = null;
@@ -47,13 +52,14 @@
   function rand(a,b){return a+Math.random()*(b-a)}
   function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
 
-  function pergunta(){
-    var q = null;
-    try { q = QZ && QZ.pergunta('mat', nivel < 2 ? 1 : 2, Math.random, ANO); } catch(e){}
+  function pergunta(NL){
+    var q = null, nivQ = DIF===1 ? 1 : (DIF===2 ? 2 : 3);
+    try { q = QZ && QZ.pergunta('mat', nivQ, Math.random, ANO); } catch(e){}
     if(!q || !q.q) q = {q:'Quanto é '+(3+nivel)+' × '+(4+nivel)+'?', a:String((3+nivel)*(4+nivel)), d:['13','21','35']};
-    var alts = [q.a].concat((q.d||[]).slice(0,2));
-    while(alts.length<3) alts.push(String(Math.floor(rand(2,40))));
-    return {q:q.q, a:String(q.a), d:shuffle(alts)};
+    var d = shuffle((q.d||[]).slice());
+    var alts = [String(q.a)].concat(d.slice(0, NL-1));
+    while(alts.length<NL) alts.push(String(Math.floor(rand(2,40))));
+    return {q:q.q, a:String(q.a), opts:shuffle(alts)};
   }
 
   function textoNaPlataforma(txt, w, h){
@@ -73,18 +79,19 @@
 
   function montaNivel(){
     limpa();
-    qAtual = pergunta();
+    var NL = DIF===1?2:(DIF===2?3:4);
+    qAtual = pergunta(NL);
     el('qp').textContent = qAtual.q;
-    el('hud').textContent = 'Poço '+(nivel+1)+'/'+NIVEIS+' · ❤️ '+vidas;
+    el('hud').textContent = 'Poço '+(nivel+1)+'/'+NIVEIS+' · ❤️ '+vidas + ' · ' + (DIF===1?'Fácil':DIF===2?'Médio':'Difícil');
     var y = baseY - SHAFT_H;
-    for(var i=-1;i<=1;i++){
+    for(var ai=0;ai<NL;ai++){ var i = ai - (NL-1)/2;
       var cor = i===0 ? 0x2563eb : (i<0?0x1e40af:0x1e3a8a);
       var m = new THREE.Mesh(new THREE.BoxGeometry(4.4,.7,4.4), new THREE.MeshStandardMaterial({color:cor, roughness:.7}));
-      m.position.set(i*5.2, y, 0); grupo.add(m);
-      var placa = new THREE.Mesh(new THREE.PlaneGeometry(4.2,1.4), new THREE.MeshBasicMaterial({map:textoNaPlataforma(qAtual.d[i+1]), transparent:true}));
-      placa.rotation.x = -Math.PI/2; placa.position.set(i*5.2, y+.37, 0); placa.rotation.z = 0;
+      m.position.set(i*ESP, y, 0); grupo.add(m);
+      var placa = new THREE.Mesh(new THREE.PlaneGeometry(4.0,1.4), new THREE.MeshBasicMaterial({map:textoNaPlataforma(qAtual.opts[ai]), transparent:true}));
+      placa.rotation.x = -Math.PI/2; placa.position.set(i*ESP, y+.37, 0); placa.rotation.z = 0;
       grupo.add(placa);
-      plataformas.push({x:i*5.2, z:0, y:y, r:2.3, ok:qAtual.d[i+1]===qAtual.a, txt:qAtual.d[i+1]});
+      plataformas.push({x:i*ESP, z:0, y:y, r:2.2, ok:qAtual.opts[ai]===qAtual.a, txt:qAtual.opts[ai]});
     }
     // paredes do poço
     var mat = new THREE.MeshStandardMaterial({color:0x0f172a, roughness:.9, side:THREE.BackSide});
@@ -128,7 +135,7 @@
     var lim = RAIO - 1.2;
     pl.position.x = Math.max(-lim, Math.min(lim, pl.position.x));
     pl.position.z = Math.max(-lim, Math.min(lim, pl.position.z));
-    pl.position.y -= 9*dt;                       // queda
+    pl.position.y -= (DIF===1?7:(DIF===2?9:11))*dt;                       // queda
     if(vel.y) {} // reservado
     // câmera acompanha
     cam.position.set(pl.position.x*.35, pl.position.y + 7.5, 9);
@@ -155,7 +162,21 @@
     document.body.appendChild(ren.domElement);
     scene.add(new THREE.HemisphereLight(0xbfdbfe, 0x0b1020, 1.1));
     var d = new THREE.DirectionalLight(0xffffff, .9); d.position.set(4,10,6); scene.add(d);
-    pl = new THREE.Mesh(new THREE.SphereGeometry(.55, 20, 16), new THREE.MeshStandardMaterial({color:0xfbbf24, roughness:.4}));
+    pl = (function(){
+      var g = new THREE.Group();
+      var COR = { pele:0xffd7a8, camisa:0x2563eb, calca:0x1e3a8a, cabelo:0x3f2a14 };
+      function bx(w,h,d,c,x,y,z){ var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshStandardMaterial({color:c, roughness:.75})); m.position.set(x,y,z); g.add(m); return m; }
+      bx(.58,.58,.58, COR.pele, 0, .95, 0);                 // cabeça
+      bx(.62,.18,.62, COR.cabelo, 0, 1.22, 0);              // cabelo
+      bx(.66,.72,.34, COR.camisa, 0, .35, 0);               // tronco
+      bx(.18,.66,.2,  COR.pele, -.42, .32, 0);              // braço esq
+      bx(.18,.66,.2,  COR.pele,  .42, .32, 0);              // braço dir
+      bx(.24,.62,.3,  COR.calca, -.17, -.36, 0);            // perna esq
+      bx(.24,.62,.3,  COR.calca,  .17, -.36, 0);            // perna dir
+      bx(.2,.12,.34,  0x111827, -.17, -.68, .04);           // pé esq
+      bx(.2,.12,.34,  0x111827,  .17, -.68, .04);           // pé dir
+      return g;
+    })();
     scene.add(pl);
     baseY = 0; nivel = 0; vidas = VIDAS;
     addEventListener('resize', function(){ cam.aspect = innerWidth/innerHeight; cam.updateProjectionMatrix(); ren.setSize(innerWidth, innerHeight); });
@@ -168,6 +189,13 @@
     el('start').style.display='none';
   }
 
+  document.querySelectorAll('.d').forEach(function(b){
+    b.onclick = function(){
+      DIF = +b.dataset.d;
+      document.querySelectorAll('.d').forEach(function(x){ x.style.background = x===b ? '#16a34a' : '#1e293b'; });
+      el('bt').textContent = '▶ Começar (' + (DIF===1?'Fácil':DIF===2?'Médio':'Difícil') + ')';
+    };
+  });
   el('bt').onclick = iniciar;
 })();
 </script>
