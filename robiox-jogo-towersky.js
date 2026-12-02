@@ -259,7 +259,7 @@ function OBBY(api, o) {
     for (var i = 0; i < P.length; i++) {
       var p = P[i]; if (!p.solid || !near(p, pl.x, pl.z)) continue; var top = p.y + p.hh, bot = p.y - p.hh;
       if (pl.y >= top - .02 || pl.y + PH <= bot) continue;
-      if (p.esc && pl.gr && !(pl.tripT > 0) && top - pl.y > .02 && top - pl.y < .6 && inside(p, pl.x, pl.z, PR * 1.05)) { if (true) { pl.tripT = .6; if (Math.random() < .75) { var rr = Math.sqrt(pl.x * pl.x + pl.z * pl.z) || 1; pl.vx = pl.x / rr * 6.5; pl.vz = pl.z / rr * 6.5; pl.vy = 1.2; pl.gr = false; pl.gnd = null; pl.fallT = .9; pl.esc = 1;   /* escorrega para FORA da escada */ try { E.toast('😵 Tropeçou e caiu! Na escada é preciso PULAR cada degrau.', 1800); } catch (x) { } continue; } pl.vx *= .1; pl.vz *= .1; try { E.toast('😬 Tropeçou! Ufa, não caiu… PULE os degraus!', 1500); } catch (x) { } continue; } } if (top - pl.y < .32 && pl.vy <= .5 && inside(p, pl.x, pl.z, PR * .5)) { pl.y = top; pl.vy = 0; continue; }   /* 🪜 escada do atalho: subir andando = tropeça (75% cai); pulando é seguro */
+      if (p.esc && pl.gr && !(pl.tripT > 0) && top - pl.y > .02 && top - pl.y < .6 && inside(p, pl.x, pl.z, PR * 1.05)) { if (false) { pl.tripT = .6; if (Math.random() < .75) { var rr = Math.sqrt(pl.x * pl.x + pl.z * pl.z) || 1; pl.vx = pl.x / rr * 6.5; pl.vz = pl.z / rr * 6.5; pl.vy = 1.2; pl.gr = false; pl.gnd = null; pl.fallT = .9; pl.esc = 1;   /* escorrega para FORA da escada */ try { E.toast('😵 Tropeçou e caiu! Na escada é preciso PULAR cada degrau.', 1800); } catch (x) { } continue; } pl.vx *= .1; pl.vz *= .1; try { E.toast('😬 Tropeçou! Ufa, não caiu… PULE os degraus!', 1500); } catch (x) { } continue; } } if (top - pl.y < (p.esc ? .62 : .32) && pl.vy <= .5 && inside(p, pl.x, pl.z, p.esc ? PR * 1.05 : PR * .5)) { pl.y = top; pl.vy = 0; continue; }   /* 🪜 escada do atalho: subir andando = tropeça (75% cai); pulando é seguro */
       var L = toL(p, pl.x, pl.z), lx = L[0], lz = L[1], W;
       if (p.cyl) { var dd = Math.sqrt(lx * lx + lz * lz), R = p.r + PR; if (dd < R) { if (dd < 1e-4) { lx = R; lz = 0; } else { lx *= R / dd; lz *= R / dd; } W = toW(p, lx, lz); pl.x = W[0]; pl.z = W[1]; } continue; }
       var px = p.hw + PR - Math.abs(lx), pz = p.hd + PR - Math.abs(lz); if (px <= 0 || pz <= 0) continue;
@@ -611,7 +611,7 @@ function towerStart(api) {
       if (escInt(k)) {   /* 🪜 ATALHO: escada contínua encostada no pilar (sem obstáculos), em 3 trechos que somam ~20% da espiral; o caminho de fora continua com obstáculos */
         var NE = 14, RI = 3.35, ult = !escInt(k + 1) || k + 1 >= FL;
         for (var si = 0; si <= (ult ? NE : NE - 1); si++) { var tS = pp.th + Math.PI * si / NE, yS = y + FH * si / NE; var pnt = (si === 0 && !escInt(k - 1)) || si === NE, rS = pnt ? 4.75 : RI; E.plat({ x: Math.cos(tS) * rS, y: yS, z: Math.sin(tS) * rS, w: pnt ? 4.3 : 1.45, d: .95, h: .45, yaw: -tS, col: si % 2 ? 0xf59e0b : 0xfbbf24 }).esc = 1;   /* degraus estreitos colados no pilar; 1º e último degrau compridos ligam ao andar */ }
-        if (!escInt(k - 1)) E.label('🪜 PULE!', Math.cos(pp.th) * RI, y + 2.2, Math.sin(pp.th) * RI, 1.1, 'rgba(180,83,9,.92)');
+        if (!escInt(k - 1)) E.label('🪜 ESCADA', Math.cos(pp.th) * RI, y + 2.2, Math.sin(pp.th) * RI, 1.1, 'rgba(180,83,9,.92)');
       }
       for (i = 1; i <= NS; i++) {
         var th = pp.th + Math.PI * i / (NS + 1), t = pickT(d, k, prev, r); prev = t;
