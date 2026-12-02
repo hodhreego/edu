@@ -135,14 +135,14 @@
       var T = THREE, wrap = K.wrap(), fechado = false;
       wrap.classList.add('pvw');
       var av = api.avatarColors || { skin: '#ffcc99', shirt: '#2563eb', pants: '#1e3a8a', hair: '#3f2a14' };
-      var O = K.obby(wrap, { cores: av, ceu: 0xbfe3ff, semHiper: true, velocidade: 6.2 });
+      var O = K.obby(wrap, { cores: av, ceu: 0xbfe3ff, semHiper: true, velocidade: 8.4 });
       if (!O) { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); if (api.onClose) api.onClose(); return; }
       var msg = K.msg(wrap), hud = K.hud(wrap), placar = K.placar(wrap);
       K.btnFechar(wrap, fechar);
       function onEsc(e) { if (e.key === 'Escape') fechar(); }
       window.addEventListener('keydown', onEsc);
       var ANO = K.ano(api);
-      var ROWS = FRASE ? 12 : 15, SEC = FRASE ? 4 : 5, GAP = 2.0, PX = 2.05, PW = 2.8, PD = 3.2;
+      var ROWS = FRASE ? 24 : 30, SEC = FRASE ? 4 : 5, GAP = 2.0, PX = FRASE ? 2.7 : 2.05, PW = FRASE ? 4.2 : 2.8, PD = 3.2, BW = PX + PW / 2 + .2;
       var NOME = FRASE ? 'Ponte de Vidro: Frases' : 'Ponte de Vidro: Spelling';
 
       /* estilo próprio */
@@ -163,7 +163,8 @@
       var deck = [];
       function puxa() {
         if (!deck.length) {
-          var L = FRASE ? FRA : PAL, a6 = [], a8 = [];
+          var EX = window.RBX_PV_EXTRA || {}, L = (FRASE ? FRA.concat(EX.fra || []) : PAL.concat(EX.pal || [])), a6 = [], a8 = [], vis = {};
+          L = L.filter(function (it) { var k = it[FRASE ? 0 : 1]; if (vis[k]) return false; vis[k] = 1; return true; });
           L.forEach(function (it) { ((FRASE ? it[2] : it[3]) === 8 ? a8 : a6).push(it); });
           if (ANO === 6) deck = embaralha(a6);
           else if (ANO === 8) deck = embaralha(a8).concat(embaralha(a6));
@@ -176,19 +177,17 @@
       function vid(c, op) { return new T.MeshLambertMaterial({ color: c, transparent: true, opacity: op, emissive: 0x0b2540 }); }
       var MAT = { a: vid(0x9cc9ff, .5), b: vid(0xffc79a, .5), ok: vid(0x4ade80, .72), tranca: vid(0xdbeafe, .16), ck: new T.MeshLambertMaterial({ color: 0x94a3b8 }), ckT: vid(0x94a3b8, .2), fim: new T.MeshLambertMaterial({ color: 0xfacc15 }), fimT: vid(0xfacc15, .22) };
       function rotulo(txt, k) {
-        var curto = FRASE, c = document.createElement('canvas'), g = c.getContext('2d');
-        c.width = curto ? 128 : 512; c.height = 128;
-        g.fillStyle = k ? 'rgba(234,88,12,.92)' : 'rgba(37,99,235,.92)'; K.rr(g, 4, 10, c.width - 8, 108, 26); g.fill();
-        g.strokeStyle = '#fff'; g.lineWidth = 5; K.rr(g, 4, 10, c.width - 8, 108, 26); g.stroke();
-        g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        if (curto) { g.font = '900 78px system-ui,Arial'; g.fillText(k ? 'B' : 'A', 64, 66); }
-        else {
-          var s = (k ? 'B  ' : 'A  ') + txt, fs = 64; g.font = '900 ' + fs + 'px system-ui,Arial';
-          while (g.measureText(s).width > 480 && fs > 26) { fs -= 2; g.font = '900 ' + fs + 'px system-ui,Arial'; }
-          g.fillText(s, 256, 66);
-        }
-        var sp = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false, transparent: true }));
-        sp.scale.set(curto ? 1.1 : 3.3, curto ? 1.1 : .82, 1); sp.renderOrder = 5; return sp;
+        var c = document.createElement('canvas'), g = c.getContext('2d'), W = FRASE ? 640 : 512, H = Math.round(W * PD / PW);
+        c.width = W; c.height = H;
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+        var fs = FRASE ? 66 : 160, lines;
+        function quebra(f) { g.font = '900 ' + f + 'px system-ui,Arial'; var ws = String(txt).split(' '), ln = '', out = []; ws.forEach(function (w) { var t = ln ? ln + ' ' + w : w; if (g.measureText(t).width > W - 50 && ln) { out.push(ln); ln = w; } else ln = t; }); out.push(ln); return out; }
+        lines = quebra(fs);
+        while ((lines.length * fs * 1.18 > H - 40 || lines.some(function (l) { return g.measureText(l).width > W - 40; })) && fs > 24) { fs -= 3; lines = quebra(fs); }
+        var y0 = H / 2 - (lines.length - 1) * fs * .59;
+        lines.forEach(function (l, n) { var y = y0 + n * fs * 1.18; g.lineWidth = Math.max(8, fs * .16); g.strokeStyle = 'rgba(255,255,255,.95)'; g.strokeText(l, W / 2, y); g.fillStyle = k ? '#7c2d12' : '#0b2a6b'; g.fillText(l, W / 2, y); });
+        var m = new T.Mesh(new T.PlaneGeometry(PW - .25, PD - .25), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false }));
+        m.rotation.x = -Math.PI / 2; m.renderOrder = 3; return m;
       }
 
       /* ---------- construção da ponte ---------- */
@@ -197,7 +196,7 @@
       function enfeite(x, y, z, w, h, d, cor) { var m = new T.Mesh(GEO, new T.MeshLambertMaterial({ color: cor })); m.scale.set(w, h, d); m.position.set(x, y, z); O.scene.add(m); deco.push(m); return m; }
       function construir() {
         O.limpar(); deco.forEach(function (m) { O.scene.remove(m); }); deco = []; linhas.forEach(function (L) { (L.spr || []).forEach(function (s) { O.scene.remove(s); }); }); linhas = []; ckps = [];
-        start = O.plat({ x: 0, y: 0, z: 0, w: 9, d: 8, cor: 0x64748b }); start.mesh.material = MAT.ck;
+        start = O.plat({ x: 0, y: 0, z: 0, w: BW * 2 + .6, d: 8, cor: 0x64748b }); start.mesh.material = MAT.ck;
         deco.push(O.bandeira(-3.8, 0, -3.2, 0x22c55e));
         var edge = -4;
         for (var r = 0; r < ROWS; r++) {
@@ -206,7 +205,7 @@
           linhas.push(L); novaPergunta(L);
           if ((r + 1) % SEC === 0) {
             edge -= GAP;
-            var ult = r === ROWS - 1, dd = ult ? 9 : 5, p = O.plat({ x: 0, y: 0, z: edge - dd / 2, w: ult ? 10 : 8.5, d: dd, cor: ult ? 0xfacc15 : 0x94a3b8 });
+            var ult = r === ROWS - 1, dd = ult ? 9 : 5, p = O.plat({ x: 0, y: 0, z: edge - dd / 2, w: BW * 2 + (ult ? 1.5 : .6), d: dd, cor: ult ? 0xfacc15 : 0x94a3b8 });
             p.ck = ult ? -1 : ckps.length; if (ult) fimP = p; else { ckps.push(p); deco.push(O.bandeira(-3.6, 0, edge - dd / 2, 0x3b82f6)); }
             edge -= dd;
           }
@@ -214,7 +213,7 @@
         deco.push(O.bandeira(0, 0, fimP.z - 3.4, 0xef4444));
         /* trilhos decorativos (não seguram ninguém) */
         var zi = -4, zf = fimP.z + 4.5, len = zi - zf, zm = (zi + zf) / 2;
-        enfeite(-3.75, -.35, zm, .22, .22, len, 0x475569); enfeite(3.75, -.35, zm, .22, .22, len, 0x475569); enfeite(0, -.35, zm, .16, .16, len, 0x64748b);
+        enfeite(-BW, -.35, zm, .22, .22, len, 0x475569); enfeite(BW, -.35, zm, .22, .22, len, 0x475569); enfeite(0, -.35, zm, .16, .16, len, 0x64748b);
         trava();
       }
       function novaPergunta(L) {
@@ -225,7 +224,7 @@
         for (var k = 0; k < 2; k++) {
           var p = O.plat({ x: k ? PX : -PX, y: 0, z: L.z, w: PW, d: PD, h: .3, cor: k ? 0xffc79a : 0x9cc9ff });
           p.row = L; p.k = k; L.pans.push(p);
-          var sp = rotulo(L.op[k], k); sp.position.set(k ? PX : -PX, FRASE ? 1.7 : 1.45, L.z); O.scene.add(sp); L.spr.push(sp);
+          var sp = rotulo(L.op[k], k); sp.position.set(k ? PX : -PX, p.y + .2, L.z); O.scene.add(sp); L.spr.push(sp);
         }
       }
       function trava() {
@@ -236,7 +235,7 @@
             var aberta = L.r <= cur; p.vivo = aberta; p.mesh.visible = true;
             p.mesh.material = !aberta ? MAT.tranca : (L.ok && p.k === L.lado ? MAT.ok : (p.k ? MAT.b : MAT.a));
           });
-          L.spr.forEach(function (s) { s.visible = !L.ok; s.material.opacity = L.r <= cur ? 1 : .45; });
+          L.spr.forEach(function (s) { s.visible = !L.ok; s.material.opacity = L.r <= cur ? 1 : .35; });
         });
         ckps.forEach(function (p, i) { var ab = cur >= (i + 1) * SEC; p.vivo = ab; p.mesh.material = ab ? MAT.ck : MAT.ckT; });
         if (fimP) { fimP.vivo = cur >= ROWS; fimP.mesh.material = fimP.vivo ? MAT.fim : MAT.fimT; }
@@ -248,8 +247,7 @@
         var L = linhas[G.cur]; if (!L) { card.style.display = 'none'; return; }
         var h = '<div class="t">🌉 Degrau ' + (G.cur + 1) + '/' + ROWS + (FRASE ? ' · Qual frase está CERTA?' : ' · Como se escreve em inglês:') + '</div>';
         if (!FRASE) h += '<div class="h">“' + L.it[0] + '”</div>';
-        h += '<div class="o"><div><span class="l la">A</span><span>' + L.op[0] + '</span></div><div><span class="l lb">B</span><span>' + L.op[1] + '</span></div></div>';
-        h += '<div class="s">⬅ A fica à esquerda · B fica à direita ➡ · Pule na placa certa: a errada quebra! 💥</div>';
+        h += '<div class="s">' + (FRASE ? 'A frase está escrita no vidro. ' : 'A escrita está no vidro. ') + 'Pule na placa certa: a errada quebra! 💥</div>';
         if (erro) h += '<div class="x">' + erro + '</div>';
         card.innerHTML = h; card.style.display = '';
       }
