@@ -65,7 +65,25 @@
   K.btnFechar = function (wrap, fn) {
     var b = document.createElement('div'); b.className = 'qzx'; b.textContent = '✕'; b.title = 'Sair (Esc)';
     b.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); fn(); });
-    wrap.appendChild(b); return b;
+    wrap.appendChild(b);
+    /* botão ⏸ de pausa (também pelo botão Menu/Start do controle) com janela Continuar/Sair navegável por controle */
+    var pb = document.createElement('button'); pb.type = 'button'; pb.className = 'qzx qzpb'; pb.textContent = '⏸'; pb.title = 'Pausa'; pb.setAttribute('data-gp-menu', '1');
+    pb.style.right = '62px'; pb.style.padding = '0';
+    var card = null, antes = false;
+    function fecha() { if (!card) return; if (card.parentNode) card.parentNode.removeChild(card); card = null; var O = wrap.__O; if (O) O.pausar(antes); }
+    function abre() {
+      if (card) { fecha(); return; }
+      var O = wrap.__O; antes = O && O.estaPausado ? O.estaPausado() : false; if (O) O.pausar(true);
+      card = document.createElement('div'); card.className = 'qzl'; card.style.zIndex = 60;
+      card.innerHTML = '<div class="box"><h2>⏸ Pausado</h2><div class="row"><button class="g" data-a="c">▶ Continuar</button><button class="r" data-a="s">🚪 Sair do jogo</button></div><p style="font-size:12px;opacity:.75">Controle: direcionais/analógico escolhem · A confirma · Menu continua</p></div>';
+      card.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+      card.addEventListener('click', function (e) { var t = e.target.closest('button'); if (!t) return; if (t.dataset.a === 'c') fecha(); else { fecha(); fn(); } });
+      wrap.appendChild(card);
+    }
+    pb.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    pb.addEventListener('click', function (e) { e.stopPropagation(); abre(); });
+    wrap.appendChild(pb);
+    return b;
   };
   K.wrap = function () { css(); var w = document.createElement('div'); w.className = 'qzw'; document.body.appendChild(w); return w; };
   K.msg = function (wrap) {
@@ -340,6 +358,7 @@
     O.gatilho = function (x, z, r, fn, yMin) { var t = { x: x, z: z, r: r, fn: fn, y: yMin == null ? -99 : yMin, on: true }; trig.push(t); return t; };
     O.spawn = function (x, y, z) { P.x = x; P.y = y; P.z = z; P.vx = P.vy = P.vz = 0; P.chao = null; mortos = false; };
     O.pausar = function (b) { pausado = !!b; if (b) { P.vx = P.vz = 0; } };
+    O.estaPausado = function () { return pausado; }; wrap.__O = O;
     O.texto = function (txt, cor) {
       var c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 256; c.height = 64;
       g.font = 'bold 30px system-ui'; g.textAlign = 'center'; g.fillStyle = 'rgba(0,0,0,.55)'; K.rr(g, 4, 8, 248, 48, 14); g.fill(); g.fillStyle = cor || '#fff'; g.fillText(String(txt).slice(0, 16), 128, 43);
