@@ -4,17 +4,27 @@
    Sozinho: você joga contra bots. 3D leve: pisos com textura em canvas, água animada, chuva de 200 pontos, cenário de telhados. */
 (function () {
   window.RBX_JOGOS = window.RBX_JOGOS || {};
-  var NR = 10, ROUND = 15000, ANS = 11000, REV = 13600, TILE = 9, OFF = 5.1;
-  var POS = [[-OFF, -OFF], [OFF, -OFF], [-OFF, OFF], [OFF, OFF]];
-  var COR = [0x3b82f6, 0xf97316, 0x22c55e, 0xa855f7], CORS = ['#2563eb', '#ea580c', '#16a34a', '#9333ea'], LET = ['A', 'B', 'C', 'D'];
+  var NR = 10, ROUND = 15000, ANS = 11000, REV = 13600, TILE = 7, HR = 4.2, HD = 7.9, SZ = 14.2, NT = 7;
+  var POS = [[0, 0]]; for (var kk = 0; kk < 6; kk++) POS.push([Math.cos(kk * Math.PI / 3) * HD, Math.sin(kk * Math.PI / 3) * HD]);   /* colmeia: 1 no centro + 6 em volta */
+  var COR = [0x3b82f6, 0xf97316, 0x22c55e, 0xa855f7, 0xef4444, 0x14b8a6, 0xca8a04], CORS = ['#2563eb', '#ea580c', '#16a34a', '#9333ea', '#dc2626', '#0d9488', '#a16207'], LET = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
   var BOTS = ['Bot Lia', 'Bot Zé', 'Bot Mia', 'Bot Rex', 'Bot Duda', 'Bot Leo'];
 
-  function quebra(g, txt, x, y, w, lh, maxL) {
+  function linhas(g, txt, w) {
     var ws = String(txt).split(' '), ln = '', out = [];
     ws.forEach(function (p) { var t = ln ? ln + ' ' + p : p; if (g.measureText(t).width > w && ln) { out.push(ln); ln = p; } else ln = t; });
-    if (ln) out.push(ln); out = out.slice(0, maxL || 5);
-    out.forEach(function (l, i) { g.fillText(l, x, y + i * lh); });
-    return out.length;
+    if (ln) out.push(ln); return out;
+  }
+  /* escreve o texto na MAIOR fonte que cabe na caixa (w × h): nunca fica cortado, em qualquer tamanho de tela */
+  function ajusta(g, txt, x, y, w, h, fmax, fmin) {
+    var fs = fmax, out;
+    for (; fs >= fmin; fs -= 2) {
+      g.font = '900 ' + fs + 'px system-ui,Arial'; out = linhas(g, txt, w);
+      var ok = out.length * fs * 1.15 <= h && out.every(function (l) { return g.measureText(l).width <= w; });
+      if (ok) break;
+    }
+    if (fs < fmin) { fs = fmin; g.font = '900 ' + fs + 'px system-ui,Arial'; out = linhas(g, txt, w); }
+    var lh = fs * 1.15, y0 = y + (h - out.length * lh) / 2 + lh * .8;
+    out.forEach(function (l, i) { g.fillText(l, x, y0 + i * lh); });
   }
 
   window.RBX_JOGOS.diluvio = {
@@ -44,7 +54,7 @@
         var cs = document.createElement('style'); cs.id = 'dl-css';
         cs.textContent = '.dlw .qzb{top:auto;bottom:120px}.dlw .qzm{top:46%}.dlw .qzt.touch{display:none}' +
           '.dlc{position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:30;width:min(calc(680px * var(--qzs,1)),calc(100vw - 24px));background:rgba(15,23,42,.88);color:#fff;border:2px solid rgba(125,211,252,.6);border-radius:16px;padding:8px 14px;font:700 calc(clamp(14px,3.6vw,18px) * var(--qzs,1))/1.35 system-ui,Arial;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.4)}' +
-          '.dlc .t{font-size:12px;color:#bae6fd;font-weight:800}.dlc .q{margin:2px 0}.dlc .x{margin-top:6px;padding:5px 8px;border-radius:10px;background:rgba(220,38,38,.28);border:1px solid #f87171;color:#fecaca;font-size:13px}.dlc .ok{margin-top:6px;padding:5px 8px;border-radius:10px;background:rgba(22,163,74,.3);border:1px solid #4ade80;color:#bbf7d0;font-size:13px}' +
+          '.dlf{display:block;margin:6px auto 2px;height:calc(clamp(60px,16vh,110px) * var(--qzs,1));max-width:100%;border:2px solid #fff;border-radius:6px;background:#fff}.dlc .t{font-size:12px;color:#bae6fd;font-weight:800}.dlc .q{margin:2px 0}.dlc .x{margin-top:6px;padding:5px 8px;border-radius:10px;background:rgba(220,38,38,.28);border:1px solid #f87171;color:#fecaca;font-size:13px}.dlc .ok{margin-top:6px;padding:5px 8px;border-radius:10px;background:rgba(22,163,74,.3);border:1px solid #4ade80;color:#bbf7d0;font-size:13px}' +
           '.dlb{height:7px;background:rgba(255,255,255,.18);border-radius:5px;margin-top:6px;overflow:hidden}.dlb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22d3ee,#facc15,#ef4444);transform-origin:left;transition:none}' +
           '.dlw .qzl ul{text-align:left;margin:6px 0;padding-left:0;list-style:none;font:700 calc(15px * var(--qzs,1))/1.6 system-ui;color:#e2e8f0}.dlw .qzl li{display:flex;justify-content:space-between;gap:8px}';
         document.head.appendChild(cs);
@@ -71,29 +81,41 @@
 
       /* ---------- arena: 4 pisos + cruz neutra ---------- */
       var pisos = [], cruz = [], decs = [], G = null, S = null, bots = [], sq = null, tStart = 0, menuEl = null, fimEl = null, lobby = null;
-      function limpaArena() { pisos.forEach(function (p) { O.remover(p); if (p.dec) { sc.remove(p.dec); try { p.dec.material.map.dispose(); p.dec.material.dispose(); } catch (e) {} } }); pisos = []; }
+      function limpaArena() { pisos.forEach(function (p) { O.remover(p); if (p.hex) { sc.remove(p.hex); try { p.hex.material.dispose(); } catch (e) {} } if (p.dec) { sc.remove(p.dec); try { p.dec.material.map.dispose(); p.dec.material.dispose(); } catch (e) {} } }); pisos = []; }
       function criaCruz() {
         cruz.forEach(O.remover); cruz = [];
-        var a = O.plat({ x: 0, y: 0, z: 0, w: 21, d: 1.2, h: .5, cor: 0x475569 }), b = O.plat({ x: 0, y: 0, z: 0, w: 1.2, d: 21, h: .5, cor: 0x475569 }); b.y = a.y - .005; cruz = [a, b];
+        cruz = [O.plat({ x: 0, y: 0, z: SZ, w: 9, d: 6, h: .5, cor: 0x475569 })];   /* plataforma de largada, fora da colmeia */
       }
       function texPiso(i, txt) {
         var c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = low ? 256 : 384; var s = c.width;
-        var gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, CORS[i]); gr.addColorStop(1, '#0f172a'); g.fillStyle = gr; g.fillRect(0, 0, s, s);
-        g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 3; for (var k = 1; k < 6; k++) { g.beginPath(); g.moveTo(k * s / 6, 0); g.lineTo(k * s / 6, s); g.moveTo(0, k * s / 6); g.lineTo(s, k * s / 6); g.stroke(); }
-        g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.arc(s * .15, s * .15, s * .1, 0, 7); g.fill();
-        g.fillStyle = CORS[i]; g.font = '900 ' + Math.round(s * .14) + 'px system-ui,Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(LET[i], s * .15, s * .16);
+        var h = s / 2;
+        g.beginPath(); for (var k = 0; k < 6; k++) { var an = Math.PI / 6 + k * Math.PI / 3; g.lineTo(h + Math.cos(an) * h, h - Math.sin(an) * h); } g.closePath();
+        var gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, CORS[i]); gr.addColorStop(1, '#0f172a'); g.fillStyle = gr; g.fill();
+        g.lineWidth = s * .02; g.strokeStyle = 'rgba(255,255,255,.55)'; g.stroke();
+        g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.arc(h, s * .15, s * .07, 0, 7); g.fill();
+        g.fillStyle = CORS[i]; g.font = '900 ' + Math.round(s * .09) + 'px system-ui,Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(LET[i], h, s * .155);
         g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-        var fs = Math.round(s * .1); g.font = '900 ' + fs + 'px system-ui,Arial';
-        while (fs > 16 && String(txt).length * fs * .5 > s * 1.9) { fs -= 2; g.font = '900 ' + fs + 'px system-ui,Arial'; }
-        g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 6; quebra(g, txt, s / 2, s * .42, s * .86, fs * 1.15, 5);
-        var tx = new T.CanvasTexture(c); return tx;
+        g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 6;
+        ajusta(g, txt, h, s * .27, s * .66, s * .5, Math.round(s * .15), 14);   /* maior fonte que cabe: nunca corta */
+        return new T.CanvasTexture(c);
+      }
+      var HEXG = new T.CylinderGeometry(HR, HR, .5, 6);
+      /* 7 alternativas: as 4 da pergunta + distratores de outras perguntas da mesma sequência (mesmo sorteio em todos os aparelhos) */
+      function alts7(q, r) {
+        var R = QZ.rng((((G && G.seed) || 1) ^ (r * 7919 + 13)) >>> 0), vis = {}, out = [];
+        function add(x) { x = String(x); if (x && !vis[x]) { vis[x] = 1; out.push(x); } }
+        add(q.a); (q.d || []).forEach(add);
+        for (var k = 1; k <= 14 && out.length < NT; k++) { var o = sq(r + NR + k); if (!o || o.q === q.q) continue; var pool = [o.a].concat(o.d || []); for (var m = 0; m < pool.length && out.length < NT; m++) add(pool[(m + k) % pool.length]); }
+        for (var j = out.length - 1; j > 0; j--) { var t = Math.floor(R() * (j + 1)), tmp = out[j]; out[j] = out[t]; out[t] = tmp; }
+        return out;
       }
       function criaPisos(q) {
         limpaArena();
-        var n = Math.min(4, q.alts.length);
+        var n = Math.min(NT, G.alts.length);
         for (var i = 0; i < n; i++) {
-          var p = O.plat({ x: POS[i][0], y: 0, z: POS[i][1], w: TILE, d: TILE, h: .5, cor: COR[i] });
-          var dec = new T.Mesh(new T.PlaneGeometry(TILE - .4, TILE - .4), new T.MeshLambertMaterial({ map: texPiso(i, q.alts[i]), emissive: 0x202020 }));
+          var p = O.plat({ x: POS[i][0], y: 0, z: POS[i][1], w: TILE, d: TILE, h: .5, cor: COR[i] }); p.mesh.visible = false;
+          var hx = new T.Mesh(HEXG, new T.MeshLambertMaterial({ color: COR[i], emissive: 0x101010 })); hx.position.set(p.x, p.y - .25, p.z); sc.add(hx); p.hex = hx;
+          var dec = new T.Mesh(new T.PlaneGeometry(HR * 2 - .3, HR * 2 - .3), new T.MeshLambertMaterial({ map: texPiso(i, G.alts[i]), emissive: 0x202020, transparent: true }));
           dec.rotation.x = -Math.PI / 2; dec.position.set(p.x, p.y + .02, p.z); sc.add(dec);
           p.dec = dec; p.idx = i; p.sink = false; pisos.push(p);
         }
@@ -103,7 +125,7 @@
       function clk() { return S ? S.agora() : Date.now(); }
       function menu() {
         O.pausar(true); card.style.display = 'none'; hud([]); placar.mostrar(null);
-        var h = '<div class="box"><h2>🌊 Dilúvio</h2><p>A cidade está alagando! Em cada rodada aparece uma pergunta e <b>4 pisos</b> (A, B, C, D). Corra para o piso da resposta certa antes do tempo acabar — os pisos errados <b>afundam</b>! Você tem <b>3 vidas 💧</b> e ' + NR + ' rodadas.</p><div class="grid">';
+        var h = '<div class="box"><h2>🌊 Dilúvio</h2><p>A cidade está alagando! Em cada rodada aparece uma pergunta e <b>7 pisos</b> em colmeia (A a G). Corra para o piso da resposta certa antes do tempo acabar — os pisos errados <b>afundam</b>! Você tem <b>3 vidas 💧</b> e ' + NR + ' rodadas.</p><div class="grid">';
         QZ.DISC.forEach(function (d) { h += '<button data-d="' + d.id + '" style="background:' + d.cor + ';' + (d.id === disc ? 'outline:3px solid #facc15;outline-offset:2px' : '') + '"><span>' + d.icone + '</span>' + d.nome + '</button>'; });
         h += '</div><div class="row"><button class="g" data-m="j">▶ Jogar (contra bots)</button><button data-m="l">👥 Com a turma</button></div><p style="font-size:12px;opacity:.75">Setas/WASD · no celular: joystick · controle: analógico. Com a turma todos jogam as mesmas perguntas ao mesmo tempo.</p></div>';
         menuEl = document.createElement('div'); menuEl.className = 'qzl'; menuEl.innerHTML = h; wrap.appendChild(menuEl);
@@ -120,16 +142,17 @@
       function jogar(info) {
         var seed = info ? info.seed : ((Date.now() / 1000) | 0);
         sq = QZ.sequencia(disc, seed, ANO);
-        G = { r: -1, vidas: 3, acertos: 0, fora: false, fim: false, ev: -1, t0: Date.now(), turma: !!info };
+        G = { seed: seed, r: -1, vidas: 3, acertos: 0, fora: false, fim: false, ev: -1, t0: Date.now(), turma: !!info };
         S = info ? info.sala : K.sala({ jogo: 'dl' }); if (S && !S.ativo) S = null;
         if (S) S.set({ p: 0, v: 3, s: 'jog' });
         bots = []; if (!info || !S) { var nb = 5; for (var i = 0; i < nb; i++) bots.push({ n: BOTS[i], v: 3, a: 0, ok: .62 + Math.random() * .22 }); }
         tStart = (info ? info.inicio : Date.now()) + 2600;
-        limpaArena(); criaCruz(); O.spawn(0, .3, 9.8); O.pausar(false); O.camReset(); O.onCair = function () { if (G && !G.fim) O.spawn(0, .3, 9.8); };
+        limpaArena(); criaCruz(); O.spawn(0, .3, SZ); O.pausar(false); O.camReset(); O.onCair = function () { if (G && !G.fim) O.spawn(0, .3, SZ); };
         msg('🌊 Prepare-se…', 1800);
       }
       function mostraCard(q, extra) {
         var h = '<div class="t">🌊 Rodada ' + (G.r + 1) + '/' + NR + ' · 💧 ' + G.vidas + ' vidas</div><div class="q">' + esc(q.q) + '</div>';
+        if (q.flag && QZ.flagURL) h += '<img class="dlf" src="' + QZ.flagURL(q.flag) + '" alt="bandeira">';   /* pergunta de bandeira: mostra o desenho */
         if (G.fase === 'resp') h += '<div class="dlb"><i></i></div>';
         if (extra) h += extra; card.innerHTML = h; card.style.display = '';
       }
@@ -137,14 +160,14 @@
       function novaRodada(r) {
         G.r = r; G.fase = 'resp';
         var q = sq(r), nv = Math.max(1, Math.min(5, 1 + Math.floor(r / 2) + (TIER - 2)));
-        G.q = q; criaPisos(q); mostraCard(q);
+        G.q = q; q.alts = G.alts = alts7(q, r); criaPisos(q); mostraCard(q);
         O.pausar(G.fora); msg('Rodada ' + (r + 1), 800); K.beep(660, .1, 'triangle', .04);
       }
       function avalia() {
-        var q = G.q, ci = q.alts.indexOf(q.a), P = O.P, idx = -1;
-        if (P.y > -.8 && Math.abs(P.x) > .6 && Math.abs(P.z) > .6 && Math.abs(P.x) < 10.5 && Math.abs(P.z) < 10.5) idx = (P.z > 0 ? 2 : 0) + (P.x > 0 ? 1 : 0);
+        var q = G.q, ci = G.alts.indexOf(q.a), P = O.P, idx = -1;
+        if (P.y > -.8) { var bd = 3.8; for (var ti = 0; ti < G.alts.length && ti < NT; ti++) { var dd = Math.hypot(P.x - POS[ti][0], P.z - POS[ti][1]); if (dd < bd) { bd = dd; idx = ti; } } }
         var certo = idx === ci, extra = '';
-        pisos.forEach(function (p) { if (p.idx === ci) { p.mesh.material = new T.MeshLambertMaterial({ color: 0x22c55e, emissive: 0x14532d }); } else p.sink = true; });
+        pisos.forEach(function (p) { if (p.idx === ci) { p.hex.material = new T.MeshLambertMaterial({ color: 0x22c55e, emissive: 0x14532d }); } else p.sink = true; });
         K.beep(certo ? 880 : 170, certo ? .15 : .3, certo ? 'triangle' : 'sawtooth', .05);
         if (!G.fora) {
           try { api.log(q, certo, 1); } catch (e) {}
@@ -187,9 +210,9 @@
         for (var i = 0; i < NCH; i++) { chP[i * 3 + 1] -= 22 * dt; if (chP[i * 3 + 1] < -3) { chP[i * 3 + 1] = 22; chP[i * 3] = O.P.x + (Math.random() - .5) * 50; chP[i * 3 + 2] = O.P.z + (Math.random() - .5) * 50; } }
         chuva.geometry.attributes.position.needsUpdate = true;
         if (!G) return;
-        pisos.forEach(function (p) { if (p.sink && p.y > -6) p.y -= 4.5 * dt; if (p.dec) { p.dec.position.y = p.y + .02; if (p.sink && p.y < -2.5) p.dec.visible = false; } if (p.sink && p.y <= -5.9) { p.vivo = false; p.mesh.visible = false; } });
+        pisos.forEach(function (p) { if (p.sink && p.y > -6) p.y -= 4.5 * dt; if (p.hex) { p.hex.position.y = p.y - .25; if (p.sink && p.y < -2.5) p.hex.visible = false; } if (p.dec) { p.dec.position.y = p.y + .02; if (p.sink && p.y < -2.5) p.dec.visible = false; } if (p.sink && p.y <= -5.9) { p.vivo = false; p.mesh.visible = false; } });
         /* caiu na água: volta para a cruz */
-        if (!G.fim && !G.fora && O.P.y < -2.4 && tt - lastFall > 1) { lastFall = tt; msg('💦 Splash!', 700); K.beep(300, .2, 'sine', .05); O.spawn(0, .3, 9.8); }
+        if (!G.fim && !G.fora && O.P.y < -2.4 && tt - lastFall > 1) { lastFall = tt; msg('💦 Splash!', 700); K.beep(300, .2, 'sine', .05); O.spawn(0, .3, SZ); }
         var now = clk();
         if (!G.fim) {
           if (now < tStart) { var rest = Math.ceil((tStart - now) / 1000); hud(['🌊 Começa em ' + rest]); }
