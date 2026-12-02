@@ -79,7 +79,7 @@
       K.btnFechar(wrap, fechar);
       var ANO = K.ano(api), TIER = api.tier ? api.tier() : 2, FACIL = api.easy ? api.easy() : false;
       var SEL = (api && api.ANO >= 10) ? api.ANO : ANO, MN = QZ.nomeMateria(SEL), MATH = SEL <= 9;
-      var N = 12, G = null, S = null, lobby = null, menuEl = null, fimEl = null, pausaEl = null;
+      var PH = 12, BONUS = [100, 200], G = null, S = null, lobby = null, menuEl = null, fimEl = null, pausaEl = null;
       var ROCK = new T.ConeGeometry(1, 1, 7), ROCKM = new T.MeshLambertMaterial({ color: 0x8b5a2b }), TRK = new T.MeshLambertMaterial({ color: 0x92400e }), FOL = new T.MeshLambertMaterial({ color: 0x15803d });
       var CORI = [0xe11d48, 0x2563eb, 0xca8a04, 0x16a34a];
       function sk() { return 'il' + (MATH ? ANO : SEL); }
@@ -105,7 +105,7 @@
       function menu() {
         ban.esconder();
         menuEl = document.createElement('div'); menuEl.className = 'qzl';
-        var h = '<div class="box"><h2>🏝️ Ilhas Flutuantes · ' + MN + '</h2><p>' + (MATH ? 'Resolva a conta' : 'Leia a pergunta') + ' e <b>pule na ilha com a resposta certa</b>. A certa segura você e vira checkpoint; a errada afunda (−1 vida). Chegue à ilha ' + N + '!</p><p>' + (MATH ? 'Ano das contas:' : '') + '</p><div class="row">';
+        var h = '<div class="box"><h2>🏝️ Ilhas Flutuantes · ' + MN + '</h2><p>' + (MATH ? 'Resolva a conta' : 'Leia a pergunta') + ' e <b>pule na ilha com a resposta certa</b>. A certa segura você e vira checkpoint; a errada afunda (−1 vida). Cada 12 ilhas abrem uma fase nova, com 1 vida extra e uma nota de bônus! Vá o mais longe que puder.</p><p>' + (MATH ? 'Ano das contas:' : '') + '</p><div class="row">';
         if (MATH) [6, 7, 8, 9].forEach(function (a) { h += '<button data-a="' + a + '" class="' + (a === ANO ? 'y' : 'k') + '">' + a + 'º ano</button>'; });
         h += '</div><div class="row"><button class="g" data-m="j">▶ Jogar</button><button data-m="l">👥 Largada com a turma</button></div><p style="font-size:12px;opacity:.75">Setas/WASD + Espaço (3º pulo seguido = turbo) · celular: joystick + PULAR · arraste para girar a câmera · Esc pausa.</p></div>';
         menuEl.innerHTML = h; wrap.appendChild(menuEl);
@@ -124,18 +124,43 @@
 
       /* trajeto inteiro determinístico pela semente (todos da turma veem as mesmas ilhas e perguntas) */
       function gerar(seed) {
-        var R0 = QZ.rng(seed), steps = [], hx = 0, hy = 0, hz = 0, vistos = {}, n = FACIL ? 3 : 4;
-        for (var i = 0; i < N; i++) {
-          var R = QZ.rng((seed * 7 + (i + 1) * 7919) >>> 0), nv = Math.max(1, Math.min(5, 1 + Math.floor(i / 3) + (TIER - 2))), q = null;
-          for (var t = 0; t < 6; t++) { q = QZ.porMateria(MATH ? ANO : SEL, nv, R); if (!vistos[q.q]) break; }
-          vistos[q.q] = 1;
-          var al = QZ.alts(q, n, R), ci = al.indexOf(q.a), isl = [], rad = 8.2, da = n === 4 ? .62 : .78;
-          if (ci < 0) ci = 0;
-          for (var j = 0; j < n; j++) { var ang = (j - (n - 1) / 2) * da; isl.push({ x: hx + Math.sin(ang) * rad, y: hy + (R0() - .5) * .8, z: hz - Math.cos(ang) * rad, txt: al[j], ok: j === ci }); }
-          steps.push({ q: q, alts: al, ci: ci, nv: nv, hub: { x: hx, y: hy, z: hz }, isl: isl, obst: i % 2 === 1, fase: R0() * 6 });
-          hx = isl[ci].x; hy = isl[ci].y; hz = isl[ci].z;
-        }
-        return { steps: steps, fim: { x: hx, y: hy, z: hz } };
+        var R0 = QZ.rng(seed), hx = 0, hy = 0, hz = 0, vistos = {}, n = FACIL ? 3 : 4, M = { steps: [], fim: { x: 0, y: 0, z: 0 } };
+        M.ext = function (ate) {
+          for (var i = M.steps.length; i < ate; i++) {
+            var R = QZ.rng((seed * 7 + (i + 1) * 7919) >>> 0), nv = Math.max(1, Math.min(5, 1 + Math.floor(i / 3) + (TIER - 2))), q = null;
+            for (var t = 0; t < 8; t++) { q = QZ.porMateria(MATH ? ANO : SEL, nv, R); if (!vistos[q.q]) break; }
+            vistos[q.q] = 1; if (Object.keys(vistos).length > 400) vistos = {};
+            var al = QZ.alts(q, n, R), ci = al.indexOf(q.a), isl = [], rad = 8.2, da = n === 4 ? .62 : .78;
+            if (ci < 0) ci = 0;
+            for (var j = 0; j < n; j++) { var ang = (j - (n - 1) / 2) * da; isl.push({ x: hx + Math.sin(ang) * rad, y: hy + (R0() - .5) * .8, z: hz - Math.cos(ang) * rad, txt: al[j], ok: j === ci }); }
+            M.steps.push({ q: q, alts: al, ci: ci, nv: nv, hub: { x: hx, y: hy, z: hz }, isl: isl, obst: i % 2 === 1 || (i >= PH * 2 && i % 3 !== 0), fase: R0() * 6 });
+            hx = isl[ci].x; hy = isl[ci].y; hz = isl[ci].z;
+          }
+          M.fim = { x: hx, y: hy, z: hz };
+        };
+        M.ext(PH * 2); return M;
+      }
+      /* ---------- fases infinitas: a cada 12 ilhas, +1 vida e nota de bônus (R$ 100; a cada 3ª fase, R$ 200); no meio da fase, +1 vida ---------- */
+      function hoje() { var d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+      function bonusHoje() { try { var o = JSON.parse(localStorage.getItem('rbx_ilhas_bonus') || '{}'); return o.d === hoje() ? o.v : 0; } catch (e) { return 0; } }
+      function guardaBonus(v) { try { localStorage.setItem('rbx_ilhas_bonus', JSON.stringify({ d: hoje(), v: v })); } catch (e) {} }
+      function cedula(valor, p) {   /* nota 3D que sobe da ilha */
+        var im = new Image(); im.src = 'img/din/n' + valor + '.jpg';
+        var tx = new T.Texture(im); im.onload = function () { tx.needsUpdate = true; };
+        var m = new T.Mesh(new T.PlaneGeometry(2.6, 1.2), new T.MeshBasicMaterial({ map: tx, side: T.DoubleSide })); m.position.set(p.x, p.y + 2, p.z); extra(m);
+        var t0 = performance.now(); (function anim() { if (!G || fechado || !m.parent) return; var t = (performance.now() - t0) / 1000; m.position.y = p.y + 2 + t * 1.2; m.rotation.y = t * 3; if (t < 3) requestAnimationFrame(anim); else O.scene.remove(m); })();
+      }
+      function vidaExtra() {
+        if (G.vidas < 5) { G.vidas++; msg('❤️ +1 vida! (meio da fase)', 1800); K.beep(1100, .15, 'triangle', .05); setTimeout(function () { K.beep(1480, .15, 'triangle', .05); }, 120); envia(); }
+      }
+      function fasePronta() {
+        var fase = G.i / PH, valor = fase % 3 === 0 ? BONUS[1] : BONUS[0], p = G.hub, pago = false;
+        try { api.gain(40 + fase * 5, 1); } catch (e) {}
+        if (G.vidas < 5) G.vidas++;
+        if (api.pay && bonusHoje() + valor <= 600) { try { api.pay(valor * 100); pago = true; guardaBonus(bonusHoje() + valor); } catch (e) {} }
+        cedula(valor, p); K.beep(1320, .2, 'triangle', .06);
+        msg('🎉 FASE ' + (fase + 1) + '! +1 ❤️' + (pago ? ' · 💵 +R$ ' + valor + ' de bônus' : (api.pay ? ' · (limite de bônus de hoje atingido)' : '')), 3000);
+        G.fasePend = false; envia();
       }
       function extra(m) { O.scene.add(m); G.extras.push(m); return m; }
       function enfeitar(p, arvore) {   /* rocha embaixo e (nas ilhas-checkpoint) uma árvore */
@@ -157,7 +182,7 @@
       }
       function etapa() {
         if (!G || G.fim || fechado) return;
-        var st = G.M.steps[G.i]; G.tent = 1; G.resp = [];
+        G.M.ext(G.i + PH + 2); var st = G.M.steps[G.i]; G.tent = 1; G.resp = [];
         st.isl.forEach(function (d, j) {
           var p = O.plat({ x: d.x, y: d.y, z: d.z, w: 3.4, d: 3.4, cor: CORI[j % 4], tipo: st.obst ? 'sobe' : 'fixa', amp: 1.1, vel: .9 + st.nv * .06, fase: st.fase + j * 1.7 });
           p.resp = j; p.ok = d.ok; enfeitar(p, false);
@@ -168,7 +193,7 @@
         if (G.qp) { O.scene.remove(G.qp); G.qp = null; }
         var qt = String(st.q.q).replace(/\s*[:?]?\s*$/, ''); qt = qt + (/[?]$/.test(String(st.q.q).trim()) ? ' ' : ' ') + '____';
         G.qp = extra(pisoTexto(T, qt, 5.6, 2.5, '#1e293b', '', true)); G.qp.position.set(hb.x, hb.y + .06, hb.z - 1.2);
-        ban.mostrar('🏝️ Ilha ' + (G.i + 1) + '/' + N + ' · ' + (MATH ? ANO + 'º ano' : MN) + (st.obst ? ' · ilhas que sobem e descem!' : ''), st.q.q, [], null);
+        ban.mostrar('🏝️ Fase ' + (Math.floor(G.i / PH) + 1) + ' · ilha ' + (G.i % PH + 1) + '/' + PH + ' · ' + (MATH ? ANO + 'º ano' : MN) + (st.obst ? ' · ilhas que sobem e descem!' : ''), st.q.q, [], null);
         if (G.i === 0) msg('Pule na ilha da resposta certa!', 1800);
       }
       function pousou(p) {
@@ -183,7 +208,7 @@
           p.tipo = 'fixa'; p.y = p.y0 = st.isl[p.resp].y; p.cresce = 1; G.hub = p; if (p.lb) p.lb.visible = false;
           var tg = new T.Group(), tr = new T.Mesh(new T.BoxGeometry(.35, 1.4, .35), TRK); tr.position.y = .7; tg.add(tr); var fo = new T.Mesh(new T.SphereGeometry(.9, 7, 5), FOL); fo.position.y = 1.8; tg.add(fo); extra(tg); p.tree = tg;
           G.i++; envia();
-          if (G.i >= N) { setTimeout(function () { if (G && !G.fim) { api.gain(40 + G.vidas * 10, 3); fimJogo(true); } }, 900); return; }
+          if (G.i % PH === 0) fasePronta(); else if (G.i % PH === PH / 2) vidaExtra();
           setTimeout(function () { if (G && !G.fim) etapa(); }, 1100);
         } else {
           p.afunda = 1; p.mesh.material = new T.MeshLambertMaterial({ color: 0x7f1d1d }); p.tipo = 'fixa';
@@ -205,7 +230,7 @@
         if (G.moedas) api.gain(G.moedas, 0);
         var t = (performance.now() - G.t0) / 1000;
         fimEl = document.createElement('div'); fimEl.className = 'qzl';
-        fimEl.innerHTML = '<div class="box"><h2>' + (venceu ? '🏆 Você atravessou as ' + N + ' ilhas!' : '💀 Fim de jogo') + '</h2><p>' + (venceu ? 'Tempo: ' + Math.floor(t / 60) + ':' + ('0' + Math.floor(t % 60)).slice(-2) : 'Você chegou à ilha ' + G.i + ' de ' + N + '.') + '</p><p>✅ ' + G.acertos + ' acertos · 🪙 ' + G.moedas + ' · ❤️ ' + G.vidas + '</p><div class="row"><button class="g" data-a="r">Jogar de novo</button><button class="k" data-a="m">Menu</button><button class="r" data-a="s">Sair</button></div></div>';
+        fimEl.innerHTML = '<div class="box"><h2>' + (venceu ? '🏆 Você atravessou tudo!' : '💀 Fim de jogo — Fase ' + (Math.floor(G.i / PH) + 1)) + '</h2><p>' + (venceu ? 'Tempo: ' + Math.floor(t / 60) + ':' + ('0' + Math.floor(t % 60)).slice(-2) : 'Você chegou à ilha ' + G.i + '.') + '</p><p>✅ ' + G.acertos + ' acertos · 🪙 ' + G.moedas + ' · ❤️ ' + G.vidas + '</p><div class="row"><button class="g" data-a="r">Jogar de novo</button><button class="k" data-a="m">Menu</button><button class="r" data-a="s">Sair</button></div></div>';
         wrap.appendChild(fimEl);
         fimEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
         fimEl.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; fimEl.parentNode.removeChild(fimEl); fimEl = null; if (S) S.parar(); S = null; limparExtras(); G = null; if (b.dataset.a === 's') fechar(); else if (b.dataset.a === 'm') { O.limpar(); menu(); } else jogar(null); });
@@ -235,13 +260,13 @@
           if (c && c.resp != null && !c.resolvida && !c.afunda && G.resp.indexOf(c) >= 0) pousou(c);
         }
         acc += dt; if (acc > .5) { acc = 0; envia(); }
-        hud(['❤️'.repeat(Math.max(0, G.vidas)) + '🖤'.repeat(Math.max(0, 3 - G.vidas)), '🏝️ ' + G.i + '/' + N, '🔥 ' + G.combo, '🪙 ' + G.moedas]);
+        hud(['❤️'.repeat(Math.max(0, G.vidas)) + '🖤'.repeat(Math.max(0, 3 - G.vidas)), '🏝️ Fase ' + (Math.floor(G.i / PH) + 1) + ' · ' + G.i, '🔥 ' + G.combo, '🪙 ' + G.moedas]);
         if (!S) { placar.mostrar(null); O.fantasmas([]); return; }
-        var lst = [], lin = [{ n: '⭐ ' + S.nick, v: 'Ilha ' + G.i + '/' + N, me: true }];
+        var lst = [], lin = [{ n: '⭐ ' + S.nick, v: 'Ilha ' + G.i, me: true }];
         S.outros().forEach(function (x, i) {
           var st = Math.floor(x.p / 1000);
-          lin.push({ n: x.n, v: x.s === 'fim' && st >= N ? '🏆' : 'Ilha ' + Math.min(st, N) + '/' + N });
-          var h = st >= N ? G.M.fim : (G.M.steps[st] && G.M.steps[st].hub);
+          lin.push({ n: x.n, v: 'Ilha ' + st });
+          G.M.ext(Math.min(st + 2, 2000)); var h = G.M.steps[st] && G.M.steps[st].hub;
           if (h && Math.abs(st - G.i) <= 2) { var o = hsh(x.id); lst.push({ id: x.id, nome: x.n, x: h.x + ((o % 5) - 2) * .6, y: h.y, z: h.z + ((o % 3) - 1) * .6, i: i }); }
         });
         O.fantasmas(lst); placar.mostrar(lin);
@@ -255,6 +280,7 @@
         if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
         if (api.onClose) api.onClose();
       }
+      if (window.__RBX_DBG) window.__il = { O: O, G: function () { return G; }, pousou: function (p) { pousou(p); } };
       menu();
     }
   };
