@@ -4,7 +4,7 @@
    Sozinho: você joga contra bots. 3D leve: pisos com textura em canvas, água animada, chuva de 200 pontos, cenário de telhados. */
 (function () {
   window.RBX_JOGOS = window.RBX_JOGOS || {};
-  var NR = 10, ROUND = 15000, ANS = 11000, REV = 13600, TILE = 7, HR = 4.2, HD = 7.9, SZ = 14.2, NT = 7;
+  var NR = 10, ROUND = 15000, ANS = 11000, REV = 13600, TILE = 7, HR = 4.2, HD = 7.9, SZ = 0, NT = 7;
   var POS = [[0, 0]]; for (var kk = 0; kk < 6; kk++) POS.push([Math.cos(kk * Math.PI / 3) * HD, Math.sin(kk * Math.PI / 3) * HD]);   /* colmeia: 1 no centro + 6 em volta */
   var COR = [0x3b82f6, 0xf97316, 0x22c55e, 0xa855f7, 0xef4444, 0x14b8a6, 0xca8a04], CORS = ['#2563eb', '#ea580c', '#16a34a', '#9333ea', '#dc2626', '#0d9488', '#a16207'], LET = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
   var BOTS = ['Bot Lia', 'Bot Zé', 'Bot Mia', 'Bot Rex', 'Bot Duda', 'Bot Leo'];
@@ -82,9 +82,12 @@
       /* ---------- arena: 4 pisos + cruz neutra ---------- */
       var pisos = [], cruz = [], decs = [], G = null, S = null, bots = [], sq = null, tStart = 0, menuEl = null, fimEl = null, lobby = null;
       function limpaArena() { pisos.forEach(function (p) { O.remover(p); if (p.hex) { sc.remove(p.hex); try { p.hex.material.dispose(); } catch (e) {} } if (p.dec) { sc.remove(p.dec); try { p.dec.material.map.dispose(); p.dec.material.dispose(); } catch (e) {} } }); pisos = []; }
+      function limpaCruz() { cruz.forEach(function (p) { O.remover(p); if (p.hex) { sc.remove(p.hex); try { p.hex.material.dispose(); } catch (e) {} } }); cruz = []; }
+      function renasce() { var a = null; pisos.forEach(function (p) { if (!p.sink && !a) a = p; }); if (a) O.spawn(a.x, .3, a.z); else O.spawn(0, .3, 0); }
       function criaCruz() {
-        cruz.forEach(O.remover); cruz = [];
-        cruz = [O.plat({ x: 0, y: 0, z: SZ, w: 9, d: 6, h: .5, cor: 0x475569 })];   /* plataforma de largada, fora da colmeia */
+        limpaCruz();
+        var cp = O.plat({ x: 0, y: 0, z: 0, w: TILE, d: TILE, h: .5, cor: 0x475569 }); cp.mesh.visible = false;   /* base hexagonal só na contagem inicial */
+        var ch = new T.Mesh(HEXG, new T.MeshLambertMaterial({ color: 0x64748b })); ch.position.set(0, -.25, 0); sc.add(ch); cp.hex = ch; cruz = [cp];
       }
       function texPiso(i, txt) {
         var c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = low ? 256 : 384; var s = c.width;
@@ -110,7 +113,7 @@
         return out;
       }
       function criaPisos(q) {
-        limpaArena();
+        limpaArena(); limpaCruz();
         var n = Math.min(NT, G.alts.length);
         for (var i = 0; i < n; i++) {
           var p = O.plat({ x: POS[i][0], y: 0, z: POS[i][1], w: TILE, d: TILE, h: .5, cor: COR[i] }); p.mesh.visible = false;
@@ -147,7 +150,7 @@
         if (S) S.set({ p: 0, v: 3, s: 'jog' });
         bots = []; if (!info || !S) { var nb = 5; for (var i = 0; i < nb; i++) bots.push({ n: BOTS[i], v: 3, a: 0, ok: .62 + Math.random() * .22 }); }
         tStart = (info ? info.inicio : Date.now()) + 2600;
-        limpaArena(); criaCruz(); O.spawn(0, .3, SZ); O.pausar(false); O.camReset(); O.onCair = function () { if (G && !G.fim) O.spawn(0, .3, SZ); };
+        limpaArena(); criaCruz(); O.spawn(0, .3, SZ); O.pausar(false); O.camReset(); O.onCair = function () { if (G && !G.fim) renasce(); };
         msg('🌊 Prepare-se…', 1800);
       }
       function mostraCard(q, extra) {
@@ -212,7 +215,7 @@
         if (!G) return;
         pisos.forEach(function (p) { if (p.sink && p.y > -6) p.y -= 4.5 * dt; if (p.hex) { p.hex.position.y = p.y - .25; if (p.sink && p.y < -2.5) p.hex.visible = false; } if (p.dec) { p.dec.position.y = p.y + .02; if (p.sink && p.y < -2.5) p.dec.visible = false; } if (p.sink && p.y <= -5.9) { p.vivo = false; p.mesh.visible = false; } });
         /* caiu na água: volta para a cruz */
-        if (!G.fim && !G.fora && O.P.y < -2.4 && tt - lastFall > 1) { lastFall = tt; msg('💦 Splash!', 700); K.beep(300, .2, 'sine', .05); O.spawn(0, .3, SZ); }
+        if (!G.fim && !G.fora && O.P.y < -2.4 && tt - lastFall > 1) { lastFall = tt; msg('💦 Splash!', 700); K.beep(300, .2, "sine", .05); renasce(); }
         var now = clk();
         if (!G.fim) {
           if (now < tStart) { var rest = Math.ceil((tStart - now) / 1000); hud(['🌊 Começa em ' + rest]); }
