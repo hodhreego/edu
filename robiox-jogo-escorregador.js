@@ -112,13 +112,15 @@
       function tbtn(txt, css, fn) { var b = document.createElement('div'); b.className = 'qzt touch'; b.style.cssText += css; b.textContent = txt; b.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); fn(); }); wrap.appendChild(b); return b; }
       tbtn('◀', 'left:16px;bottom:40px;width:86px;height:86px;font-size:34px', function () { muda(-1); });
       tbtn('▶', 'right:16px;bottom:40px;width:86px;height:86px;font-size:34px', function () { muda(1); });
+      (function () { var nb = tbtn('🚀', 'right:112px;bottom:40px;width:86px;height:86px;font-size:34px', function () { keys.nitro = true; }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { nb.addEventListener(ev, function () { keys.nitro = false; }); }); })();
       /* deslizar o dedo na tela também muda de faixa */
       var sw = null;
       cv.addEventListener('pointerdown', function (e) { sw = { x: e.clientX, id: e.pointerId }; });
       cv.addEventListener('pointerup', function (e) { if (!sw || sw.id !== e.pointerId) return; var dx = e.clientX - sw.x; if (Math.abs(dx) > 40) muda(dx > 0 ? 1 : -1); sw = null; });
 
-      function muda(d) { if (!G || G.fim || G.pausa) return; G.lane = Math.max(0, Math.min(NL - 1, G.lane + d)); ban.sel(G.lane); }
-      function vai(j) { if (!G || G.fim || G.pausa) return; if (j >= 0 && j < NL) { G.lane = j; ban.sel(j); } }
+      var keys = {};
+      function muda(d) { if (!G || G.fim || G.pausa) return; G.free = false; G.lane =Math.max(0, Math.min(NL - 1, G.lane + d)); ban.sel(G.lane); }
+      function vai(j) { if (!G || G.fim || G.pausa) return; if (j >= 0 && j < NL) { G.free = false; G.lane = j; ban.sel(j); } }
       function onKey(e) {
         var k = e.key;
         if (k === 'Escape') { e.preventDefault(); if (G && !G.fim && !lobby && !menuEl) { if (pausaEl) despausar(); else pausar(); } else fechar(); return; }
@@ -128,6 +130,9 @@
         else if (k >= '1' && k <= '4') { e.preventDefault(); vai(+k - 1); }
       }
       window.addEventListener('keydown', onKey);
+      function kk(e, v) { var k = e.key; if (k === 'ArrowUp' || k === 'w' || k === 'W') keys.up = v; else if (k === 'ArrowDown' || k === 's' || k === 'S') keys.down = v; else if (k === ' ' || k === 'Shift') keys.nitro = v; else return; if (v && (k === ' ' || k.indexOf('Arrow') === 0)) e.preventDefault(); }
+      function kd(e) { kk(e, true); } function ku(e) { kk(e, false); }
+      window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
       function pausar() {
         if (pausaEl || !G) return; G.pausa = true;
         pausaEl = document.createElement('div'); pausaEl.className = 'qzl';
@@ -164,7 +169,7 @@
       function jogar(info) {
         limparPista(); despausar();
         var seed = (info ? info.seed : semDia() + (MATH ? ANO : SEL) * 101 + (FACIL ? 7 : 0)) + 3331, R0 = QZ.rng(seed), vistos = {};
-        G = { s: 0, u: 0, lane: Math.floor(NL / 2), v: 0, boost: 0, freio: 0, k: 0, acertos: 0, combo: 0, moedas: 0, fim: false, pausa: false, gates: [], boias: [], coins: [], bots: [], t: 0, live: !!info, tag: info ? info.tag : 'solo', chegada: 0 };
+        G = { nitro: 25, acel: 0, free: false, uT: 0, s: 0, u: 0, lane: Math.floor(NL / 2), v: 0, boost: 0, freio: 0, k: 0, acertos: 0, combo: 0, moedas: 0, fim: false, pausa: false, gates: [], boias: [], coins: [], bots: [], t: 0, live: !!info, tag: info ? info.tag : 'solo', chegada: 0 };
         for (var k = 0; k < NG; k++) {
           var R = QZ.rng((seed * 7 + (k + 1) * 7919) >>> 0), nv = Math.max(1, Math.min(5, 1 + Math.floor(k / 2) + (TIER - 2))), q = null;
           for (var t = 0; t < 6; t++) { q = QZ.porMateria(MATH ? ANO : SEL, nv, R); if (!vistos[q.q]) break; }
@@ -212,7 +217,7 @@
         try { api.log(g.q, ok, 1); } catch (e) {}
         ban.marcar(j, ok); if (!ok) ban.marcar(g.ci, true);
         g.cort.forEach(function (c, i) { c.material.opacity = i === g.ci ? .85 : .2; if (i === g.ci) c.material.color.set(0x22c55e); });
-        if (ok) { G.acertos++; G.combo++; G.boost = 2.2; api.gain(6 + Math.min(G.combo, 10), 1); K.beep(990, .15, 'triangle', .05); msg('⚡ TURBO! Certo!', 1100); }
+        if (ok) { G.acertos++; G.combo++; G.boost = 2.2 + Math.min(G.combo, 6) * .3; G.nitro = Math.min(100, G.nitro + 25); api.gain(6 + Math.min(G.combo, 10), 1); K.beep(990, .15, 'triangle', .05); msg('⚡ TURBO! Certo!', 1100); }
         else { G.combo = 0; G.freio = 1.6; K.beep(150, .4, 'sawtooth', .05); msg('🟥 Gelatina! Certa: ' + g.alts[g.ci], 1700); }
         G.k++;
         setTimeout(function () { if (G && !G.fim) mostraPergunta(); }, ok ? 500 : 1300);
@@ -252,7 +257,8 @@
       /* ---------- laço ---------- */
       var raf = 0, last = 0, acc = 0, gpPrev = { l: false, r: false }, vivo = true;
       function velocidade(o, dt) {
-        var alvo = 11 + (o.boost > 0 ? 7 : 0) - (o.freio > 0 ? 8 : 0);
+        var alvo = 11 + (o.boost > 0 ? 7 : 0) - (o.freio > 0 ? 8 : 0) + (o.acel || 0) * 4.5 + (o.nitroAtivo ? 8 : 0) + (o.catchup || 0);
+        alvo = Math.max(3, alvo);
         o.v += (alvo - o.v) * Math.min(1, dt * (o.freio > 0 ? 6 : 1.6));
         o.boost = Math.max(0, o.boost - dt); o.freio = Math.max(0, o.freio - dt);
       }
@@ -260,22 +266,32 @@
         var sp = window.RBX_SPEED || 1, d = dt * sp;
         if (!G) { var s0 = (performance.now() / 1000 * 6) % 60; cam.position.copy(ponto(s0 - 10, 0, 7)); cam.lookAt(ponto(s0 + 12, 0, 0)); eu.position.copy(ponto(s0, 0, 0)); orienta(eu, s0); return; }
         /* gamepad */
-        try { var gp = navigator.getGamepads ? navigator.getGamepads()[0] : null; if (gp) { var l = gp.axes[0] < -.5 || (gp.buttons[14] && gp.buttons[14].pressed), r = gp.axes[0] > .5 || (gp.buttons[15] && gp.buttons[15].pressed); if (l && !gpPrev.l) muda(-1); if (r && !gpPrev.r) muda(1); gpPrev.l = l; gpPrev.r = r; for (var bi = 0; bi < 4; bi++) if (gp.buttons[bi] && gp.buttons[bi].pressed && !gpPrev['b' + bi]) { vai([0, 1, 2, 3][bi]); gpPrev['b' + bi] = true; } else if (gp.buttons[bi] && !gp.buttons[bi].pressed) gpPrev['b' + bi] = false; if (gp.buttons[9] && gp.buttons[9].pressed && !gpPrev.st) { if (pausaEl) despausar(); else pausar(); } gpPrev.st = gp.buttons[9] && gp.buttons[9].pressed; } } catch (e) {}
+        G.acel = 0; G.nitroOn = !!keys.nitro; if (keys.up) G.acel += 1; if (keys.down) G.acel -= 1;
+        try { var gp = navigator.getGamepads ? (navigator.getGamepads()[0] || [].find.call(navigator.getGamepads(), function (x) { return x; })) : null; if (gp) {
+          /* ANALÓGICO: esquerda/direita = move o boneco livremente; para cima/baixo (ou gatilhos) = acelera/freia; R1/B5 = nitro */
+          var ax = gp.axes[0] || 0, ay = gp.axes[1] || 0; if (Math.abs(ax) < .15) ax = 0; if (Math.abs(ay) < .15) ay = 0;
+          if (ax && !G.pausa && !G.fim) { if (!G.free) { G.free = true; G.uT = G.u; } G.uT = Math.max(laneU(0), Math.min(laneU(NL - 1), G.uT + ax * 13 * d)); var nl = Math.max(0, Math.min(NL - 1, Math.round(G.uT / LW + (NL - 1) / 2))); if (nl !== G.lane) { G.lane = nl; ban.sel(nl); } }
+          if (ay) G.acel += -ay; var rt = gp.buttons[7] ? gp.buttons[7].value : 0, lt = gp.buttons[6] ? gp.buttons[6].value : 0; G.acel += rt - lt;
+          if ((gp.buttons[5] && gp.buttons[5].pressed) || (gp.buttons[7] && gp.buttons[7].pressed && rt > .9 && false)) G.nitroOn = true;
+          var l = gp.buttons[14] && gp.buttons[14].pressed, r = gp.buttons[15] && gp.buttons[15].pressed; if (l && !gpPrev.l) muda(-1); if (r && !gpPrev.r) muda(1); gpPrev.l = l; gpPrev.r = r; for (var bi = 0; bi < 4; bi++) if (gp.buttons[bi] && gp.buttons[bi].pressed && !gpPrev['b' + bi]) { vai([0, 1, 2, 3][bi]); gpPrev['b' + bi] = true; } else if (gp.buttons[bi] && !gp.buttons[bi].pressed) gpPrev['b' + bi] = false; if (gp.buttons[9] && gp.buttons[9].pressed && !gpPrev.st) { if (pausaEl) despausar(); else pausar(); } gpPrev.st = gp.buttons[9] && gp.buttons[9].pressed; } } catch (e) {}
         if (G.pausa) return;
         var correndo = performance.now() >= G.largada;
         if (correndo && !G.fim) {
+          G.acel = Math.max(-1, Math.min(1, G.acel));
+          G.nitroAtivo = G.nitroOn && G.nitro > 0; if (G.nitroAtivo) { G.nitro = Math.max(0, G.nitro - d * 28); if (G.nitro <= 0) msg('🔋 Nitro acabou!', 900); }
           G.t += d; velocidade(G, d); G.s += G.v * d;
-          G.u += (laneU(G.lane) - G.u) * Math.min(1, d * 9);
+          G.u += ((G.free ? G.uT : laneU(G.lane)) - G.u) * Math.min(1, d * (G.free ? 14 : 9));
           var g = G.gates[G.k]; if (g && !g.feito && G.s >= g.s) passou(g);
           G.gates.forEach(function (gg) { var vis = gg.s - G.s > 13; gg.lbs.forEach(function (l) { l.visible = vis; }); });
           G.boias.forEach(function (b) { if (!b.hit && Math.abs(G.s - b.s) < 1.1 && Math.abs(G.u - b.u) < 1.5) { b.hit = true; G.freio = 1.1; G.combo = 0; b.m.visible = false; K.beep(200, .15, 'sawtooth', .04); msg('💥 Boia! Desvie trocando de faixa', 1200); } });
-          G.coins.forEach(function (c) { if (!c.ok && Math.abs(G.s - c.s) < 1.2 && Math.abs(G.u - c.u) < 1.3) { c.ok = true; c.m.visible = false; G.moedas++; K.beep(1320, .08, 'triangle', .04); } c.m.rotation.z += d * 3; });
+          G.coins.forEach(function (c) { if (!c.ok && Math.abs(G.s - c.s) < 1.2 && Math.abs(G.u - c.u) < 1.3) { c.ok = true; c.m.visible = false; G.moedas++; G.nitro = Math.min(100, G.nitro + 8); G.boost = Math.max(G.boost, .6); K.beep(1320, .08, 'triangle', .04); } c.m.rotation.z += d * 3; });
           if (G.s >= LEN) chegou();
         } else if (G.fim) { G.v *= .96; G.s += G.v * d * .4; }
         /* bots */
         G.bots.forEach(function (b) {
           if (!correndo) return;
           if (!b.chegada) {
+            b.catchup = Math.max(-2.5, Math.min(3, (G.s - b.s) * .06));   /* corrida apertada: quem fica para trás ganha um empurrãozinho */
             velocidade(b, d); b.s += b.v * d;
             var bg = G.gates[b.k];
             if (bg && b.s > bg.s - 25 && b.dec == null) { var ok = Math.random() < b.acerto; b.dec = ok; b.lane = ok ? bg.ci : (bg.ci + 1 + Math.floor(Math.random() * (NL - 1))) % NL; }
@@ -291,7 +307,7 @@
         /* fantasmas */
         for (var k in ghosts) { var gh = ghosts[k]; gh.s += (gh.ts - gh.s) * Math.min(1, dt * 2.5); gh.u += (gh.tu - gh.u) * Math.min(1, dt * 3); gh.m.position.copy(ponto(gh.s, gh.u, 0)); orienta(gh.m, gh.s); gh.m.visible = !(gh.s < G.s - .6 && gh.s > G.s - 10); }
         acc += dt; if (acc > .5) { acc = 0; envia(); }
-        hud(['🛝 ' + Math.min(100, Math.round(G.s / LEN * 100)) + '%', '🚪 ' + G.k + '/' + NG, '✅ ' + G.acertos, '🔥 ' + G.combo, '🪙 ' + G.moedas, (G.boost > 0 ? '⚡ TURBO' : G.freio > 0 ? '🐢' : '💨 ' + Math.round(G.v * 3.6) + ' km/h')]);
+        hud(['🛝 ' + Math.min(100, Math.round(G.s / LEN * 100)) + '%', '🚪 ' + G.k + '/' + NG, '✅ ' + G.acertos, '🔥 ' + G.combo, '🪙 ' + G.moedas, (G.nitroAtivo ? '🚀 NITRO ' : G.boost > 0 ? '⚡ TURBO ' : G.freio > 0 ? '🐢 ' : '💨 ') + Math.round(G.v * 3.6) + ' km/h', '🔋 ' + Math.round(G.nitro) + '%']);
         var lin = [{ n: '⭐ ' + (S ? S.nick : K.nick()), v: Math.round(G.s) + ' m', me: true, s: G.s }];
         G.bots.forEach(function (b) { lin.push({ n: b.n, v: b.chegada ? '🏁' : Math.round(Math.max(0, b.s)) + ' m', s: b.chegada ? LEN + 1000 - b.chegada : b.s }); });
         var lst = [];
@@ -314,7 +330,7 @@
         if (fechado) return; fechado = true; vivo = false; cancelAnimationFrame(raf);
         if (lobby) try { lobby.fechar(); } catch (e) {}
         if (S) try { S.parar(); } catch (e) {}
-        window.removeEventListener('keydown', onKey); window.removeEventListener('resize', resize);
+        window.removeEventListener('keydown', onKey); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('resize', resize);
         try { sc.traverse(function (n) { if (n.geometry && n.geometry !== BOX) n.geometry.dispose(); if (n.material && n.material.map) n.material.map.dispose(); }); BOX.dispose(); ren.dispose(); if (ren.forceContextLoss) ren.forceContextLoss(); } catch (e) {}
         if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
         if (api.onClose) api.onClose();
