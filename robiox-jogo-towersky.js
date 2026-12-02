@@ -259,7 +259,7 @@ function OBBY(api, o) {
     for (var i = 0; i < P.length; i++) {
       var p = P[i]; if (!p.solid || !near(p, pl.x, pl.z)) continue; var top = p.y + p.hh, bot = p.y - p.hh;
       if (pl.y >= top - .02 || pl.y + PH <= bot) continue;
-      if (p.esc && pl.gr && !(pl.tripT > 0) && top - pl.y > .02 && top - pl.y < .6 && inside(p, pl.x, pl.z, PR * 1.05)) { if (false) { pl.tripT = .6; if (Math.random() < .75) { var rr = Math.sqrt(pl.x * pl.x + pl.z * pl.z) || 1; pl.vx = pl.x / rr * 6.5; pl.vz = pl.z / rr * 6.5; pl.vy = 1.2; pl.gr = false; pl.gnd = null; pl.fallT = .9; pl.esc = 1;   /* escorrega para FORA da escada */ try { E.toast('😵 Tropeçou e caiu! Na escada é preciso PULAR cada degrau.', 1800); } catch (x) { } continue; } pl.vx *= .1; pl.vz *= .1; try { E.toast('😬 Tropeçou! Ufa, não caiu… PULE os degraus!', 1500); } catch (x) { } continue; } } if (top - pl.y < (p.esc ? .62 : .32) && pl.vy <= .5 && inside(p, pl.x, pl.z, p.esc ? PR * 1.05 : PR * .5)) { pl.y = top; pl.vy = 0; continue; }   /* 🪜 escada do atalho: subir andando = tropeça (75% cai); pulando é seguro */
+      if (p.esc && pl.gr && !(pl.tripT > 0) && top - pl.y > .02 && top - pl.y < .6 && inside(p, pl.x, pl.z, PR * 1.05)) { if (false) { pl.tripT = .6; if (Math.random() < .75) { var rr = Math.sqrt(pl.x * pl.x + pl.z * pl.z) || 1; pl.vx = pl.x / rr * 6.5; pl.vz = pl.z / rr * 6.5; pl.vy = 1.2; pl.gr = false; pl.gnd = null; pl.fallT = .9; pl.esc = 1;   /* escorrega para FORA da escada */ try { E.toast('😵 Tropeçou e caiu! Na escada é preciso PULAR cada degrau.', 1800); } catch (x) { } continue; } pl.vx *= .1; pl.vz *= .1; try { E.toast('😬 Tropeçou! Ufa, não caiu… PULE os degraus!', 1500); } catch (x) { } continue; } } if (top - pl.y < (p.esc ? .62 : .32) && pl.vy <= .5 && inside(p, pl.x, pl.z, p.esc ? PR * 1.05 : PR * .5)) { pl.y = top; pl.vy = 0; if (p.rol) { pl.rolS = p; pl.rolT = .2; } continue; }   /* 🪜 escada do atalho: subir andando = tropeça (75% cai); pulando é seguro */
       var L = toL(p, pl.x, pl.z), lx = L[0], lz = L[1], W;
       if (p.cyl) { var dd = Math.sqrt(lx * lx + lz * lz), R = p.r + PR; if (dd < R) { if (dd < 1e-4) { lx = R; lz = 0; } else { lx *= R / dd; lz *= R / dd; } W = toW(p, lx, lz); pl.x = W[0]; pl.z = W[1]; } continue; }
       var px = p.hw + PR - Math.abs(lx), pz = p.hd + PR - Math.abs(lz); if (px <= 0 || pz <= 0) continue;
@@ -328,6 +328,8 @@ function OBBY(api, o) {
     if (dying > 0) { dying -= dt; if (dying <= 0) E.respawn(); return; }
     if (E.frozen) return;
     var g = pl.gnd;
+    if (g && g.rol && g.rvx != null && pl.gr) { pl.rolS = g; pl.rolT = .2; }
+    if (pl.rolT > 0 && pl.rolS && pl.rolS.rvx != null && pl.vy <= .5) { pl.rolT -= dt; pl.x += pl.rolS.rvx * dt; pl.z += pl.rolS.rvz * dt; }   /* esteira da escada rolante: leva o aluno para cima sem precisar andar */
     if (g && pl.gr) { pl.x += g.dx; pl.y += g.dy; pl.z += g.dz; if (g.dyaw) { var rx = pl.x - g.x, rz = pl.z - g.z, c = Math.cos(g.dyaw), s2 = Math.sin(g.dyaw); pl.x = g.x + c * rx + s2 * rz; pl.z = g.z - s2 * rx + c * rz; pl.face += g.dyaw; } }
     var gpx = 0, gpz = 0, gpH = false, gpM = false, gpJ = false; try { var gps = navigator.getGamepads ? navigator.getGamepads() : [], gp = null; for (var gi = 0; gi < gps.length; gi++) if (gps[gi] && gps[gi].connected) { gp = gps[gi]; break; } if (gp) { var GB = gp.buttons; if (Math.abs(gp.axes[0] || 0) > .2) gpx = gp.axes[0]; if (Math.abs(gp.axes[1] || 0) > .2) gpz = -gp.axes[1]; if (GB[14] && GB[14].pressed) gpx = -1; if (GB[15] && GB[15].pressed) gpx = 1; if (GB[12] && GB[12].pressed) gpz = 1; if (GB[13] && GB[13].pressed) gpz = -1; var gL = !!(GB[6] && (GB[6].pressed || GB[6].value > .4)), gR = !!(GB[7] && (GB[7].pressed || GB[7].value > .4)); gpH = gL || gR; gpM = gL && gR; gpJ = !!(GB[0] && GB[0].pressed) || gpH; if (Math.abs((window.RBX_GPAX ? RBX_GPAX(gp, 2) : 0)) > .25) { camYaw -= (window.RBX_GPAX ? RBX_GPAX(gp, 2) : 0) * 2.4 * dt; lastDrag = gt; } if (Math.abs((window.RBX_GPAX ? RBX_GPAX(gp, 3) : 0)) > .25) { E.camH = cl(E.camH - (window.RBX_GPAX ? RBX_GPAX(gp, 3) : 0) * 5 * dt, 1, 8); lastDrag = gt; } } } catch (e) { }   /* gamepad: analógico/direcional anda, A pula, LT/RT = hiper pulo, analógico direito gira a câmera */
     if (gpJ && !E._gpJ) pl.jb = .15; if (gpJ) jHeld = true; else if (E._gpJ && !K.Space && !K.KeyJ && jId == null) jHeld = false; E._gpJ = gpJ;
@@ -555,7 +557,8 @@ function towerStart(api) {
   var EN = Math.max(2, Math.round(FL * .25)), PCT = [.05, .10, .08, .04, .06], SEGS = [], soma = 0;
   for (var qa = 0; soma < EN; qa++) { var sz = Math.max(1, Math.min(6, Math.round(PCT[qa % PCT.length] * FL))); if (soma + sz > EN) sz = EN - soma; SEGS.push(sz); soma += sz; }
   var EI = [], zona = (FL - 1) / SEGS.length;
-  for (var qb = 0; qb < SEGS.length; qb++) { var st0 = Math.floor(zona * qb + (zona - SEGS[qb]) / 2); EI.push([Math.max(0, Math.min(FL - 1 - SEGS[qb], st0)), SEGS[qb]]); }
+  for (var qb = 0; qb < SEGS.length; qb++) { var st0 = Math.floor(zona * qb + (zona - SEGS[qb]) / 2); EI.push([Math.max(0, Math.min(FL - 1 - SEGS[qb], st0)), SEGS[qb], qb % 2]); }   /* trechos alternados: 0 = escada normal, 1 = ESCADA ROLANTE */
+  function escRol(k) { for (var q = 0; q < EI.length; q++) if (k >= EI[q][0] && k < EI[q][0] + EI[q][1]) return EI[q][2] === 1; return false; }
   function escInt(k) { if (k < 0 || k >= FL) return false; for (var q = 0; q < EI.length; q++) if (k >= EI[q][0] && k < EI[q][0] + EI[q][1]) return true; return false; }
   var login = String(window.RBX_LOGIN || ''), RK = 'rbx_towersky_rank' + (login ? '_' + login : '');
   var running = false, finished = false, tm = 0, pen = 0, cpF = 0, maxF = 0, qOk = 0, qErr = 0, paid = false, asking = false, hudT = 0, skyT = 0, multi = false, liveT = 0;
@@ -610,8 +613,9 @@ function towerStart(api) {
       var d = k / Math.max(1, FL - 1), prev = '';
       if (escInt(k)) {   /* 🪜 ATALHO: escada contínua encostada no pilar (sem obstáculos), em 3 trechos que somam ~20% da espiral; o caminho de fora continua com obstáculos */
         var NE = 14, RI = 3.35, ult = !escInt(k + 1) || k + 1 >= FL;
-        for (var si = 0; si <= (ult ? NE : NE - 1); si++) { var tS = pp.th + Math.PI * si / NE, yS = y + FH * si / NE; var pnt = (si === 0 && !escInt(k - 1)) || si === NE, rS = pnt ? 4.75 : RI; E.plat({ x: Math.cos(tS) * rS, y: yS, z: Math.sin(tS) * rS, w: pnt ? 4.3 : 1.45, d: .95, h: .45, yaw: -tS, col: si % 2 ? 0xf59e0b : 0xfbbf24 }).esc = 1;   /* degraus estreitos colados no pilar; 1º e último degrau compridos ligam ao andar */ }
-        if (!escInt(k - 1)) E.label('🪜 ESCADA', Math.cos(pp.th) * RI, y + 2.2, Math.sin(pp.th) * RI, 1.1, 'rgba(180,83,9,.92)');
+        var ROL = escRol(k), sArr = []; for (var si = 0; si <= (ult ? NE : NE - 1); si++) { var tS = pp.th + Math.PI * si / NE, yS = y + FH * si / NE; var pnt = (si === 0 && !escInt(k - 1)) || si === NE, rS = pnt ? 4.75 : RI; var sp0 = E.plat({ x: Math.cos(tS) * rS, y: yS, z: Math.sin(tS) * rS, w: pnt ? 4.3 : 1.45, d: .95, h: .45, yaw: -tS, col: ROL && !pnt ? (si % 2 ? 0xe2e8f0 : 0x94a3b8) : (si % 2 ? 0xf59e0b : 0xfbbf24) }); sp0.esc = 1; sArr.push(sp0); if (ROL && !pnt) sp0.rol = 1;   /* degraus estreitos colados no pilar; 1º e último degrau compridos ligam ao andar */ }
+        for (var sj = 0; sj < sArr.length; sj++) if (sArr[sj].rol) { var tj = pp.th + Math.PI * sj / NE, tn = tj + Math.PI / NE, ddx = Math.cos(tn) * RI - sArr[sj].x, ddz = Math.sin(tn) * RI - sArr[sj].z, dl = Math.sqrt(ddx * ddx + ddz * ddz) || 1; sArr[sj].rvx = ddx / dl * 2.6; sArr[sj].rvz = ddz / dl * 2.6; }   /* ESCADA ROLANTE: a esteira leva o aluno para cima, sem precisar andar */
+        if (!escInt(k - 1)) E.label(ROL ? '🛗 ROLANTE' : '🪜 ESCADA', Math.cos(pp.th) * RI, y + 2.2, Math.sin(pp.th) * RI, 1.1, ROL ? 'rgba(71,85,105,.95)' : 'rgba(180,83,9,.92)');
       }
       for (i = 1; i <= NS; i++) {
         var th = pp.th + Math.PI * i / (NS + 1), t = pickT(d, k, prev, r); prev = t;
