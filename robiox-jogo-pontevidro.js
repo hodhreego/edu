@@ -142,7 +142,7 @@
       function onEsc(e) { if (e.key === 'Escape') fechar(); }
       window.addEventListener('keydown', onEsc);
       var ANO = K.ano(api);
-      var ROWS = FRASE ? 24 : 30, SEC = FRASE ? 4 : 5, GAP = 2.0, PX = FRASE ? 2.7 : 2.05, PW = FRASE ? 4.2 : 2.8, PD = 3.2, BW = PX + PW / 2 + .2;
+      var ROWS = FRASE ? 24 : 30, SEC = FRASE ? 4 : 5, GAP = 2.0, PX = FRASE ? 4.1 : 2.05, PW = FRASE ? 7.2 : 2.8, PD = FRASE ? 3.8 : 3.2, BW = PX + PW / 2 + .2;
       var NOME = FRASE ? 'Ponte de Vidro: Frases' : 'Ponte de Vidro: Spelling';
 
       /* estilo próprio */
@@ -177,10 +177,10 @@
       function vid(c, op) { return new T.MeshLambertMaterial({ color: c, transparent: true, opacity: op, emissive: 0x0b2540 }); }
       var MAT = { a: vid(0x9cc9ff, .5), b: vid(0xffc79a, .5), ok: vid(0x4ade80, .72), tranca: vid(0xdbeafe, .16), ck: new T.MeshLambertMaterial({ color: 0x94a3b8 }), ckT: vid(0x94a3b8, .2), fim: new T.MeshLambertMaterial({ color: 0xfacc15 }), fimT: vid(0xfacc15, .22) };
       function rotulo(txt, k) {
-        var c = document.createElement('canvas'), g = c.getContext('2d'), W = FRASE ? 640 : 512, H = Math.round(W * PD / PW);
+        var c = document.createElement('canvas'), g = c.getContext('2d'), W = FRASE ? 900 : 512, H = Math.round(W * PD / PW);
         c.width = W; c.height = H;
         g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-        var fs = FRASE ? 66 : 160, lines;
+        var fs = FRASE ? 84 : 160, lines;
         function quebra(f) { g.font = '900 ' + f + 'px system-ui,Arial'; var ws = String(txt).split(' '), ln = '', out = []; ws.forEach(function (w) { var t = ln ? ln + ' ' + w : w; if (g.measureText(t).width > W - 50 && ln) { out.push(ln); ln = w; } else ln = t; }); out.push(ln); return out; }
         lines = quebra(fs);
         while ((lines.length * fs * 1.18 > H - 40 || lines.some(function (l) { return g.measureText(l).width > W - 40; })) && fs > 24) { fs -= 3; lines = quebra(fs); }
