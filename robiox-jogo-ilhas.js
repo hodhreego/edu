@@ -10,8 +10,8 @@
   /* faixa com a pergunta e as alternativas numeradas (as mesmas cores das placas no cenário) */
   function banner(wrap) {
     var el = document.createElement('div');
-    el.style.cssText = 'position:absolute;left:50%;top:56px;transform:translateX(-50%);width:min(760px,calc(100% - 16px));z-index:18;background:linear-gradient(160deg,rgba(17,24,58,.93),rgba(33,20,70,.93));border:2px solid rgba(255,255,255,.2);border-radius:14px;padding:7px 10px 8px;display:none;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4)';
-    el.innerHTML = '<div class="bt" style="font:800 11px system-ui;letter-spacing:.06em;text-transform:uppercase;opacity:.8"></div><div class="bq" style="font:800 clamp(15px,3.8vw,21px)/1.25 system-ui;margin:3px 0 6px;text-shadow:0 2px 0 rgba(0,0,0,.35)"></div><div class="ba" style="display:flex;flex-wrap:wrap;gap:6px"></div>';
+    el.style.cssText = 'position:absolute;left:50%;top:56px;transform:translateX(-50%);width:min(calc(760px * var(--qzs,1)),calc(100% - 16px));z-index:18;background:linear-gradient(160deg,rgba(17,24,58,.93),rgba(33,20,70,.93));border:2px solid rgba(255,255,255,.2);border-radius:14px;padding:7px 10px 8px;display:none;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4)';
+    el.innerHTML = '<div class="bt" style="font:800 calc(11px * var(--qzs,1)) system-ui;letter-spacing:.06em;text-transform:uppercase;opacity:.8"></div><div class="bq" style="font:800 calc(clamp(15px,3.8vw,21px) * var(--qzs,1))/1.25 system-ui;margin:3px 0 6px;text-shadow:0 2px 0 rgba(0,0,0,.35)"></div><div class="ba" style="display:flex;flex-wrap:wrap;gap:6px"></div>';
     el.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     wrap.appendChild(el);
     var $ = function (s) { return el.querySelector(s); }, chips = [];
@@ -20,7 +20,7 @@
         $('.bt').textContent = tit; $('.bq').textContent = q; var a = $('.ba'); a.innerHTML = ''; chips = [];
         alts.forEach(function (t, i) {
           var b = document.createElement('button'); b.type = 'button';
-          b.style.cssText = 'flex:1 1 40%;min-height:34px;border:0;border-radius:10px;padding:4px 8px;color:#fff;font:800 clamp(13px,3.2vw,16px)/1.15 system-ui;text-align:left;background:' + CORES[i % 4] + ';cursor:' + (onChip ? 'pointer' : 'default') + ';box-shadow:0 3px 0 rgba(0,0,0,.3)';
+          b.style.cssText = 'flex:1 1 40%;min-height:34px;border:0;border-radius:10px;padding:4px 8px;color:#fff;font:800 calc(clamp(13px,3.2vw,16px) * var(--qzs,1))/1.15 system-ui;text-align:left;background:' + CORES[i % 4] + ';cursor:' + (onChip ? 'pointer' : 'default') + ';box-shadow:0 3px 0 rgba(0,0,0,.3)';
           b.textContent = (i + 1) + ') ' + t;
           if (onChip) b.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); onChip(i); });
           a.appendChild(b); chips.push(b);
@@ -47,6 +47,21 @@
     g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 6;
     var lh = fs + 8, y0 = 84 - (lines.length - 1) * lh / 2; lines.slice(0, 2).forEach(function (l, i) { g.fillText(l, 256, y0 + i * lh); });
     var sp = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), transparent: true, depthTest: false })); sp.renderOrder = 5; sp.scale.set(4.4, 1.45, 1); return sp;
+  }
+
+  /* texto escrito NO CHÃO da ilha (plano com canvas): cor de fundo, número opcional, fonte que se ajusta ao espaço */
+  function pisoTexto(T, txt, W, H, cor, num, quebra) {
+    var c = document.createElement('canvas'), g = c.getContext('2d'), P = 160; c.width = Math.round(W * P); c.height = Math.round(H * P);
+    g.fillStyle = cor; g.globalAlpha = .93; g.beginPath(); if (g.roundRect) g.roundRect(6, 6, c.width - 12, c.height - 12, 40); else g.rect(6, 6, c.width - 12, c.height - 12); g.fill(); g.globalAlpha = 1;
+    g.lineWidth = 8; g.strokeStyle = 'rgba(255,255,255,.9)'; g.stroke();
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.65)'; g.shadowBlur = 8;
+    var fs = quebra ? 130 : 300, lines, mw = c.width - 60;
+    function wr() { g.font = '900 ' + fs + 'px system-ui,Arial'; var ws = String(txt).split(/\s+/), L = [], cur = ''; ws.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > mw && cur) { L.push(cur); cur = w; } else cur = t; }); if (cur) L.push(cur); return L; }
+    lines = wr();
+    while ((lines.length * fs * 1.15 > c.height - 50 || lines.some(function (l) { return g.measureText(l).width > mw; })) && fs > 26) { fs -= 4; lines = wr(); }
+    var y0 = c.height / 2 - (lines.length - 1) * fs * .575; lines.forEach(function (l, i) { g.fillText(l, c.width / 2, y0 + i * fs * 1.15); });
+    if (num) { g.font = '900 ' + Math.round(c.height * .17) + 'px system-ui'; g.textAlign = 'left'; g.fillText(num, 30, c.height * .14); }
+    var m = new T.Mesh(new T.PlaneGeometry(W, H), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.renderOrder = 3; return m;
   }
 
   window.RBX_JOGOS.ilhas = {
@@ -137,7 +152,7 @@
         if (S) S.set({ p: 0, v: 3, s: G.tag });
         O.onMoeda = function () { G.moedas++; };
         O.onCair = cair;
-        O.spawn(0, .3, 2); O.pausar(false);
+        O.spawn(0, .3, 3.1); O.pausar(false);
         setTimeout(function () { etapa(); }, 500);
       }
       function etapa() {
@@ -146,11 +161,14 @@
         st.isl.forEach(function (d, j) {
           var p = O.plat({ x: d.x, y: d.y, z: d.z, w: 3.4, d: 3.4, cor: CORI[j % 4], tipo: st.obst ? 'sobe' : 'fixa', amp: 1.1, vel: .9 + st.nv * .06, fase: st.fase + j * 1.7 });
           p.resp = j; p.ok = d.ok; enfeitar(p, false);
-          var lb = extra(placa(T, (j + 1) + ') ' + d.txt, CORES[j % 4])); p.lb = lb;
+          var lb = extra(pisoTexto(T, d.txt, 3.3, 3.3, CORES[j % 4], '', false)); p.lb = lb;
           G.resp.push(p);
         });
         var hb = G.hub; O.moeda(hb.x, hb.y + 1.3, hb.z - 1.6);
-        ban.mostrar('🏝️ Ilha ' + (G.i + 1) + '/' + N + ' · ' + (MATH ? ANO + 'º ano' : MN) + (st.obst ? ' · ilhas que sobem e descem!' : ''), st.q.q, st.alts, null);
+        if (G.qp) { O.scene.remove(G.qp); G.qp = null; }
+        var qt = String(st.q.q).replace(/\s*[:?]?\s*$/, ''); qt = qt + (/[?]$/.test(String(st.q.q).trim()) ? ' ' : ' ') + '____';
+        G.qp = extra(pisoTexto(T, qt, 5.6, 2.5, '#1e293b', '', true)); G.qp.position.set(hb.x, hb.y + .06, hb.z - 1.2);
+        ban.mostrar('🏝️ Ilha ' + (G.i + 1) + '/' + N + ' · ' + (MATH ? ANO + 'º ano' : MN) + (st.obst ? ' · ilhas que sobem e descem!' : ''), st.q.q, [], null);
         if (G.i === 0) msg('Pule na ilha da resposta certa!', 1800);
       }
       function pousou(p) {
@@ -179,7 +197,7 @@
       function cair() {
         if (!G || G.fim) return;
         var h = G.hub; G.combo = Math.max(0, G.combo - 1);
-        O.spawn(h.x, h.y + .3, h.z + 1); msg('↩️ De volta à ilha ' + G.i, 1000);
+        O.spawn(h.x, h.y + .3, h.z + 2.3); msg('↩️ De volta à ilha ' + G.i, 1000);
       }
       function envia() { if (!S || !G) return; S.set({ p: G.i * 1000 + Math.min(999, G.acertos), v: G.vidas }); }
       function fimJogo(venceu) {
@@ -209,7 +227,7 @@
           if (p.cresce && p.cresce < 2) { p.cresce = Math.min(2, p.cresce + sp * 2.5); var w = 3.4 + (6 - 3.4) * (p.cresce - 1); p.w = p.d = w; p.mesh.scale.set(w, p.h, w); }
           if (p.rock) { p.rock.position.set(p.x, p.y - p.h - p.w * .55, p.z); p.rock.scale.set(p.w * .55, p.w * 1.1, p.w * .55); }
           if (p.tree) { p.tree.position.set(p.x - p.w * .38, p.y, p.z + p.w * .38); p.tree.scale.setScalar(.75); }
-          if (p.lb) p.lb.position.set(p.x, p.y + 2.3, p.z);
+          if (p.lb) p.lb.position.set(p.x, p.y + .06, p.z);
           if (!p.vivo && p.afunda > 2.5) G.ilhas.splice(k, 1);
         }
         if (!G.fim && !G.pausa) {

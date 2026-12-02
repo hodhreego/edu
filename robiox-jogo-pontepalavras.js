@@ -52,14 +52,14 @@
       if (!document.getElementById('pp-css')) {
         var cs = document.createElement('style'); cs.id = 'pp-css';
         cs.textContent = '.ppw .qzt,.ppw .rbx-moeda1{display:none!important}.ppw .qzb{top:auto;bottom:230px}.ppw .qzm{top:34%}' +
-          '.ppc{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;width:min(560px,calc(100vw - 24px));background:rgba(15,23,42,.9);color:#fff;border:2px solid rgba(250,204,21,.6);border-radius:18px;padding:10px 14px;font:700 15px/1.35 system-ui,Arial;box-shadow:0 6px 18px rgba(0,0,0,.4)}' +
+          '.ppc{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;width:min(560px,calc(100vw - 24px));background:rgba(15,23,42,.9);color:#fff;border:2px solid rgba(250,204,21,.6);border-radius:18px;padding:10px 14px;font:700 calc(15px * var(--qzs,1))/1.35 system-ui,Arial;box-shadow:0 6px 18px rgba(0,0,0,.4)}' +
           '.ppc .t{font-size:13px;color:#bae6fd;font-weight:800}.ppc .h{font-size:clamp(22px,6vw,32px);font-weight:900;color:#fde047;margin:2px 0;overflow-wrap:anywhere}' +
-          '.ppc .d{font:800 18px ui-monospace,Consolas,monospace;letter-spacing:4px;color:#e2e8f0;margin-bottom:6px}' +
-          '.ppc form{display:flex;gap:8px;min-width:0}.ppc input{flex:1;min-width:0;font:800 22px system-ui;padding:8px 12px;border-radius:12px;border:3px solid #38bdf8;background:#fff;color:#0f172a;outline:none}' +
-          '.ppc input.no{border-color:#ef4444;animation:ppx .3s}.ppc button{font:900 16px system-ui;border:0;border-radius:12px;padding:8px 14px;cursor:pointer;color:#fff;background:#16a34a;min-height:44px}' +
+          '.ppc .d{font:800 calc(18px * var(--qzs,1)) ui-monospace,Consolas,monospace;letter-spacing:4px;color:#e2e8f0;margin-bottom:6px}' +
+          '.ppc form{display:flex;gap:8px;min-width:0}.ppc input{flex:1;min-width:0;font:800 calc(22px * var(--qzs,1)) system-ui;padding:8px 12px;border-radius:12px;border:3px solid #38bdf8;background:#fff;color:#0f172a;outline:none}' +
+          '.ppc input.no{border-color:#ef4444;animation:ppx .3s}.ppc button{font:900 calc(16px * var(--qzs,1)) system-ui;border:0;border-radius:12px;padding:8px 14px;cursor:pointer;color:#fff;background:#16a34a;min-height:44px}' +
           '.ppc .r{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ppc .r button{background:#475569;font-size:14px}.ppc .ops{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.ppc .ops button{background:#2563eb;font-size:18px;min-height:52px;overflow-wrap:anywhere}' +
           '.ppc .x{margin-top:6px;color:#fecaca;font-size:14px}@keyframes ppx{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}' +
-          '.ppw .qzl ul{text-align:left;margin:4px 0;padding-left:20px;font:600 14px/1.45 system-ui;color:#e2e8f0}.ppw .qzl h3{margin:6px 0;color:#fde047;font:900 18px system-ui}';
+          '.ppw .qzl ul{text-align:left;margin:4px 0;padding-left:20px;font:600 calc(14px * var(--qzs,1))/1.45 system-ui;color:#e2e8f0}.ppw .qzl h3{margin:6px 0;color:#fde047;font:900 calc(18px * var(--qzs,1)) system-ui}';
         document.head.appendChild(cs);
       }
       var card = document.createElement('div'); card.className = 'ppc'; card.style.display = 'none'; wrap.appendChild(card);

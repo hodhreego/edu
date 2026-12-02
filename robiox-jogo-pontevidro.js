@@ -149,12 +149,12 @@
       if (!document.getElementById('pv-css')) {
         var cs = document.createElement('style'); cs.id = 'pv-css';
         cs.textContent = '.pvw .qzb{top:auto;bottom:150px}.pvw .qzm{top:58%}' +
-          '.pvc{position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:30;width:min(640px,calc(100vw - 24px));background:rgba(15,23,42,.86);color:#fff;border:2px solid rgba(147,197,253,.55);border-radius:16px;padding:8px 14px;font:700 15px/1.35 system-ui,Arial;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}' +
+          '.pvc{position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:30;width:min(calc(640px * var(--qzs,1)),calc(100vw - 24px));background:rgba(15,23,42,.86);color:#fff;border:2px solid rgba(147,197,253,.55);border-radius:16px;padding:8px 14px;font:700 calc(15px * var(--qzs,1))/1.35 system-ui,Arial;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}' +
           '.pvc .t{font-size:13px;color:#bae6fd;font-weight:800}.pvc .h{font-size:clamp(20px,5vw,28px);font-weight:900;color:#fde047;margin:2px 0}' +
           '.pvc .o{display:flex;flex-direction:column;gap:4px;margin-top:4px}.pvc .o div{display:flex;gap:8px;align-items:flex-start;min-width:0;overflow-wrap:anywhere}' +
           '.pvc .l{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:24px;padding:0 6px;border-radius:8px;font-weight:900;color:#fff}' +
           '.pvc .la{background:#2563eb}.pvc .lb{background:#ea580c}.pvc .s{font-size:12px;color:#cbd5e1;margin-top:4px}.pvc .x{margin-top:6px;padding:6px 8px;border-radius:10px;background:rgba(220,38,38,.25);border:1px solid #f87171;color:#fecaca;font-size:14px}' +
-          '.pvw .qzl h3{margin:6px 0;color:#fde047;font:900 18px system-ui}.pvw .qzl ul{text-align:left;margin:4px 0;padding-left:20px;font:600 14px/1.45 system-ui;color:#e2e8f0}.pvw .qzl li{margin:4px 0}';
+          '.pvw .qzl h3{margin:6px 0;color:#fde047;font:900 calc(18px * var(--qzs,1)) system-ui}.pvw .qzl ul{text-align:left;margin:4px 0;padding-left:20px;font:600 calc(14px * var(--qzs,1))/1.45 system-ui;color:#e2e8f0}.pvw .qzl li{margin:4px 0}';
         document.head.appendChild(cs);
       }
       var card = document.createElement('div'); card.className = 'pvc'; card.style.display = 'none'; wrap.appendChild(card);
@@ -195,7 +195,7 @@
       var GEO = new T.BoxGeometry(1, 1, 1);
       function enfeite(x, y, z, w, h, d, cor) { var m = new T.Mesh(GEO, new T.MeshLambertMaterial({ color: cor })); m.scale.set(w, h, d); m.position.set(x, y, z); O.scene.add(m); deco.push(m); return m; }
       function construir() {
-        O.limpar(); deco.forEach(function (m) { O.scene.remove(m); }); deco = []; linhas.forEach(function (L) { (L.spr || []).forEach(function (s) { O.scene.remove(s); }); }); linhas = []; ckps = [];
+        O.limpar(); if (qpl) { O.scene.remove(qpl); qpl = null; } deco.forEach(function (m) { O.scene.remove(m); }); deco = []; linhas.forEach(function (L) { (L.spr || []).forEach(function (s) { O.scene.remove(s); }); }); linhas = []; ckps = [];
         start = O.plat({ x: 0, y: 0, z: 0, w: BW * 2 + .6, d: 8, cor: 0x64748b }); start.mesh.material = MAT.ck;
         deco.push(O.bandeira(-3.8, 0, -3.2, 0x22c55e));
         var edge = -4;
@@ -241,8 +241,32 @@
         if (fimP) { fimP.vivo = cur >= ROWS; fimP.mesh.material = fimP.vivo ? MAT.fim : MAT.fimT; }
       }
 
+      /* ---------- pergunta escrita no chão da última plataforma resolvida (com espaço em branco) ---------- */
+      var qpl = null;
+      function pisoPergunta(txt, W, H) {
+        var c = document.createElement('canvas'), g = c.getContext('2d'), P = 150; c.width = Math.round(W * P); c.height = Math.round(H * P);
+        g.fillStyle = 'rgba(15,23,42,.88)'; g.beginPath(); if (g.roundRect) g.roundRect(6, 6, c.width - 12, c.height - 12, 36); else g.rect(6, 6, c.width - 12, c.height - 12); g.fill();
+        g.lineWidth = 7; g.strokeStyle = '#fde047'; g.stroke(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fef08a';
+        var fs = 150, mw = c.width - 50, lines;
+        function wr() { g.font = '900 ' + fs + 'px system-ui,Arial'; var ws = String(txt).split(/\s+/), L = [], cur = ''; ws.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > mw && cur) { L.push(cur); cur = w; } else cur = t; }); if (cur) L.push(cur); return L; }
+        lines = wr(); while ((lines.length * fs * 1.15 > c.height - 40 || lines.some(function (l) { return g.measureText(l).width > mw; })) && fs > 24) { fs -= 4; lines = wr(); }
+        var y0 = c.height / 2 - (lines.length - 1) * fs * .575; lines.forEach(function (l, i) { g.fillText(l, c.width / 2, y0 + i * fs * 1.15); });
+        var m = new T.Mesh(new T.PlaneGeometry(W, H), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.renderOrder = 4; return m;
+      }
+      function atualizaPergunta() {
+        if (qpl) { O.scene.remove(qpl); try { qpl.material.map.dispose(); qpl.material.dispose(); } catch (e) {} qpl = null; }
+        if (!G || G.fim) return; var L = linhas[G.cur]; if (!L) return;
+        var alvo, W, H, x, z, y;
+        if (G.cur === 0) { alvo = start; W = Math.min(alvo.w - .6, 6); H = 2.4; x = alvo.x; z = alvo.z - 2.4; }
+        else if (G.cur % SEC === 0) { alvo = ckps[G.cur / SEC - 1]; W = Math.min(alvo.w - .6, 6); H = 2.2; x = alvo.x; z = alvo.z - .8; }
+        else { var pr = linhas[G.cur - 1], pn = pr.pans[pr.lado]; alvo = pn; W = PW - .3; H = PD - .3; x = pn.x; z = pn.z; }
+        y = alvo.y + (alvo.h || .3) * 0 + .24;
+        qpl = pisoPergunta(FRASE ? 'Qual frase está CERTA? ______' : '“' + L.it[0] + '” = ______', W, H); qpl.position.set(x, y, z); O.scene.add(qpl);
+      }
+
       /* ---------- painel de cima ---------- */
       function mostraCard(erro) {
+        atualizaPergunta();
         if (!G || G.fim) { card.style.display = 'none'; return; }
         var L = linhas[G.cur]; if (!L) { card.style.display = 'none'; return; }
         var h = '<div class="t">🌉 Degrau ' + (G.cur + 1) + '/' + ROWS + (FRASE ? ' · Qual frase está CERTA?' : ' · Como se escreve em inglês:') + '</div>';

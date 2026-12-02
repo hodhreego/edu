@@ -43,10 +43,10 @@
       if (!document.getElementById('dl-css')) {
         var cs = document.createElement('style'); cs.id = 'dl-css';
         cs.textContent = '.dlw .qzb{top:auto;bottom:120px}.dlw .qzm{top:46%}.dlw .qzt.touch{display:none}' +
-          '.dlc{position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:30;width:min(680px,calc(100vw - 24px));background:rgba(15,23,42,.88);color:#fff;border:2px solid rgba(125,211,252,.6);border-radius:16px;padding:8px 14px;font:700 clamp(14px,3.6vw,18px)/1.35 system-ui,Arial;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.4)}' +
+          '.dlc{position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:30;width:min(calc(680px * var(--qzs,1)),calc(100vw - 24px));background:rgba(15,23,42,.88);color:#fff;border:2px solid rgba(125,211,252,.6);border-radius:16px;padding:8px 14px;font:700 calc(clamp(14px,3.6vw,18px) * var(--qzs,1))/1.35 system-ui,Arial;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.4)}' +
           '.dlc .t{font-size:12px;color:#bae6fd;font-weight:800}.dlc .q{margin:2px 0}.dlc .x{margin-top:6px;padding:5px 8px;border-radius:10px;background:rgba(220,38,38,.28);border:1px solid #f87171;color:#fecaca;font-size:13px}.dlc .ok{margin-top:6px;padding:5px 8px;border-radius:10px;background:rgba(22,163,74,.3);border:1px solid #4ade80;color:#bbf7d0;font-size:13px}' +
           '.dlb{height:7px;background:rgba(255,255,255,.18);border-radius:5px;margin-top:6px;overflow:hidden}.dlb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22d3ee,#facc15,#ef4444);transform-origin:left;transition:none}' +
-          '.dlw .qzl ul{text-align:left;margin:6px 0;padding-left:0;list-style:none;font:700 15px/1.6 system-ui;color:#e2e8f0}.dlw .qzl li{display:flex;justify-content:space-between;gap:8px}';
+          '.dlw .qzl ul{text-align:left;margin:6px 0;padding-left:0;list-style:none;font:700 calc(15px * var(--qzs,1))/1.6 system-ui;color:#e2e8f0}.dlw .qzl li{display:flex;justify-content:space-between;gap:8px}';
         document.head.appendChild(cs);
       }
       var card = document.createElement('div'); card.className = 'dlc'; card.style.display = 'none'; wrap.appendChild(card);
