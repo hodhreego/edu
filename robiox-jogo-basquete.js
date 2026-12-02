@@ -273,7 +273,8 @@
         var curA = gp.buttons[0] && gp.buttons[0].pressed;
         var curB = gp.buttons[1] && gp.buttons[1].pressed;
 
-        if (curB && !gpState.btnB) cleanup();
+        var curStart = gp.buttons[9] && gp.buttons[9].pressed; if (curStart && !gpState.st) cleanup();   /* só o botão Menu/Start sai da partida; A/B/X/Y jamais */
+        gpState.st = curStart;
 
         if (state === 'PLAYING') {
           if (curLeft && !gpState.left) selectedIndex = (selectedIndex - 1 + options.length) % options.length;
