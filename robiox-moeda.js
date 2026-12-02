@@ -43,6 +43,24 @@
     return m;
   };
 
+  /* ---------- moeda de R$ 0,50 (a moedinha comum dos jogos): foto da moeda real, recortada em círculo (sem a tarja) ---------- */
+  var c50 = null;
+  M.moeda50 = function (T, raio, preRot) {   /* preRot = true: geometria já deitada no eixo z (torre); senão eixo y (use rotation.x = PI/2) */
+    var r = raio || .45, low = M.fraco();
+    if (!c50 || c50.T !== T) {
+      var cv = document.createElement('canvas'); cv.width = cv.height = low ? 64 : 128;
+      var g = cv.getContext('2d'); g.fillStyle = '#c9ced6'; g.fillRect(0, 0, cv.width, cv.height);
+      var tex = new T.CanvasTexture(cv), im = new Image();
+      im.onload = function () { try { g.clearRect(0, 0, cv.width, cv.height); g.save(); g.beginPath(); g.arc(cv.width / 2, cv.height / 2, cv.width / 2 - 1, 0, 7); g.clip(); g.drawImage(im, 5, 12, 196, 196, 0, 0, cv.width, cv.height); g.restore(); tex.needsUpdate = true; } catch (e) { } };
+      im.src = 'img/din/c50.png';
+      var face = new T.MeshLambertMaterial({ map: tex, emissive: 0x2a2a2a });
+      c50 = { T: T, geo: {}, mats: [new T.MeshLambertMaterial({ color: 0xcfd3da, emissive: 0x30343a }), face, face] };
+    }
+    var gk = r.toFixed(2) + (preRot ? 'z' : 'y');
+    if (!c50.geo[gk]) { var ge = new T.CylinderGeometry(r, r, r * .26, low ? 12 : 24); if (preRot) ge.rotateX(Math.PI / 2); c50.geo[gk] = ge; }
+    var m = new T.Mesh(c50.geo[gk], c50.mats); m.userData.moeda50 = 1; return m;
+  };
+
   /* ---------- campo de moedas (girando, pega por proximidade) ---------- */
   M.campo = function (T, add, rem, raio) {
     var cs = [], tt = 0;

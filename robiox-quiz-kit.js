@@ -331,7 +331,7 @@
     O.remover = function (p) { sc.remove(p.mesh); if (p.bar) sc.remove(p.bar); var i = plats.indexOf(p); if (i >= 0) plats.splice(i, 1); };
     O.limpar = function () { plats.slice().forEach(O.remover); coins.forEach(function (c) { sc.remove(c.m); }); coins.length = 0; trig.length = 0; };
     var CG = new T.CylinderGeometry(.45, .45, .12, 14), CM = new T.MeshLambertMaterial({ color: 0xfacc15, emissive: 0x664400 });
-    O.moeda = function (x, y, z) { var m = new T.Mesh(CG, CM); m.rotation.x = Math.PI / 2; m.position.set(x, y, z); sc.add(m); coins.push({ m: m, x: x, y: y, z: z, ok: false }); };
+    O.moeda = function (x, y, z) { var m = window.RBXM && RBXM.moeda50 ? RBXM.moeda50(T, .5) : new T.Mesh(CG, CM); m.rotation.x = Math.PI / 2; m.position.set(x, y, z); sc.add(m); coins.push({ m: m, x: x, y: y, z: z, ok: false }); };
     O.bandeira = function (x, y, z, cor) {
       var g = new T.Group(), po = new T.Mesh(BOX, mat(0xe5e7eb)); po.scale.set(.15, 3, .15); po.position.y = 1.5; g.add(po);
       var fl = new T.Mesh(BOX, mat(cor || 0xfacc15)); fl.scale.set(1.2, .7, .05); fl.position.set(.65, 2.6, 0); g.add(fl);

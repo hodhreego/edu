@@ -186,7 +186,7 @@
             for (var b = 0; b < nb; b++) { var bs = gs - ESP + 25 + b * 22 + R0() * 8, bj = Math.floor(R0() * NL), bm = new T.Mesh(new T.SphereGeometry(.9, 10, 8), mat(0xec4899)); bm.position.copy(ponto(bs, laneU(bj), .9)); pista.add(bm); G.boias.push({ s: bs, u: laneU(bj), m: bm, hit: false }); }
           } else if (k > 0) {
             var cj = Math.floor(R0() * NL);
-            for (var c = 0; c < 5; c++) { var cs = gs - ESP + 30 + c * 6, mm = new T.Mesh(new T.CylinderGeometry(.45, .45, .12, 14), new T.MeshLambertMaterial({ color: 0xfacc15, emissive: 0x664400 })); mm.rotation.x = Math.PI / 2; mm.position.copy(ponto(cs, laneU(cj), 1)); pista.add(mm); G.coins.push({ s: cs, u: laneU(cj), m: mm, ok: false }); }
+            for (var c = 0; c < 5; c++) { var cs = gs - ESP + 30 + c * 6, mm = window.RBXM && RBXM.moeda50 ? RBXM.moeda50(T, .5) : new T.Mesh(new T.CylinderGeometry(.45, .45, .12, 14), new T.MeshLambertMaterial({ color: 0xfacc15, emissive: 0x664400 })); mm.rotation.x = Math.PI / 2; mm.position.copy(ponto(cs, laneU(cj), 1)); pista.add(mm); G.coins.push({ s: cs, u: laneU(cj), m: mm, ok: false }); }
           }
         }
         G.u = laneU(G.lane);
