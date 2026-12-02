@@ -37,6 +37,10 @@
     <button class="d" data-d="2" style="background:#1e293b;color:#fff;border:1px solid #ffffff33;border-radius:12px;padding:10px 18px;font-weight:900;cursor:pointer">Médio</button>
     <button class="d" data-d="3" style="background:#1e293b;color:#fff;border:1px solid #ffffff33;border-radius:12px;padding:10px 18px;font-weight:900;cursor:pointer">Difícil</button>
   </div>
+  <div style="display:flex;gap:8px;justify-content:center;margin-top:10px">
+    <button class="tp" data-t="mat" style="background:#16a34a;color:#fff;border:0;border-radius:12px;padding:9px 16px;font-weight:900;cursor:pointer">Matemática</button>
+    <button class="tp" data-t="rom" style="background:#1e293b;color:#fff;border:1px solid #ffffff33;border-radius:12px;padding:9px 16px;font-weight:900;cursor:pointer">Números Romanos</button>
+  </div>
   <button id="bt">▶ Começar (Fácil)</button>
 </div></div>
 
@@ -52,7 +56,30 @@
   function rand(a,b){return a+Math.random()*(b-a)}
   function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
 
+  var TEMA = 'mat';
+  function toRoman(n){
+    var m=[[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']],s='';
+    for(var i=0;i<m.length;i++){ while(n>=m[i][0]){ s+=m[i][1]; n-=m[i][0]; } }
+    return s;
+  }
+  function perguntaRomanos(NL){
+    var n = 1 + Math.floor(Math.random()*100);
+    var dir = (nivel % 2 === 0);            // alterna: romano->arábico / arábico->romano
+    var outros = [];
+    [n+1,n-1,n+10,n-10,n+5,n-5,n+2,n-2].forEach(function(x){
+      if(x>=1 && x<=100 && x!==n && outros.indexOf(x)<0) outros.push(x);
+    });
+    outros = shuffle(outros).slice(0, NL-1);
+    var correta = dir ? String(n) : toRoman(n);
+    var alts = [correta].concat(outros.map(function(x){ return dir ? String(x) : toRoman(x); }));
+    return {
+      q: dir ? ('Em números romanos, quanto é ' + toRoman(n) + '?') : ('Como se escreve ' + n + ' em números romanos?'),
+      a: correta,
+      opts: shuffle(alts)
+    };
+  }
   function pergunta(NL){
+    if(TEMA==='rom') return perguntaRomanos(NL);
     var q = null, nivQ = DIF===1 ? 1 : (DIF===2 ? 2 : 3);
     try { q = QZ && QZ.pergunta('mat', nivQ, Math.random, ANO); } catch(e){}
     if(!q || !q.q) q = {q:'Quanto é '+(3+nivel)+' × '+(4+nivel)+'?', a:String((3+nivel)*(4+nivel)), d:['13','21','35']};
@@ -83,7 +110,7 @@
     qAtual = pergunta(NL);
     el('qp').textContent = qAtual.q;
     el('hud').textContent = 'Poço '+(nivel+1)+'/'+NIVEIS+' · ❤️ '+vidas + ' · ' + (DIF===1?'Fácil':DIF===2?'Médio':'Difícil');
-    var y = baseY - SHAFT_H;
+    var y = baseY - SHAFT_H; var ESP = NL<=2 ? 6.4 : (NL===3 ? 5.2 : 4.4);
     for(var ai=0;ai<NL;ai++){ var i = ai - (NL-1)/2;
       var cor = i===0 ? 0x2563eb : (i<0?0x1e40af:0x1e3a8a);
       var m = new THREE.Mesh(new THREE.BoxGeometry(4.4,.7,4.4), new THREE.MeshStandardMaterial({color:cor, roughness:.7}));
@@ -194,6 +221,12 @@
       DIF = +b.dataset.d;
       document.querySelectorAll('.d').forEach(function(x){ x.style.background = x===b ? '#16a34a' : '#1e293b'; });
       el('bt').textContent = '▶ Começar (' + (DIF===1?'Fácil':DIF===2?'Médio':'Difícil') + ')';
+    };
+  });
+  document.querySelectorAll('.tp').forEach(function(b){
+    b.onclick = function(){
+      TEMA = b.dataset.t;
+      document.querySelectorAll('.tp').forEach(function(x){ x.style.background = x===b ? '#16a34a' : '#1e293b'; });
     };
   });
   el('bt').onclick = iniciar;
