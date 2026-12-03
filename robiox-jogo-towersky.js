@@ -247,8 +247,32 @@ function OBBY(api, o) {
       p.land = function () { pl.vy = JV * 1.5; pl.gr = false; pl.gnd = null; pl.coy = 0; pad.scale.y = .08; snd(380, .25, 'sine', .06, 1200); };
       p.u = function () { pad.scale.y += (.22 - pad.scale.y) * .12; }; return p;
     }
+    /* ---- obstáculos novos: pontes estreitas em curva (zigue-zague, S, L), pedras, degraus, elevador, esteira ---- */
+    var th = -yaw, ct = Math.cos(th), st = Math.sin(th), cb = op.col2 || op.col || 0xfde68a;
+    function WX(u, v) { return x + u * ct - v * st; } function WZ(u, v) { return z + u * st + v * ct; }   /* u = para fora da torre, v = ao longo da espiral */
+    function ponte(pts, wd, cor, h) {
+      var first = null;
+      for (var i = 0; i < pts.length - 1; i++) {
+        var a = pts[i], b = pts[i + 1], ax = WX(a[0], a[1]), az = WZ(a[0], a[1]), bx = WX(b[0], b[1]), bz = WZ(b[0], b[1]), dx = bx - ax, dz = bz - az, ln = Math.sqrt(dx * dx + dz * dz);
+        var q = E.plat({ x: (ax + bx) / 2, y: y, z: (az + bz) / 2, w: wd, d: ln + wd * .9, h: h || .5, yaw: Math.atan2(dx, dz), col: cor }); if (!first) first = q;
+      }
+      return first;
+    }
+    if (t === 'zig') return ponte([[0, -2.5], [1.5, -1.25], [-1.5, 1.25], [0, 2.5]], 1.15, cb);                         /* zigue-zague */
+    if (t === 'esse') { var ps = []; for (var vv = -2.6; vv <= 2.61; vv += .65) ps.push([1.6 * Math.sin(vv * Math.PI / 2.6), vv]); return ponte(ps, 1.1, cb); }   /* curva em S */
+    if (t === 'ele') return ponte([[-1.1, -2.6], [-1.1, .2], [1.2, .2], [1.2, 2.6]], 1.15, cb);                        /* ponte em L (degrau de 90°) */
+    if (t === 'ele2') return ponte([[1.1, -2.6], [1.1, -.4], [-1.2, -.4], [-1.2, 1.4], [0, 1.4], [0, 2.6]], 1.1, cb);   /* L duplo, dá a volta */
+    if (t === 'pedras') { p = null; [[0, -2.2], [1.3, -.7], [-1.3, .7], [0, 2.2]].forEach(function (c, i) { var q = E.plat({ x: WX(c[0], c[1]), y: y + (i - 1.5) * .12, z: WZ(c[0], c[1]), w: 1.35, d: 1.35, h: .6, yaw: yaw, col: PALX[i % PALX.length] }); if (!p) p = q; }); return p; }
+    if (t === 'degraus') { p = null; for (var si = 0; si < 5; si++) { var q = E.plat({ x: WX(0, -2.4 + si * 1.2), y: y - .6 + si * .3, z: WZ(0, -2.4 + si * 1.2), w: 2.6, d: 1.15, h: .5, yaw: yaw, col: si % 2 ? 0xf59e0b : 0xfbbf24 }); if (!p) p = q; } return p; }
+    if (t === 'esteira') { p = E.plat({ x: x, y: y, z: z, w: 2.2, d: 5.2, h: .6, yaw: yaw, col: 0x475569 }); p.rol = true; p.rvx = -st * -2.2; p.rvz = ct * -2.2; for (var ei = 0; ei < 5; ei++) E.box(1.9, .05, .3, lam(0xfacc15), WX(0, -2 + ei), y + .33, WZ(0, -2 + ei), yaw); return p; }   /* esteira que empurra para trás */
+    if (t === 'elev') {   /* elevador: sobe e desce devagar entre guias */
+      p = E.plat({ x: x, y: y, z: z, w: 3.3, d: 3.3, h: .6, yaw: yaw, col: 0x2dd4bf }); var ew = .7, eph = ph;
+      p.u = function (q, tt) { var k2 = (Math.sin(tt * ew + eph) + 1) / 2; q.y = q.by - .9 + 2.4 * k2; };
+      [-1.9, 1.9].forEach(function (s) { E.box(.18, 4.2, .18, lam(0x64748b), WX(s, 0), y + .6, WZ(s, 0), yaw); }); return p;
+    }
     return E.plat({ x: x, y: y, z: z, w: sz, d: sz, h: op.h || .8, yaw: yaw, col: op.col || 0x60a5fa });
   };
+  var PALX = [0xfb7185, 0xfbbf24, 0x34d399, 0x60a5fa];
 
   /* ---------- jogador ---------- */
   var spawn = { x: 0, y: 0, z: 0, yaw: 0 }, camYaw = 0, lastDrag = -9, dying = 0, snapCam = true, look = new T.Vector3();
@@ -395,7 +419,6 @@ function OBBY(api, o) {
     try { ren.render(sc, cam); } catch (e) { }
   }
   raf = requestAnimationFrame(frame);
-
   /* ---------- janelas (perguntas, pausa) ---------- */
   E.card = function () { modal.innerHTML = ''; var c = el('div', 'card', null, modal); modal.classList.add('on'); paused = true; K = {}; jHeld = false; stk.id = null; stk.x = stk.y = 0; stick.style.display = 'none'; E.mkey = null; return c; };
   E.hide = function () { modal.classList.remove('on'); modal.innerHTML = ''; paused = false; E.mkey = null; last = performance.now(); };
@@ -585,7 +608,7 @@ function towerStart(api) {
     q.topic = q.topic || top; q._chip = (api.B && api.B.TN && api.B.TN[top]) || 'Pergunta'; return q;
   }
   function pickT(d, k, prev, r) {
-    var Lt = [['n', 4 - 2.4 * d], ['mov', 1], ['van', .9], ['spin', k >= 1 ? .9 : 0], ['lava', k >= 2 ? .9 : 0], ['bar', k >= 3 ? .8 : 0], ['zap', k >= 4 ? .8 : 0], ['beam', k >= 6 ? .6 : 0]], tot = 0, i;
+    var Lt = [['n', 4 - 2.4 * d], ['mov', 1], ['van', .9], ['spin', k >= 1 ? .9 : 0], ['lava', k >= 2 ? .9 : 0], ['bar', k >= 3 ? .8 : 0], ['zap', k >= 4 ? .8 : 0], ['beam', k >= 6 ? .6 : 0], ['zig', k >= 1 ? .85 : 0], ['esse', k >= 2 ? .8 : 0], ['ele', k >= 2 ? .8 : 0], ['ele2', k >= 5 ? .6 : 0], ['pedras', k >= 1 ? .8 : 0], ['degraus', k >= 1 ? .7 : 0], ['elev', k >= 3 ? .8 : 0], ['esteira', k >= 4 ? .7 : 0]], tot = 0, i;
     for (i = 0; i < Lt.length; i++) { if (Lt[i][0] === prev && prev !== 'n') Lt[i][1] *= .2; tot += Lt[i][1]; }
     var x = r() * tot; for (i = 0; i < Lt.length; i++) { x -= Lt[i][1]; if (x <= 0) return Lt[i][0]; } return 'n';
   }
@@ -624,7 +647,7 @@ function towerStart(api) {
         var op = { col: col, ph: r() * 6, r: r, w: t === 'spin' ? .7 + .6 * d : t === 'bar' ? 1.1 + .8 * d : 1 + .6 * d, per: 3.9 - .45 * d };
         if (t === 'mov') { if (r() < .4) op.ay = .8; else { op.ax = Math.cos(th) * 1.3; op.az = Math.sin(th) * 1.3; } }
         E.obs(t, x, py, z, yaw, s, op);
-        if ((t === 'n' || t === 'beam') && r() < .4) E.coin(x, py + 1.3, z);
+        if (['n', 'beam', 'zig', 'esse', 'ele', 'ele2', 'pedras', 'degraus'].indexOf(t) >= 0 && r() < .4) E.coin(x, py + 1.3, z);
       }
     }
     var sp = padPos(0); E.setSpawn(sp.x, 0, sp.z - 2.5, Math.PI); E.respawn(); E.killY = -4;
