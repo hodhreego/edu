@@ -888,14 +888,9 @@ function towerStart(api) {
     E.trig({ x: CX, y: y + 1.5, z: CZ, r: 14, h: 6, once: false, fn: function () { if (E.isSpace() && !issArrived) issWin(); } });
   }
   function issWin() {
-    issArrived = true; E.frozen = true; E.flash('#e0f2fe', .4); [523, 659, 784, 1047, 1319].forEach(function (f, i) { setTimeout(function () { E.snd(f, .2, 'triangle', .05); }, i * 130); });
+    issArrived = true; E.flash('#e0f2fe', .4); [523, 659, 784, 1047, 1319].forEach(function (f, i) { setTimeout(function () { E.snd(f, .2, 'triangle', .05); }, i * 130); });
     var pw = E.pl; E.burst(pw.x, pw.y + 1, pw.z, [0xfacc15, 0x38bdf8, 0xf472b6], 30);
-    setTimeout(function () {
-      var c = E.card(); E.el('h2', null, '🛰️ Você chegou à Estação Espacial Internacional!', c);
-      E.el('p', null, 'Você subiu ' + FL + ' andares, vestiu o traje de astronauta e flutuou no vácuo até a ISS. 🧑‍🚀', c);
-      E.btn(c, '🚀 Flutuar mais um pouco', '', function () { E.hide(); E.frozen = false; issArrived = false; });
-      E.btn(c, '🔁 Jogar de novo', 'b3', function () { E.hide(); E.frozen = false; intro(); }); E.btn(c, '🚪 Sair', 'b2', E.close);
-    }, 900);
+    E.toast('🛰️ Você chegou à Estação Espacial Internacional! Explore à vontade: painéis, laboratórios, cúpula... (✖ para sair)', 5000);   /* sem janela: o aluno continua flutuando até apertar o X */
   }
   function enterSpace() {
     E.spaceOn(); E.killY = -1e9; E.frozen = false; var pl = E.pl; pl.vy = 4; pl.gr = false; pl.gnd = null; E.camH = 7;   /* câmera mais alta: dá para ver a torre ficando para trás */
