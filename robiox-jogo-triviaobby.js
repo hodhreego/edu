@@ -289,12 +289,14 @@ function OBBY(api, o) {
         Ls.push([W[i][0] + mx * off, W[i][1] + mz * off]); Rs.push([W[i][0] - mx * off, W[i][1] - mz * off]);
       }
       /* um prisma convexo por trecho, cantos em ponta que se encaixam sem sobrepor */
+      var shapes = [];
       for (i = 0; i < W.length - 1; i++) {
         var sh = new T.Shape(), qd = [Ls[i], Ls[i + 1], Rs[i + 1], Rs[i]];
         qd.forEach(function (c, j) { if (j) sh.lineTo(c[0], -c[1]); else sh.moveTo(c[0], -c[1]); });
-        var g = new T.ExtrudeGeometry(sh, { depth: hh, bevelEnabled: false }); g.rotateX(-Math.PI / 2);
-        var vm = new T.Mesh(g, lam(cor)); vm.position.y = y - hh; LG.add(vm); LD.push(g);
+        shapes.push(sh);
       }
+      var g = new T.ExtrudeGeometry(shapes, { depth: hh, bevelEnabled: false }); g.rotateX(-Math.PI / 2);   /* UM só bloco sólido (1 malha), sem faces sobrepostas */
+      var vm = new T.Mesh(g, lam(cor)); vm.position.y = y - hh; LG.add(vm); LD.push(g);
       return first;
     }
     if (t === 'zig') return ponte([[0, -2.6], [1.5, -1.3], [-1.5, 0], [1.5, 1.3], [0, 2.6]], 1.0, cb);                         /* zigue-zague triangular */

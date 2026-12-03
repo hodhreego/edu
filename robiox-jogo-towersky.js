@@ -86,7 +86,7 @@ function OBBY(api, o) {
   if (!s) return fail();
   var sc = s.scene, cam = s.camera, ren = s.renderer, cv = ren.domElement, sunCS = s.sun.castShadow, shm = ren.shadowMap.enabled;
   s.sun.castShadow = false; ren.shadowMap.enabled = false; s.sun.position.set(30, 60, 20);
-  var hemi = new T.HemisphereLight(0xdff1ff, 0x6b7a99, .45); sc.add(hemi);
+  var hemi = new T.HemisphereLight(0xdff1ff, 0x6b7a99, .45); sc.add(hemi); E.hemi = hemi;
   cam.near = .1; cam.far = 900; cam.fov = o.fov || 62;
   cv.classList.add('obc'); root.insertBefore(cv, root.firstChild);
   function applySize() { var d = dims(); ren.setSize(d[0], d[1], false); cam.aspect = d[0] / d[1]; cam.updateProjectionMatrix(); }
@@ -330,12 +330,14 @@ function OBBY(api, o) {
         Ls.push([W[i][0] + mx * off, W[i][1] + mz * off]); Rs.push([W[i][0] - mx * off, W[i][1] - mz * off]);
       }
       /* um prisma convexo por trecho, cantos em ponta que se encaixam sem sobrepor */
+      var shapes = [];
       for (i = 0; i < W.length - 1; i++) {
         var sh = new T.Shape(), qd = [Ls[i], Ls[i + 1], Rs[i + 1], Rs[i]];
         qd.forEach(function (c, j) { if (j) sh.lineTo(c[0], -c[1]); else sh.moveTo(c[0], -c[1]); });
-        var g = new T.ExtrudeGeometry(sh, { depth: hh, bevelEnabled: false }); g.rotateX(-Math.PI / 2);
-        var vm = new T.Mesh(g, lam(cor)); vm.position.y = y - hh; LG.add(vm); LD.push(g);
+        shapes.push(sh);
       }
+      var g = new T.ExtrudeGeometry(shapes, { depth: hh, bevelEnabled: false }); g.rotateX(-Math.PI / 2);   /* UM só bloco sólido (1 malha), sem faces sobrepostas */
+      var vm = new T.Mesh(g, lam(cor)); vm.position.y = y - hh; LG.add(vm); LD.push(g);
       return first;
     }
     if (t === 'zig') return ponte([[0, -2.6], [1.5, -1.3], [-1.5, 0], [1.5, 1.3], [0, 2.6]], 1.0, cb);                         /* zigue-zague triangular */
@@ -524,7 +526,7 @@ function OBBY(api, o) {
   E.hide = function () { modal.classList.remove('on'); modal.innerHTML = ''; paused = false; E.mkey = null; last = performance.now(); };
   E.btn = function (par, txt, cls, fn) { var b = el('button', 'btn' + (cls ? ' ' + cls : ''), txt, par); b.onclick = function (e) { e.stopPropagation(); fn(); }; return b; };
   E.el = el;
-  E.pl = pl; if (/[?E.pl = pl; window.__TSE = E; E.ask](testeobs|testezig)/.test(location.search)) window.__TSE = E; E.ask = function (q, chip, cb, maxD) {
+  E.pl = pl; if (/[?&](testeobs|testezig)/.test(location.search)) window.__TSE = E; E.ask = function (q, chip, cb, maxD) {
     var c = E.card(); if (chip) el('div', 'chip', chip, c); el('div', 'q', String(q.q), c);
     var A = String(q.a), nd = maxD != null ? maxD : (api.easy && api.easy() ? 2 : 3), seen = {}; seen[A] = 1;
     var ds = (q.d || []).map(String).filter(function (x) { if (seen[x]) return false; seen[x] = 1; return true; }).slice(0, nd);
@@ -733,7 +735,7 @@ function towerStart(api) {
         E.label(String(k), pp.x + ox, y + 1.7, pp.z + oz, 1.2, isCP ? 'rgba(21,128,61,.9)' : isTop ? 'rgba(161,98,7,.92)' : null);
         if (isCP) mkGate(pad, pp, y, sz);
         if (isTop) mkTop(pp, y);
-        if (k < FL - 1 && k % CP !== 0 && !escInt(k) && (/[?&]testeobs/.test(location.search) || (k * 37 + 11) % 13 === 0)) mkBolha(k, pp, y);
+        if (k < FL - 1 && k % CP !== 0 && !escInt(k) && (/[?&]testeobs/.test(location.search) || (k * 37 + 11) % 4 === 0)) mkBolha(k, pp, y);
       }
       if (k === FL) break;
       var d = k / Math.max(1, FL - 1), prev = '';
@@ -750,7 +752,8 @@ function towerStart(api) {
         var s = (3.7 - .5 * d) * (.95 + r() * .1)   /* plataformas maiores = menos vão entre elas */, col = PAL[(k + i) % PAL.length];
         var op = { col: col, ph: r() * 6, r: r, w: t === 'spin' ? .7 + .6 * d : t === 'bar' ? 1.1 + .8 * d : 1 + .6 * d, per: 3.9 - .45 * d };
         if (t === 'mov') { if (r() < .4) op.ay = .8; else { op.ax = Math.cos(th) * 1.3; op.az = Math.sin(th) * 1.3; } }
-        E.obs(t, x, py, z, yaw, s, op);
+        var ob = E.obs(t, x, py, z, yaw, s, op);
+        if (k >= FL * .5 && ob && ob.mesh && ['n', 'mov', 'beam', 'spin', 'spin2', 'spin3'].indexOf(t) >= 0 && r() < .5) { var NEONS = [0x22d3ee, 0xf472b6, 0xa3e635, 0xfacc15, 0xc084fc, 0xfb923c], nc = NEONS[(k + i) % NEONS.length]; ob.mesh.material = E.lam(nc, { em: nc }); }   /* NEON lá em cima */
         if (['n', 'beam', 'zig', 'esse', 'ele', 'ele2', 'pedras', 'degraus'].indexOf(t) >= 0 && r() < .4) E.coin(x, py + 1.3, z);
       }
     }
@@ -891,8 +894,9 @@ function towerStart(api) {
   var cA = new T.Color(), cB2 = new T.Color();
   function mix(a, b, k) { cA.set(a); cB2.set(b); return cA.lerp(cB2, k).getHex(); }
   function skyBy(k) {
-    var top, bot; if (k < .5) { top = mix(0x3f9cff, 0x6b5bd6, k * 2); bot = mix(0xd8f0ff, 0xffc59e, k * 2); } else { top = mix(0x6b5bd6, 0x0f1450, (k - .5) * 2); bot = mix(0xffc59e, 0x6d5bbf, (k - .5) * 2); }
-    E.setSky(top, bot, bot, .008); E.stars(k > .62);
+    var top, bot, fd = .008; if (k < .4) { top = mix(0x3f9cff, 0x6b5bd6, k / .4); bot = mix(0xd8f0ff, 0xffc59e, k / .4); } else { var kk = Math.min(1, (k - .4) / .6); top = mix(0x6b5bd6, 0x010312, kk); bot = mix(0xffc59e, 0x171244, kk); fd = .008 - .0035 * kk; }   /* quanto mais alto, mais escuro (espaço) */
+    E.setSky(top, bot, bot, fd); E.stars(k > .45);
+    if (E.hemi) { E.hemi.color.set(mix(top, 0xc4d2ff, Math.max(0, k - .35) * 1.4)); E.hemi.intensity = .45 + Math.max(0, k - .4) * .5; }   /* a luz fica mais clara para nada sumir no escuro */
   }
 
   /* ---------- ao vivo ---------- */
