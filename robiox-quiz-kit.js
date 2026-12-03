@@ -394,8 +394,8 @@
     O.topoEm = function (x, z) { var best = null; plats.forEach(function (p) { if (p.vivo && Math.abs(x - p.x) <= p.w / 2 + .3 && Math.abs(z - p.z) <= p.d / 2 + .3 && (!best || p.y > best.y)) best = p; }); return best ? best.y : null; };
 
     /* controles: teclado, toque (joystick + pulo), gamepad */
-    function kd(e) { var k = e.key; if (k === 'h' || k === 'H') keys.h = true; if (/^(Arrow|w|a|s|d|W|A|S|D| )/.test(k) && k.length <= 10) { keys[k.toLowerCase()] = true; if (k === ' ' || k === 'ArrowUp' || k === 'ArrowDown') e.preventDefault(); if (k === ' ') jumpQ = true; } }
-    function ku(e) { keys[e.key.toLowerCase()] = false; if (e.key === ' ') P.hc = 0; }
+    function kd(e) { var k = e.key; if (k === 'h' || k === 'H' || k === 'Control' || k === 'Shift') keys.h = true; if (/^(Arrow|w|a|s|d|W|A|S|D| )/.test(k) && k.length <= 10) { keys[k.toLowerCase()] = true; if (k === ' ' || k === 'ArrowUp' || k === 'ArrowDown') e.preventDefault(); if (k === ' ') jumpQ = true; } }
+    function ku(e) { keys[e.key.toLowerCase()] = false; if (e.key === 'Control' || e.key === 'Shift') keys.h = false; if (e.key === ' ') P.hc = 0; }
     window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
     var jb = document.createElement('div'); jb.className = 'qzt touch'; jb.style.cssText += 'right:16px;bottom:64px;width:84px;height:84px;font-size:15px'; jb.textContent = 'PULAR'; wrap.appendChild(jb);
     try { if (window.RBXM && !o.semHiper) RBXM.ligar(wrap, { right: '112px', bottom: '64px', size: 84 }, function () { jumpQ = true; }); } catch (e) { }   /* 🪙 botão-moeda do hiper pulo, à esquerda do PULAR */
