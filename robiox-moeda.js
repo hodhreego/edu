@@ -121,9 +121,11 @@
       '.rbx-moeda1 b{position:absolute;right:-6px;top:-6px;background:#16a34a;color:#fff;font:900 14px system-ui,Arial;border-radius:12px;padding:2px 7px;border:2px solid #fff;pointer-events:none}' +
       '.rbx-moeda1.zero img{filter:grayscale(.75) brightness(.8);animation:none}.rbx-moeda1.zero b{background:#64748b}' +
       '.rbx-moeda1.arm{filter:drop-shadow(0 0 12px #fde047) drop-shadow(0 0 4px #fde047)}' +
-      '.rbx-moeda1 .kc{display:none;position:absolute;right:100%;top:50%;margin:-20px 8px 0 0;min-width:58px;height:40px;box-sizing:border-box;padding:0 10px;align-items:center;justify-content:center;background:linear-gradient(#f8fafc,#cbd5e1);color:#0f172a;font:900 17px system-ui,Arial;border:2px solid #475569;border-bottom-width:5px;border-radius:9px;pointer-events:none;box-shadow:0 3px 6px rgba(0,0,0,.4);animation:rbxkc 1s ease-in-out infinite}' +
-      '.rbx-moeda1.dica .kc{display:flex}' +
-      '@keyframes rbxkc{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}' +
+      '.rbx-moeda1 .kc{display:none;position:absolute;right:100%;top:50%;margin:-27px 12px 0 0;width:68px;height:54px;box-sizing:border-box;padding:7px 0 0 9px;background:#1b1b1d;border-radius:9px;box-shadow:0 7px 0 #050506,0 8px 0 #000,0 12px 10px rgba(0,0,0,.55),inset 0 0 0 2px #0d0d0e;pointer-events:none;animation:rbxkc 1.1s ease-in-out infinite}' +
+      '.rbx-moeda1 .kc i{display:block;font:700 15px/1 Arial,Helvetica,sans-serif;font-style:normal;color:#e5e7eb;text-align:left;position:relative;z-index:1}' +
+      '.rbx-moeda1 .kc::before{content:"";position:absolute;left:5px;right:5px;top:4px;bottom:7px;border-radius:7px;background:linear-gradient(#3b3b3f,#2a2a2d 55%,#222225);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -3px 5px rgba(0,0,0,.35)}' +
+      '.rbx-moeda1.dica .kc{display:block}' +
+      '@keyframes rbxkc{0%,60%,100%{transform:translateY(0);box-shadow:0 7px 0 #050506,0 8px 0 #000,0 12px 10px rgba(0,0,0,.55),inset 0 0 0 2px #0d0d0e}75%{transform:translateY(5px);box-shadow:0 2px 0 #050506,0 3px 0 #000,0 5px 6px rgba(0,0,0,.55),inset 0 0 0 2px #0d0d0e}}' +
       '.rbx-moeda1:active{transform:translateY(3px)}' +
       '@keyframes rbxm1{0%{transform:rotateY(0)}100%{transform:rotateY(360deg)}}' +
       'html.gp-on .rbx-moeda1{display:none!important}';
@@ -137,7 +139,7 @@
     var sz = (pos && pos.size) || 86;
     bt.style.width = bt.style.height = sz + 'px';
     if (pos) { if (pos.right != null) bt.style.right = pos.right; if (pos.bottom != null) bt.style.bottom = pos.bottom; if (pos.fixed) bt.style.position = 'fixed'; }
-    bt.innerHTML = '<img src="' + M.img() + '" alt="Moeda de 1 real"><b>×0</b><span class="kc">Ctrl</span>';
+    bt.innerHTML = '<img src="' + M.img() + '" alt="Moeda de 1 real"><b>×0</b><span class="kc"><i>Ctrl</i></span>';
     bt.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); M.pedir(); });
     bt.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); });
     (pai || document.body).appendChild(bt); pinta();
