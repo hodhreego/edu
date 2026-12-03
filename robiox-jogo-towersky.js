@@ -62,7 +62,7 @@ function OBBY(api, o) {
   var toastE = el('div', 'obt', null, root), flashE = el('div', 'obfl', null, root), stick = el('div', 'obs', null, root);
   var knob = el('i', null, null, stick), jumpB = el('button', 'obj', '⤒', root);
   var MCo = null, mPend = false; try { if (window.RBXM) RBXM.ligar(root, { right: '118px', bottom: '22px', size: 86 }, function () { if (!modal.classList.contains('on')) pl.jb = .15; }); } catch (e) { }   /* 🪙 botão-moeda do hiper pulo, à esquerda do pular */
-  el('div', 'obhint', isT ? 'Arraste à esquerda: andar · à direita: girar câmera · botão: pular' : 'WASD/setas: andar · Espaço: pular · Q/E ou arrastar o mouse: câmera · Esc: pausa', root);
+  el('div', 'obhint', isT ? 'Arraste à esquerda: andar · à direita: girar câmera · botão: pular' : 'WASD/setas: andar · Espaço: pular · Q/E ou arrastar o mouse: câmera · G: gelo · P: plástico · Esc: pausa', root);
   var modal = el('div', 'obm', null, root);
   E.root = root; E.sb = sb; E.isTouch = isT;
   function fail() { var c = el('div', 'card', null, modal); modal.classList.add('on'); el('h2', null, '3D indisponível', c); el('p', null, 'Seu navegador não conseguiu abrir o modo 3D. Atualize a página e tente de novo.', c); var b = el('button', 'btn', 'Voltar', c); b.onclick = function () { if (root.parentNode) root.parentNode.removeChild(root); if (api.onClose) api.onClose(); }; return null; }
@@ -174,6 +174,53 @@ function OBBY(api, o) {
   E.JV = JV;
   var pl = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, gr: false, gnd: null, coy: 0, jb: 0, face: 0, inv: 0 }; E.pl = pl;
   var av = mkAvatar(api.avatarColors || {}); sc.add(av);
+  /* ❄️ HOMEM DE GELO (tecla G, 1 min, imune à lava) e 🛡️ HOMEM DE PLÁSTICO (tecla P, 1 min, imune ao raio): moedinhas azuis/laranja nas plataformas */
+  var PW = { gelo: { n: 0, t: 0, ic: '❄️', nm: 'Gelo', k: 'G', cor: '#22d3ee', aura: 0x67e8f9 }, plast: { n: 0, t: 0, ic: '🛡️', nm: 'Plástico', k: 'P', cor: '#fb923c', aura: 0xfde68a } }, pwHud = {}, pwAura = null;
+  (function () {
+    var box = document.createElement('div'); box.style.cssText = 'position:absolute;right:214px;bottom:22px;z-index:8;display:flex;flex-direction:column;gap:6px;pointer-events:none;font:800 13px system-ui,Arial';
+    ['gelo', 'plast'].forEach(function (id) {
+      var d = PW[id], b = document.createElement('div'); b.style.cssText = 'display:flex;align-items:center;gap:7px;background:rgba(15,23,42,.8);color:#fff;border-radius:12px;padding:5px 10px;border:2px solid ' + d.cor + ';min-width:150px;transition:opacity .2s';
+      b.innerHTML = '<span style="font:900 15px system-ui;background:' + d.cor + ';color:#0f172a;border-radius:6px;padding:1px 7px">' + d.k + '</span><span>' + d.ic + ' ' + d.nm + '</span><b style="margin-left:auto;font:900 14px system-ui">×0</b>';
+      box.appendChild(b); pwHud[id] = b;
+    });
+    root.appendChild(box);
+  })();
+  function pwPinta() {
+    ['gelo', 'plast'].forEach(function (id) {
+      var d = PW[id], b = pwHud[id], on = d.t > 0; b.style.opacity = (on || d.n > 0) ? '1' : '.55'; b.style.background = on ? d.cor : 'rgba(15,23,42,.8)'; b.style.color = on ? '#0f172a' : '#fff';
+      b.lastChild.textContent = on ? Math.ceil(d.t) + 's' : '×' + d.n;
+    });
+  }
+  E.power = function (id) {
+    var d = PW[id]; if (!d || dead) return;
+    if (d.t > 0) { E.toast && E.toast(d.ic + ' ' + d.nm + ' já está ativo!', 900); return; }
+    var ot = PW[id === 'gelo' ? 'plast' : 'gelo']; if (ot.t > 0) { E.toast && E.toast('Só dá para ser um de cada vez: espere acabar o ' + ot.nm + ' (' + Math.ceil(ot.t) + 's)', 1600); return; }
+    if (d.n <= 0) { E.toast && E.toast('Pegue uma moedinha ' + (id === 'gelo' ? 'azul ❄️' : 'laranja 🛡️') + ' para ativar (' + d.k + ')', 1400); return; }
+    d.n--; d.t = 60; pwPinta(); E.toast && E.toast(d.ic + ' Homem de ' + d.nm + ' por 1 minuto! ' + (id === 'gelo' ? 'Livre da lava.' : 'Livre do raio.'), 1800);
+    pwSkin(id);
+  };
+  /* corpo todo de uma cor lisa (sem textura): gelo = azul gelo, plástico = branco */
+  var pwMat = {}, pwNow = null;
+  function pwSkin(id) {
+    if (pwNow === id) return; pwNow = id;
+    if (id && !pwMat[id]) pwMat[id] = new T.MeshLambertMaterial(id === 'gelo' ? { color: 0x1e90ff, emissive: 0x0a4a9a } : { color: 0xffffff, emissive: 0xd8d8d8 });
+    av.traverse(function (o) { if (!o.isMesh) return; if (!o.userData.orig) o.userData.orig = o.material; o.material = id ? pwMat[id] : o.userData.orig; });
+  }
+  E.powerStep = function (dt) {
+    var on = false; ['gelo', 'plast'].forEach(function (id) { var d = PW[id]; if (d.t > 0) { d.t -= dt; on = true; if (d.t <= 0) { d.t = 0; E.toast && E.toast(d.ic + ' Acabou o efeito do ' + d.nm, 1200); } } });
+    if (on || pwNow) pwPinta();
+    pwSkin(PW.gelo.t > 0 ? 'gelo' : PW.plast.t > 0 ? 'plast' : null);
+  };
+  E.powerReset = function () { PW.gelo.n = PW.gelo.t = PW.plast.n = PW.plast.t = 0; pwSkin(null); pwPinta(); };
+  E.powerOn = function (id) { return PW[id].t > 0; };
+  E.pcoin = function (x, y, z, id) {   /* moedinha de poder: disco colorido com a letra da tecla */
+    var d = PW[id], cv = document.createElement('canvas'); cv.width = cv.height = 128; var g = cv.getContext('2d');
+    g.fillStyle = d.cor; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill(); g.lineWidth = 8; g.strokeStyle = '#fff'; g.stroke();
+    g.fillStyle = '#0f172a'; g.font = '900 78px system-ui,Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(d.k, 64, 70);
+    var tx = new T.CanvasTexture(cv), mt = new T.MeshLambertMaterial({ map: tx, emissive: d.aura, emissiveIntensity: .35 }), edge = new T.MeshLambertMaterial({ color: d.cor, emissive: d.aura });
+    var ge = new T.CylinderGeometry(.6, .6, .16, 20); ge.rotateX(Math.PI / 2); LD.push(ge, tx, mt, edge);
+    var m = new T.Mesh(ge, [edge, mt, mt]); m.position.set(x, y, z); LG.add(m); var c = { m: m, x: x, y: y, z: z, got: false, pw: id }; CO.push(c); return c;
+  };
   var blobT = cvTex('blob', 64, 64, function (g) { var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
   var blobG = new T.PlaneGeometry(1.3, 1.3); blobG.rotateX(-Math.PI / 2);
   var blobM = new T.MeshBasicMaterial({ map: blobT, transparent: true, depthWrite: false }); DSP.push(blobG, blobM);
@@ -257,6 +304,7 @@ function OBBY(api, o) {
     if (t === 'newton') {
       var RN = 3.0, cvN = document.createElement('canvas'); cvN.width = cvN.height = 256; var gN = cvN.getContext('2d'), corN = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#38bdf8', '#3b5bdb', '#a855f7'];
       for (var ci = 0; ci < 14; ci++) { gN.fillStyle = corN[ci % 7]; gN.beginPath(); gN.moveTo(128, 128); gN.arc(128, 128, 128, ci / 14 * 6.2832, (ci + 1) / 14 * 6.2832); gN.fill(); }
+      gN.fillStyle = 'rgba(15,23,42,.8)'; gN.beginPath(); gN.arc(128, 128, 46, 0, 6.2832); gN.fill(); gN.fillStyle = '#fff'; gN.font = '900 30px system-ui,Arial,sans-serif'; gN.textAlign = 'center'; gN.textBaseline = 'middle'; gN.fillText('Newton', 128, 130);   /* nome estampado no centro do disco */
       var mMd, tN = new T.CanvasTexture(cvN), mCor = new T.MeshLambertMaterial({ map: tN }), mBr = new T.MeshLambertMaterial({ color: 0xf8fafc, emissive: 0x777777 }); mMd = new T.MeshLambertMaterial({ map: tN, emissive: 0x9a9a9a }); LD.push(tN, mCor, mBr, mMd);
       p = E.plat({ shape: 'cyl', x: x, y: y, z: z, r: RN, h: .5, mat: mCor }); var WN = 7.5, per3 = 10, ang = 0, base3 = ph * 1.3, rot0 = p.byaw;
       p.u = function (q, tt, dt) {
@@ -264,7 +312,7 @@ function OBBY(api, o) {
         ang += w3 * dt; q.yaw = rot0 + ang; var mm = w3 > 6.3 ? mBr : w3 > 4 ? mMd : mCor; if (q.mesh.material !== mm) q.mesh.material = mm;
         if (c >= 6 && c < 6.05 && !q._pl) { q._pl = 1; E.snd(300, .1, 'triangle', .03); } if (c < 6) q._pl = 0;
       };
-      E.label('💿 Newton', x, y + 2.6, z, .9, 'rgba(30,41,59,.85)'); return p;
+      return p;
     }
     /* ---- 🪐 planetas como plataforma (cada vez vem o próximo: Mercúrio … Netuno) ---- */
     if (t === 'planeta' || t === 'planetas3') {
@@ -278,7 +326,7 @@ function OBBY(api, o) {
       var pTex = function (id) {
         E._ptex = E._ptex || {}; if (E._ptex[id]) return E._ptex[id];
         var PQ = E._pq; if (PQ === undefined) { var tch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0), cor = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 4; PQ = E._pq = (tch || cor <= 4 || mem <= 4) ? 0 : (cor >= 8 ? 2 : 1); }   /* qualidade das texturas conforme o aparelho: 0 baixa, 1 média, 2 alta */
-        var W = (PQ === 0 ? 128 : PQ === 1 ? 256 : 512) / (id >= 8 ? 2 : 1), H = W / 2, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var g = cv.getContext('2d'), im = g.createImageData(W, H), d = im.data, X, Y;
+        var W = PQ === 2 ? 512 : 256, H = W / 2, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var g = cv.getContext('2d'), im = g.createImageData(W, H), d = im.data, X, Y;
         for (Y = 0; Y < H; Y++) for (X = 0; X < W; X++) {
           var u = X / W, v = Y / H, lat = Math.abs(v - .5) * 2, c, n1 = fb(u * 8, v * 4, id * 9, 8, 5), n2 = fb(u * 16, v * 8, id * 9 + 3, 16, 4);
           if (id === 0) { c = mixc([92, 88, 84], [190, 184, 176], n1 * 1.15); c = mixc(c, [60, 56, 54], n2 > .62 ? (n2 - .62) * 3 : 0); }
@@ -296,14 +344,18 @@ function OBBY(api, o) {
           else { var bn = Math.sin(v * 26 + fb(u * 6, v * 14, 17, 6, 4) * 4) * .5 + .5; c = mixc([22, 50, 160], [60, 110, 230], bn * .8 + n1 * .2); var wc = fb(u * 10, v * 30, 19, 10, 4); if (wc > .6) c = mixc(c, [225, 240, 255], (wc - .6) * 3.5); var nx = (u - .3) * 8, ny = (v - .6) * 12; if (nx * nx + ny * ny < 1) c = mixc(c, [8, 20, 90], .8); }
           var o = (Y * W + X) * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
         }
-        g.putImageData(im, 0, 0); var tx = new T.CanvasTexture(cv); tx.anisotropy = 4; LD.push(tx); E._ptex[id] = tx; return tx;
+        g.putImageData(im, 0, 0);
+        /* nome ESTAMPADO na superfície do planeta (centro em u=.25, que o código vira para fora da torre) */
+        var nm = NP[id][0], fs = H * .17; g.font = '900 ' + fs + 'px system-ui,Arial,sans-serif'; var tw = g.measureText(nm).width; if (tw > W * .3) { fs *= W * .3 / tw; g.font = '900 ' + fs + 'px system-ui,Arial,sans-serif'; }
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = fs * .24; g.strokeStyle = 'rgba(15,23,42,.9)'; g.strokeText(nm, W * .25, H * .47); g.fillStyle = '#fff'; g.fillText(nm, W * .25, H * .47);
+        var tx = new T.CanvasTexture(cv); tx.anisotropy = 4; LD.push(tx); E._ptex[id] = tx; return tx;
       };
       var planeta = function (px, pz, sc) {
         if (E._pnLG !== LG) { E._pnLG = LG; E._pn = 0; E._plans = []; } E._plans.push([px, y, pz]); E._pn = (E._pn || 0) % 16; var id = E._pn++, pd = NP[id], PRr = pd[1] * sc * 1.35, mP = new T.MeshLambertMaterial({ map: pTex(id), emissive: 0x1c1c1c }), gE = new T.SphereGeometry(PRr, E._pq === 0 ? 16 : 28, E._pq === 0 ? 10 : 18); LD.push(mP, gE);
         var sph = new T.Mesh(gE, mP); sph.position.set(px, y - PRr, pz); LG.add(sph);
         if (id === 5) { var gR = new T.RingGeometry(PRr * 1.25, PRr * 1.9, 48); gR.rotateX(-Math.PI / 2); var cr = document.createElement('canvas'); cr.width = 256; cr.height = 4; var gc = cr.getContext('2d'); for (var ri = 0; ri < 256; ri++) { var al = (ri > 60 && ri < 72) ? .05 : (.45 + .5 * Math.abs(Math.sin(ri * .35))) ; gc.fillStyle = 'rgba(' + (200 + (ri % 30)) + ',' + (178 + (ri % 20)) + ',130,' + al + ')'; gc.fillRect(ri, 0, 1, 4); } var tR = new T.CanvasTexture(cr), mR = new T.MeshBasicMaterial({ map: tR, side: T.DoubleSide, transparent: true }); var pa = gR.attributes.position, uv = gR.attributes.uv; for (var qi = 0; qi < pa.count; qi++) { var rr = Math.sqrt(pa.getX(qi) * pa.getX(qi) + pa.getZ(qi) * pa.getZ(qi)); uv.setXY(qi, (rr - PRr * 1.25) / (PRr * .65), .5); } LD.push(gR, mR, tR); var rg2 = new T.Mesh(gR, mR); rg2.position.set(px, y - PRr, pz); rg2.rotation.z = .35; LG.add(rg2); }
         var pp2 = E.plat({ shape: 'cyl', x: px, y: y, z: pz, r: Math.max(1.4, PRr * .92), h: .4, mat: new T.MeshBasicMaterial({ visible: false }) });
-        pp2.u = function () { sph.rotation.y += .004; }; var ol = Math.sqrt(px * px + pz * pz) || 1, lx = px + px / ol * (PRr + 1.5), lz = pz + pz / ol * (PRr + 1.5); E.label(pd[0], lx, y + .3, lz, .9, 'rgba(30,41,59,.88)'); return pp2;
+        sph.rotation.y = Math.atan2(px, pz); return pp2;   /* sem etiqueta flutuante: o nome está estampado no planeta, virado para fora da torre */
       };
       if (t === 'planeta') return planeta(x, z, 1);
       var cq = Math.cos(-yaw), sq = Math.sin(-yaw), wx = function (u, v) { return x + u * cq - v * sq; }, wz = function (u, v) { return z + u * sq + v * cq; }; var p1 = planeta(wx(0, -3.7), wz(0, -3.7), 1); planeta(wx(.5, 0), wz(.5, 0), 1); planeta(wx(0, 3.7), wz(0, 3.7), 1); return p1;   /* 3 planetas em fila: pule de um ao outro */
@@ -379,7 +431,7 @@ function OBBY(api, o) {
   var spawn = { x: 0, y: 0, z: 0, yaw: 0 }, camYaw = 0, lastDrag = -9, dying = 0, snapCam = true, look = new T.Vector3();
   E.setSpawn = function (x, y, z, yaw) { spawn.x = x; spawn.y = y; spawn.z = z; spawn.yaw = yaw == null ? camYaw : yaw; };
   E.respawn = function () { pl.x = spawn.x; pl.y = spawn.y + .05; pl.z = spawn.z; pl.vx = pl.vy = pl.vz = 0; pl.gr = false; pl.gnd = null; camYaw = spawn.yaw; pl.face = spawn.yaw + Math.PI; snapCam = true; pl.inv = .6; dying = 0; av.visible = true; };
-  E.kill = function (why) { if (dying > 0 || pl.inv > 0 || dead) return; dying = .75; E.deaths++; E.flash(why === 'lava' ? '#ff5a1f' : why === 'zap' ? '#fffbe0' : '#ff2d55', .5); snd(why === 'zap' ? 900 : 320, .35, 'sawtooth', .05, 70); E.burst(pl.x, pl.y + 1, pl.z, why === 'lava' ? 0xff7a1a : 0xffffff, 14); av.visible = false; if (o.onDeath) o.onDeath(why); };
+  E.kill = function (why) { if (dying > 0 || pl.inv > 0 || dead) return; if ((why === 'lava' && PW.gelo.t > 0) || (why === 'zap' && PW.plast.t > 0)) return; dying = .75; E.deaths++; E.flash(why === 'lava' ? '#ff5a1f' : why === 'zap' ? '#fffbe0' : '#ff2d55', .5); snd(why === 'zap' ? 900 : 320, .35, 'sawtooth', .05, 70); E.burst(pl.x, pl.y + 1, pl.z, why === 'lava' ? 0xff7a1a : 0xffffff, 14); av.visible = false; if (o.onDeath) o.onDeath(why); };
   function side() {
     for (var i = 0; i < P.length; i++) {
       var p = P[i]; if (!p.solid || !near(p, pl.x, pl.z)) continue; var top = p.y + p.hh, bot = p.y - p.hh;
@@ -431,7 +483,8 @@ function OBBY(api, o) {
   function kd(e) {
     if (dead) return; var c = e.code;
     if (isOpen()) { if (E.mkey) E.mkey(e); return; }
-    if (c === 'Escape' || c === 'KeyP') { E.pauseMenu(); e.preventDefault(); return; }
+    if (c === 'Escape') { E.pauseMenu(); e.preventDefault(); return; }
+    if ((c === 'KeyG' || c === 'KeyP') && !e.repeat) { E.power(c === 'KeyG' ? 'gelo' : 'plast'); e.preventDefault(); return; }
     if (c === 'Space' || c === 'KeyJ') { if (!K[c]) pl.jb = .15; jHeld = true; }
     K[c] = 1; if (/^(Arrow|Space)/.test(c)) e.preventDefault();
   }
@@ -449,7 +502,7 @@ function OBBY(api, o) {
     if (window.RBXM) { if (!MCo) MCo = RBXM.campo(T, function (m) { LG.add(m); }, function (m) { LG.remove(m); }); if (mPend && P.length > 3) { mPend = false; var cand = P.filter(function (q) { return !q.cyl && !q.hid && q.solid && !q.esc && q.hw < 4 && q.hd < 4; }), nm = Math.max(2, Math.round(cand.length * .025)); for (var mi = 0; mi < nm && cand.length; mi++) { var qq = cand.splice(Math.floor(Math.random() * cand.length), 1)[0]; MCo.por(qq.x, qq.y + qq.hh + 1.1, qq.z, qq); } } MCo.step(dt, pl.x, pl.y + .9, pl.z, function (q) { return q.hid ? null : { x: q.x, y: q.y + q.hh + 1.1, z: q.z }; }); }   /* 🪙 moedas de R$ 1 aleatórias (só algumas: ~2,5% das plataformas) */
     for (i = 0; i < P.length; i++) { var p = P[i]; if (p.u) { var ox = p.x, oy = p.y, oz = p.z, oa = p.yaw; p.u(p, gt, dt); p.dx = p.x - ox; p.dy = p.y - oy; p.dz = p.z - oz; p.dyaw = p.yaw - oa; p.mesh.position.set(p.x, p.y, p.z); p.mesh.rotation.y = p.yaw; } }
     for (i = 0; i < HZ.length; i++) if (HZ[i].u) HZ[i].u(gt, dt);
-    if (pl.inv > 0) pl.inv -= dt; if (pl.tripT > 0) pl.tripT -= dt; if (pl.fallT > 0) pl.fallT -= dt;
+    E.powerStep(dt); if (pl.inv > 0) pl.inv -= dt; if (pl.tripT > 0) pl.tripT -= dt; if (pl.fallT > 0) pl.fallT -= dt;
     if (dying > 0) { dying -= dt; if (dying <= 0) E.respawn(); return; }
     if (E.frozen) return;
     var g = pl.gnd;
@@ -482,7 +535,7 @@ function OBBY(api, o) {
     var py = pl.y; pl.y += pl.vy * dt; vert(py);
     for (i = 0; i < HZ.length; i++) { var h = HZ[i]; if (h.hit && h.hit(pl, gt)) { E.kill(h.why || 'hit'); return; } }
     if (pl.y < E.killY) { E.kill('fall'); return; }
-    for (i = 0; i < CO.length; i++) { var c3 = CO[i]; if (c3.got) continue; var dx = pl.x - c3.x, dy = pl.y + .9 - c3.y, dz = pl.z - c3.z; if (dx * dx + dy * dy + dz * dz < 1.7) { c3.got = true; c3.m.visible = false; E.coins++; snd(1320, .08, 'triangle', .05); setTimeout(function () { snd(1760, .12, 'triangle', .05); }, 70); E.burst(c3.x, c3.y, c3.z, 0xfde047, 6); } }
+    for (i = 0; i < CO.length; i++) { var c3 = CO[i]; if (c3.got) continue; var dx = pl.x - c3.x, dy = pl.y + .9 - c3.y, dz = pl.z - c3.z; if (dx * dx + dy * dy + dz * dz < (c3.pw ? 2.4 : 1.7)) { c3.got = true; c3.m.visible = false; if (c3.pw) { PW[c3.pw].n++; pwPinta(); E.toast && E.toast((c3.pw === 'gelo' ? '❄️ Moeda de Gelo! Aperte G (livre da lava por 1 min)' : '🛡️ Moeda de Plástico! Aperte P (livre do raio por 1 min)'), 1800); } else E.coins++; snd(1320, .08, 'triangle', .05); setTimeout(function () { snd(1760, .12, 'triangle', .05); }, 70); E.burst(c3.x, c3.y, c3.z, 0xfde047, 6); } }
     for (i = 0; i < TR.length; i++) { var tr = TR[i]; if (tr.off) continue; var ex = pl.x - tr.x, ez = pl.z - tr.z; if (ex * ex + ez * ez < tr.r * tr.r && pl.y > tr.y - 1 && pl.y < tr.y + (tr.h || 3)) { if (tr.once) tr.off = true; tr.fn(tr); } }
     if (o.onStep) o.onStep(dt, gt);
   }
@@ -723,14 +776,14 @@ function towerStart(api) {
   function pickT(d, k, prev, r) {
     var Lt = [['n', 4 - 2.4 * d], ['mov', 1], ['van', .9], ['spin', k >= 1 ? .9 : 0], ['lava', k >= 2 ? .9 : 0], ['bar', k >= 3 ? .8 : 0], ['zap', k >= 4 ? .8 : 0], ['beam', k >= 6 ? .6 : 0], ['zig', k >= 1 ? .85 : 0], ['esse', k >= 2 ? .8 : 0], ['ele', k >= 2 ? .8 : 0], ['ele2', k >= 5 ? .6 : 0], ['pedras', k >= 1 ? .8 : 0], ['degraus', k >= 1 ? .7 : 0], ['elev', k >= 3 ? .8 : 0], ['esteira', k >= 4 ? .7 : 0], ['quebra', k >= 2 ? .9 : 0], ['spin2', k >= 2 ? .8 : 0], ['spin3', k >= 4 ? .7 : 0], ['newton', k >= 3 ? .8 : 0], ['planeta', k >= FL * .55 ? 1.3 : 0]], tot = 0, i;   /* planetas só na parte de cima da torre, misturados com as outras plataformas */
     if (/[?&]testezig/.test(location.search)) Lt = [['zig', 3], ['esse', 2], ['ele', 2], ['ele2', 2]];
-    else if (/[?&]testeobs/.test(location.search)) Lt = (k % 2) ? [['spin3', 1], ['spin2', 1]] : [['planeta', 1.6], ['n', 1.2], ['mov', 1]];   /* modo de teste ?testeobs: andares ímpares = 3 pontes giratórias compridas seguidas; pares = planetas misturados */
+    else if (/[?&]testeobs/.test(location.search) && k >= FL * .55) Lt = (k % 5 === 1) ? [['spin3', 1], ['spin2', 1]] : [['planeta', 1.6], ['n', 1.2], ['mov', 1]];   /* teste: só na parte de cima (planetas nunca enterrados no chão) */   /* modo de teste ?testeobs: andares ímpares = 3 pontes giratórias compridas seguidas; pares = planetas misturados */
     for (i = 0; i < Lt.length; i++) { if (Lt[i][0] === prev && prev !== 'n') Lt[i][1] *= .2; tot += Lt[i][1]; }
     var x = r() * tot; for (i = 0; i < Lt.length; i++) { x -= Lt[i][1]; if (x <= 0) return Lt[i][0]; } return 'n';
   }
 
   /* torre: cada andar = meia volta da espiral com NS obstáculos (metade dos de antes); checkpoint com pergunta a cada CP andares */
   function build(seed) {
-    E.clear(); var r = rng(seed), k, i;
+    E.clear(); E.powerReset(); var r = rng(seed), k, i, spH = [];
     pads = []; cpF = 0; maxF = 0; spF = 0; annDone = {};
     var pil = new T.Mesh(E.geo('pil', function () { return new T.CylinderGeometry(2.1, 2.6, 1, 22); }), new T.MeshLambertMaterial({ color: E.col(0xe2e8f0), map: E.cvTex('brick', 64, 128, function (g, w, h) { g.fillStyle = '#f8fafc'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(71,85,105,.45)'; g.lineWidth = 2; for (var yy = 0; yy < h; yy += 16) { g.beginPath(); g.moveTo(0, yy); g.lineTo(w, yy); g.stroke(); for (var xx = ((yy / 16) % 2) * 16; xx < w; xx += 32) { g.beginPath(); g.moveTo(xx, yy); g.lineTo(xx, yy + 16); g.stroke(); } } g.fillStyle = 'rgba(56,189,248,.35)'; g.fillRect(0, 0, w, 6); }, true) }));
     E.towerTop = FL * FH + 8; pil.material.map.repeat.set(6, FL * 2); E.own(pil.material); var ph = FL * FH + 10; pil.scale.set(1, ph, 1); pil.position.set(0, ph / 2 - 3, 0); E.add(pil); var pilC = E.plat({ x: 0, y: ph - 3, z: 0, shape: 'cyl', r: 2.45, h: ph, col: 0xe2e8f0 }); pilC.mesh.visible = false;   /* pilar central sólido (não dá para atravessar) */
@@ -758,7 +811,9 @@ function towerStart(api) {
       }
       var pl3 = 0;   /* andar de planetas: os 3 lugares do andar viram 3 planetas bem separados */
       for (i = 1; i <= NS; i++) {
-        var th = pp.th + Math.PI * i / (NS + 1), t = pl3 > 0 ? (pl3--, 'planeta') : pickT(d, k, prev, r); if (t === 'planetas3') { t = 'planeta'; if (i === 1) pl3 = NS - 1; } prev = t;
+        var th = pp.th + Math.PI * i / (NS + 1), t = pl3 > 0 ? (pl3--, 'planeta') : pickT(d, k, prev, r); if (t === 'planetas3') { t = 'planeta'; if (i === 1) pl3 = NS - 1; }
+        if (t === 'spin2' || t === 'spin3') { var spc = 0; for (var shi = Math.max(0, spH.length - 15); shi < spH.length; shi++) spc += spH[shi]; if (spc >= 3) t = 'n'; }   /* ponte giratória comprida: no máximo 3 a cada 5 andares */
+        spH.push(t === 'spin2' || t === 'spin3' ? 1 : 0); prev = t;
         var rad = (t === 'spin' || t === 'bar' || t === 'spin2' || t === 'spin3') ? RR : RR + (r() - .5) * .6, x = Math.cos(th) * rad, z = Math.sin(th) * rad, py = y + FH * i / (NS + 1), yaw = -th;
         var s = (3.7 - .5 * d) * (.95 + r() * .1)   /* plataformas maiores = menos vão entre elas */, col = PAL[(k + i) % PAL.length];
         var op = { col: col, ph: r() * 6, r: r, w: t === 'spin' ? .7 + .6 * d : t === 'bar' ? 1.1 + .8 * d : 1 + .6 * d, per: 3.9 - .45 * d };
@@ -766,9 +821,11 @@ function towerStart(api) {
         var ob = E.obs(t, x, py, z, yaw, s, op);
         if (k >= FL * .5 && ob && ob.mesh && ['n', 'mov', 'beam', 'spin', 'spin2', 'spin3'].indexOf(t) >= 0 && r() < .5) { var NEONS = [0x22d3ee, 0xf472b6, 0xa3e635, 0xfacc15, 0xc084fc, 0xfb923c], nc = NEONS[(k + i) % NEONS.length]; ob.mesh.material = E.lam(nc, { em: nc }); }   /* NEON lá em cima */
         if (['n', 'beam', 'zig', 'esse', 'ele', 'ele2', 'pedras', 'degraus'].indexOf(t) >= 0 && r() < .4) E.coin(x, py + 1.3, z);
+        else if (['n', 'beam', 'mov', 'pedras', 'degraus'].indexOf(t) >= 0 && k > 1) { var pk13 = (k * 5 + i * 2) % 13; if (pk13 === 3) E.pcoin(x, py + 1.5, z, 'gelo'); else if (pk13 === 8) E.pcoin(x, py + 1.5, z, 'plast'); }   /* moedinhas de poder (sem r(), para não mudar o mapa) */
       }
     }
     var sp = padPos(0); E.setSpawn(sp.x, 0, sp.z - 2.5, Math.PI); E.respawn(); E.killY = -4;
+    if (/[?&]testealto/.test(location.search)) { var ka = Math.round(FL * .6); while (ka % CP === 0) ka++; var pa = padPos(ka); E.setSpawn(pa.x, ka * FH, pa.z, Math.atan2(Math.sin(pa.th), -Math.cos(pa.th))); E.respawn(); E.killY = ka * FH - 4; maxF = spF = ka; }   /* teste: já começa lá em cima, onde ficam os planetas */
   }
   /* 🫧 BOLHA DE SABÃO (rara): entrou nela, ela carrega o aluno até o andar de cima */
   var bolhaTex = null;
@@ -787,7 +844,7 @@ function towerStart(api) {
     var sm = new T.SpriteMaterial({ map: bolhaTex, transparent: true, depthWrite: false, fog: false }); E.own(sm);
     var sp = new T.Sprite(sm), bx = pp.x + Math.cos(pp.th) * 1.0, bz = pp.z + Math.sin(pp.th) * 1.0, by = y + 1.55, R0 = 1.45;
     sp.scale.set(R0 * 2, R0 * 2, 1); sp.position.set(bx, by, bz); E.add(sp);
-    var tag = E.label('🫧', bx, by + 2.2, bz, .8, null);
+    var tag = { visible: false };   /* a bolha não precisa de etiqueta */
     var S = { st: 0, t: 0, fx: 0, fy: 0, fz: 0, tx: 0, ty: 0, tz: 0 };
     E.hz({ why: 'bolha', hit: function () { return false; }, u: function (tt, dt) {
       if (S.st === 0) {

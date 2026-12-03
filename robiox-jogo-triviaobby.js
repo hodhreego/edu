@@ -258,6 +258,7 @@ function OBBY(api, o) {
     if (t === 'newton') {
       var RN = 3.0, cvN = document.createElement('canvas'); cvN.width = cvN.height = 256; var gN = cvN.getContext('2d'), corN = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#38bdf8', '#3b5bdb', '#a855f7'];
       for (var ci = 0; ci < 14; ci++) { gN.fillStyle = corN[ci % 7]; gN.beginPath(); gN.moveTo(128, 128); gN.arc(128, 128, 128, ci / 14 * 6.2832, (ci + 1) / 14 * 6.2832); gN.fill(); }
+      gN.fillStyle = 'rgba(15,23,42,.8)'; gN.beginPath(); gN.arc(128, 128, 46, 0, 6.2832); gN.fill(); gN.fillStyle = '#fff'; gN.font = '900 30px system-ui,Arial,sans-serif'; gN.textAlign = 'center'; gN.textBaseline = 'middle'; gN.fillText('Newton', 128, 130);   /* nome estampado no centro do disco */
       var mMd, tN = new T.CanvasTexture(cvN), mCor = new T.MeshLambertMaterial({ map: tN }), mBr = new T.MeshLambertMaterial({ color: 0xf8fafc, emissive: 0x777777 }); mMd = new T.MeshLambertMaterial({ map: tN, emissive: 0x9a9a9a }); LD.push(tN, mCor, mBr, mMd);
       p = E.plat({ shape: 'cyl', x: x, y: y, z: z, r: RN, h: .5, mat: mCor }); var WN = 7.5, per3 = 10, ang = 0, base3 = ph * 1.3, rot0 = p.byaw;
       p.u = function (q, tt, dt) {
@@ -265,7 +266,7 @@ function OBBY(api, o) {
         ang += w3 * dt; q.yaw = rot0 + ang; var mm = w3 > 6.3 ? mBr : w3 > 4 ? mMd : mCor; if (q.mesh.material !== mm) q.mesh.material = mm;
         if (c >= 6 && c < 6.05 && !q._pl) { q._pl = 1; E.snd(300, .1, 'triangle', .03); } if (c < 6) q._pl = 0;
       };
-      E.label('💿 Newton', x, y + 2.6, z, .9, 'rgba(30,41,59,.85)'); return p;
+      return p;
     }
     /* ---- obstáculos novos: pontes estreitas em curva (zigue-zague, S, L), pedras, degraus, elevador, esteira ---- */
     var th = -yaw, ct = Math.cos(th), st = Math.sin(th), cb = op.col2 || op.col || 0xfde68a;
