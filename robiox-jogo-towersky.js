@@ -247,19 +247,118 @@ function OBBY(api, o) {
       p.land = function () { pl.vy = JV * 1.5; pl.gr = false; pl.gnd = null; pl.coy = 0; pad.scale.y = .08; snd(380, .25, 'sine', .06, 1200); };
       p.u = function () { pad.scale.y += (.22 - pad.scale.y) * .12; }; return p;
     }
+    /* ---- ponte giratória mais comprida e estreita (spin2 = longa, spin3 = longuíssima e fininha) ---- */
+    if (t === 'spin2' || t === 'spin3') {
+      var ln2 = t === 'spin2' ? 7.4 : 8.4, wd2 = t === 'spin2' ? 1.0 : .72, sp2 = (op.w || .9) * .8 * (rnd() < .5 ? -1 : 1);
+      p = E.plat({ x: x, y: y, z: z, w: wd2, d: ln2, h: .5, yaw: yaw, col: op.col2 || (t === 'spin2' ? 0x22d3ee : 0xf472b6) }); p.u = function (q, tt) { q.yaw = q.byaw + tt * sp2 + ph; };
+      E.box(.55, 1.6, .55, lam(0x334155), x, y - 1.1, z); return p;
+    }
+    /* ---- 💿 disco de Newton: gira rápido (fica branco), desacelera, PARA (mostra as cores) e recomeça ---- */
+    if (t === 'newton') {
+      var RN = 3.0, cvN = document.createElement('canvas'); cvN.width = cvN.height = 256; var gN = cvN.getContext('2d'), corN = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#38bdf8', '#3b5bdb', '#a855f7'];
+      for (var ci = 0; ci < 14; ci++) { gN.fillStyle = corN[ci % 7]; gN.beginPath(); gN.moveTo(128, 128); gN.arc(128, 128, 128, ci / 14 * 6.2832, (ci + 1) / 14 * 6.2832); gN.fill(); }
+      var mMd, tN = new T.CanvasTexture(cvN), mCor = new T.MeshLambertMaterial({ map: tN }), mBr = new T.MeshLambertMaterial({ color: 0xf8fafc, emissive: 0x777777 }); mMd = new T.MeshLambertMaterial({ map: tN, emissive: 0x9a9a9a }); LD.push(tN, mCor, mBr, mMd);
+      p = E.plat({ shape: 'cyl', x: x, y: y, z: z, r: RN, h: .5, mat: mCor }); var WN = 7.5, per3 = 10, ang = 0, base3 = ph * 1.3, rot0 = p.byaw;
+      p.u = function (q, tt, dt) {
+        var c = ((tt + base3) % per3 + per3) % per3, w3 = c < 1.5 ? WN * c / 1.5 : c < 4.5 ? WN : c < 6 ? WN * (1 - (c - 4.5) / 1.5) : 0;
+        ang += w3 * dt; q.yaw = rot0 + ang; var mm = w3 > 6.3 ? mBr : w3 > 4 ? mMd : mCor; if (q.mesh.material !== mm) q.mesh.material = mm;
+        if (c >= 6 && c < 6.05 && !q._pl) { q._pl = 1; E.snd(300, .1, 'triangle', .03); } if (c < 6) q._pl = 0;
+      };
+      E.label('💿 Newton', x, y + 2.6, z, .9, 'rgba(30,41,59,.85)'); return p;
+    }
+    /* ---- 🪐 planetas como plataforma (cada vez vem o próximo: Mercúrio … Netuno) ---- */
+    if (t === 'planeta' || t === 'planetas3') {
+      /* texturas procedurais (ruído em camadas), uma vez por planeta */
+      var NP = [['Mercúrio', 1.4], ['Vênus', 1.5], ['Terra', 1.5], ['Marte', 1.4], ['Júpiter', 1.7], ['Saturno', 1.5], ['Urano', 1.5], ['Netuno', 1.5], ['Ceres', 1.2], ['Plutão', 1.3], ['Haumea', 1.2], ['Makemake', 1.2], ['Éris', 1.3], ['Sedna', 1.2], ['Gonggong', 1.2], ['Quaoar', 1.2]];
+      var DW = [[[70, 66, 62], [150, 144, 138], .55], [[170, 140, 110], [240, 225, 200], .3], [[225, 225, 228], [250, 250, 255], .15], [[150, 70, 40], [215, 130, 80], .35], [[205, 205, 210], [250, 250, 252], .1], [[110, 20, 16], [190, 60, 40], .3], [[120, 55, 40], [190, 110, 80], .3], [[90, 40, 34], [160, 90, 70], .35]];
+      var hs = function (i, j, s) { var n = Math.sin(i * 127.1 + j * 311.7 + s * 74.7) * 43758.5453; return n - Math.floor(n); };
+      var vn = function (x, y, s, w) { var xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), x0 = ((xi % w) + w) % w, x1 = (x0 + 1) % w; return (hs(x0, yi, s) * (1 - u) + hs(x1, yi, s) * u) * (1 - v) + (hs(x0, yi + 1, s) * (1 - u) + hs(x1, yi + 1, s) * u) * v; };
+      var fb = function (x, y, s, w, oc) { var a = 0, am = .5, f = 1, ww = w; for (var o = 0; o < oc; o++) { a += am * vn(x * f, y * f, s + o, ww * f); am *= .5; f *= 2; } return a; };
+      var mixc = function (A, B, k) { k = k < 0 ? 0 : k > 1 ? 1 : k; return [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k, A[2] + (B[2] - A[2]) * k]; };
+      var pTex = function (id) {
+        E._ptex = E._ptex || {}; if (E._ptex[id]) return E._ptex[id];
+        var PQ = E._pq; if (PQ === undefined) { var tch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0), cor = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 4; PQ = E._pq = (tch || cor <= 4 || mem <= 4) ? 0 : (cor >= 8 ? 2 : 1); }   /* qualidade das texturas conforme o aparelho: 0 baixa, 1 média, 2 alta */
+        var W = (PQ === 0 ? 128 : PQ === 1 ? 256 : 512) / (id >= 8 ? 2 : 1), H = W / 2, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var g = cv.getContext('2d'), im = g.createImageData(W, H), d = im.data, X, Y;
+        for (Y = 0; Y < H; Y++) for (X = 0; X < W; X++) {
+          var u = X / W, v = Y / H, lat = Math.abs(v - .5) * 2, c, n1 = fb(u * 8, v * 4, id * 9, 8, 5), n2 = fb(u * 16, v * 8, id * 9 + 3, 16, 4);
+          if (id === 0) { c = mixc([92, 88, 84], [190, 184, 176], n1 * 1.15); c = mixc(c, [60, 56, 54], n2 > .62 ? (n2 - .62) * 3 : 0); }
+          else if (id === 1) { var sw = fb(u * 5 + v * 1.5, v * 9, 11, 5, 5); c = mixc([226, 170, 70], [252, 232, 160], sw * 1.2); c = mixc(c, [200, 120, 50], fb(u * 12, v * 6, 4, 12, 3) * .4); }
+          else if (id === 2) {
+            var land = fb(u * 6, v * 3, 21, 6, 6), oc = mixc([8, 44, 120], [30, 110, 200], fb(u * 9, v * 5, 5, 9, 3)); c = oc;
+            if (land > .53) { var hgt = (land - .53) * 5; c = hgt < .35 ? mixc([40, 140, 60], [90, 160, 60], hgt * 2.8) : mixc([130, 120, 70], [160, 130, 90], Math.min(1, (hgt - .35) * 1.6)); } else if (land > .5) c = mixc(oc, [200, 190, 130], (land - .5) * 30);
+            var cl = fb(u * 7 + 3, v * 5, 33, 7, 5); if (cl > .52) c = mixc(c, [255, 255, 255], Math.min(.85, (cl - .52) * 4)); if (lat > .86) c = mixc(c, [245, 250, 255], Math.min(1, (lat - .86) * 12));
+          }
+          else if (id === 3) { c = mixc([170, 70, 35], [225, 130, 70], n1); c = mixc(c, [110, 45, 25], n2 > .55 ? (n2 - .55) * 2.6 : 0); if (lat > .9) c = mixc(c, [250, 245, 240], Math.min(1, (lat - .9) * 14)); if (Math.abs(v - .54) < .018 && u > .1 && u < .45) c = mixc(c, [80, 30, 20], .75); }
+          else if (id === 4) { var bnd = Math.sin(v * 38 + fb(u * 6, v * 20, 7, 6, 4) * 5) * .5 + .5; c = mixc([232, 214, 180], [182, 112, 66], bnd); c = mixc(c, [120, 70, 44], fb(u * 14, v * 40, 8, 14, 3) * .35); var gx = (u - .62) * 7, gy = (v - .62) * 9; if (gx * gx + gy * gy < 1) c = mixc(c, [190, 60, 40], .85 * (1 - (gx * gx + gy * gy))); }
+          else if (id === 5) { var bs = Math.sin(v * 30 + fb(u * 5, v * 12, 13, 5, 3) * 2) * .5 + .5; c = mixc([236, 214, 150], [196, 164, 100], bs * .8 + n1 * .2); }
+          else if (id === 6) { c = mixc([140, 220, 226], [190, 240, 240], Math.sin(v * 24 + n1 * 2) * .25 + .5); c = mixc(c, [110, 200, 215], n2 * .35); }
+          else if (id >= 8) { var dd = DW[id - 8]; c = mixc(dd[0], dd[1], n1 * 1.2); c = mixc(c, [dd[0][0] * .5, dd[0][1] * .5, dd[0][2] * .5], n2 > .6 ? (n2 - .6) * 6 * dd[2] : 0); if (id === 9) { var hx = (u - .55) * 6, hy = (v - .5) * 7; if (hx * hx + hy * hy < 1) c = mixc(c, [250, 245, 235], .7 * (1 - hx * hx - hy * hy)); } if (id === 10) { var rx = (u - .4) * 9, ry = (v - .55) * 10; if (rx * rx + ry * ry < 1) c = mixc(c, [150, 70, 50], .8); } }
+          else { var bn = Math.sin(v * 26 + fb(u * 6, v * 14, 17, 6, 4) * 4) * .5 + .5; c = mixc([22, 50, 160], [60, 110, 230], bn * .8 + n1 * .2); var wc = fb(u * 10, v * 30, 19, 10, 4); if (wc > .6) c = mixc(c, [225, 240, 255], (wc - .6) * 3.5); var nx = (u - .3) * 8, ny = (v - .6) * 12; if (nx * nx + ny * ny < 1) c = mixc(c, [8, 20, 90], .8); }
+          var o = (Y * W + X) * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+        }
+        g.putImageData(im, 0, 0); var tx = new T.CanvasTexture(cv); tx.anisotropy = 4; LD.push(tx); E._ptex[id] = tx; return tx;
+      };
+      var planeta = function (px, pz, sc) {
+        if (E._pnLG !== LG) { E._pnLG = LG; E._pn = 0; E._plans = []; } E._plans.push([px, y, pz]); E._pn = (E._pn || 0) % 16; var id = E._pn++, pd = NP[id], PRr = pd[1] * sc * 1.35, mP = new T.MeshLambertMaterial({ map: pTex(id), emissive: 0x1c1c1c }), gE = new T.SphereGeometry(PRr, E._pq === 0 ? 16 : 28, E._pq === 0 ? 10 : 18); LD.push(mP, gE);
+        var sph = new T.Mesh(gE, mP); sph.position.set(px, y - PRr, pz); LG.add(sph);
+        if (id === 5) { var gR = new T.RingGeometry(PRr * 1.25, PRr * 1.9, 48); gR.rotateX(-Math.PI / 2); var cr = document.createElement('canvas'); cr.width = 256; cr.height = 4; var gc = cr.getContext('2d'); for (var ri = 0; ri < 256; ri++) { var al = (ri > 60 && ri < 72) ? .05 : (.45 + .5 * Math.abs(Math.sin(ri * .35))) ; gc.fillStyle = 'rgba(' + (200 + (ri % 30)) + ',' + (178 + (ri % 20)) + ',130,' + al + ')'; gc.fillRect(ri, 0, 1, 4); } var tR = new T.CanvasTexture(cr), mR = new T.MeshBasicMaterial({ map: tR, side: T.DoubleSide, transparent: true }); var pa = gR.attributes.position, uv = gR.attributes.uv; for (var qi = 0; qi < pa.count; qi++) { var rr = Math.sqrt(pa.getX(qi) * pa.getX(qi) + pa.getZ(qi) * pa.getZ(qi)); uv.setXY(qi, (rr - PRr * 1.25) / (PRr * .65), .5); } LD.push(gR, mR, tR); var rg2 = new T.Mesh(gR, mR); rg2.position.set(px, y - PRr, pz); rg2.rotation.z = .35; LG.add(rg2); }
+        var pp2 = E.plat({ shape: 'cyl', x: px, y: y, z: pz, r: Math.max(1.4, PRr * .92), h: .4, mat: new T.MeshBasicMaterial({ visible: false }) });
+        pp2.u = function () { sph.rotation.y += .004; }; var ol = Math.sqrt(px * px + pz * pz) || 1, lx = px + px / ol * (PRr + 1.5), lz = pz + pz / ol * (PRr + 1.5); E.label(pd[0], lx, y + .3, lz, .9, 'rgba(30,41,59,.88)'); return pp2;
+      };
+      if (t === 'planeta') return planeta(x, z, 1);
+      var cq = Math.cos(-yaw), sq = Math.sin(-yaw), wx = function (u, v) { return x + u * cq - v * sq; }, wz = function (u, v) { return z + u * sq + v * cq; }; var p1 = planeta(wx(0, -3.7), wz(0, -3.7), 1); planeta(wx(.5, 0), wz(.5, 0), 1); planeta(wx(0, 3.7), wz(0, 3.7), 1); return p1;   /* 3 planetas em fila: pule de um ao outro */
+    }
     /* ---- obstáculos novos: pontes estreitas em curva (zigue-zague, S, L), pedras, degraus, elevador, esteira ---- */
     var th = -yaw, ct = Math.cos(th), st = Math.sin(th), cb = op.col2 || op.col || 0xfde68a;
     function WX(u, v) { return x + u * ct - v * st; } function WZ(u, v) { return z + u * st + v * ct; }   /* u = para fora da torre, v = ao longo da espiral */
     function ponte(pts, wd, cor, h) {
-      var first = null;
-      for (var i = 0; i < pts.length - 1; i++) {
-        var a = pts[i], b = pts[i + 1], ax = WX(a[0], a[1]), az = WZ(a[0], a[1]), bx = WX(b[0], b[1]), bz = WZ(b[0], b[1]), dx = bx - ax, dz = bz - az, ln = Math.sqrt(dx * dx + dz * dz);
-        var q = E.plat({ x: (ax + bx) / 2, y: y, z: (az + bz) / 2, w: wd, d: ln + wd * .9, h: h || .5, yaw: Math.atan2(dx, dz), col: cor }); if (!first) first = q;
+      var first = null, hh = h || .5, W = [], i, invis = new T.MeshBasicMaterial({ visible: false });
+      for (i = 0; i < pts.length; i++) W.push([WX(pts[i][0], pts[i][1]), WZ(pts[i][0], pts[i][1])]);
+      for (i = 0; i < W.length - 1; i++) {   /* colisão: uma caixa invisível por trecho */
+        var ax = W[i][0], az = W[i][1], bx = W[i + 1][0], bz = W[i + 1][1], dx = bx - ax, dz = bz - az, ln = Math.sqrt(dx * dx + dz * dz);
+        var q = E.plat({ x: (ax + bx) / 2, y: y, z: (az + bz) / 2, w: wd, d: ln + wd * .9, h: hh, yaw: Math.atan2(dx, dz), mat: invis }); if (!first) first = q;
+      }
+      /* visual: UMA faixa contínua com cantos em ponta (quina perfeita) */
+      var Ls = [], Rs = [], nrm = [];
+      var lens = [];
+      for (i = 0; i < W.length - 1; i++) { var ex = W[i + 1][0] - W[i][0], ez = W[i + 1][1] - W[i][1], el2 = Math.sqrt(ex * ex + ez * ez); lens.push(el2); nrm.push([-ez / el2, ex / el2]); }
+      for (i = 0; i < W.length; i++) {
+        var n1 = nrm[Math.max(0, i - 1)], n2 = nrm[Math.min(nrm.length - 1, i)], mx = n1[0] + n2[0], mz = n1[1] + n2[1], ml = Math.sqrt(mx * mx + mz * mz) || 1; mx /= ml; mz /= ml;
+        var dt2 = Math.max(.2, mx * n2[0] + mz * n2[1]), off = wd / 2 / dt2, hw = wd / 2;
+        var lm = Math.min(lens[Math.max(0, i - 1)], lens[Math.min(lens.length - 1, i)]), sft = Math.sqrt(Math.max(0, off * off - hw * hw));
+        if (sft > lm * .45) off = Math.sqrt(hw * hw + lm * .45 * lm * .45 * 1);   /* limita a quina para o trecho nunca se cruzar */
+        Ls.push([W[i][0] + mx * off, W[i][1] + mz * off]); Rs.push([W[i][0] - mx * off, W[i][1] - mz * off]);
+      }
+      /* um prisma convexo por trecho, cantos em ponta que se encaixam sem sobrepor */
+      for (i = 0; i < W.length - 1; i++) {
+        var sh = new T.Shape(), qd = [Ls[i], Ls[i + 1], Rs[i + 1], Rs[i]];
+        qd.forEach(function (c, j) { if (j) sh.lineTo(c[0], -c[1]); else sh.moveTo(c[0], -c[1]); });
+        var g = new T.ExtrudeGeometry(sh, { depth: hh, bevelEnabled: false }); g.rotateX(-Math.PI / 2);
+        var vm = new T.Mesh(g, lam(cor)); vm.position.y = y - hh; LG.add(vm); LD.push(g);
       }
       return first;
     }
-    if (t === 'zig') return ponte([[0, -2.5], [1.5, -1.25], [-1.5, 1.25], [0, 2.5]], 1.15, cb);                         /* zigue-zague */
-    if (t === 'esse') { var ps = []; for (var vv = -2.6; vv <= 2.61; vv += .65) ps.push([1.6 * Math.sin(vv * Math.PI / 2.6), vv]); return ponte(ps, 1.1, cb); }   /* curva em S */
+    if (t === 'zig') return ponte([[0, -2.6], [1.5, -1.3], [-1.5, 0], [1.5, 1.3], [0, 2.6]], 1.0, cb);                         /* zigue-zague triangular */
+    if (t === 'quebra') {   /* ponte de vidro: depois do 1º passo, um degrau quebra a cada 0,5 s; corra! */
+      var NQ = 5, PQ = 1.4, TQ = .5, S = { on: false, t: 0, dir: 1, i0: 0 }, tiles = [];
+      for (var qi = 0; qi < NQ; qi++) (function (qi) {
+        var vq = -(NQ - 1) / 2 * PQ + qi * PQ, mq = lam(0x9be7ff, { own: 1, op: .6 });
+        var q = E.plat({ x: WX(0, vq), y: y, z: WZ(0, vq), w: 2.1, d: PQ - .12, h: .28, yaw: yaw, mat: mq }); q.qi = qi; q.fall = 0; q.vy2 = 0; q.shk = 0;
+        q.land = function (a) { if (!S.on) { S.on = true; S.t = 0; S.i0 = a.qi < NQ / 2 ? 0 : NQ - 1; S.dir = S.i0 === 0 ? 1 : -1; snd(520, .1, 'triangle', .04); } };
+        q.u = function (a, tt, dt) {
+          if (a.qi === 0) { if (S.on) { S.t += dt; if (S.t > 6) { S.on = false; tiles.forEach(function (b) { b.fall = 0; b.solid = true; b.hid = false; b.mesh.visible = true; b.y = b.by; b.mesh.rotation.set(0, 0, 0); b.mesh.material.opacity = .6; b.x = b.bx; b.z = b.bz; }); } } }
+          if (!S.on) return;
+          var ord = Math.abs(a.qi - S.i0), tb = (ord + 1) * TQ;
+          if (a.fall === 0) {
+            if (S.t > tb - .3 && S.t < tb) { a.x = a.bx + (Math.random() - .5) * .08; a.z = a.bz + (Math.random() - .5) * .08; a.mesh.material.color.setHex(0xffffff); }
+            if (S.t >= tb) { a.fall = 1; a.solid = false; a.vy2 = 0; snd(240, .18, 'sawtooth', .05, 90); }
+          } else if (a.fall === 1) { a.vy2 -= 26 * dt; a.y += a.vy2 * dt; a.mesh.rotation.x += dt * 3 * (a.qi % 2 ? 1 : -1); a.mesh.rotation.z += dt * 2; a.mesh.material.opacity = Math.max(0, a.mesh.material.opacity - dt * .5); if (a.y < a.by - 14) { a.fall = 2; a.hid = true; a.mesh.visible = false; } }
+        };
+        tiles.push(q);
+      })(qi);
+      return tiles[0];
+    }
+    if (t === 'esse') { var ps = []; for (var vv = -2.6; vv <= 2.61; vv += .65) ps.push([1.1 * Math.sin(vv * Math.PI / 2.6), vv]); return ponte(ps, 1.0, cb); }   /* curva em S */
     if (t === 'ele') return ponte([[-1.1, -2.6], [-1.1, .2], [1.2, .2], [1.2, 2.6]], 1.15, cb);                        /* ponte em L (degrau de 90°) */
     if (t === 'ele2') return ponte([[1.1, -2.6], [1.1, -.4], [-1.2, -.4], [-1.2, 1.4], [0, 1.4], [0, 2.6]], 1.1, cb);   /* L duplo, dá a volta */
     if (t === 'pedras') { p = null; [[0, -2.2], [1.3, -.7], [-1.3, .7], [0, 2.2]].forEach(function (c, i) { var q = E.plat({ x: WX(c[0], c[1]), y: y + (i - 1.5) * .12, z: WZ(c[0], c[1]), w: 1.35, d: 1.35, h: .6, yaw: yaw, col: PALX[i % PALX.length] }); if (!p) p = q; }); return p; }
@@ -371,7 +470,8 @@ function OBBY(api, o) {
     if (pl.jb > 0 && pl.coy > 0) {   /* pulo turbo: 3º pulo seguido na mesma plataforma = alto, 6º = mais alto, 7º = bem mais alto */
       if (pl.lg !== pl.jplat) { pl.jn = 0; pl.jplat = pl.lg; }
       pl.jn = ((pl.jn || 0) % 7) + 1; var jbm = pl.jn === 3 ? Math.SQRT2 : pl.jn === 6 ? Math.sqrt(3) : pl.jn === 7 ? 2.05 : 1; pl.hc = (pl.hc || 0) + 1; var hyp = !!(K.KeyH) || gpH || pl.hc % 10 === 0; if (!hyp && window.RBXM && RBXM.consumir()) hyp = true; if (hyp) jbm = Math.sqrt(20); if (gpM) jbm = Math.sqrt(200);   /* MEGA PULO: LT+RT juntos = 10x a altura do hiper pulo */   /* HIPER PULO 20x: 10º pulo sem soltar ou Espaço + H */
-      pl.vy = JV * jbm; pl.jb = 0; pl.coy = 0; pl.gr = false; pl.gnd = null; snd(jbm > 1 ? (pl.jn === 7 ? 820 : 660) : 520, .1, 'square', .03, 880);
+      var pbm = 1; if (jbm === 1 && E._plans) for (var pqi = 0; pqi < E._plans.length; pqi++) { var pq2 = E._plans[pqi]; if (Math.abs(pq2[1] - pl.y) < 4.5 && Math.hypot(pq2[0] - pl.x, pq2[2] - pl.z) < 9) { pbm = 1.3; break; } }   /* perto de planeta: pulo mais alto para alcançar o polo */
+      pl.vy = JV * jbm * pbm; pl.jb = 0; pl.coy = 0; pl.gr = false; pl.gnd = null; snd(jbm > 1 ? (pl.jn === 7 ? 820 : 660) : 520, .1, 'square', .03, 880);
       if (jbm > 1) { try { var tq = document.getElementById('rbxTurbo'); if (!tq) { tq = document.createElement('div'); tq.id = 'rbxTurbo'; tq.style.cssText = 'position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:2147483600;background:rgba(15,23,42,.82);color:#fde047;font:900 20px system-ui,Arial;padding:8px 16px;border-radius:12px;pointer-events:none;transition:opacity .3s;opacity:0'; document.body.appendChild(tq); } tq.textContent = hyp ? (gpM ? '🌋 MEGA PULO!' : '⚡ HIPER PULO!') : pl.jn === 7 ? '🚀 SUPER PULO!' : '🚀 Pulo turbo!'; tq.style.opacity = 1; clearTimeout(tq._t); tq._t = setTimeout(function () { tq.style.opacity = 0; }, 900); } catch (e) {} }
     }
     pl.vy -= G * dt; if (pl.vy < -38) pl.vy = -38;
@@ -424,7 +524,7 @@ function OBBY(api, o) {
   E.hide = function () { modal.classList.remove('on'); modal.innerHTML = ''; paused = false; E.mkey = null; last = performance.now(); };
   E.btn = function (par, txt, cls, fn) { var b = el('button', 'btn' + (cls ? ' ' + cls : ''), txt, par); b.onclick = function (e) { e.stopPropagation(); fn(); }; return b; };
   E.el = el;
-  E.ask = function (q, chip, cb, maxD) {
+  E.pl = pl; if (/[?E.pl = pl; window.__TSE = E; E.ask](testeobs|testezig)/.test(location.search)) window.__TSE = E; E.ask = function (q, chip, cb, maxD) {
     var c = E.card(); if (chip) el('div', 'chip', chip, c); el('div', 'q', String(q.q), c);
     var A = String(q.a), nd = maxD != null ? maxD : (api.easy && api.easy() ? 2 : 3), seen = {}; seen[A] = 1;
     var ds = (q.d || []).map(String).filter(function (x) { if (seen[x]) return false; seen[x] = 1; return true; }).slice(0, nd);
@@ -608,7 +708,9 @@ function towerStart(api) {
     q.topic = q.topic || top; q._chip = (api.B && api.B.TN && api.B.TN[top]) || 'Pergunta'; return q;
   }
   function pickT(d, k, prev, r) {
-    var Lt = [['n', 4 - 2.4 * d], ['mov', 1], ['van', .9], ['spin', k >= 1 ? .9 : 0], ['lava', k >= 2 ? .9 : 0], ['bar', k >= 3 ? .8 : 0], ['zap', k >= 4 ? .8 : 0], ['beam', k >= 6 ? .6 : 0], ['zig', k >= 1 ? .85 : 0], ['esse', k >= 2 ? .8 : 0], ['ele', k >= 2 ? .8 : 0], ['ele2', k >= 5 ? .6 : 0], ['pedras', k >= 1 ? .8 : 0], ['degraus', k >= 1 ? .7 : 0], ['elev', k >= 3 ? .8 : 0], ['esteira', k >= 4 ? .7 : 0]], tot = 0, i;
+    var Lt = [['n', 4 - 2.4 * d], ['mov', 1], ['van', .9], ['spin', k >= 1 ? .9 : 0], ['lava', k >= 2 ? .9 : 0], ['bar', k >= 3 ? .8 : 0], ['zap', k >= 4 ? .8 : 0], ['beam', k >= 6 ? .6 : 0], ['zig', k >= 1 ? .85 : 0], ['esse', k >= 2 ? .8 : 0], ['ele', k >= 2 ? .8 : 0], ['ele2', k >= 5 ? .6 : 0], ['pedras', k >= 1 ? .8 : 0], ['degraus', k >= 1 ? .7 : 0], ['elev', k >= 3 ? .8 : 0], ['esteira', k >= 4 ? .7 : 0], ['quebra', k >= 2 ? .9 : 0], ['spin2', k >= 2 ? .8 : 0], ['spin3', k >= 4 ? .7 : 0], ['newton', k >= 3 ? .8 : 0], ['planeta', k >= FL * .55 ? 1.3 : 0]], tot = 0, i;   /* planetas só na parte de cima da torre, misturados com as outras plataformas */
+    if (/[?&]testezig/.test(location.search)) Lt = [['zig', 3], ['esse', 2], ['ele', 2], ['ele2', 2]];
+    else if (/[?&]testeobs/.test(location.search)) Lt = (k % 2) ? [['spin3', 1], ['spin2', 1]] : [['planeta', 1.6], ['n', 1.2], ['mov', 1]];   /* modo de teste ?testeobs: andares ímpares = 3 pontes giratórias compridas seguidas; pares = planetas misturados */
     for (i = 0; i < Lt.length; i++) { if (Lt[i][0] === prev && prev !== 'n') Lt[i][1] *= .2; tot += Lt[i][1]; }
     var x = r() * tot; for (i = 0; i < Lt.length; i++) { x -= Lt[i][1]; if (x <= 0) return Lt[i][0]; } return 'n';
   }
@@ -631,6 +733,7 @@ function towerStart(api) {
         E.label(String(k), pp.x + ox, y + 1.7, pp.z + oz, 1.2, isCP ? 'rgba(21,128,61,.9)' : isTop ? 'rgba(161,98,7,.92)' : null);
         if (isCP) mkGate(pad, pp, y, sz);
         if (isTop) mkTop(pp, y);
+        if (k < FL - 1 && k % CP !== 0 && !escInt(k) && (/[?&]testeobs/.test(location.search) || (k * 37 + 11) % 13 === 0)) mkBolha(k, pp, y);
       }
       if (k === FL) break;
       var d = k / Math.max(1, FL - 1), prev = '';
@@ -640,9 +743,10 @@ function towerStart(api) {
         for (var sj = 0; sj < sArr.length; sj++) if (sArr[sj].rol) { var tj = pp.th + Math.PI * sj / NE, tn = tj + Math.PI / NE, ddx = Math.cos(tn) * RI - sArr[sj].x, ddz = Math.sin(tn) * RI - sArr[sj].z, dl = Math.sqrt(ddx * ddx + ddz * ddz) || 1; sArr[sj].rvx = ddx / dl * 2.6; sArr[sj].rvz = ddz / dl * 2.6; }   /* ESCADA ROLANTE: a esteira leva o aluno para cima, sem precisar andar */
         if (!escInt(k - 1)) E.label(ROL ? '🛗 ROLANTE' : '🪜 ESCADA', Math.cos(pp.th) * RI, y + 2.2, Math.sin(pp.th) * RI, 1.1, ROL ? 'rgba(71,85,105,.95)' : 'rgba(180,83,9,.92)');
       }
+      var pl3 = 0;   /* andar de planetas: os 3 lugares do andar viram 3 planetas bem separados */
       for (i = 1; i <= NS; i++) {
-        var th = pp.th + Math.PI * i / (NS + 1), t = pickT(d, k, prev, r); prev = t;
-        var rad = (t === 'spin' || t === 'bar') ? RR : RR + (r() - .5) * .6, x = Math.cos(th) * rad, z = Math.sin(th) * rad, py = y + FH * i / (NS + 1), yaw = -th;
+        var th = pp.th + Math.PI * i / (NS + 1), t = pl3 > 0 ? (pl3--, 'planeta') : pickT(d, k, prev, r); if (t === 'planetas3') { t = 'planeta'; if (i === 1) pl3 = NS - 1; } prev = t;
+        var rad = (t === 'spin' || t === 'bar' || t === 'spin2' || t === 'spin3') ? RR : RR + (r() - .5) * .6, x = Math.cos(th) * rad, z = Math.sin(th) * rad, py = y + FH * i / (NS + 1), yaw = -th;
         var s = (3.7 - .5 * d) * (.95 + r() * .1)   /* plataformas maiores = menos vão entre elas */, col = PAL[(k + i) % PAL.length];
         var op = { col: col, ph: r() * 6, r: r, w: t === 'spin' ? .7 + .6 * d : t === 'bar' ? 1.1 + .8 * d : 1 + .6 * d, per: 3.9 - .45 * d };
         if (t === 'mov') { if (r() < .4) op.ay = .8; else { op.ax = Math.cos(th) * 1.3; op.az = Math.sin(th) * 1.3; } }
@@ -651,6 +755,47 @@ function towerStart(api) {
       }
     }
     var sp = padPos(0); E.setSpawn(sp.x, 0, sp.z - 2.5, Math.PI); E.respawn(); E.killY = -4;
+  }
+  /* 🫧 BOLHA DE SABÃO (rara): entrou nela, ela carrega o aluno até o andar de cima */
+  var bolhaTex = null;
+  function mkBolha(k, pp, y) { var pl = E.pl;
+    if (!bolhaTex) {
+      bolhaTex = new T.CanvasTexture((function () {
+        var cv = document.createElement('canvas'); cv.width = cv.height = 128; var g = cv.getContext('2d'), c = 64;
+        var rg = g.createRadialGradient(c, c, 30, c, c, 62); rg.addColorStop(0, 'rgba(255,255,255,.08)'); rg.addColorStop(.7, 'rgba(160,230,255,.24)'); rg.addColorStop(.84, 'rgba(255,120,230,.7)'); rg.addColorStop(.93, 'rgba(110,255,190,.8)'); rg.addColorStop(1, 'rgba(120,180,255,0)');
+        g.fillStyle = rg; g.beginPath(); g.arc(c, c, 62, 0, 7); g.fill();
+        g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.beginPath(); g.arc(c, c, 58, 0, 7); g.stroke();
+        var hl = g.createRadialGradient(44, 40, 1, 44, 40, 20); hl.addColorStop(0, 'rgba(255,255,255,.95)'); hl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = hl; g.beginPath(); g.ellipse(44, 40, 20, 12, -.6, 0, 7); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(88, 92, 5, 0, 7); g.fill();
+        return cv;
+      })()); E.own(bolhaTex);
+    }
+    var sm = new T.SpriteMaterial({ map: bolhaTex, transparent: true, depthWrite: false, fog: false }); E.own(sm);
+    var sp = new T.Sprite(sm), bx = pp.x + Math.cos(pp.th) * 1.0, bz = pp.z + Math.sin(pp.th) * 1.0, by = y + 1.55, R0 = 1.45;
+    sp.scale.set(R0 * 2, R0 * 2, 1); sp.position.set(bx, by, bz); E.add(sp);
+    var tag = E.label('🫧', bx, by + 2.2, bz, .8, null);
+    var S = { st: 0, t: 0, fx: 0, fy: 0, fz: 0, tx: 0, ty: 0, tz: 0 };
+    E.hz({ why: 'bolha', hit: function () { return false; }, u: function (tt, dt) {
+      if (S.st === 0) {
+        sp.position.y = by + Math.sin(tt * 1.7 + k) * .18; var w = 1 + Math.sin(tt * 3 + k) * .04; sp.scale.set(R0 * 2 * w, R0 * 2 / w, 1);
+        var dx = pl.x - bx, dz = pl.z - bz, dy = pl.y + .9 - sp.position.y;
+        if (dx * dx + dz * dz < 1.5 * 1.5 && Math.abs(dy) < 1.7 && pads[k + 1]) {
+          var t2 = pads[k + 1], TP = Math.PI * 2; S.st = 1; S.t = 0; S.fx = pl.x; S.fy = pl.y; S.fz = pl.z; S.tx = t2.x; S.ty = t2.y + t2.hh + 2.2; S.tz = t2.z; E.snd(700, .18, 'sine', .05, 1500);
+          /* voo panorâmico POR FORA da torre: dá a volta ao redor, sobe acima do andar de cima e estoura sobre a plataforma */
+          S.a0 = Math.atan2(pl.z, pl.x); S.r0 = Math.hypot(pl.x, pl.z); S.rT = Math.hypot(t2.x, t2.z);
+          S.sw = ((Math.atan2(t2.z, t2.x) - S.a0) % TP + TP) % TP + TP;   /* 1 a 2 voltas completas */
+          S.pk = t2.y + t2.hh + 5.5; S.dur = 6.5;
+        }
+      } else if (S.st === 1) {
+        S.t += dt; var u = Math.min(1, S.t / S.dur), e = u * u * (3 - 2 * u), sm1 = function (q) { q = q < 0 ? 0 : q > 1 ? 1 : q; return q * q * (3 - 2 * q); };
+        var ang = S.a0 + S.sw * e, rr = S.r0 + (13 - S.r0) * sm1(u / .12); if (u > .8) rr = 13 + (S.rT - 13) * sm1((u - .8) / .2);
+        var hy = u < .75 ? S.fy + (S.pk - S.fy) * sm1(u / .75) : S.pk + (S.ty - S.pk) * sm1((u - .75) / .25);
+        pl.x = Math.cos(ang) * rr; pl.z = Math.sin(ang) * rr; pl.y = hy;
+        pl.vx = pl.vz = pl.vy = 0; pl.gr = false; pl.gnd = null;
+        sp.position.set(pl.x, pl.y + .95, pl.z); var w2 = 1 + Math.sin(S.t * 9) * .07; sp.scale.set(R0 * 2.1 * w2, R0 * 2.1 / w2, 1);
+        if (u >= 1) { S.st = 2; S.t = 0; sp.visible = false; tag.visible = false; pl.vy = 0; E.snd(1100, .12, 'triangle', .05, 300); E.flash('#e0f2fe', .3); }   /* estoura: o aluno cai sobre a plataforma */
+      }
+    } });
   }
   function mkGate(pad, pp, y, sz) {
     var dirx = -Math.sin(pp.th), dirz = Math.cos(pp.th), hd = sz / 2, gx = pp.x + dirx * (hd - .1), gz = pp.z + dirz * (hd - .1);

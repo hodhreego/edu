@@ -209,6 +209,7 @@ function OBBY(api, o) {
   var lavaM = null, boltM = null;
   function lavaMat() { if (lavaM) return lavaM; var t = cvTex('lava', 64, 64, function (g, w, h) { g.fillStyle = '#ff5a00'; g.fillRect(0, 0, w, h); for (var i = 0; i < 40; i++) { var x = Math.random() * w, y = Math.random() * h, r = 3 + Math.random() * 9, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,240,120,.95)'); gr.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); } g.strokeStyle = 'rgba(110,10,0,.55)'; g.lineWidth = 2; for (i = 0; i < 8; i++) { g.beginPath(); g.moveTo(Math.random() * w, Math.random() * h); g.lineTo(Math.random() * w, Math.random() * h); g.stroke(); } }, true); lavaM = new T.MeshBasicMaterial({ map: t }); DSP.push(lavaM); return lavaM; }
   function mkBolt() { if (!boltM) { boltM = new T.MeshBasicMaterial({ color: 0xfff7c2, transparent: true, opacity: .95, blending: T.AdditiveBlending, depthWrite: false, fog: false }); DSP.push(boltM); } var g = new T.Group(), xx = 0; for (var i = 0; i < 6; i++) { var nx = (i % 2 ? .7 : -.7) * (.6 + Math.random() * .6), m = new T.Mesh(UB(), boltM); m.scale.set(.24, 4.6, .24); m.position.set((xx + nx) / 2, 2.1 + i * 4.2, 0); m.rotation.z = -Math.atan2(nx - xx, 4.2); xx = nx; g.add(m); } return g; }
+  var PALX = [0xfb7185, 0xfbbf24, 0x34d399, 0x60a5fa];
   E.obs = function (t, x, y, z, yaw, sz, op) {
     op = op || {}; var ph = op.ph || 0, rnd = op.r || Math.random, p, m;
     if (t === 'beam') return E.plat({ x: x, y: y, z: z, w: .95, d: 4.6, h: .6, yaw: yaw, col: op.col || 0xfde68a });
@@ -246,6 +247,86 @@ function OBBY(api, o) {
       var pad = new T.Mesh(UC(), lam(0x22c55e, { em: 0x14532d })); pad.scale.set(1.9, .22, 1.9); pad.position.set(x, y + .11, z); LG.add(pad);
       p.land = function () { pl.vy = JV * 1.5; pl.gr = false; pl.gnd = null; pl.coy = 0; pad.scale.y = .08; snd(380, .25, 'sine', .06, 1200); };
       p.u = function () { pad.scale.y += (.22 - pad.scale.y) * .12; }; return p;
+    }
+    /* ---- ponte giratória mais comprida e estreita (spin2 = longa, spin3 = longuíssima e fininha) ---- */
+    if (t === 'spin2' || t === 'spin3') {
+      var ln2 = t === 'spin2' ? 7.4 : 8.4, wd2 = t === 'spin2' ? 1.0 : .72, sp2 = (op.w || .9) * .8 * (rnd() < .5 ? -1 : 1);
+      p = E.plat({ x: x, y: y, z: z, w: wd2, d: ln2, h: .5, yaw: yaw, col: op.col2 || (t === 'spin2' ? 0x22d3ee : 0xf472b6) }); p.u = function (q, tt) { q.yaw = q.byaw + tt * sp2 + ph; };
+      E.box(.55, 1.6, .55, lam(0x334155), x, y - 1.1, z); return p;
+    }
+    /* ---- 💿 disco de Newton: gira rápido (fica branco), desacelera, PARA (mostra as cores) e recomeça ---- */
+    if (t === 'newton') {
+      var RN = 3.0, cvN = document.createElement('canvas'); cvN.width = cvN.height = 256; var gN = cvN.getContext('2d'), corN = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#38bdf8', '#3b5bdb', '#a855f7'];
+      for (var ci = 0; ci < 14; ci++) { gN.fillStyle = corN[ci % 7]; gN.beginPath(); gN.moveTo(128, 128); gN.arc(128, 128, 128, ci / 14 * 6.2832, (ci + 1) / 14 * 6.2832); gN.fill(); }
+      var mMd, tN = new T.CanvasTexture(cvN), mCor = new T.MeshLambertMaterial({ map: tN }), mBr = new T.MeshLambertMaterial({ color: 0xf8fafc, emissive: 0x777777 }); mMd = new T.MeshLambertMaterial({ map: tN, emissive: 0x9a9a9a }); LD.push(tN, mCor, mBr, mMd);
+      p = E.plat({ shape: 'cyl', x: x, y: y, z: z, r: RN, h: .5, mat: mCor }); var WN = 7.5, per3 = 10, ang = 0, base3 = ph * 1.3, rot0 = p.byaw;
+      p.u = function (q, tt, dt) {
+        var c = ((tt + base3) % per3 + per3) % per3, w3 = c < 1.5 ? WN * c / 1.5 : c < 4.5 ? WN : c < 6 ? WN * (1 - (c - 4.5) / 1.5) : 0;
+        ang += w3 * dt; q.yaw = rot0 + ang; var mm = w3 > 6.3 ? mBr : w3 > 4 ? mMd : mCor; if (q.mesh.material !== mm) q.mesh.material = mm;
+        if (c >= 6 && c < 6.05 && !q._pl) { q._pl = 1; E.snd(300, .1, 'triangle', .03); } if (c < 6) q._pl = 0;
+      };
+      E.label('💿 Newton', x, y + 2.6, z, .9, 'rgba(30,41,59,.85)'); return p;
+    }
+    /* ---- obstáculos novos: pontes estreitas em curva (zigue-zague, S, L), pedras, degraus, elevador, esteira ---- */
+    var th = -yaw, ct = Math.cos(th), st = Math.sin(th), cb = op.col2 || op.col || 0xfde68a;
+    function WX(u, v) { return x + u * ct - v * st; } function WZ(u, v) { return z + u * st + v * ct; }   /* u = para fora da torre, v = ao longo da espiral */
+    function ponte(pts, wd, cor, h) {
+      var first = null, hh = h || .5, W = [], i, invis = new T.MeshBasicMaterial({ visible: false });
+      for (i = 0; i < pts.length; i++) W.push([WX(pts[i][0], pts[i][1]), WZ(pts[i][0], pts[i][1])]);
+      for (i = 0; i < W.length - 1; i++) {   /* colisão: uma caixa invisível por trecho */
+        var ax = W[i][0], az = W[i][1], bx = W[i + 1][0], bz = W[i + 1][1], dx = bx - ax, dz = bz - az, ln = Math.sqrt(dx * dx + dz * dz);
+        var q = E.plat({ x: (ax + bx) / 2, y: y, z: (az + bz) / 2, w: wd, d: ln + wd * .9, h: hh, yaw: Math.atan2(dx, dz), mat: invis }); if (!first) first = q;
+      }
+      /* visual: UMA faixa contínua com cantos em ponta (quina perfeita) */
+      var Ls = [], Rs = [], nrm = [];
+      var lens = [];
+      for (i = 0; i < W.length - 1; i++) { var ex = W[i + 1][0] - W[i][0], ez = W[i + 1][1] - W[i][1], el2 = Math.sqrt(ex * ex + ez * ez); lens.push(el2); nrm.push([-ez / el2, ex / el2]); }
+      for (i = 0; i < W.length; i++) {
+        var n1 = nrm[Math.max(0, i - 1)], n2 = nrm[Math.min(nrm.length - 1, i)], mx = n1[0] + n2[0], mz = n1[1] + n2[1], ml = Math.sqrt(mx * mx + mz * mz) || 1; mx /= ml; mz /= ml;
+        var dt2 = Math.max(.2, mx * n2[0] + mz * n2[1]), off = wd / 2 / dt2, hw = wd / 2;
+        var lm = Math.min(lens[Math.max(0, i - 1)], lens[Math.min(lens.length - 1, i)]), sft = Math.sqrt(Math.max(0, off * off - hw * hw));
+        if (sft > lm * .45) off = Math.sqrt(hw * hw + lm * .45 * lm * .45 * 1);   /* limita a quina para o trecho nunca se cruzar */
+        Ls.push([W[i][0] + mx * off, W[i][1] + mz * off]); Rs.push([W[i][0] - mx * off, W[i][1] - mz * off]);
+      }
+      /* um prisma convexo por trecho, cantos em ponta que se encaixam sem sobrepor */
+      for (i = 0; i < W.length - 1; i++) {
+        var sh = new T.Shape(), qd = [Ls[i], Ls[i + 1], Rs[i + 1], Rs[i]];
+        qd.forEach(function (c, j) { if (j) sh.lineTo(c[0], -c[1]); else sh.moveTo(c[0], -c[1]); });
+        var g = new T.ExtrudeGeometry(sh, { depth: hh, bevelEnabled: false }); g.rotateX(-Math.PI / 2);
+        var vm = new T.Mesh(g, lam(cor)); vm.position.y = y - hh; LG.add(vm); LD.push(g);
+      }
+      return first;
+    }
+    if (t === 'zig') return ponte([[0, -2.6], [1.5, -1.3], [-1.5, 0], [1.5, 1.3], [0, 2.6]], 1.0, cb);                         /* zigue-zague triangular */
+    if (t === 'quebra') {   /* ponte de vidro: depois do 1º passo, um degrau quebra a cada 0,5 s; corra! */
+      var NQ = 5, PQ = 1.4, TQ = .5, S = { on: false, t: 0, dir: 1, i0: 0 }, tiles = [];
+      for (var qi = 0; qi < NQ; qi++) (function (qi) {
+        var vq = -(NQ - 1) / 2 * PQ + qi * PQ, mq = lam(0x9be7ff, { own: 1, op: .6 });
+        var q = E.plat({ x: WX(0, vq), y: y, z: WZ(0, vq), w: 2.1, d: PQ - .12, h: .28, yaw: yaw, mat: mq }); q.qi = qi; q.fall = 0; q.vy2 = 0; q.shk = 0;
+        q.land = function (a) { if (!S.on) { S.on = true; S.t = 0; S.i0 = a.qi < NQ / 2 ? 0 : NQ - 1; S.dir = S.i0 === 0 ? 1 : -1; snd(520, .1, 'triangle', .04); } };
+        q.u = function (a, tt, dt) {
+          if (a.qi === 0) { if (S.on) { S.t += dt; if (S.t > 6) { S.on = false; tiles.forEach(function (b) { b.fall = 0; b.solid = true; b.hid = false; b.mesh.visible = true; b.y = b.by; b.mesh.rotation.set(0, 0, 0); b.mesh.material.opacity = .6; b.x = b.bx; b.z = b.bz; }); } } }
+          if (!S.on) return;
+          var ord = Math.abs(a.qi - S.i0), tb = (ord + 1) * TQ;
+          if (a.fall === 0) {
+            if (S.t > tb - .3 && S.t < tb) { a.x = a.bx + (Math.random() - .5) * .08; a.z = a.bz + (Math.random() - .5) * .08; a.mesh.material.color.setHex(0xffffff); }
+            if (S.t >= tb) { a.fall = 1; a.solid = false; a.vy2 = 0; snd(240, .18, 'sawtooth', .05, 90); }
+          } else if (a.fall === 1) { a.vy2 -= 26 * dt; a.y += a.vy2 * dt; a.mesh.rotation.x += dt * 3 * (a.qi % 2 ? 1 : -1); a.mesh.rotation.z += dt * 2; a.mesh.material.opacity = Math.max(0, a.mesh.material.opacity - dt * .5); if (a.y < a.by - 14) { a.fall = 2; a.hid = true; a.mesh.visible = false; } }
+        };
+        tiles.push(q);
+      })(qi);
+      return tiles[0];
+    }
+    if (t === 'esse') { var ps = []; for (var vv = -2.6; vv <= 2.61; vv += .65) ps.push([1.1 * Math.sin(vv * Math.PI / 2.6), vv]); return ponte(ps, 1.0, cb); }   /* curva em S */
+    if (t === 'ele') return ponte([[-1.1, -2.6], [-1.1, .2], [1.2, .2], [1.2, 2.6]], 1.15, cb);                        /* ponte em L (degrau de 90°) */
+    if (t === 'ele2') return ponte([[1.1, -2.6], [1.1, -.4], [-1.2, -.4], [-1.2, 1.4], [0, 1.4], [0, 2.6]], 1.1, cb);   /* L duplo, dá a volta */
+    if (t === 'pedras') { p = null; [[0, -2.2], [1.3, -.7], [-1.3, .7], [0, 2.2]].forEach(function (c, i) { var q = E.plat({ x: WX(c[0], c[1]), y: y + (i - 1.5) * .12, z: WZ(c[0], c[1]), w: 1.35, d: 1.35, h: .6, yaw: yaw, col: PALX[i % PALX.length] }); if (!p) p = q; }); return p; }
+    if (t === 'degraus') { p = null; for (var si = 0; si < 5; si++) { var q = E.plat({ x: WX(0, -2.4 + si * 1.2), y: y - .6 + si * .3, z: WZ(0, -2.4 + si * 1.2), w: 2.6, d: 1.15, h: .5, yaw: yaw, col: si % 2 ? 0xf59e0b : 0xfbbf24 }); if (!p) p = q; } return p; }
+    if (t === 'esteira') { p = E.plat({ x: x, y: y, z: z, w: 2.2, d: 5.2, h: .6, yaw: yaw, col: 0x475569 }); p.rol = true; p.rvx = -st * -2.2; p.rvz = ct * -2.2; for (var ei = 0; ei < 5; ei++) E.box(1.9, .05, .3, lam(0xfacc15), WX(0, -2 + ei), y + .33, WZ(0, -2 + ei), yaw); return p; }   /* esteira que empurra para trás */
+    if (t === 'elev') {   /* elevador: sobe e desce devagar entre guias */
+      p = E.plat({ x: x, y: y, z: z, w: 3.3, d: 3.3, h: .6, yaw: yaw, col: 0x2dd4bf }); var ew = .7, eph = ph;
+      p.u = function (q, tt) { var k2 = (Math.sin(tt * ew + eph) + 1) / 2; q.y = q.by - .9 + 2.4 * k2; };
+      [-1.9, 1.9].forEach(function (s) { E.box(.18, 4.2, .18, lam(0x64748b), WX(s, 0), y + .6, WZ(s, 0), yaw); }); return p;
     }
     return E.plat({ x: x, y: y, z: z, w: sz, d: sz, h: op.h || .8, yaw: yaw, col: op.col || 0x60a5fa });
   };
@@ -754,7 +835,7 @@ function triviaStart(api) {
   E.sea(-30);
 
   /* progresso: localStorage por login + ST do RobIox quando o api expõe ST/sv (salva na nuvem junto com o resto) */
-  function load() { var s = null, l = LS(SK); try { if (api.ST && api.ST.tob) s = api.ST.tob; } catch (e) { } if (!s || (l && (l.mx || 1) > (s.mx || 1))) s = l; s = s || {}; return { f: cl((s.f | 0) || 1, 1, 100), mx: cl((s.mx | 0) || 1, 1, 100), done: !!s.done, bt: s.bt || {} }; }
+  function load() { var s = null, l = LS(SK); try { if (api.ST && api.ST.tob) s = api.ST.tob; } catch (e) { } if (!s || (l && (l.mx || 1) > (s.mx || 1))) s = l; s = s || {}; if (/[?&]testeobby/.test(location.search)) s = { f: 35, mx: 100, bt: {} }; return { f: cl((s.f | 0) || 1, 1, 100), mx: cl((s.mx | 0) || 1, 1, 100), done: !!s.done, bt: s.bt || {} }; }
   function save() { LS(SK, PG); try { if (api.ST) { api.ST.tob = PG; if (api.sv) api.sv(); } } catch (e) { } }
 
   function nextQ(p) {
@@ -779,7 +860,7 @@ function triviaStart(api) {
     var e = TQB[ix]; return { q: e[2], a: e[3], d: e[4].split('|'), e: e[5], topic: TCAT[cat], tier: e[1], _chip: TCAT[cat] };
   }
   function pickT(p, r, prev) {
-    var d = (p - 1) / 99, Lt = [['n', 3.5 - 2.4 * d], ['mov', p >= 3 ? 1 : 0], ['van', p >= 6 ? .9 : 0], ['spin', p >= 10 ? .8 : 0], ['jump', p >= 12 ? .5 : 0], ['lava', p >= 15 ? .8 : 0], ['bar', p >= 20 ? .8 : 0], ['zap', p >= 25 ? .8 : 0], ['beam', p >= 30 ? .6 : 0]], tot = 0, i;
+    var d = (p - 1) / 99, Lt = [['n', 3.5 - 2.4 * d], ['mov', p >= 3 ? 1 : 0], ['van', p >= 6 ? .9 : 0], ['spin', p >= 10 ? .8 : 0], ['jump', p >= 12 ? .5 : 0], ['lava', p >= 15 ? .8 : 0], ['bar', p >= 20 ? .8 : 0], ['zap', p >= 25 ? .8 : 0], ['beam', p >= 30 ? .6 : 0], ['zig', p >= 8 ? .8 : 0], ['pedras', p >= 8 ? .7 : 0], ['degraus', p >= 9 ? .6 : 0], ['esse', p >= 14 ? .7 : 0], ['ele', p >= 14 ? .7 : 0], ['quebra', p >= 16 ? .8 : 0], ['spin2', p >= 18 ? .7 : 0], ['elev', p >= 20 ? .6 : 0], ['esteira', p >= 22 ? .6 : 0], ['newton', p >= 24 ? .6 : 0], ['spin3', p >= 28 ? .6 : 0], ['ele2', p >= 30 ? .5 : 0]], tot = 0, i;
     for (i = 0; i < Lt.length; i++) { if (Lt[i][0] === prev && prev !== 'n') Lt[i][1] *= .15; tot += Lt[i][1]; }
     var x = r() * tot; for (i = 0; i < Lt.length; i++) { x -= Lt[i][1]; if (x <= 0) return Lt[i][0]; } return 'n';
   }
@@ -793,8 +874,8 @@ function triviaStart(api) {
     E.plat({ x: 0, y: 0, z: 0, w: 5, d: 5, h: 1.2, col: th.s }); E.label('FASE ' + p, 0, 3.3, -2.3, 1.5); PATH.push([0, 0, 0]);
     for (i = 0; i < n; i++) {
       var t = i === cpAt ? 'cp' : pickT(p, r, prevT), s = (3.0 - 1.25 * d) * (.88 + r() * .24);
-      var half = t === 'bar' ? 2.4 : t === 'spin' ? 1.3 : t === 'beam' ? 2.3 : t === 'cp' ? 1.9 : s / 2;
-      var gap = (1.3 + 1.6 * d) * (.8 + r() * .35); if (prevT === 'spin') gap = Math.min(gap, 2.0); if (t === 'spin' || t === 'bar') gap = Math.max(gap, 1.5); gap = Math.min(gap, 3.0);
+      var half = t === 'bar' ? 2.4 : t === 'spin' ? 1.3 : t === 'beam' ? 2.3 : t === 'cp' ? 1.9 : t === 'spin2' ? 3.7 : t === 'spin3' ? 4.2 : t === 'newton' ? 3 : t === 'quebra' ? 3.6 : (t === 'zig' || t === 'esse' || t === 'ele' || t === 'ele2' || t === 'pedras' || t === 'degraus' || t === 'esteira') ? 2.8 : t === 'elev' ? 1.7 : s / 2;
+      var gap = (1.3 + 1.6 * d) * (.8 + r() * .35); if (prevT === 'spin') gap = Math.min(gap, 2.0); if (t === 'spin' || t === 'bar' || t === 'spin2' || t === 'spin3' || t === 'newton') gap = Math.max(gap, 1.5); gap = Math.min(gap, 3.0);
       var rise = prevT === 'jump' ? 2.8 : (r() - .3) * (.7 + .5 * d);
       h += (r() - .5) * .7; if (x > 6) h = Math.max(h, Math.PI + .25); if (x < -6) h = Math.min(h, Math.PI - .25); h = cl(h, Math.PI - .75, Math.PI + .75);
       var dist = prevHalf + gap + half; x += Math.sin(h) * dist; z += Math.cos(h) * dist; y += rise;
@@ -807,7 +888,7 @@ function triviaStart(api) {
         if (t === 'mov') { if (r() < .35 && prevT !== 'jump') op.ay = .9; else { var amp = 1.5 + r(); op.ax = Math.cos(h) * amp; op.az = -Math.sin(h) * amp; } }
         if (t === 'jump') s = Math.max(s, 2.4);
         E.obs(t, x, y, z, h, s, op);
-        if ((t === 'n' || t === 'beam') && r() < .35) E.coin(x, y + 1.3, z);
+        if (['n', 'beam', 'zig', 'esse', 'ele', 'pedras', 'degraus'].indexOf(t) >= 0 && r() < .35) E.coin(x, y + 1.3, z);
       }
       PATH.push([x, y, z]); minY = Math.min(minY, y); prevHalf = half; prevT = t;
     }
