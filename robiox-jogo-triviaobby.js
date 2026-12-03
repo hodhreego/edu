@@ -420,19 +420,20 @@ function OBBY(api, o) {
     camYaw += ((K.KeyQ || K.ArrowLeft ? 1 : 0) - (K.KeyE || K.ArrowRight ? 1 : 0)) * 2.4 * dt;   /* como no Roblox: setas ← → giram a câmera */
     /* como no Roblox: WASD anda em relação à câmera e o avatar vira para onde anda */
     var sy = Math.sin(camYaw), cy = Math.cos(camYaw), wx = -sy * az + cy * ax, wz = -cy * az - sy * ax;
-    var k = Math.min(1, (pl.gr ? 16 : 7) * dt); if (!(pl.fallT > 0)) { pl.vx += (wx * SPD - pl.vx) * k; pl.vz += (wz * SPD - pl.vz) * k; }
+    var k = Math.min(1, (pl.gr ? 16 : 10) * dt); if (!(pl.fallT > 0)) { pl.vx += (wx * SPD - pl.vx) * k; pl.vz += (wz * SPD - pl.vz) * k; }
     if (m > .1) pl.face += angD(Math.atan2(wx, wz), pl.face) * Math.min(1, dt * 14);
     if (o.autoCam !== false && !camLivre && (E.isTouch || window.RBX_PAD) && gt - lastDrag > 1.5 && az > .2 && m > .15) camYaw += angD(Math.atan2(-wx, -wz), camYaw) * Math.min(1, dt * 1.2 * az);   /* no celular/controle a câmera acompanha devagar (como o Roblox); no PC não gira sozinha */
-    if (pl.gr) pl.coy = .1; else pl.coy -= dt;
+    if (pl.gr) { pl.coy = .13; if (g && dt > 0) { pl.pvx = cl(g.dx / dt, -14, 14); pl.pvz = cl(g.dz / dt, -14, 14); } else { pl.pvx = pl.pvz = 0; } } else pl.coy -= dt;
     if (jHeld) pl.jb = Math.max(pl.jb, .06); if (pl.jb > 0) pl.jb -= dt;
     if (pl.gnd) pl.lg = pl.gnd; if (!jHeld) pl.hc = 0;
     if (pl.jb > 0 && pl.coy > 0) {   /* pulo turbo: 3º pulo seguido na mesma plataforma = alto, 6º = mais alto, 7º = bem mais alto */
       if (pl.lg !== pl.jplat) { pl.jn = 0; pl.jplat = pl.lg; }
       pl.jn = ((pl.jn || 0) % 7) + 1; var jbm = pl.jn === 3 ? Math.SQRT2 : pl.jn === 6 ? Math.sqrt(3) : pl.jn === 7 ? 2.05 : 1; pl.hc = (pl.hc || 0) + 1; var hyp = !!(K.KeyH) || gpH || pl.hc % 10 === 0; if (!hyp && window.RBXM && RBXM.consumir()) hyp = true; if (hyp) jbm = Math.sqrt(20); if (gpM) jbm = Math.sqrt(200);   /* MEGA PULO: LT+RT juntos = 10x a altura do hiper pulo */   /* HIPER PULO 20x: 10º pulo sem soltar ou Espaço + H */
+      pl.vx += pl.pvx || 0; pl.vz += pl.pvz || 0; pl.pvx = pl.pvz = 0; pl.jcut = jbm === 1 && !hyp;
       pl.vy = JV * jbm; pl.jb = 0; pl.coy = 0; pl.gr = false; pl.gnd = null; snd(jbm > 1 ? (pl.jn === 7 ? 820 : 660) : 520, .1, 'square', .03, 880);
       if (jbm > 1) { try { var tq = document.getElementById('rbxTurbo'); if (!tq) { tq = document.createElement('div'); tq.id = 'rbxTurbo'; tq.style.cssText = 'position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:2147483600;background:rgba(15,23,42,.82);color:#fde047;font:900 20px system-ui,Arial;padding:8px 16px;border-radius:12px;pointer-events:none;transition:opacity .3s;opacity:0'; document.body.appendChild(tq); } tq.textContent = hyp ? (gpM ? '🌋 MEGA PULO!' : '⚡ HIPER PULO!') : pl.jn === 7 ? '🚀 SUPER PULO!' : '🚀 Pulo turbo!'; tq.style.opacity = 1; clearTimeout(tq._t); tq._t = setTimeout(function () { tq.style.opacity = 0; }, 900); } catch (e) {} }
     }
-    pl.vy -= G * dt; if (pl.vy < -38) pl.vy = -38;
+    pl.vy -= G * (pl.vy < 0 ? 1.15 : (pl.jcut && !jHeld ? 2.2 : 1)) * dt; if (pl.vy < -44) pl.vy = -44;
     pl.x += pl.vx * dt; pl.z += pl.vz * dt; side();
     var py = pl.y; pl.y += pl.vy * dt; vert(py);
     for (i = 0; i < HZ.length; i++) { var h = HZ[i]; if (h.hit && h.hit(pl, gt)) { E.kill(h.why || 'hit'); return; } }

@@ -449,25 +449,26 @@
       if (!pausado) {
         if (keys.a) ix -= 1; if (keys.d) ix += 1; if (keys.arrowleft) camYaw += 2.4 * dt; if (keys.arrowright) camYaw -= 2.4 * dt; if (keys.arrowup || keys.w) iz -= 1; if (keys.arrowdown || keys.s) iz += 1;
         ix += joy.x; iz += joy.y;
-        try { var gp = navigator.getGamepads ? navigator.getGamepads()[0] : null; if (gp) { if (Math.abs(gp.axes[0]) > .2) ix += gp.axes[0]; if (Math.abs(gp.axes[1]) > .2) iz += gp.axes[1]; var gL = !!(gp.buttons[6] && (gp.buttons[6].pressed || gp.buttons[6].value > .4)), gR = !!(gp.buttons[7] && (gp.buttons[7].pressed || gp.buttons[7].value > .4)); keys.gph = gL || gR; keys.gpm = gL && gR; if (Math.abs((window.RBX_GPAX ? RBX_GPAX(gp, 2) : 0)) > .25) camYaw -= (window.RBX_GPAX ? RBX_GPAX(gp, 2) : 0) * 2.4 * dt; if (Math.abs((window.RBX_GPAX ? RBX_GPAX(gp, 3) : 0)) > .25) camH = cl2(camH - (window.RBX_GPAX ? RBX_GPAX(gp, 3) : 0) * 7 * dt, 2, 12);   /* analógico direito: câmera para os lados e para cima/baixo */ var pr = (gp.buttons[0] && gp.buttons[0].pressed) || keys.gph; if (pr && !gpPrev) jumpQ = true; gpPrev = pr; if (gp.buttons[14] && gp.buttons[14].pressed) ix -= 1; if (gp.buttons[15] && gp.buttons[15].pressed) ix += 1; if (gp.buttons[12] && gp.buttons[12].pressed) iz -= 1; if (gp.buttons[13] && gp.buttons[13].pressed) iz += 1; } } catch (e) {}
+        try { var gp = navigator.getGamepads ? navigator.getGamepads()[0] : null; if (gp) { if (Math.abs(gp.axes[0]) > .2) ix += gp.axes[0]; if (Math.abs(gp.axes[1]) > .2) iz += gp.axes[1]; var gL = !!(gp.buttons[6] && (gp.buttons[6].pressed || gp.buttons[6].value > .4)), gR = !!(gp.buttons[7] && (gp.buttons[7].pressed || gp.buttons[7].value > .4)); keys.gph = gL || gR; keys.gpm = gL && gR; if (Math.abs((window.RBX_GPAX ? RBX_GPAX(gp, 2) : 0)) > .25) camYaw -= (window.RBX_GPAX ? RBX_GPAX(gp, 2) : 0) * 2.4 * dt; if (Math.abs((window.RBX_GPAX ? RBX_GPAX(gp, 3) : 0)) > .25) camH = cl2(camH - (window.RBX_GPAX ? RBX_GPAX(gp, 3) : 0) * 7 * dt, 2, 12);   /* analógico direito: câmera para os lados e para cima/baixo */ var pr = (gp.buttons[0] && gp.buttons[0].pressed) || keys.gph; keys.gpa = !!pr; if (pr && !gpPrev) jumpQ = true; gpPrev = pr; if (gp.buttons[14] && gp.buttons[14].pressed) ix -= 1; if (gp.buttons[15] && gp.buttons[15].pressed) ix += 1; if (gp.buttons[12] && gp.buttons[12].pressed) iz -= 1; if (gp.buttons[13] && gp.buttons[13].pressed) iz += 1; } } catch (e) {}
         var m = Math.hypot(ix, iz); if (m > 1) { ix /= m; iz /= m; }
       } else jumpQ = false;
       /* como no Roblox: WASD anda em relação à câmera; setas ← → giram a câmera; o avatar vira para onde anda */
       var rawZ = iz, rawM = Math.hypot(ix, iz);
       if (camYaw) { var cyw = Math.cos(camYaw), syw = Math.sin(camYaw), rx = ix * cyw + iz * syw, rz = -ix * syw + iz * cyw; ix = rx; iz = rz; }
       if (!cdrag && !camLivre && (isTouchQ || window.RBX_PAD) && rawM > .15 && rawZ < -.2 && performance.now() - camT > 1500) { var cAlvo = Math.atan2(-ix, -iz), cDd = cAlvo - camYaw; cDd = Math.atan2(Math.sin(cDd), Math.cos(cDd)); camYaw += cDd * Math.min(1, dt * 1.2); }   /* no celular/controle a câmera acompanha devagar; no PC não gira sozinha */
-      var v = O.velocidade * sp, ac = P.chao ? 14 : 6;
+      var v = O.velocidade * sp, ac = P.chao ? 14 : 10;
       P.vx += (ix * v - P.vx) * Math.min(1, ac * dt); P.vz += (iz * v - P.vz) * Math.min(1, ac * dt);
-      if (P.chao) P.coyote = .12; else P.coyote -= dt;
+      if (P.chao) { P.coyote = .13; var cg = P.chao; if (dt > 0) { P.pvx = Math.max(-14, Math.min(14, (cg.dx || 0) / dt)); P.pvz = Math.max(-14, Math.min(14, (cg.dz || 0) / dt)); } } else P.coyote -= dt;
       if (P.chao) P.lg = P.chao;
       if (jumpQ && P.coyote > 0) {   /* pulo turbo igual ao obby principal: 3º pulo seguido na mesma plataforma = alto, 6º = mais alto, 7º = bem mais alto */
         if (P.lg !== P.jplat) { P.jn = 0; P.jplat = P.lg; }
         P.jn = ((P.jn || 0) % 7) + 1; var jbm = P.jn === 3 ? Math.SQRT2 : P.jn === 6 ? Math.sqrt(3) : P.jn === 7 ? 2.05 : 1; P.hc = (P.hc || 0) + 1; var hyp = !O.semHiper && (!!keys.h || !!keys.gph || P.hc % 10 === 0); if (!hyp && !O.semHiper && window.RBXM && RBXM.consumir()) hyp = true; if (hyp) jbm = Math.sqrt(20); if (keys.gpm && !O.semHiper) jbm = Math.sqrt(200);   /* MEGA PULO: LT+RT juntos */   /* HIPER PULO 20x: 10º pulo sem soltar ou Espaço + H */
+        P.vx += P.pvx || 0; P.vz += P.pvz || 0; P.pvx = P.pvz = 0; P.jcut = jbm === 1 && !hyp;   /* herda a velocidade da plataforma; pulo normal de altura variável */
         P.vy = 9.6 * jbm; P.coyote = 0; P.chao = null; K.beep(jbm > 1 ? (P.jn === 7 ? 820 : 660) : 520, .07, 'square', .025);
         if (jbm > 1) { try { (O.turboMsg = O.turboMsg || K.msg(wrap))(hyp ? (keys.gpm ? '🌋 MEGA PULO!' : '⚡ HIPER PULO!') : P.jn === 7 ? '🚀 SUPER PULO!' : '🚀 Pulo turbo!', 900); } catch (e) {} }
       }
       jumpQ = false;
-      P.vy -= 24 * dt; if (P.vy < -30) P.vy = -30;
+      P.vy -= 24 * (P.vy < 0 ? 1.15 : (P.jcut && !(keys[" "] || P.jb > 0 || keys.gpa || keys.gph) ? 2.2 : 1)) * dt; if (P.vy < -36) P.vy = -36;
       if (P.chao) { P.x += P.chao.dx || 0; P.y += P.chao.dy || 0; P.z += P.chao.dz || 0; }
       var py = P.y; P.x += P.vx * dt; P.z += P.vz * dt; P.y += P.vy * dt;
       /* colisão com o topo das plataformas */

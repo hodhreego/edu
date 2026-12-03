@@ -147,6 +147,15 @@ function OBBY(api, o) {
     var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; var m = new T.SpriteMaterial({ map: t, transparent: true, depthWrite: false });
     var sp = new T.Sprite(m); sp.scale.set((sz || 2) * 2, (sz || 2), 1); sp.position.set(x, y, z); LG.add(sp); LD.push(m, t); return sp;
   };
+  /* 🏷️ etiqueta ESTAMPADA na plataforma (plana, deitada sobre o topo, sem flutuar); o texto lê-se de fora para dentro da torre */
+  E.stamp = function (txt, x, y, z, sz, bg, fg, yaw) {
+    var c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 256; c.height = 128;
+    g.fillStyle = bg || 'rgba(15,35,90,.85)'; rr(g, 6, 14, 244, 100, 26); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 6; g.stroke();
+    g.fillStyle = fg || '#fff'; g.font = '900 ' + (txt.length > 12 ? 26 : txt.length > 7 ? 38 : 58) + 'px Nunito,Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 128, 66);
+    var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; var m = new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+    var me = new T.Mesh(E.geo('stampPl', function () { return new T.PlaneGeometry(1, 1); }), m); me.rotation.order = 'YXZ'; me.rotation.set(-Math.PI / 2, yaw == null ? Math.PI / 2 - Math.atan2(z, x) : yaw, 0);
+    me.scale.set((sz || 2) * 2, (sz || 2), 1); me.position.set(x, y + .04, z); LG.add(me); LD.push(m, t); return me;
+  };
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   E.rr = rr;
 
@@ -175,7 +184,7 @@ function OBBY(api, o) {
   var pl = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, gr: false, gnd: null, coy: 0, jb: 0, face: 0, inv: 0 }; E.pl = pl;
   var av = mkAvatar(api.avatarColors || {}); sc.add(av);
   /* ❄️ HOMEM DE GELO (tecla G, 1 min, imune à lava) e 🛡️ HOMEM DE PLÁSTICO (tecla P, 1 min, imune ao raio): moedinhas azuis/laranja nas plataformas */
-  var PW = { gelo: { n: 0, t: 0, ic: '❄️', nm: 'Gelo', k: 'G', cor: '#22d3ee', aura: 0x67e8f9 }, plast: { n: 0, t: 0, ic: '🛡️', nm: 'Plástico', k: 'P', cor: '#fb923c', aura: 0xfde68a }, astro: { n: 0, t: 0, ic: '🧑‍🚀', nm: 'Astronauta', k: 'F', cor: '#a78bfa', aura: 0xddd6fe } }, PWI = ['gelo', 'plast', 'astro'], pwHud = {}, pwAura = null, spaceMode = false;
+  var PW = { gelo: { n: 0, t: 0, ic: '❄️', nm: 'Gelo', k: 'G', cor: '#22d3ee', aura: 0x67e8f9 }, plast: { n: 0, t: 0, ic: '🛡️', nm: 'Plástico', k: 'P', cor: '#fb923c', aura: 0xfde68a }, astro: { n: 0, t: 0, ic: '🧑‍🚀', nm: 'Astronauta', k: 'F', cor: '#a78bfa', aura: 0xddd6fe }, anti: { n: 0, t: 0, ic: '🪂', nm: 'Antigravidade', k: '↑', cor: '#f0abfc', aura: 0xf5d0fe } }, PWI = ['gelo', 'plast', 'astro', 'anti'], pwHud = {}, pwAura = null, spaceMode = false;
   function astroOn() { return PW.astro.t > 0 || spaceMode; }
   (function () {
     var box = document.createElement('div'); box.style.cssText = 'position:absolute;right:214px;bottom:22px;z-index:8;display:flex;flex-direction:column;gap:6px;pointer-events:none;font:800 13px system-ui,Arial';
@@ -205,7 +214,7 @@ function OBBY(api, o) {
   var pwMat = {}, pwNow = null;
   function pwSkin(id) {
     if (pwNow === id) return; pwNow = id;
-    if (id && !pwMat[id]) pwMat[id] = new T.MeshLambertMaterial(id === 'gelo' ? { color: 0x1e90ff, emissive: 0x0a4a9a } : id === 'astro' ? { color: 0xf1f5f9, emissive: 0xc4ccd8 } : { color: 0xffffff, emissive: 0xd8d8d8 });
+    if (id && !pwMat[id]) pwMat[id] = new T.MeshLambertMaterial(id === 'gelo' ? { color: 0x1e90ff, emissive: 0x0a4a9a } : id === 'astro' ? { color: 0xf1f5f9, emissive: 0xc4ccd8 } : id === 'anti' ? { color: 0xe879f9, emissive: 0x86198f } : { color: 0xffffff, emissive: 0xd8d8d8 });
     av.traverse(function (o) { if (!o.isMesh || o.userData.keep) return; if (!o.userData.orig) o.userData.orig = o.material; o.material = id ? pwMat[id] : o.userData.orig; });
     if (id === 'astro' && !astroGear) {   /* capacete de vidro + mochila jetpack laranja + chama */
       astroGear = new T.Group();
@@ -220,6 +229,7 @@ function OBBY(api, o) {
   function pwAct(id) { var d = PW[id]; return d.t > 0 || (d.act || 0) > 0; }
   /* 🛡️ proteção AUTOMÁTICA: ao pisar na lava (gelo) ou levar o raio (plástico) com moeda guardada, o poder liga sozinho e só gasta segundos enquanto o aluno está exposto */
   function pwGuard(why) {
+    if (why === 'fall') return pwAct('anti');   /* flutuando com antigravidade não morre na queda */
     var id = why === 'lava' ? 'gelo' : why === 'zap' ? 'plast' : null; if (!id) return false;
     var d = PW[id], other = id === 'gelo' ? 'plast' : 'gelo';
     if (d.t > 0) return true;
@@ -227,10 +237,16 @@ function OBBY(api, o) {
     if ((d.bank || 0) <= 0) { if (d.n <= 0) return false; d.n--; d.bank = 60; E.toast && E.toast(d.ic + ' Moeda ativada sozinha: ' + (id === 'gelo' ? 'Homem de Gelo, livre da lava!' : 'Homem de Plástico, livre do raio!'), 1800); }
     d.act = 1.2; pwPinta(); return true;
   }
+  /* 🪂 ANTIGRAVIDADE automática: quando o aluno está prestes a cair (abaixo do último checkpoint), a moeda liga sozinha e ele flutua de volta para cima; só gasta segundos enquanto flutua */
+  function pwFall() {
+    var d = PW.anti; if (astroOn() || dead || dying > 0) return;
+    if (!pl.gr && pl.vy < -4 && E.padY != null && pl.y < E.padY - 1.5 && !pwAct('anti')) { if ((d.bank || 0) <= 0) { if (d.n <= 0) return; d.n--; d.bank = 60; E.toast && E.toast('🪂 Antigravidade ligada sozinha! Flutue de volta para a plataforma', 2000); } d.act = .5; pwPinta(); }
+    else if (pwAct('anti') && !pl.gr) d.act = .5;
+  }
   E.powerStep = function (dt) {
     var on = false; PWI.forEach(function (id) { var d = PW[id]; if (d.t > 0) { d.t -= dt; on = true; if (d.t <= 0) { d.t = 0; E.toast && E.toast(d.ic + ' Acabou o efeito do ' + d.nm, 1200); } } if ((d.act || 0) > 0) { d.act -= dt; d.bank -= dt; on = true; if (d.bank <= 0) { d.bank = 0; d.act = 0; E.toast && E.toast(d.ic + ' Acabaram os segundos do ' + d.nm, 1200); } } });
     if (on || pwNow) pwPinta();
-    pwSkin(astroOn() ? 'astro' : pwAct('gelo') ? 'gelo' : pwAct('plast') ? 'plast' : null);
+    pwSkin(astroOn() ? 'astro' : pwAct('gelo') ? 'gelo' : pwAct('plast') ? 'plast' : pwAct('anti') ? 'anti' : null);
     if (astroFlame) astroFlame.visible = astroOn() && (jHeld || E._thrust);
   };
   E.powerReset = function () { PWI.forEach(function (j) { PW[j].n = PW[j].t = PW[j].bank = PW[j].act = 0; }); spaceMode = false; pwSkin(null); pwPinta(); };
@@ -238,6 +254,8 @@ function OBBY(api, o) {
   E.spaceOn = function () { spaceMode = true; pwSkin('astro'); pwPinta(); };
   E.powerOn = function (id) { return pwAct(id); };
   E.trig = function (t) { TR.push(t); return t; };
+  /* queda pelo lado de fora: so morre depois de cair ~8 andares abaixo da plataforma (da para ver bastante coisa) */
+  E.setKill = function (padY) { E.padY = padY; E.killY = Math.max(-4, padY - 4 - 8 * 3.6); };
   E.pcoin = function (x, y, z, id) {   /* moedinha de poder: disco colorido com a letra da tecla */
     var d = PW[id], cv = document.createElement('canvas'); cv.width = cv.height = 128; var g = cv.getContext('2d');
     g.fillStyle = d.cor; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill(); g.lineWidth = 8; g.strokeStyle = '#fff'; g.stroke();
@@ -258,6 +276,8 @@ function OBBY(api, o) {
 
   /* ---------- plataformas, perigos, moedas, gatilhos ---------- */
   var P = [], HZ = [], CO = [], TR = [];
+  E.camA = null; function camAng() { return E.camA != null ? E.camA : Math.atan2(E.camH, E.camD); }
+  function camTilt(d) { E.camA = Math.max(-1.5, Math.min(1.5, camAng() + d)); }
   E.P = P; E.killY = -40; E.coins = 0; E.deaths = 0; E.camD = 6.8; E.camH = 3.1;
   E.plat = function (q) {
     var h = q.h || .8, w = q.w || 3, dd = q.d || 3, p = { x: q.x, y: q.y - h / 2, z: q.z, hw: w / 2, hh: h / 2, hd: dd / 2, yaw: q.yaw || 0, cyl: q.shape === 'cyl', r: q.r || 0, solid: true, hid: false, dx: 0, dy: 0, dz: 0, dyaw: 0, u: null, land: null };
@@ -299,12 +319,12 @@ function OBBY(api, o) {
       HZ.push(hz); return p;
     }
     if (t === 'lava') {
-      var ms = lam(0x78716c), mw = lam(0xfb923c, { em: 0x7c2d12 }), ml = lavaMat(), per = op.per || 3.4; p = E.plat({ x: x, y: y, z: z, w: sz, d: sz, yaw: yaw, mat: ms }); p.hot = false;
+      var ms = lam(0x78716c), mw = lam(0xfb923c, { em: 0x7c2d12 }), ml = lavaMat(), per = op.per || 3.4; p = E.plat({ x: x, y: y, z: z, w: sz, d: sz, yaw: yaw, mat: ms }); p.hot = false; p.haz = 'lava';
       p.u = function (q, tt) { var c2 = ((tt + ph) % per + per) % per, st = c2 < per * .47 ? 0 : c2 < per * .68 ? 1 : 2; q.hot = st === 2; var mm = st === 0 ? ms : st === 1 ? ((Math.floor(tt * 10) % 2) ? mw : ms) : ml; if (q.mesh.material !== mm) q.mesh.material = mm; };
       HZ.push({ why: 'lava', hit: function (q) { return p.hot && q.gr && q.gnd === p; } }); return p;
     }
     if (t === 'zap') {
-      p = E.plat({ x: x, y: y, z: z, w: sz, d: sz, yaw: yaw, col: 0x475569 }); var per2 = op.per || 3.2;
+      p = E.plat({ x: x, y: y, z: z, w: sz, d: sz, yaw: yaw, col: 0x475569 }); p.haz = 'zap'; var per2 = op.per || 3.2;
       var rg = geo('ring', function () { var g = new T.RingGeometry(.2, .5, 28); g.rotateX(-Math.PI / 2); return g; }), rm = basic(0xfacc15, .01, false, true), ring = new T.Mesh(rg, rm);
       ring.scale.set(sz, 1, sz); ring.position.set(x, y + .03, z); LG.add(ring);
       var bolt = mkBolt(); bolt.position.set(x, y, z); bolt.visible = false; LG.add(bolt);
@@ -489,8 +509,8 @@ function OBBY(api, o) {
   }
   function pm(e) {
     if (e.pointerId === stk.id) { var dx = e.clientX - stk.ox, dy = e.clientY - stk.oy, m = Math.sqrt(dx * dx + dy * dy), R = 48; if (m > R) { dx *= R / m; dy *= R / m; } stk.x = dx / R; stk.y = -dy / R; if (m < 7) stk.x = stk.y = 0; knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; }
-    else if (e.pointerId === drag.id) { camYaw -= (e.clientX - drag.lx) * (e.pointerType === 'mouse' ? .013 : .011); E.camH = cl(E.camH + (e.clientY - (drag.ly == null ? e.clientY : drag.ly)) * .02, 1, 8); drag.lx = e.clientX; drag.ly = e.clientY; lastDrag = gt; }
-    else if (camLivre && document.pointerLockElement === cv && e.pointerType === 'mouse') { camYaw -= (e.movementX || 0) * .006; E.camH = cl(E.camH + (e.movementY || 0) * .012, 1, 8); lastDrag = gt; }
+    else if (e.pointerId === drag.id) { camYaw -= (e.clientX - drag.lx) * (e.pointerType === 'mouse' ? .013 : .011); camTilt((e.clientY - (drag.ly == null ? e.clientY : drag.ly)) * .008); drag.lx = e.clientX; drag.ly = e.clientY; lastDrag = gt; }
+    else if (camLivre && document.pointerLockElement === cv && e.pointerType === 'mouse') { camYaw -= (e.movementX || 0) * .006; camTilt((e.movementY || 0) * .005); lastDrag = gt; }
   }
   function pu(e) { if (e.pointerId === stk.id) { stk.id = null; stk.x = stk.y = 0; stick.style.display = 'none'; } if (e.pointerId === drag.id) drag.id = null; if (e.pointerId === jId) { jHeld = false; jId = null; jumpB.classList.remove('dn'); } }
   jumpB.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); if (isOpen()) return; jHeld = true; jId = e.pointerId; pl.jb = .15; jumpB.classList.add('dn'); });
@@ -527,24 +547,25 @@ function OBBY(api, o) {
     if (window.RBXM) { if (!MCo) MCo = RBXM.campo(T, function (m) { LG.add(m); }, function (m) { LG.remove(m); }); if (mPend && P.length > 3) { mPend = false; var cand = P.filter(function (q) { return !q.cyl && !q.hid && q.solid && !q.esc && q.hw < 4 && q.hd < 4; }), nm = Math.max(2, Math.round(cand.length * .025)); for (var mi = 0; mi < nm && cand.length; mi++) { var qq = cand.splice(Math.floor(Math.random() * cand.length), 1)[0]; MCo.por(qq.x, qq.y + qq.hh + 1.1, qq.z, qq); } } MCo.step(dt, pl.x, pl.y + .9, pl.z, function (q) { return q.hid ? null : { x: q.x, y: q.y + q.hh + 1.1, z: q.z }; }); }   /* 🪙 moedas de R$ 1 aleatórias (só algumas: ~2,5% das plataformas) */
     for (i = 0; i < P.length; i++) { var p = P[i]; if (p.u) { var ox = p.x, oy = p.y, oz = p.z, oa = p.yaw; p.u(p, gt, dt); p.dx = p.x - ox; p.dy = p.y - oy; p.dz = p.z - oz; p.dyaw = p.yaw - oa; p.mesh.position.set(p.x, p.y, p.z); p.mesh.rotation.y = p.yaw; } }
     for (i = 0; i < HZ.length; i++) if (HZ[i].u) HZ[i].u(gt, dt);
-    E.powerStep(dt); if (pl.inv > 0) pl.inv -= dt; if (pl.tripT > 0) pl.tripT -= dt; if (pl.fallT > 0) pl.fallT -= dt;
+    pwFall(); E.powerStep(dt); if (pl.gr && pl.gnd && pl.gnd.haz) pwGuard(pl.gnd.haz); if (pl.inv > 0) pl.inv -= dt; if (pl.tripT > 0) pl.tripT -= dt; if (pl.fallT > 0) pl.fallT -= dt;
     if (dying > 0) { dying -= dt; if (dying <= 0) E.respawn(); return; }
     if (E.frozen) return;
     var g = pl.gnd;
     if (g && g.rol && g.rvx != null && pl.gr) { pl.rolS = g; pl.rolT = .2; }
     if (pl.rolT > 0 && pl.rolS && pl.rolS.rvx != null && pl.vy <= .5) { pl.rolT -= dt; pl.x += pl.rolS.rvx * dt; pl.z += pl.rolS.rvz * dt; }   /* esteira da escada rolante: leva o aluno para cima sem precisar andar */
     if (g && pl.gr) { pl.x += g.dx; pl.y += g.dy; pl.z += g.dz; if (g.dyaw) { var rx = pl.x - g.x, rz = pl.z - g.z, c = Math.cos(g.dyaw), s2 = Math.sin(g.dyaw); pl.x = g.x + c * rx + s2 * rz; pl.z = g.z - s2 * rx + c * rz; pl.face += g.dyaw; } }
-    var gpx = 0, gpz = 0, gpH = false, gpM = false, gpJ = false; try { var gps = navigator.getGamepads ? navigator.getGamepads() : [], gp = null; for (var gi = 0; gi < gps.length; gi++) if (gps[gi] && gps[gi].connected) { gp = gps[gi]; break; } if (gp) { var GB = gp.buttons; if (Math.abs(gp.axes[0] || 0) > .2) gpx = gp.axes[0]; if (Math.abs(gp.axes[1] || 0) > .2) gpz = -gp.axes[1]; if (GB[14] && GB[14].pressed) gpx = -1; if (GB[15] && GB[15].pressed) gpx = 1; if (GB[12] && GB[12].pressed) gpz = 1; if (GB[13] && GB[13].pressed) gpz = -1; var gL = !!(GB[6] && (GB[6].pressed || GB[6].value > .4)), gR = !!(GB[7] && (GB[7].pressed || GB[7].value > .4)); gpH = gL || gR; gpM = gL && gR; gpJ = !!(GB[0] && GB[0].pressed) || gpH; if (Math.abs((window.RBX_GPAX ? RBX_GPAX(gp, 2) : 0)) > .25) { camYaw -= (window.RBX_GPAX ? RBX_GPAX(gp, 2) : 0) * 2.4 * dt; lastDrag = gt; } if (Math.abs((window.RBX_GPAX ? RBX_GPAX(gp, 3) : 0)) > .25) { E.camH = cl(E.camH - (window.RBX_GPAX ? RBX_GPAX(gp, 3) : 0) * 5 * dt, 1, 8); lastDrag = gt; } } } catch (e) { }   /* gamepad: analógico/direcional anda, A pula, LT/RT = hiper pulo, analógico direito gira a câmera */
+    var gpx = 0, gpz = 0, gpH = false, gpM = false, gpJ = false, gpD = false; try { var gps = navigator.getGamepads ? navigator.getGamepads() : [], gp = null; for (var gi = 0; gi < gps.length; gi++) if (gps[gi] && gps[gi].connected) { gp = gps[gi]; break; } if (gp) { var GB = gp.buttons; if (Math.abs(gp.axes[0] || 0) > .2) gpx = gp.axes[0]; if (Math.abs(gp.axes[1] || 0) > .2) gpz = -gp.axes[1]; if (GB[14] && GB[14].pressed) gpx = -1; if (GB[15] && GB[15].pressed) gpx = 1; if (GB[12] && GB[12].pressed) gpz = 1; if (GB[13] && GB[13].pressed) gpz = -1; var gL = !!(GB[6] && (GB[6].pressed || GB[6].value > .4)), gR = !!(GB[7] && (GB[7].pressed || GB[7].value > .4)); gpH = gL || gR; gpM = gL && gR; gpJ = !!(GB[0] && GB[0].pressed) || gpH; gpD = !!(GB[2] && GB[2].pressed);   /* botão X do Xbox (Quadrado no PlayStation) = astronauta desce */ if (Math.abs((window.RBX_GPAX ? RBX_GPAX(gp, 2) : 0)) > .25) { camYaw -= (window.RBX_GPAX ? RBX_GPAX(gp, 2) : 0) * 2.4 * dt; lastDrag = gt; } if (Math.abs((window.RBX_GPAX ? RBX_GPAX(gp, 3) : 0)) > .25) { camTilt(-(window.RBX_GPAX ? RBX_GPAX(gp, 3) : 0) * 2 * dt); lastDrag = gt; } } } catch (e) { }   /* gamepad: analógico/direcional anda, A pula, LT/RT = hiper pulo, analógico direito gira a câmera */
+    if (E._forceMega) { gpM = gpH = gpJ = true; }   /* gancho de teste */
     if (gpJ && !E._gpJ) pl.jb = .15; if (gpJ) jHeld = true; else if (E._gpJ && !K.Space && !K.KeyJ && jId == null) jHeld = false; E._gpJ = gpJ;
-    var kx = (K.KeyD ? 1 : 0) - (K.KeyA ? 1 : 0), kz = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0); kx = Math.max(-1, Math.min(1, kx + gpx)); kz = Math.max(-1, Math.min(1, kz + gpz));
+    var kx = (K.KeyD ? 1 : 0) - (K.KeyA ? 1 : 0), kz = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || (K.ArrowDown && !spaceMode) ? 1 : 0); kx = Math.max(-1, Math.min(1, kx + gpx)); kz = Math.max(-1, Math.min(1, kz + gpz));
     var ax = kx + stk.x, az = kz + stk.y, m = Math.sqrt(ax * ax + az * az); if (m > 1) { ax /= m; az /= m; m = 1; }
     camYaw += ((K.KeyQ || K.ArrowLeft ? 1 : 0) - (K.KeyE || K.ArrowRight ? 1 : 0)) * 2.4 * dt;   /* como no Roblox: setas ← → giram a câmera */
     /* como no Roblox: WASD anda em relação à câmera e o avatar vira para onde anda */
     var sy = Math.sin(camYaw), cy = Math.cos(camYaw), wx = -sy * az + cy * ax, wz = -cy * az - sy * ax;
-    var sm = astroOn() ? (spaceMode ? 1.1 : .42) : 1, k = Math.min(1, (pl.gr ? 16 : astroOn() ? 1.6 : 7) * dt); if (!(pl.fallT > 0)) { pl.vx += (wx * SPD * sm - pl.vx) * k; pl.vz += (wz * SPD * sm - pl.vz) * k; }   /* astronauta: devagar e com inércia (vácuo) */
+    var sm = astroOn() ? (spaceMode ? 1.7 : .42) : 1, k = Math.min(1, (pl.gr ? 16 : astroOn() ? (spaceMode ? 2.6 : 1.6) : 10) * dt);   /* mais controle no ar */ if (!(pl.fallT > 0)) { pl.vx += (wx * SPD * sm - pl.vx) * k; pl.vz += (wz * SPD * sm - pl.vz) * k; }   /* astronauta: devagar e com inércia (vácuo) */
     if (m > .1) pl.face += angD(Math.atan2(wx, wz), pl.face) * Math.min(1, dt * 14);
     if (o.autoCam !== false && !camLivre && (E.isTouch || window.RBX_PAD) && gt - lastDrag > 1.5 && az > .2 && m > .15) camYaw += angD(Math.atan2(-wx, -wz), camYaw) * Math.min(1, dt * 1.2 * az);   /* no celular/controle a câmera acompanha devagar (como o Roblox); no PC não gira sozinha */
-    if (pl.gr) pl.coy = .1; else pl.coy -= dt;
+    if (pl.gr) { pl.coy = .13; if (g && dt > 0) { pl.pvx = cl(g.dx / dt, -14, 14); pl.pvz = cl(g.dz / dt, -14, 14); } else { pl.pvx = pl.pvz = 0; } } else pl.coy -= dt;   /* tempo de graça maior na borda + guarda a velocidade da plataforma que se mexe */
     if (jHeld) pl.jb = Math.max(pl.jb, .06); if (pl.jb > 0) pl.jb -= dt;
     if (pl.gnd) pl.lg = pl.gnd; if (!jHeld) pl.hc = 0;
     if (pl.jb > 0 && pl.coy > 0) {   /* pulo turbo: 3º pulo seguido na mesma plataforma = alto, 6º = mais alto, 7º = bem mais alto */
@@ -552,24 +573,31 @@ function OBBY(api, o) {
       pl.jn = ((pl.jn || 0) % 7) + 1; var jbm = pl.jn === 3 ? Math.SQRT2 : pl.jn === 6 ? Math.sqrt(3) : pl.jn === 7 ? 2.05 : 1; pl.hc = (pl.hc || 0) + 1; var hyp = !!(K.KeyH) || gpH || pl.hc % 10 === 0; if (!hyp && window.RBXM && RBXM.consumir()) hyp = true; if (hyp) jbm = Math.sqrt(20); if (gpM) jbm = Math.sqrt(200);   /* MEGA PULO: LT+RT juntos = 10x a altura do hiper pulo */   /* HIPER PULO 20x: 10º pulo sem soltar ou Espaço + H */
       var pbm = 1; if (jbm === 1 && E._plans) for (var pqi = 0; pqi < E._plans.length; pqi++) { var pq2 = E._plans[pqi]; if (Math.abs(pq2[1] - pl.y) < 4.5 && Math.hypot(pq2[0] - pl.x, pq2[2] - pl.z) < 9) { pbm = 1.3; break; } }   /* perto de planeta: pulo mais alto para alcançar o polo */
       if (gpM) { pl.mega = true; pl.megaY0 = pl.y; pl.megaT = gt; }   /* câmera de cima durante o mega pulo */
-      pl.vy = JV * jbm * pbm * (astroOn() ? .55 : 1); pl.jb = 0; pl.coy = 0; pl.gr = false; pl.gnd = null; snd(jbm > 1 ? (pl.jn === 7 ? 820 : 660) : 520, .1, 'square', .03, 880);
+      pl.vy = JV * jbm * pbm * (astroOn() ? .55 : 1);
+      if (gpM && E.towerTop) { var tTop = E.towerTop - 8, pk = tTop * (tTop > 500 ? 1.25 : 1.2); pl.vy = Math.sqrt(2 * G * Math.max(10, pk - pl.y)); }   /* MEGA PULO: sobe até o "andar 250" (torre de 200) ou 20% acima do topo (torre normal), só para ver lá de cima */
+      pl.vx += pl.pvx || 0; pl.vz += pl.pvz || 0; pl.pvx = pl.pvz = 0; pl.jcut = jbm === 1 && !hyp && !astroOn();   /* herda a velocidade da plataforma; pulo normal tem altura variável (solte antes = pulo baixo) */
+      pl.jb = 0; pl.coy = 0; pl.gr = false; pl.gnd = null; snd(jbm > 1 ? (pl.jn === 7 ? 820 : 660) : 520, .1, 'square', .03, 880);
       if (jbm > 1) { try { var tq = document.getElementById('rbxTurbo'); if (!tq) { tq = document.createElement('div'); tq.id = 'rbxTurbo'; tq.style.cssText = 'position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:2147483600;background:rgba(15,23,42,.82);color:#fde047;font:900 20px system-ui,Arial;padding:8px 16px;border-radius:12px;pointer-events:none;transition:opacity .3s;opacity:0'; document.body.appendChild(tq); } tq.textContent = hyp ? (gpM ? '🌋 MEGA PULO!' : '⚡ HIPER PULO!') : pl.jn === 7 ? '🚀 SUPER PULO!' : '🚀 Pulo turbo!'; tq.style.opacity = 1; clearTimeout(tq._t); tq._t = setTimeout(function () { tq.style.opacity = 0; }, 900); } catch (e) {} }
     }
     if (astroOn()) {   /* vácuo: gravidade fraca; segurar pulo = jetpack (sobe devagar) */
-      pl.vy -= (spaceMode ? 1.2 : 5) * dt; E._thrust = jHeld;
-      if (spaceMode) {   /* jetpack do espaço: ACELERA bem rápido enquanto segura (até ~70 m/s) e freia sozinho perto da ISS */
+      pl.vy -= (spaceMode ? .25 : 5) * dt; E._thrust = jHeld;
+      var dn = !!(K.ArrowDown || K.KeyC || K.ShiftLeft || K.ShiftRight || gpD);
+      if (spaceMode) {   /* jetpack do espaço: ACELERA muito forte enquanto segura (até 70 m/s); C/Shift desce; freia sozinho perto da ISS (só na 1ª chegada) */
         var capS = E.issY ? Math.max(-4, Math.min(70, (E.issY + 4 - pl.y) * 1.1)) : 70;
-        if (jHeld) { E._boost = Math.min(4, (E._boost || 0) + dt); if (pl.vy < capS) pl.vy = Math.min(pl.vy + (10 + E._boost * 16) * dt, capS); } else E._boost = 0;
+        if (jHeld) { E._boost = Math.min(4, (E._boost || 0) + 1.3 * dt); if (pl.vy < capS) pl.vy = Math.min(pl.vy + (16 + E._boost * 26) * dt, capS); } else E._boost = 0;
+        if (dn) pl.vy -= 34 * dt;
         if (pl.vy > capS) pl.vy += (capS - pl.vy) * Math.min(1, 5 * dt);
       } else if (jHeld) pl.vy = Math.min(pl.vy + 20 * dt, 5.5);
-      if (pl.vy < (spaceMode ? -5 : -9)) pl.vy = spaceMode ? -5 : -9;
-      if (spaceMode) { pl.vx *= 1 - .15 * dt; pl.vz *= 1 - .15 * dt; var rr = Math.hypot(pl.x, pl.z); if (rr > 70) { pl.x *= 70 / rr; pl.z *= 70 / rr; } if (pl.y < E.towerTop - 38) { pl.y = E.towerTop - 6; pl.vy = 0; } }
-    } else { E._thrust = false; pl.vy -= G * dt; if (pl.vy < -38) pl.vy = -38; }
+      var vmin = spaceMode ? (dn ? -40 : -6) : -9; if (pl.vy < vmin) pl.vy += (vmin - pl.vy) * Math.min(1, 6 * dt);
+      if (spaceMode) { if (!jHeld && !dn) pl.vy *= 1 - 1.1 * dt; pl.vx *= 1 - .3 * dt; pl.vz *= 1 - .3 * dt; var rr = Math.hypot(pl.x, pl.z); if (rr > 110) { pl.x *= 110 / rr; pl.z *= 110 / rr; } if (pl.y < 2) { pl.y = 2; pl.vy = 0; } }   /* livre para descer e ver TODOS os andares (e os colegas ao vivo); só o chão segura */
+    } else if (pwAct('anti') && !pl.gr) {   /* 🪂 antigravidade: sobe devagar de volta se estiver abaixo da plataforma, senão flutua/plana */
+      E._thrust = false; var vt = pl.y < (E.padY || 0) + 1 ? 7 : -2; pl.vy += (vt - pl.vy) * Math.min(1, 5 * dt);
+    } else { E._thrust = false; pl.vy -= G * (pl.vy < 0 ? 1.15 : (pl.jcut && !jHeld ? 2.2 : 1)) * dt; if (pl.vy < -44) pl.vy = -44; }   /* queda mais pesada, pulo cortado ao soltar o botão */
     pl.x += pl.vx * dt; pl.z += pl.vz * dt; side();
     var py = pl.y; pl.y += pl.vy * dt; vert(py);
     for (i = 0; i < HZ.length; i++) { var h = HZ[i]; if (h.hit && h.hit(pl, gt)) { E.kill(h.why || 'hit'); return; } }
     if (pl.y < E.killY) { E.kill('fall'); return; }
-    for (i = 0; i < CO.length; i++) { var c3 = CO[i]; if (c3.got) continue; var dx = pl.x - c3.x, dy = pl.y + .9 - c3.y, dz = pl.z - c3.z; if (dx * dx + dy * dy + dz * dz < (c3.pw ? 2.4 : 1.7)) { c3.got = true; c3.m.visible = false; if (c3.pw) { PW[c3.pw].n++; pwPinta(); E.toast && E.toast((c3.pw === 'gelo' ? '❄️ Moeda de Gelo! Aperte G (livre da lava por 1 min)' : c3.pw === 'plast' ? '🛡️ Moeda de Plástico! Aperte P (livre do raio por 1 min)' : '🧑‍🚀 Moeda de Astronauta! Aperte F (jetpack por 30 s)'), 1800); } else E.coins++; snd(1320, .08, 'triangle', .05); setTimeout(function () { snd(1760, .12, 'triangle', .05); }, 70); E.burst(c3.x, c3.y, c3.z, 0xfde047, 6); } }
+    for (i = 0; i < CO.length; i++) { var c3 = CO[i]; if (c3.got) continue; var dx = pl.x - c3.x, dy = pl.y + .9 - c3.y, dz = pl.z - c3.z; if (dx * dx + dy * dy + dz * dz < (c3.pw ? 2.4 : 1.7)) { c3.got = true; c3.m.visible = false; if (c3.pw) { PW[c3.pw].n++; pwPinta(); E.toast && E.toast((c3.pw === 'gelo' ? '❄️ Moeda de Gelo! Aperte G (livre da lava por 1 min)' : c3.pw === 'plast' ? '🛡️ Moeda de Plástico! Aperte P (livre do raio por 1 min)' : c3.pw === 'anti' ? '🪂 Moeda de Antigravidade! Liga sozinha quando você for cair (1 min no total)' : '🧑‍🚀 Moeda de Astronauta! Aperte F (jetpack por 30 s)'), 2200); } else E.coins++; snd(1320, .08, 'triangle', .05); setTimeout(function () { snd(1760, .12, 'triangle', .05); }, 70); E.burst(c3.x, c3.y, c3.z, 0xfde047, 6); } }
     for (i = 0; i < TR.length; i++) { var tr = TR[i]; if (tr.off) continue; var ex = pl.x - tr.x, ez = pl.z - tr.z; if (ex * ex + ez * ez < tr.r * tr.r && pl.y > tr.y - 1 && pl.y < tr.y + (tr.h || 3)) { if (tr.once) tr.off = true; tr.fn(tr); } }
     if (o.onStep) o.onStep(dt, gt);
   }
@@ -583,7 +611,7 @@ function OBBY(api, o) {
     var gy = -1e9;
     for (i = 0; i < P.length; i++) { var p = P[i]; if (!p.solid || !near(p, pl.x, pl.z)) continue; var top = p.y + p.hh; if (top <= pl.y + .05 && top > gy && inside(p, pl.x, pl.z, 0)) gy = top; }
     if (gy > -1e8 && av.visible) { blob.visible = true; blob.position.set(pl.x, gy + .03, pl.z); var hh = cl(1 - (pl.y - gy) / 8, .3, 1); blob.scale.set(hh, 1, hh); } else blob.visible = false;
-    var cd = E.camD, tx = pl.x + Math.sin(camYaw) * cd, tz = pl.z + Math.cos(camYaw) * cd, ty = pl.y + E.camH;
+    var cd = E.camD, ca = camAng(), cR = Math.hypot(cd, E.camH), ch = Math.cos(ca) * cR, tx = pl.x + Math.sin(camYaw) * ch, tz = pl.z + Math.cos(camYaw) * ch, ty = pl.y + Math.sin(ca) * cR;   /* câmera em órbita esférica: 360° em volta e de baixo até em cima (analógico direito / arrastar) */
     if (o.camFix) { var f = o.camFix(tx, ty, tz); tx = f[0]; ty = f[1]; tz = f[2]; }
     if (snapCam) { cam.position.set(tx, ty, tz); look.set(pl.x, pl.y + 1.2, pl.z); snapCam = false; }
     else { var k = 1 - Math.exp(-dt * 9), k2 = 1 - Math.exp(-dt * 6); cam.position.x += (tx - cam.position.x) * k; cam.position.z += (tz - cam.position.z) * k; cam.position.y += (ty - cam.position.y) * k2; look.x += (pl.x - look.x) * k; look.z += (pl.z - look.z) * k; look.y += (pl.y + 1.2 - look.y) * k2; }
@@ -591,7 +619,7 @@ function OBBY(api, o) {
     var ovT = (pl.mega && !pl.gr && pl.y - (pl.megaY0 || 0) > 8) ? 1 : 0; if (pl.mega && pl.gr && gt - (pl.megaT || 0) > .3) pl.mega = false;
     E.ov = (E.ov || 0) + (ovT - (E.ov || 0)) * Math.min(1, dt * 2.2); var ov = E.ov < .003 ? 0 : E.ov;
     if (ov > 0) {
-      var camY = Math.min(pl.y + 10, (E.towerTop || 1e9) + 42), sY = Math.sin(camYaw), cY = Math.cos(camYaw);   /* nunca muito longe da torre: ela aparece grande embaixo */
+      var camY = pl.y + 10, sY = Math.sin(camYaw), cY = Math.cos(camYaw);   /* nunca muito longe da torre: ela aparece grande embaixo */
       cam.position.x += (pl.x - cam.position.x) * ov; cam.position.z += (pl.z + .001 - cam.position.z) * ov; cam.position.y += (camY - cam.position.y) * ov;
       var rt = E.reticle; if (!rt) { var rb = document.querySelector('.obx'); if (rb) { rt = E.reticle = document.createElement('div'); rt.textContent = '⌖'; rt.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:900 46px system-ui;color:#fde047;text-shadow:0 0 6px #000,0 0 12px #000;pointer-events:none;z-index:3;display:none'; rb.appendChild(rt); } }
       if (rt) rt.style.display = ov > .5 ? 'block' : 'none';
@@ -816,8 +844,9 @@ function towerStart(api) {
   }
 
   /* torre: cada andar = meia volta da espiral com NS obstáculos (metade dos de antes); checkpoint com pergunta a cada CP andares */
+  var SVK = 'rbx_tsv' + FL + (login ? '_' + login : ''), curSeed = 0;
   function build(seed) {
-    E.clear(); E.powerReset(); var r = rng(seed), k, i, spH = [];
+    curSeed = seed; E.clear(); E.powerReset(); var r = rng(seed), k, i, spH = [];
     pads = []; cpF = 0; maxF = 0; spF = 0; annDone = {};
     var pil = new T.Mesh(E.geo('pil', function () { return new T.CylinderGeometry(2.1, 2.6, 1, 22); }), new T.MeshLambertMaterial({ color: E.col(0xe2e8f0), map: E.cvTex('brick', 64, 128, function (g, w, h) { g.fillStyle = '#f8fafc'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(71,85,105,.45)'; g.lineWidth = 2; for (var yy = 0; yy < h; yy += 16) { g.beginPath(); g.moveTo(0, yy); g.lineTo(w, yy); g.stroke(); for (var xx = ((yy / 16) % 2) * 16; xx < w; xx += 32) { g.beginPath(); g.moveTo(xx, yy); g.lineTo(xx, yy + 16); g.stroke(); } } g.fillStyle = 'rgba(56,189,248,.35)'; g.fillRect(0, 0, w, 6); }, true) }));
     E.towerTop = FL * FH + 8; pil.material.map.repeat.set(6, FL * 2); E.own(pil.material); var ph = FL * FH + 10; pil.scale.set(1, ph, 1); pil.position.set(0, ph / 2 - 3, 0); E.add(pil); var pilC = E.plat({ x: 0, y: ph - 3, z: 0, shape: 'cyl', r: 2.45, h: ph, col: 0xe2e8f0 }); pilC.mesh.visible = false;   /* pilar central sólido (não dá para atravessar) */
@@ -830,10 +859,11 @@ function towerStart(api) {
         var pad = E.plat({ x: pp.x, y: y, z: pp.z, w: sz, d: sz, h: 1, yaw: pp.yaw, col: isTop ? 0xfacc15 : isCP ? 0x22c55e : 0xe2e8f0 });
         pad.fl = k; pads[k] = pad; pad.land = onPad;
         var ox = Math.cos(pp.th) * (sz / 2 + .9), oz = Math.sin(pp.th) * (sz / 2 + .9);
-        E.label(String(k), pp.x + ox, y + 1.7, pp.z + oz, 1.2, isCP ? 'rgba(21,128,61,.9)' : isTop ? 'rgba(161,98,7,.92)' : null);
+        var lsz = Math.min(1.4, sz * .3), loff = sz / 2 - lsz * .7 - .1;   /* número do andar ESTAMPADO no chão da plataforma */
+        E.stamp(String(k), pp.x + Math.cos(pp.th) * loff, y + .01, pp.z + Math.sin(pp.th) * loff, lsz, isCP ? 'rgba(21,128,61,.9)' : isTop ? 'rgba(161,98,7,.92)' : null);
         if (isCP) mkGate(pad, pp, y, sz);
         if (isTop) mkTop(pp, y);
-        if (k < FL - 1 && k % CP !== 0 && !escInt(k) && (/[?&]testeobs/.test(location.search) || (k * 37 + 11) % 4 === 0)) mkBolha(k, pp, y);
+        if (k < FL - 1 && k % CP !== 0 && !escInt(k) && (/[?&]testeobs/.test(location.search) || (k * 37 + 11) % 8 === 0)) mkBolha(k, pp, y);
       }
       if (k === FL) break;
       var d = k / Math.max(1, FL - 1), prev = '';
@@ -841,7 +871,7 @@ function towerStart(api) {
         var NE = 14, RI = 3.35, ult = !escInt(k + 1) || k + 1 >= FL;
         var ROL = escRol(k), sArr = []; for (var si = 0; si <= (ult ? NE : NE - 1); si++) { var tS = pp.th + Math.PI * si / NE, yS = y + FH * si / NE; var pnt = (si === 0 && !escInt(k - 1)) || si === NE, rS = pnt ? 4.75 : RI; var sp0 = E.plat({ x: Math.cos(tS) * rS, y: yS, z: Math.sin(tS) * rS, w: pnt ? 4.3 : 1.45, d: .95, h: .45, yaw: -tS, col: ROL && !pnt ? (si % 2 ? 0xe2e8f0 : 0x94a3b8) : (si % 2 ? 0xf59e0b : 0xfbbf24) }); sp0.esc = 1; sArr.push(sp0); if (ROL && !pnt) sp0.rol = 1;   /* degraus estreitos colados no pilar; 1º e último degrau compridos ligam ao andar */ }
         for (var sj = 0; sj < sArr.length; sj++) if (sArr[sj].rol) { var tj = pp.th + Math.PI * sj / NE, tn = tj + Math.PI / NE, ddx = Math.cos(tn) * RI - sArr[sj].x, ddz = Math.sin(tn) * RI - sArr[sj].z, dl = Math.sqrt(ddx * ddx + ddz * ddz) || 1; sArr[sj].rvx = ddx / dl * 2.6; sArr[sj].rvz = ddz / dl * 2.6; }   /* ESCADA ROLANTE: a esteira leva o aluno para cima, sem precisar andar */
-        if (!escInt(k - 1)) E.label(ROL ? '🛗 ROLANTE' : '🪜 ESCADA', Math.cos(pp.th) * RI, y + 2.2, Math.sin(pp.th) * RI, 1.1, ROL ? 'rgba(71,85,105,.95)' : 'rgba(180,83,9,.92)');
+        if (!escInt(k - 1)) E.stamp(ROL ? '🛗 ROLANTE' : '🪜 ESCADA', Math.cos(pp.th) * 4.75, y + .02, Math.sin(pp.th) * 4.75, .75, ROL ? 'rgba(71,85,105,.95)' : 'rgba(180,83,9,.92)');   /* estampado no 1º degrau comprido */
       }
       var pl3 = 0;   /* andar de planetas: os 3 lugares do andar viram 3 planetas bem separados */
       for (i = 1; i <= NS; i++) {
@@ -855,46 +885,76 @@ function towerStart(api) {
         var ob = E.obs(t, x, py, z, yaw, s, op);
         if (k >= FL * .5 && ob && ob.mesh && ['n', 'mov', 'beam', 'spin', 'spin2', 'spin3'].indexOf(t) >= 0 && r() < .5) { var NEONS = [0x22d3ee, 0xf472b6, 0xa3e635, 0xfacc15, 0xc084fc, 0xfb923c], nc = NEONS[(k + i) % NEONS.length]; ob.mesh.material = E.lam(nc, { em: nc }); }   /* NEON lá em cima */
         if (['n', 'beam', 'zig', 'esse', 'ele', 'ele2', 'pedras', 'degraus'].indexOf(t) >= 0 && r() < .4) E.coin(x, py + 1.3, z);
-        else if (['n', 'beam', 'mov', 'pedras', 'degraus'].indexOf(t) >= 0 && k > 1) { var pk13 = (k * 5 + i * 2) % 13; if (pk13 === 3) E.pcoin(x, py + 1.5, z, 'gelo'); else if (pk13 === 8) E.pcoin(x, py + 1.5, z, 'plast'); }   /* moedinhas de poder (sem r(), para não mudar o mapa) */
+        else if (['n', 'beam', 'mov', 'pedras', 'degraus'].indexOf(t) >= 0 && k > 1) { var pk13 = (k * 5 + i * 2) % 13; if (pk13 === 3) E.pcoin(x, py + 1.5, z, 'gelo'); else if (pk13 === 8) E.pcoin(x, py + 1.5, z, 'plast'); else if (pk13 === 11) E.pcoin(x, py + 1.5, z, 'anti'); }   /* moedinhas de poder (sem r(), para não mudar o mapa) */
       }
     }
     if (FL >= 200) [.42, .72].forEach(function (fr) { var kk = Math.round(FL * fr); while (kk % CP === 0) kk++; var pq = padPos(kk); E.pcoin(pq.x, kk * FH + 1.6, pq.z, 'astro'); });   /* 2 moedas de astronauta no caminho */
     mkISS();
-    var sp = padPos(0); E.setSpawn(sp.x, 0, sp.z - 2.5, Math.PI); E.respawn(); E.killY = -4;
-    if (/[?&]testeiss/.test(location.search)) { var pt = padPos(FL); E.setSpawn(pt.x, FL * FH, pt.z, Math.atan2(Math.sin(pt.th), -Math.cos(pt.th))); E.respawn(); E.killY = FL * FH - 4; maxF = spF = FL - 1; }   /* teste: começa no topo, para entrar na ISS */
-    if (/[?&]testealto/.test(location.search)) { var ka = Math.round(FL * .6); while (ka % CP === 0) ka++; var pa = padPos(ka); E.setSpawn(pa.x, ka * FH, pa.z, Math.atan2(Math.sin(pa.th), -Math.cos(pa.th))); E.respawn(); E.killY = ka * FH - 4; maxF = spF = ka; }   /* teste: já começa lá em cima, onde ficam os planetas */
+    var sp = padPos(0); E.setSpawn(sp.x, 0, sp.z - 2.5, Math.PI); E.respawn(); E.setKill(0);
+    if (/[?&]testeiss/.test(location.search)) { var pt = padPos(FL); E.setSpawn(pt.x, FL * FH, pt.z, Math.atan2(Math.sin(pt.th), -Math.cos(pt.th))); E.respawn(); E.setKill(FL * FH); maxF = spF = FL - 1; }   /* teste: começa no topo, para entrar na ISS */
+    if (/[?&]testealto/.test(location.search)) { var ka = Math.round(FL * .6); while (ka % CP === 0) ka++; var pa = padPos(ka); E.setSpawn(pa.x, ka * FH, pa.z, Math.atan2(Math.sin(pa.th), -Math.cos(pa.th))); E.respawn(); E.setKill(ka * FH); maxF = spF = ka; }   /* teste: já começa lá em cima, onde ficam os planetas */
   }
   /* 🛰️ ESTAÇÃO ESPACIAL INTERNACIONAL acima da torre: depois do topo, o aluno entra no espaço (traje de astronauta) e flutua até ela */
-  var issY = 0, issArrived = false;
+  var issY = 0, issArrived = false, hubTold = false;
   function mkISS() {
-    if (FL < 200) { E.issY = 0; return; }   /* ISS só na torre de 200 andares */
-    issY = FL * FH + 62; issArrived = false; var y = issY; E.issY = y;
-    var tp = padPos(FL), CX = -Math.cos(tp.th) * 36, CZ = -Math.sin(tp.th) * 36;   /* ISS ao lado do topo (a subida fica livre); ~62 m acima */
-    var PL = function (o) { o.x += CX; o.z += CZ; return E.plat(o); }, BX = function (w, h, d, m, x, yy, z, yaw) { return E.box(w, h, d, m, x + CX, yy, z + CZ, yaw); }, LB = function (t, x, yy, z, s, bg) { return E.label(t, x + CX, yy, z + CZ, s, bg); };
-    var branco = E.lam(0xe5e7eb, { em: 0x4b5563 }), ouro = E.lam(0xd9a441, { em: 0x6b4a10 }), azul = E.lam(0x1d4ed8, { em: 0x0b2a8a }), cinza = E.lam(0x94a3b8, { em: 0x334155 });
-    PL({ x: 0, y: y, z: 0, w: 26, d: 3.2, h: 3, yaw: 0, mat: branco });               /* módulo principal (dá para pousar em cima) */
-    PL({ x: 5, y: y, z: 0, w: 3.2, d: 14, h: 3, yaw: 0, mat: ouro });                 /* módulo cruzado */
-    PL({ x: -13.5, y: y, z: 0, w: 3, d: 4.6, h: 3.4, yaw: 0, mat: cinza });
-    PL({ x: 13.5, y: y, z: 0, w: 3, d: 4.6, h: 3.4, yaw: 0, mat: cinza });
-    PL({ x: -9, y: y + 1.9, z: 0, w: 1.6, d: 44, h: 1, yaw: 0, mat: cinza });          /* treliça (dá para andar nela) */
-    [-23, -14, 14, 23].forEach(function (zz) { PL({ x: -9, y: y + 1.9, z: zz, w: 9, d: 7, h: .3, yaw: 0, mat: azul }); BX(9.2, .2, .35, branco, -9, y + 2.1, zz - 3.4, 0); });   /* painéis solares: dá para pousar neles */
-    PL({ x: 5, y: y, z: 10.5, w: 5, d: 5, h: 4, yaw: 0, mat: branco });                /* laboratório (módulo 3) */
-    PL({ x: 5, y: y, z: -10.5, w: 5, d: 5, h: 4, yaw: 0, mat: branco });               /* laboratório (módulo 4) */
-    PL({ x: 5, y: y + 4.2, z: 0, w: 2.6, d: 2.6, h: 2.4, yaw: 0, mat: ouro });         /* cúpula de observação (cupola) */
-    PL({ x: 20, y: y, z: 0, w: 8, d: 2, h: 2, yaw: 0, mat: cinza });                   /* braço robótico / passarela */
-    BX(.5, 6, 3, branco, 1, y + 4.5, -3, 0);                                            /* radiador */
-    LB('🛰️ ISS', 0, y + 7, 0, 2.4, 'rgba(30,64,175,.92)');
-    LB('Estação Espacial Internacional', 0, y + 5, 0, 1.2, 'rgba(15,23,42,.85)');
-    E.trig({ x: CX, y: y + 1.5, z: CZ, r: 14, h: 6, once: false, fn: function () { if (E.isSpace() && !issArrived) issWin(); } });
+    if (FL < 200) { E.issY = 0; return; }   /* ISS e Hubble só na torre de 200 andares */
+    issY = FL * FH + 62; issArrived = false; hubTold = false; var y0 = issY; E.issY = y0;
+    var tp = padPos(FL), CX = -Math.cos(tp.th) * 38, CZ = -Math.sin(tp.th) * 38;   /* ao lado do topo: a subida fica livre */
+    var branco = E.lam(0xf1f5f9, { em: 0x5b6472 }), cinza = E.lam(0xb8c0cc, { em: 0x3b4452 }), ouro = E.lam(0xe0a526, { em: 0x7a5410 }), prata = E.lam(0xd6dbe3, { em: 0x4a5260 }), escuro = E.lam(0x334155, { em: 0x111827 });
+    /* painel solar: azul-escuro com grade de células */
+    var cvp = document.createElement('canvas'); cvp.width = cvp.height = 64; var gp = cvp.getContext('2d'); gp.fillStyle = '#12306b'; gp.fillRect(0, 0, 64, 64); gp.strokeStyle = '#3f6fd1'; gp.lineWidth = 2; for (var gi = 0; gi <= 64; gi += 16) { gp.beginPath(); gp.moveTo(gi, 0); gp.lineTo(gi, 64); gp.moveTo(0, gi); gp.lineTo(64, gi); gp.stroke(); } gp.strokeStyle = '#d8a52e'; gp.lineWidth = 4; gp.strokeRect(0, 0, 64, 64);
+    var txp = new T.CanvasTexture(cvp); txp.wrapS = txp.wrapT = T.RepeatWrapping; txp.repeat.set(3, 2); var painel = new T.MeshLambertMaterial({ map: txp, emissive: 0x0a1a40 });
+    var PL = function (o) { o.x += CX; o.z += CZ; return E.plat(o); };
+    function cyl(ax, a0, a1, r, mat, off, hy, hx, hz) {   /* cilindro horizontal visível + caixa de colisão invisível; ax = 'x' ou 'z' */
+      var len = a1 - a0, mid = (a0 + a1) / 2, g = E.geo('iss' + ax + r + '_' + len, function () { var q = new T.CylinderGeometry(r, r, len, 24); if (ax === 'x') q.rotateZ(Math.PI / 2); else q.rotateX(Math.PI / 2); return q; });
+      var m = new T.Mesh(g, mat), x = ax === 'x' ? mid : off, z = ax === 'x' ? off : mid; m.position.set(hx + x, hy, hz + z); E.add(m);
+      var p = E.plat({ x: hx + x, y: hy + r, z: hz + z, w: ax === 'x' ? len : 2 * r, d: ax === 'x' ? 2 * r : len, h: 2 * r, yaw: 0, mat: mat }); p.mesh.visible = false; p.hid = true; return m;
+    }
+    function anel(ax, pos, r, hy, hx, hz, off) { var g = E.geo('issR' + ax + r, function () { var q = new T.CylinderGeometry(r + .08, r + .08, .5, 24); if (ax === 'x') q.rotateZ(Math.PI / 2); else q.rotateX(Math.PI / 2); return q; }); var m = new T.Mesh(g, ouro); m.position.set(hx + (ax === 'x' ? pos : off), hy, hz + (ax === 'x' ? off : pos)); E.add(m); }
+    /* === ISS: fileira de módulos pressurizados (eixo x) === */
+    cyl('x', -24, -15, 2.0, branco, 0, y0, CX, CZ); anel('x', -15, 2.0, y0, CX, CZ, 0);       /* Zvezda (russo) */
+    cyl('x', -15, -8, 2.3, prata, 0, y0, CX, CZ); anel('x', -8, 2.3, y0, CX, CZ, 0);          /* Zarya */
+    cyl('x', -8, -4, 2.7, cinza, 0, y0, CX, CZ);                                              /* Unity (nó) */
+    cyl('x', -4, 7, 2.5, branco, 0, y0, CX, CZ); anel('x', 7, 2.5, y0, CX, CZ, 0);            /* Destiny (laboratório) */
+    cyl('x', 7, 11, 2.7, cinza, 0, y0, CX, CZ);                                               /* Harmony (nó) */
+    cyl('z', 2.7, 12, 2.2, branco, 9, y0, CX, CZ); cyl('z', -12, -2.7, 2.2, branco, 9, y0, CX, CZ);   /* Columbus e Kibo */
+    cyl('x', 11, 17, 2.1, prata, 0, y0, CX, CZ);                                              /* ponte de ligação */
+    /* cúpula de observação (Cupola) */
+    var cup = new T.Mesh(E.geo('cupola', function () { return new T.SphereGeometry(1.5, 16, 12); }), E.lam(0x7dd3fc, { em: 0x1d4ed8 })); cup.position.set(CX - 6, y0 - 3.6, CZ); E.add(cup);
+    /* === treliça principal (eixo z) com 8 painéis solares e radiadores === */
+    var ty = y0 + 4.6;
+    var tr0 = PL({ x: 2, y: ty + .8, z: 0, w: 1.7, d: 68, h: 1.6, yaw: 0, mat: cinza });
+    E.box(.9, 2.1, .9, escuro, CX + 2, y0 + 3.4, CZ, 0);                                      /* pilar que liga a treliça ao laboratório */
+    [-31, -17, 17, 31].forEach(function (zz) {
+      PL({ x: -7, y: ty + .08, z: zz, w: 14.5, d: 6.4, h: .16, yaw: 0, mat: painel });        /* asa solar (2 mantas por lado) */
+      PL({ x: 11, y: ty + .08, z: zz, w: 14.5, d: 6.4, h: .16, yaw: 0, mat: painel });
+      E.box(1.2, 1.2, 1.2, ouro, CX + 2, ty + .4, CZ + zz, 0);                                 /* junta giratória dourada */
+    });
+    [-9, 9].forEach(function (zz) { PL({ x: 2, y: ty - .6, z: zz + 5.5, w: .3, d: 4.5, h: 7, yaw: 0, mat: branco }); PL({ x: 2, y: ty - .6, z: zz - 5.5, w: .3, d: 4.5, h: 7, yaw: 0, mat: branco }); });   /* radiadores brancos */
+    E.box(.25, 5, .25, escuro, CX - 17, y0 + 4, CZ + 1, 0); E.box(2.8, .2, .2, cinza, CX - 17, y0 + 6.3, CZ + 1, 0);   /* antena */
+    E.label('🛰️ ISS', CX + 2, y0 + 12, CZ, 2.6, 'rgba(30,64,175,.92)');
+    E.label('Estação Espacial Internacional · 400 km de altura', CX + 2, y0 + 9.5, CZ, 1.1, 'rgba(15,23,42,.85)');
+    E.trig({ x: CX, y: y0 - 3, z: CZ, r: 26, h: 16, once: false, fn: function () { if (E.isSpace() && !issArrived) issWin(); } });
+    /* === 🔭 HUBBLE: órbita mais alta que a ISS (~540 km), então fica ACIMA dela === */
+    var hy = y0 + 56, ps = -Math.sin(tp.th), pc = Math.cos(tp.th), HX = CX + ps * 30, HZ = CZ + pc * 30;
+    cyl('x', -7, 4, 2.1, prata, 0, hy, HX, HZ);                                                /* corpo do telescópio */
+    cyl('x', -9.5, -7, 2.55, ouro, 0, hy, HX, HZ);                                             /* traseira (instrumentos) dourada */
+    cyl('x', 4, 6.5, 2.3, escuro, 0, hy, HX, HZ); anel('x', 6.4, 2.3, hy, HX, HZ, 0);          /* tubo da abertura (porta aberta) */
+    var hl = E.plat({ x: HX + 0, y: hy + .05, z: HZ + 5.3, w: 2.8, d: 7.4, h: .14, yaw: 0, mat: painel }), hr = E.plat({ x: HX + 0, y: hy + .05, z: HZ - 5.3, w: 2.8, d: 7.4, h: .14, yaw: 0, mat: painel });   /* painéis solares */
+    E.box(.4, .4, .4, cinza, HX, hy, HZ + 2.2, 0); E.box(.4, .4, .4, cinza, HX, hy, HZ - 2.2, 0);
+    E.box(.12, 1.8, 1.8, prata, HX - 3, hy + 3.2, HZ, 0);                                      /* antena de alto ganho */
+    E.label('🔭 Telescópio Hubble', HX - 1, hy + 6, HZ, 2.2, 'rgba(88,28,135,.92)');
+    E.label('540 km de altura · acima da ISS', HX - 1, hy + 4, HZ, 1, 'rgba(15,23,42,.85)');
+    E.trig({ x: HX, y: hy - 3, z: HZ, r: 14, h: 14, once: false, fn: function () { if (!hubTold) { hubTold = true; E.toast('🔭 Hubble! Lançado em 1990, orbita a ~540 km (mais alto que a ISS) e fotografou galáxias bem distantes.', 5500); E.burst(E.pl.x, E.pl.y + 1, E.pl.z, [0xc084fc, 0xfde047], 20); } } });
   }
   function issWin() {
-    issArrived = true; E.flash('#e0f2fe', .4); [523, 659, 784, 1047, 1319].forEach(function (f, i) { setTimeout(function () { E.snd(f, .2, 'triangle', .05); }, i * 130); });
+    issArrived = true; E.issY = 0; E.flash('#e0f2fe', .4);   /* depois da 1ª chegada o freio automático sai: dá para subir até o Hubble */ [523, 659, 784, 1047, 1319].forEach(function (f, i) { setTimeout(function () { E.snd(f, .2, 'triangle', .05); }, i * 130); });
     var pw = E.pl; E.burst(pw.x, pw.y + 1, pw.z, [0xfacc15, 0x38bdf8, 0xf472b6], 30);
-    E.toast('🛰️ Você chegou à Estação Espacial Internacional! Explore à vontade: painéis, laboratórios, cúpula... (✖ para sair)', 5000);   /* sem janela: o aluno continua flutuando até apertar o X */
+    E.toast('🛰️ Você chegou à Estação Espacial Internacional! Explore à vontade: painéis, laboratórios, cúpula... Segure ESPAÇO para subir e a seta ↓ (ou botão X do controle) para descer: dá para flutuar por toda a torre vendo os colegas jogando! (✖ para sair)', 5000);   /* sem janela: o aluno continua flutuando até apertar o X */
   }
   function enterSpace() {
     E.spaceOn(); E.killY = -1e9; E.frozen = false; var pl = E.pl; pl.vy = 4; pl.gr = false; pl.gnd = null; E.camH = 7;   /* câmera mais alta: dá para ver a torre ficando para trás */
-    E.toast('🧑‍🚀 No espaço! Segure ESPAÇO (jetpack) para subir até a ISS 🛰️ lá em cima', 3500);
+    E.toast('🧑‍🚀 No espaço! Segure ESPAÇO (jetpack) para subir · C ou Shift desce · ISS 🛰️ lá em cima e o Hubble 🔭 mais acima', 3500);
   }
   E.enterSpace = enterSpace;
   /* 🫧 BOLHA DE SABÃO (rara): entrou nela, ela carrega o aluno até o andar de cima */
@@ -959,7 +1019,7 @@ function towerStart(api) {
     E.box(.4, 4.2, .4, post, gx - nx * (sz / 2), y + 2.1, gz - nz * (sz / 2), pp.yaw);
     E.box(sz + .4, .45, .45, E.lam(0xfacc15, { em: 0x854d0e }), gx, y + 4.2, gz, pp.yaw);
     var wall = E.plat({ x: gx, y: y + 4, z: gz, w: W, d: .3, h: 4, yaw: pp.yaw, mat: E.basic(0x67e8f9, .32, false, true) });
-    var lab = E.label('🔒 ' + (pad.fl / CP), gx, y + 5.2, gz, 1.3, 'rgba(15,118,110,.9)');
+    var lab = E.stamp('🔒 ' + (pad.fl / CP), gx - dirx * 1.7, y + .02, gz - dirz * 1.7, 1.1, 'rgba(15,118,110,.9)');   /* ESTAMPADO no chão, antes do portão */
     pad.gate = { open: false, wall: wall, lab: lab };
   }
   function mkTop(pp, y) {
@@ -967,11 +1027,11 @@ function towerStart(api) {
     E.box(.9, .6, .9, E.lam(0x334155), pp.x, y + .3, pp.z);
     var cup = new T.Mesh(E.geo('cup', function () { return new T.CylinderGeometry(.75, .35, 1.1, 18); }), gold); cup.position.set(pp.x, y + 1.15, pp.z); E.add(cup);
     var st = new T.Mesh(E.geo('star', function () { return new T.OctahedronGeometry(.45, 0); }), gold); st.position.set(pp.x, y + 2.2, pp.z); E.add(st); topStar = st;
-    E.label('🏆 TOPO', pp.x, y + 3.4, pp.z, 1.5, 'rgba(161,98,7,.92)');
+    E.stamp('🏆 TOPO', pp.x - Math.cos(pp.th) * 1.7, y + .02, pp.z - Math.sin(pp.th) * 1.7, 1.2, 'rgba(161,98,7,.92)');
     if (FL >= 200) {   /* 🧑‍🚀 VESTIÁRIO: cabine de vidro ao lado do troféu; entrar nela veste o traje de astronauta com jetpack */
       var bx = pp.x + Math.cos(pp.th) * 2.8, bz = pp.z + Math.sin(pp.th) * 2.8;
       E.box(1.9, 3, 1.9, E.basic(0x7dd3fc, .35, false, true), bx, y + 1.5, bz, pp.yaw); E.box(2.1, .2, 2.1, E.lam(0xf97316, { em: 0x7c2d12 }), bx, y + 3.1, bz, pp.yaw);
-      E.label('🧑‍🚀 VESTIÁRIO', bx, y + 4.4, bz, 1.3, 'rgba(194,65,12,.92)');
+      E.stamp('🧑‍🚀 VESTIÁRIO', bx, y + .02, bz, 1.0, 'rgba(194,65,12,.92)');   /* no chão da cabine */
       E.trig({ x: bx, y: y - 1, z: bz, r: 1.4, h: 4, once: false, fn: function () { if (!E.isSpace() && finished) enterSpace(); else if (!finished) E.toast('Chegue ao troféu 🏆 primeiro!', 900); } });
     }
   }
@@ -981,7 +1041,8 @@ function towerStart(api) {
     if (!running || finished) return; var k = p.fl;
     if (k > maxF) { maxF = k; if (!p.gate && k < FL) E.toast('🚩 Andar ' + k + '/' + FL + ': checkpoint salvo!', 1100); }
     /* cada andar numerado é um checkpoint: caiu, volta para o último andar alcançado */
-    if (k > spF && k < FL) { spF = k; var sp2 = padPos(k); E.setSpawn(sp2.x, k * FH, sp2.z, Math.atan2(Math.sin(sp2.th), -Math.cos(sp2.th))); E.killY = k * FH - 4; }
+    if (k > spF && k < FL) { spF = k; var sp2 = padPos(k); E.setSpawn(sp2.x, k * FH, sp2.z, Math.atan2(Math.sin(sp2.th), -Math.cos(sp2.th))); E.setKill(k * FH); }
+    if (k > 0 && k < FL && !multi && k >= spF) LS(SVK, { seed: curSeed, f: spF, d: Date.now() });   /* 💾 salva o andar alcançado */
     if (k === FL) { finish(); return; }
     if (p.gate && !p.gate.open && !asking) askCP(p);
   }
@@ -993,7 +1054,7 @@ function towerStart(api) {
         if (ok) {
           qOk++; try { api.gain(8 + 2 * (p.fl / CP), 1); } catch (e) { }
           p.gate.open = true; p.gate.wall.solid = false; p.gate.wall.mesh.visible = false; p.gate.wall.hid = true; p.gate.lab.visible = false;
-          cpF = p.fl; var pp = padPos(p.fl); E.setSpawn(pp.x, p.fl * FH, pp.z, Math.atan2(Math.sin(pp.th), -Math.cos(pp.th))); E.killY = cpF * FH - 4;
+          cpF = p.fl; var pp = padPos(p.fl); E.setSpawn(pp.x, p.fl * FH, pp.z, Math.atan2(Math.sin(pp.th), -Math.cos(pp.th))); E.setKill(cpF * FH);
           E.hide(); asking = false; E.burst(pp.x, p.fl * FH + 1, pp.z, [0x22c55e, 0xfacc15, 0x38bdf8], 24); E.toast('✅ Checkpoint ' + (p.fl / CP) + ' liberado!', 1400);
         } else { qErr++; tries++; pen += 5000; E.toast('+5 s de penalidade', 1200); q = getQ(); go(); }
       }, tries >= 2 ? 1 : undefined);
@@ -1001,7 +1062,7 @@ function towerStart(api) {
     go();
   }
   function finish() {
-    finished = true; running = false; var tt = Math.round(tm + pen), list = LS(RK) || [], ent = { t: tt, d: Date.now(), f: E.deaths, a: api.ANO };
+    finished = true; running = false; LS(SVK, null); var tt = Math.round(tm + pen), list = LS(RK) || [], ent = { t: tt, d: Date.now(), f: E.deaths, a: api.ANO };
     list.push(ent); list.sort(function (a, b) { return a.t - b.t; }); list = list.slice(0, 10); LS(RK, list);
     var xp = 40 + FL * 3 + Math.min(30, E.coins * 2); paid = true; try { api.gain(xp, 3); } catch (e) { }
     if (multi && L.on) { L.me.s = L.packS('f', E.pl.y, tt / 1000); L.send(); }
@@ -1027,14 +1088,20 @@ function towerStart(api) {
   }
 
   /* ---------- telas ---------- */
+  function resumeAt(f) { var pa = padPos(f); E.setSpawn(pa.x, f * FH, pa.z, Math.atan2(Math.sin(pa.th), -Math.cos(pa.th))); E.respawn(); E.setKill(f * FH); maxF = spF = f; cpF = Math.floor(f / CP) * CP; }
   function intro() {
     try { L.stop(); } catch (e) { }
-    build((Date.now() % 1000000) | 0); multi = false; finished = false; running = false; tm = 0; pen = 0; qOk = 0; qErr = 0; paid = false; E.deaths = 0; E.coins = 0; E.sb.style.display = 'none';
+    var sv0 = LS(SVK); if (sv0 && !(sv0.f > 0 && sv0.seed)) sv0 = null;   /* 💾 progresso salvo: mesma torre (semente) e último andar */
+    build(sv0 ? sv0.seed : (Date.now() % 1000000) | 0); curSeed = sv0 ? sv0.seed : curSeed; multi = false; finished = false; running = false; tm = 0; pen = 0; qOk = 0; qErr = 0; paid = false; E.deaths = 0; E.coins = 0; E.sb.style.display = 'none';
     var c = E.card(); E.el('h2', null, 'Tower of Sky ☁️', c);
     E.el('p', null, 'Suba a torre de ' + FL + ' andares acima das nuvens! Plataformas que somem, giratórias, lava e raios. A cada ' + CP + ' andares há um checkpoint: acerte a pergunta para liberar. Cada andar numerado é um checkpoint: caiu, volta ao último andar alcançado.', c);
     E.el('p', null, E.isTouch ? '🕹️ Arraste à esquerda para andar, à direita para girar a câmera, botão amarelo para pular.' : '🕹️ WASD/setas andam · Espaço pula · Q/E ou arrastar o mouse giram a câmera.', c);
     rankTable(c, LS(RK) || [], null);
-    E.btn(c, '▶ Jogar sozinho', '', function () { E.hide(); go(); });
+    if (sv0) {
+      E.el('p', null, '💾 Seu progresso está salvo: andar ' + sv0.f + ' de ' + FL + '.', c);
+      E.btn(c, '▶ Continuar do andar ' + sv0.f, '', function () { E.hide(); resumeAt(sv0.f); go(); });
+      E.btn(c, '🔄 Recomeçar do zero (nova torre)', 'b3', function () { LS(SVK, null); intro(); });
+    } else E.btn(c, '▶ Jogar sozinho', '', function () { E.hide(); go(); });
     E.btn(c, '👥 Jogar com a turma', 'b3', function () { LOBBY(E, L, 'Tower of Sky com a turma', function (st, m) { multi = !!m; if (st) build(st | 0); E.hide(); if (st) countdown(); else go(); }, intro); });
     E.btn(c, '🚪 Sair', 'b2', E.close);
     E.mkey = function (e) { if (e.code === 'Enter' || e.code === 'Space') { E.hide(); go(); } };
