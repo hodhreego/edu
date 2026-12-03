@@ -541,7 +541,7 @@ function OBBY(api, o) {
     camYaw += ((K.KeyQ || K.ArrowLeft ? 1 : 0) - (K.KeyE || K.ArrowRight ? 1 : 0)) * 2.4 * dt;   /* como no Roblox: setas ← → giram a câmera */
     /* como no Roblox: WASD anda em relação à câmera e o avatar vira para onde anda */
     var sy = Math.sin(camYaw), cy = Math.cos(camYaw), wx = -sy * az + cy * ax, wz = -cy * az - sy * ax;
-    var sm = astroOn() ? (spaceMode ? .5 : .42) : 1, k = Math.min(1, (pl.gr ? 16 : astroOn() ? 1.6 : 7) * dt); if (!(pl.fallT > 0)) { pl.vx += (wx * SPD * sm - pl.vx) * k; pl.vz += (wz * SPD * sm - pl.vz) * k; }   /* astronauta: devagar e com inércia (vácuo) */
+    var sm = astroOn() ? (spaceMode ? 1.1 : .42) : 1, k = Math.min(1, (pl.gr ? 16 : astroOn() ? 1.6 : 7) * dt); if (!(pl.fallT > 0)) { pl.vx += (wx * SPD * sm - pl.vx) * k; pl.vz += (wz * SPD * sm - pl.vz) * k; }   /* astronauta: devagar e com inércia (vácuo) */
     if (m > .1) pl.face += angD(Math.atan2(wx, wz), pl.face) * Math.min(1, dt * 14);
     if (o.autoCam !== false && !camLivre && (E.isTouch || window.RBX_PAD) && gt - lastDrag > 1.5 && az > .2 && m > .15) camYaw += angD(Math.atan2(-wx, -wz), camYaw) * Math.min(1, dt * 1.2 * az);   /* no celular/controle a câmera acompanha devagar (como o Roblox); no PC não gira sozinha */
     if (pl.gr) pl.coy = .1; else pl.coy -= dt;
@@ -556,7 +556,13 @@ function OBBY(api, o) {
       if (jbm > 1) { try { var tq = document.getElementById('rbxTurbo'); if (!tq) { tq = document.createElement('div'); tq.id = 'rbxTurbo'; tq.style.cssText = 'position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:2147483600;background:rgba(15,23,42,.82);color:#fde047;font:900 20px system-ui,Arial;padding:8px 16px;border-radius:12px;pointer-events:none;transition:opacity .3s;opacity:0'; document.body.appendChild(tq); } tq.textContent = hyp ? (gpM ? '🌋 MEGA PULO!' : '⚡ HIPER PULO!') : pl.jn === 7 ? '🚀 SUPER PULO!' : '🚀 Pulo turbo!'; tq.style.opacity = 1; clearTimeout(tq._t); tq._t = setTimeout(function () { tq.style.opacity = 0; }, 900); } catch (e) {} }
     }
     if (astroOn()) {   /* vácuo: gravidade fraca; segurar pulo = jetpack (sobe devagar) */
-      pl.vy -= (spaceMode ? 1.2 : 5) * dt; E._thrust = jHeld; if (jHeld) pl.vy = Math.min(pl.vy + (spaceMode ? 16 : 20) * dt, spaceMode ? 7 : 5.5); if (pl.vy < (spaceMode ? -5 : -9)) pl.vy = spaceMode ? -5 : -9;
+      pl.vy -= (spaceMode ? 1.2 : 5) * dt; E._thrust = jHeld;
+      if (spaceMode) {   /* jetpack do espaço: ACELERA bem rápido enquanto segura (até ~70 m/s) e freia sozinho perto da ISS */
+        var capS = E.issY ? Math.max(-4, Math.min(70, (E.issY + 4 - pl.y) * 1.1)) : 70;
+        if (jHeld) { E._boost = Math.min(4, (E._boost || 0) + dt); if (pl.vy < capS) pl.vy = Math.min(pl.vy + (10 + E._boost * 16) * dt, capS); } else E._boost = 0;
+        if (pl.vy > capS) pl.vy += (capS - pl.vy) * Math.min(1, 5 * dt);
+      } else if (jHeld) pl.vy = Math.min(pl.vy + 20 * dt, 5.5);
+      if (pl.vy < (spaceMode ? -5 : -9)) pl.vy = spaceMode ? -5 : -9;
       if (spaceMode) { pl.vx *= 1 - .15 * dt; pl.vz *= 1 - .15 * dt; var rr = Math.hypot(pl.x, pl.z); if (rr > 70) { pl.x *= 70 / rr; pl.z *= 70 / rr; } if (pl.y < E.towerTop - 38) { pl.y = E.towerTop - 6; pl.vy = 0; } }
     } else { E._thrust = false; pl.vy -= G * dt; if (pl.vy < -38) pl.vy = -38; }
     pl.x += pl.vx * dt; pl.z += pl.vz * dt; side();
@@ -852,7 +858,7 @@ function towerStart(api) {
         else if (['n', 'beam', 'mov', 'pedras', 'degraus'].indexOf(t) >= 0 && k > 1) { var pk13 = (k * 5 + i * 2) % 13; if (pk13 === 3) E.pcoin(x, py + 1.5, z, 'gelo'); else if (pk13 === 8) E.pcoin(x, py + 1.5, z, 'plast'); }   /* moedinhas de poder (sem r(), para não mudar o mapa) */
       }
     }
-    [.42, .72].forEach(function (fr) { var kk = Math.round(FL * fr); while (kk % CP === 0) kk++; var pq = padPos(kk); E.pcoin(pq.x, kk * FH + 1.6, pq.z, 'astro'); });   /* 2 moedas de astronauta no caminho */
+    if (FL >= 200) [.42, .72].forEach(function (fr) { var kk = Math.round(FL * fr); while (kk % CP === 0) kk++; var pq = padPos(kk); E.pcoin(pq.x, kk * FH + 1.6, pq.z, 'astro'); });   /* 2 moedas de astronauta no caminho */
     mkISS();
     var sp = padPos(0); E.setSpawn(sp.x, 0, sp.z - 2.5, Math.PI); E.respawn(); E.killY = -4;
     if (/[?&]testeiss/.test(location.search)) { var pt = padPos(FL); E.setSpawn(pt.x, FL * FH, pt.z, Math.atan2(Math.sin(pt.th), -Math.cos(pt.th))); E.respawn(); E.killY = FL * FH - 4; maxF = spF = FL - 1; }   /* teste: começa no topo, para entrar na ISS */
@@ -861,18 +867,25 @@ function towerStart(api) {
   /* 🛰️ ESTAÇÃO ESPACIAL INTERNACIONAL acima da torre: depois do topo, o aluno entra no espaço (traje de astronauta) e flutua até ela */
   var issY = 0, issArrived = false;
   function mkISS() {
-    issY = FL * FH + 62; issArrived = false; var y = issY;
+    if (FL < 200) { E.issY = 0; return; }   /* ISS só na torre de 200 andares */
+    issY = FL * FH + 62; issArrived = false; var y = issY; E.issY = y;
+    var tp = padPos(FL), CX = -Math.cos(tp.th) * 36, CZ = -Math.sin(tp.th) * 36;   /* ISS ao lado do topo (a subida fica livre); ~62 m acima */
+    var PL = function (o) { o.x += CX; o.z += CZ; return E.plat(o); }, BX = function (w, h, d, m, x, yy, z, yaw) { return E.box(w, h, d, m, x + CX, yy, z + CZ, yaw); }, LB = function (t, x, yy, z, s, bg) { return E.label(t, x + CX, yy, z + CZ, s, bg); };
     var branco = E.lam(0xe5e7eb, { em: 0x4b5563 }), ouro = E.lam(0xd9a441, { em: 0x6b4a10 }), azul = E.lam(0x1d4ed8, { em: 0x0b2a8a }), cinza = E.lam(0x94a3b8, { em: 0x334155 });
-    E.plat({ x: 0, y: y, z: 0, w: 26, d: 3.2, h: 3, yaw: 0, mat: branco });               /* módulo principal (dá para pousar em cima) */
-    E.plat({ x: 5, y: y, z: 0, w: 3.2, d: 14, h: 3, yaw: 0, mat: ouro });                 /* módulo cruzado */
-    E.plat({ x: -13.5, y: y, z: 0, w: 3, d: 4.6, h: 3.4, yaw: 0, mat: cinza });
-    E.plat({ x: 13.5, y: y, z: 0, w: 3, d: 4.6, h: 3.4, yaw: 0, mat: cinza });
-    E.box(1.1, 1.1, 44, cinza, -9, y + 2.2, 0, 0);                                        /* treliça */
-    [-23, -14, 14, 23].forEach(function (zz) { E.box(9, .16, 7, azul, -9, y + 2.2, zz, 0); E.box(9.2, .2, .35, branco, -9, y + 2.2, zz, 0); });   /* painéis solares */
-    E.box(.5, 6, 3, branco, 1, y + 4.5, -3, 0);                                            /* radiador */
-    E.label('🛰️ ISS', 0, y + 7, 0, 2.4, 'rgba(30,64,175,.92)');
-    E.label('Estação Espacial Internacional', 0, y + 5, 0, 1.2, 'rgba(15,23,42,.85)');
-    E.trig({ x: 0, y: y + 1.5, z: 0, r: 14, h: 6, once: false, fn: function () { if (E.isSpace() && !issArrived) issWin(); } });
+    PL({ x: 0, y: y, z: 0, w: 26, d: 3.2, h: 3, yaw: 0, mat: branco });               /* módulo principal (dá para pousar em cima) */
+    PL({ x: 5, y: y, z: 0, w: 3.2, d: 14, h: 3, yaw: 0, mat: ouro });                 /* módulo cruzado */
+    PL({ x: -13.5, y: y, z: 0, w: 3, d: 4.6, h: 3.4, yaw: 0, mat: cinza });
+    PL({ x: 13.5, y: y, z: 0, w: 3, d: 4.6, h: 3.4, yaw: 0, mat: cinza });
+    PL({ x: -9, y: y + 1.9, z: 0, w: 1.6, d: 44, h: 1, yaw: 0, mat: cinza });          /* treliça (dá para andar nela) */
+    [-23, -14, 14, 23].forEach(function (zz) { PL({ x: -9, y: y + 1.9, z: zz, w: 9, d: 7, h: .3, yaw: 0, mat: azul }); BX(9.2, .2, .35, branco, -9, y + 2.1, zz - 3.4, 0); });   /* painéis solares: dá para pousar neles */
+    PL({ x: 5, y: y, z: 10.5, w: 5, d: 5, h: 4, yaw: 0, mat: branco });                /* laboratório (módulo 3) */
+    PL({ x: 5, y: y, z: -10.5, w: 5, d: 5, h: 4, yaw: 0, mat: branco });               /* laboratório (módulo 4) */
+    PL({ x: 5, y: y + 4.2, z: 0, w: 2.6, d: 2.6, h: 2.4, yaw: 0, mat: ouro });         /* cúpula de observação (cupola) */
+    PL({ x: 20, y: y, z: 0, w: 8, d: 2, h: 2, yaw: 0, mat: cinza });                   /* braço robótico / passarela */
+    BX(.5, 6, 3, branco, 1, y + 4.5, -3, 0);                                            /* radiador */
+    LB('🛰️ ISS', 0, y + 7, 0, 2.4, 'rgba(30,64,175,.92)');
+    LB('Estação Espacial Internacional', 0, y + 5, 0, 1.2, 'rgba(15,23,42,.85)');
+    E.trig({ x: CX, y: y + 1.5, z: CZ, r: 14, h: 6, once: false, fn: function () { if (E.isSpace() && !issArrived) issWin(); } });
   }
   function issWin() {
     issArrived = true; E.frozen = true; E.flash('#e0f2fe', .4); [523, 659, 784, 1047, 1319].forEach(function (f, i) { setTimeout(function () { E.snd(f, .2, 'triangle', .05); }, i * 130); });
@@ -885,7 +898,7 @@ function towerStart(api) {
     }, 900);
   }
   function enterSpace() {
-    E.spaceOn(); E.killY = -1e9; E.frozen = false; var pl = E.pl; pl.vy = 4; pl.gr = false; pl.gnd = null;
+    E.spaceOn(); E.killY = -1e9; E.frozen = false; var pl = E.pl; pl.vy = 4; pl.gr = false; pl.gnd = null; E.camH = 7;   /* câmera mais alta: dá para ver a torre ficando para trás */
     E.toast('🧑‍🚀 No espaço! Segure ESPAÇO (jetpack) para subir até a ISS 🛰️ lá em cima', 3500);
   }
   E.enterSpace = enterSpace;
@@ -960,6 +973,12 @@ function towerStart(api) {
     var cup = new T.Mesh(E.geo('cup', function () { return new T.CylinderGeometry(.75, .35, 1.1, 18); }), gold); cup.position.set(pp.x, y + 1.15, pp.z); E.add(cup);
     var st = new T.Mesh(E.geo('star', function () { return new T.OctahedronGeometry(.45, 0); }), gold); st.position.set(pp.x, y + 2.2, pp.z); E.add(st); topStar = st;
     E.label('🏆 TOPO', pp.x, y + 3.4, pp.z, 1.5, 'rgba(161,98,7,.92)');
+    if (FL >= 200) {   /* 🧑‍🚀 VESTIÁRIO: cabine de vidro ao lado do troféu; entrar nela veste o traje de astronauta com jetpack */
+      var bx = pp.x + Math.cos(pp.th) * 2.8, bz = pp.z + Math.sin(pp.th) * 2.8;
+      E.box(1.9, 3, 1.9, E.basic(0x7dd3fc, .35, false, true), bx, y + 1.5, bz, pp.yaw); E.box(2.1, .2, 2.1, E.lam(0xf97316, { em: 0x7c2d12 }), bx, y + 3.1, bz, pp.yaw);
+      E.label('🧑‍🚀 VESTIÁRIO', bx, y + 4.4, bz, 1.3, 'rgba(194,65,12,.92)');
+      E.trig({ x: bx, y: y - 1, z: bz, r: 1.4, h: 4, once: false, fn: function () { if (!E.isSpace() && finished) enterSpace(); else if (!finished) E.toast('Chegue ao troféu 🏆 primeiro!', 900); } });
+    }
   }
   var topStar = null, spF = 0;
 
@@ -998,7 +1017,7 @@ function towerStart(api) {
       E.el('p', null, '⏱ Tempo: ' + fmtT(tt) + (pen ? ' (inclui +' + (pen / 1000) + ' s de penalidade)' : ''), c);
       E.el('p', null, '💨 Quedas: ' + E.deaths + ' · ✅ Perguntas: ' + qOk + ' certas, ' + qErr + ' erradas · 🪙 ' + E.coins + ' moedas · +' + xp + ' XP', c);
       rankTable(c, list, ent);
-      E.btn(c, '🚀 Entrar no espaço e ir para a ISS', '', function () { E.hide(); enterSpace(); });
+      if (FL >= 200) E.btn(c, '🧑‍🚀 Ir ao vestiário e decolar para a ISS', '', function () { E.hide(); E.toast('🧑‍🚀 Entre no VESTIÁRIO ao lado do troféu para vestir o traje de astronauta', 3500); });
       E.btn(c, '🔁 Jogar de novo', 'b3', function () { E.hide(); intro(); }); E.btn(c, '🚪 Sair', 'b2', E.close);
     }, 1300);
   }
