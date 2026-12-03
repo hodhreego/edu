@@ -123,7 +123,7 @@ function OBBY(api, o) {
     for (var i = 0; i < pa.count; i++) { var y = pa.getY(i) / 420, k = cl((y + .08) / .9, 0, 1); cX.copy(cB).lerp(cT, Math.pow(k, .7)); skyC[i * 3] = cX.r; skyC[i * 3 + 1] = cX.g; skyC[i * 3 + 2] = cX.b; }
     skyG.attributes.color.needsUpdate = true;
     if (!sc.fog) sc.fog = new T.FogExp2(0xffffff, .01);
-    sc.fog.color.set(fog != null ? fog : bot).convertSRGBToLinear(); if (fd) sc.fog.density = fd;
+    sc.fog.color.set(fog != null ? fog : bot).convertSRGBToLinear(); if (fd) { sc.fog.density = fd; E._fd = fd; E._fdSet = 1; }
     sc.background = new T.Color(bot).convertSRGBToLinear(); hemi.color.set(top);
   };
   var stars = null;
@@ -473,6 +473,7 @@ function OBBY(api, o) {
       if (pl.lg !== pl.jplat) { pl.jn = 0; pl.jplat = pl.lg; }
       pl.jn = ((pl.jn || 0) % 7) + 1; var jbm = pl.jn === 3 ? Math.SQRT2 : pl.jn === 6 ? Math.sqrt(3) : pl.jn === 7 ? 2.05 : 1; pl.hc = (pl.hc || 0) + 1; var hyp = !!(K.KeyH) || gpH || pl.hc % 10 === 0; if (!hyp && window.RBXM && RBXM.consumir()) hyp = true; if (hyp) jbm = Math.sqrt(20); if (gpM) jbm = Math.sqrt(200);   /* MEGA PULO: LT+RT juntos = 10x a altura do hiper pulo */   /* HIPER PULO 20x: 10º pulo sem soltar ou Espaço + H */
       var pbm = 1; if (jbm === 1 && E._plans) for (var pqi = 0; pqi < E._plans.length; pqi++) { var pq2 = E._plans[pqi]; if (Math.abs(pq2[1] - pl.y) < 4.5 && Math.hypot(pq2[0] - pl.x, pq2[2] - pl.z) < 9) { pbm = 1.3; break; } }   /* perto de planeta: pulo mais alto para alcançar o polo */
+      if (gpM) { pl.mega = true; pl.megaY0 = pl.y; pl.megaT = gt; }   /* câmera de cima durante o mega pulo */
       pl.vy = JV * jbm * pbm; pl.jb = 0; pl.coy = 0; pl.gr = false; pl.gnd = null; snd(jbm > 1 ? (pl.jn === 7 ? 820 : 660) : 520, .1, 'square', .03, 880);
       if (jbm > 1) { try { var tq = document.getElementById('rbxTurbo'); if (!tq) { tq = document.createElement('div'); tq.id = 'rbxTurbo'; tq.style.cssText = 'position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:2147483600;background:rgba(15,23,42,.82);color:#fde047;font:900 20px system-ui,Arial;padding:8px 16px;border-radius:12px;pointer-events:none;transition:opacity .3s;opacity:0'; document.body.appendChild(tq); } tq.textContent = hyp ? (gpM ? '🌋 MEGA PULO!' : '⚡ HIPER PULO!') : pl.jn === 7 ? '🚀 SUPER PULO!' : '🚀 Pulo turbo!'; tq.style.opacity = 1; clearTimeout(tq._t); tq._t = setTimeout(function () { tq.style.opacity = 0; }, 900); } catch (e) {} }
     }
@@ -499,7 +500,17 @@ function OBBY(api, o) {
     if (o.camFix) { var f = o.camFix(tx, ty, tz); tx = f[0]; ty = f[1]; tz = f[2]; }
     if (snapCam) { cam.position.set(tx, ty, tz); look.set(pl.x, pl.y + 1.2, pl.z); snapCam = false; }
     else { var k = 1 - Math.exp(-dt * 9), k2 = 1 - Math.exp(-dt * 6); cam.position.x += (tx - cam.position.x) * k; cam.position.z += (tz - cam.position.z) * k; cam.position.y += (ty - cam.position.y) * k2; look.x += (pl.x - look.x) * k; look.z += (pl.z - look.z) * k; look.y += (pl.y + 1.2 - look.y) * k2; }
-    cam.lookAt(look);
+    /* 🛰️ MEGA PULO: câmera vai para cima do aluno e olha reto para baixo, mostrando a torre inteira para ele escolher onde cair */
+    var ovT = (pl.mega && !pl.gr && pl.y - (pl.megaY0 || 0) > 8) ? 1 : 0; if (pl.mega && pl.gr && gt - (pl.megaT || 0) > .3) pl.mega = false;
+    E.ov = (E.ov || 0) + (ovT - (E.ov || 0)) * Math.min(1, dt * 2.2); var ov = E.ov < .003 ? 0 : E.ov;
+    if (ov > 0) {
+      var camY = Math.min(pl.y + 10, (E.towerTop || 1e9) + 42), sY = Math.sin(camYaw), cY = Math.cos(camYaw);   /* nunca muito longe da torre: ela aparece grande embaixo */
+      cam.position.x += (pl.x - cam.position.x) * ov; cam.position.z += (pl.z + .001 - cam.position.z) * ov; cam.position.y += (camY - cam.position.y) * ov;
+      var rt = E.reticle; if (!rt) { var rb = document.querySelector('.obx'); if (rb) { rt = E.reticle = document.createElement('div'); rt.textContent = '⌖'; rt.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:900 46px system-ui;color:#fde047;text-shadow:0 0 6px #000,0 0 12px #000;pointer-events:none;z-index:3;display:none'; rb.appendChild(rt); } }
+      if (rt) rt.style.display = ov > .5 ? 'block' : 'none';
+      cam.up.set(-sY * ov, 1 - ov, -cY * ov).normalize(); cam.lookAt(pl.x + (look.x - pl.x) * (1 - ov), pl.y - 60 * ov + (look.y - pl.y) * (1 - ov), pl.z + (look.z - pl.z) * (1 - ov));
+      if (sc.fog) sc.fog.density = (E._fd || .008) * (1 - .93 * ov);
+    } else { cam.up.set(0, 1, 0); cam.lookAt(look); if (sc.fog && E._fdSet) sc.fog.density = E._fd; if (E.reticle) E.reticle.style.display = 'none'; }
     sky.position.copy(cam.position); if (stars) stars.position.copy(cam.position);
     for (i = 0; i < CO.length; i++) if (!CO[i].got) CO[i].m.rotation.y += dt * 3;
     if (lavaM && lavaM.map) { lavaM.map.offset.y += dt * .25; lavaM.map.offset.x += dt * .05; }
@@ -722,7 +733,7 @@ function towerStart(api) {
     E.clear(); var r = rng(seed), k, i;
     pads = []; cpF = 0; maxF = 0; spF = 0; annDone = {};
     var pil = new T.Mesh(E.geo('pil', function () { return new T.CylinderGeometry(2.1, 2.6, 1, 22); }), new T.MeshLambertMaterial({ color: E.col(0xe2e8f0), map: E.cvTex('brick', 64, 128, function (g, w, h) { g.fillStyle = '#f8fafc'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(71,85,105,.45)'; g.lineWidth = 2; for (var yy = 0; yy < h; yy += 16) { g.beginPath(); g.moveTo(0, yy); g.lineTo(w, yy); g.stroke(); for (var xx = ((yy / 16) % 2) * 16; xx < w; xx += 32) { g.beginPath(); g.moveTo(xx, yy); g.lineTo(xx, yy + 16); g.stroke(); } } g.fillStyle = 'rgba(56,189,248,.35)'; g.fillRect(0, 0, w, 6); }, true) }));
-    pil.material.map.repeat.set(6, FL * 2); E.own(pil.material); var ph = FL * FH + 10; pil.scale.set(1, ph, 1); pil.position.set(0, ph / 2 - 3, 0); E.add(pil); var pilC = E.plat({ x: 0, y: ph - 3, z: 0, shape: 'cyl', r: 2.45, h: ph, col: 0xe2e8f0 }); pilC.mesh.visible = false;   /* pilar central sólido (não dá para atravessar) */
+    E.towerTop = FL * FH + 8; pil.material.map.repeat.set(6, FL * 2); E.own(pil.material); var ph = FL * FH + 10; pil.scale.set(1, ph, 1); pil.position.set(0, ph / 2 - 3, 0); E.add(pil); var pilC = E.plat({ x: 0, y: ph - 3, z: 0, shape: 'cyl', r: 2.45, h: ph, col: 0xe2e8f0 }); pilC.mesh.visible = false;   /* pilar central sólido (não dá para atravessar) */
     E.plat({ x: 0, y: 0, z: 0, shape: 'cyl', r: 12.5, h: 3, col: 0x4ade80 });
     for (var ci = 0; ci < 10; ci++) { var ca = ci / 10 * 6.283; E.cloud(Math.cos(ca) * 13, -2.5, Math.sin(ca) * 13, 7, .9, null, true); }
     for (k = 0; k <= FL; k++) {
@@ -782,13 +793,26 @@ function towerStart(api) {
       if (S.st === 0) {
         sp.position.y = by + Math.sin(tt * 1.7 + k) * .18; var w = 1 + Math.sin(tt * 3 + k) * .04; sp.scale.set(R0 * 2 * w, R0 * 2 / w, 1);
         var dx = pl.x - bx, dz = pl.z - bz, dy = pl.y + .9 - sp.position.y;
-        if (dx * dx + dz * dz < 1.5 * 1.5 && Math.abs(dy) < 1.7 && pads[k + 1]) {
-          var t2 = pads[k + 1], TP = Math.PI * 2; S.st = 1; S.t = 0; S.fx = pl.x; S.fy = pl.y; S.fz = pl.z; S.tx = t2.x; S.ty = t2.y + t2.hh + 2.2; S.tz = t2.z; E.snd(700, .18, 'sine', .05, 1500);
-          /* voo panorâmico POR FORA da torre: dá a volta ao redor, sobe acima do andar de cima e estoura sobre a plataforma */
-          S.a0 = Math.atan2(pl.z, pl.x); S.r0 = Math.hypot(pl.x, pl.z); S.rT = Math.hypot(t2.x, t2.z);
-          S.sw = ((Math.atan2(t2.z, t2.x) - S.a0) % TP + TP) % TP + TP;   /* 1 a 2 voltas completas */
-          S.pk = t2.y + t2.hh + 5.5; S.dur = 6.5;
+        if (dx * dx + dz * dz < 1.5 * 1.5 && Math.abs(dy) < 1.7 && pads[k + 1] && !asking) {
+          /* 🫧 a bolha só leva se acertar a pergunta; errou = estoura e o aluno segue de onde está */
+          S.st = 3; asking = true; S.px = pl.x; S.py = pl.y; S.pz = pl.z; E.snd(700, .18, 'sine', .05, 1500);
+          var qb = getQ();
+          E.ask(qb, '🫧 Bolha · ' + qb._chip, function (ok) {
+            try { if (api.log) api.log(qb, ok, 1); } catch (e) { }
+            E.hide(); asking = false;
+            if (ok) {
+              qOk++; var t2 = pads[k + 1], TP = Math.PI * 2; S.st = 1; S.t = 0; S.fx = pl.x; S.fy = pl.y; S.fz = pl.z; S.tx = t2.x; S.ty = t2.y + t2.hh + 2.2; S.tz = t2.z;
+              /* voo panorâmico POR FORA da torre: dá a volta ao redor, sobe acima do andar de cima e estoura sobre a plataforma */
+              S.a0 = Math.atan2(pl.z, pl.x); S.r0 = Math.hypot(pl.x, pl.z); S.rT = Math.hypot(t2.x, t2.z);
+              S.sw = ((Math.atan2(t2.z, t2.x) - S.a0) % TP + TP) % TP + TP;   /* 1 a 2 voltas completas */
+              S.pk = t2.y + t2.hh + 5.5; S.dur = 6.5;
+            } else {
+              qErr++; S.st = 2; sp.visible = false; tag.visible = false; E.snd(260, .2, 'sawtooth', .05, 90); E.flash('#e0f2fe', .25); E.toast('🫧 A bolha estourou! Continue daqui.', 1500);
+            }
+          });
         }
+      } else if (S.st === 3) {
+        pl.x = S.px; pl.y = S.py; pl.z = S.pz; pl.vx = pl.vz = pl.vy = 0; pl.gr = false; pl.gnd = null;   /* segura o aluno na bolha enquanto responde */
       } else if (S.st === 1) {
         S.t += dt; var u = Math.min(1, S.t / S.dur), e = u * u * (3 - 2 * u), sm1 = function (q) { q = q < 0 ? 0 : q > 1 ? 1 : q; return q * q * (3 - 2 * q); };
         var ang = S.a0 + S.sw * e, rr = S.r0 + (13 - S.r0) * sm1(u / .12); if (u > .8) rr = 13 + (S.rT - 13) * sm1((u - .8) / .2);
