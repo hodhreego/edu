@@ -212,6 +212,14 @@
         if (b.closest && (b.closest('.touch, .qzt, .obj, .ba, .obb, .rbx-moeda1, #rbx-pad-badge') || b.closest('[data-gp-proprio] .qzp'))) continue;
         if (/C.mera livre/.test(b.textContent || '')) continue;
         var r = b.getBoundingClientRect(); if (r.width < 60 || r.height < 28) continue;
+        /* botões de canto do jogo (📖 dica, ⏸ pausa, ✕ sair, Aa, ?) só pelo Menu/Start: nunca entram na navegação de A/B/X/Y.
+           Valem só os botões de dentro de janelas (pausa, resumo, fim de fase) ou os de alternativa (texto com palavra). */
+        var emJanela = b.closest && b.closest('.qzl, .qzc, .box, [role=dialog], .ov, .modal');
+        if (!emJanela) {
+          var tx = (b.textContent || '').replace(/[^A-Za-zÀ-ÿ0-9]/g, '');
+          var cs = window.getComputedStyle(b), redondo = Math.abs(r.width - r.height) < 6 || /50%|999|99px/.test(cs.borderRadius || '');
+          if (tx.length < 2 || (redondo && cs.position === 'fixed') || /^(book|📖)/.test(b.id || '')) continue;
+        }
         var tp = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!tp || !(tp === b || b.contains(tp) || tp.contains(b))) continue;
         out.push(b);
       }
