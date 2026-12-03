@@ -94,7 +94,9 @@
     bt.querySelector('b').textContent = '×' + M.n;
     bt.classList.toggle('zero', M.n <= 0);
     bt.classList.toggle('arm', M.armado);
+    bt.classList.toggle('dica', M.n >= 1 && !toque());
   }
+  function toque() { try { return !!(window.matchMedia && matchMedia('(pointer:coarse)').matches) || ('ontouchstart' in window && !matchMedia('(pointer:fine)').matches); } catch (e) { return false; } }
   function toast(t) {
     try { var q = document.getElementById('rbxTurbo'); if (!q) { q = document.createElement('div'); q.id = 'rbxTurbo'; q.style.cssText = 'position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:2147483600;background:rgba(15,23,42,.82);color:#fde047;font:900 20px system-ui,Arial;padding:8px 18px;border-radius:14px;pointer-events:none;transition:opacity .3s'; document.body.appendChild(q); } q.textContent = t; q.style.opacity = '1'; clearTimeout(q._t); q._t = setTimeout(function () { q.style.opacity = '0'; }, 1300); } catch (e) { }
   }
@@ -119,6 +121,9 @@
       '.rbx-moeda1 b{position:absolute;right:-6px;top:-6px;background:#16a34a;color:#fff;font:900 14px system-ui,Arial;border-radius:12px;padding:2px 7px;border:2px solid #fff;pointer-events:none}' +
       '.rbx-moeda1.zero img{filter:grayscale(.75) brightness(.8);animation:none}.rbx-moeda1.zero b{background:#64748b}' +
       '.rbx-moeda1.arm{filter:drop-shadow(0 0 12px #fde047) drop-shadow(0 0 4px #fde047)}' +
+      '.rbx-moeda1 .kc{display:none;position:absolute;right:100%;top:50%;margin:-20px 8px 0 0;min-width:58px;height:40px;box-sizing:border-box;padding:0 10px;align-items:center;justify-content:center;background:linear-gradient(#f8fafc,#cbd5e1);color:#0f172a;font:900 17px system-ui,Arial;border:2px solid #475569;border-bottom-width:5px;border-radius:9px;pointer-events:none;box-shadow:0 3px 6px rgba(0,0,0,.4);animation:rbxkc 1s ease-in-out infinite}' +
+      '.rbx-moeda1.dica .kc{display:flex}' +
+      '@keyframes rbxkc{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}' +
       '.rbx-moeda1:active{transform:translateY(3px)}' +
       '@keyframes rbxm1{0%{transform:rotateY(0)}100%{transform:rotateY(360deg)}}' +
       'html.gp-on .rbx-moeda1{display:none!important}';
@@ -132,7 +137,7 @@
     var sz = (pos && pos.size) || 86;
     bt.style.width = bt.style.height = sz + 'px';
     if (pos) { if (pos.right != null) bt.style.right = pos.right; if (pos.bottom != null) bt.style.bottom = pos.bottom; if (pos.fixed) bt.style.position = 'fixed'; }
-    bt.innerHTML = '<img src="' + M.img() + '" alt="Moeda de 1 real"><b>×0</b>';
+    bt.innerHTML = '<img src="' + M.img() + '" alt="Moeda de 1 real"><b>×0</b><span class="kc">Ctrl</span>';
     bt.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); M.pedir(); });
     bt.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); });
     (pai || document.body).appendChild(bt); pinta();
@@ -142,7 +147,7 @@
   M.mostrar = function (sim) { if (bt) bt.style.visibility = sim ? '' : 'hidden'; };
 
   /* tecla M e botão Y (3) do controle */
-  window.addEventListener('keydown', function (e) { if (!ativo) return; var t = e.target && e.target.tagName; if (t === 'INPUT' || t === 'TEXTAREA') return; if (e.key === 'm' || e.key === 'M') { e.preventDefault(); M.pedir(); } });
+  window.addEventListener('keydown', function (e) { if (!ativo) return; var t = e.target && e.target.tagName; if (t === 'INPUT' || t === 'TEXTAREA') return; if (e.key === 'm' || e.key === 'M' || (e.key === 'Control' && !e.repeat)) { e.preventDefault(); M.pedir(); } });
   var yPrev = false;
   function pollY() {
     requestAnimationFrame(pollY);
