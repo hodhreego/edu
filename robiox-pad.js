@@ -3,7 +3,7 @@
   try {
     var padInfo = null;
     var activePadIndex = null;
-    var prevButtons = [];
+    var prevButtons = [], menuT = -99999;   /* menuT: instante em que o botão Menu/Start foi apertado dentro de um jogo */
     var currentFocus = null;
 
     var initialDelay = 380;
@@ -19,7 +19,7 @@
       var style = document.createElement('style');
       style.id = 'rbx-pad-css';
       style.type = 'text/css';
-      var css = '.pad-focus { outline: 4px solid #fbbf24 !important; outline-offset: 2px !important; box-shadow: 0 0 18px #fbbf24 !important; border-radius: 4px; }\n' +
+      var css = '.rbx-ingame #rbx-pad-badge, .rbx-ingame #rbx-pad-toast { display: none !important; }\n.rbx-ingame .pad-focus { outline: none !important; box-shadow: none !important; }\n.pad-focus { outline: 4px solid #fbbf24 !important; outline-offset: 2px !important; box-shadow: 0 0 18px #fbbf24 !important; border-radius: 4px; }\n' +
         '#rbx-pad-toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.95); color: #ffffff; padding: 10px 22px; border-radius: 30px; font-family: system-ui, -apple-system, sans-serif; font-size: 14px; font-weight: 600; border: 1.5px solid #fbbf24; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5); z-index: 2147483647; transition: opacity 0.3s ease, transform 0.3s ease; opacity: 0; pointer-events: none; }\n' +
         '#rbx-pad-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }\n' +
         '#rbx-pad-badge { position: fixed; bottom: 14px; left: 14px; background: rgba(15, 23, 42, 0.88); color: #cbd5e1; padding: 6px 14px; border-radius: 20px; font-family: system-ui, -apple-system, sans-serif; font-size: 12px; font-weight: 500; border: 1px solid rgba(251, 191, 36, 0.5); z-index: 2147483646; pointer-events: none; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }\n' +
@@ -181,6 +181,7 @@
 
     function isGameActive() {
       isGameActive.mini = false;
+      if (window.RBX_ATUAL) { isGameActive.mini = true; return true; }   /* servidor/minijogo em andamento */
       var canvasFixed = document.querySelectorAll('div, section, main, header, container');
       for (var i = 0; i < canvasFixed.length; i++) {
         var el = canvasFixed[i];
@@ -499,11 +500,16 @@
 
         ansMode = null;
         var gpProprio = /^RBX-(corrida|penalti|baloes|portas|basquete|quadro|infinita|torre|batatinha(-frita)?|tesouro|escorregador|carrinhos)$/.test((window.RBX_ATUAL && window.RBX_ATUAL.cod) || '');   /* esses jogos já escolhem a alternativa pelo controle */
+        try { document.documentElement.classList.remove('rbx-ingame'); } catch (x) { }
         if (isGameActive()) {
           ansMode = (isGameActive.mini && !gpProprio) ? answerButtons() : null;
+          /* DENTRO DO JOGO o controle só navega por janelinhas se o jogador apertou Menu/Start (ou se já há menu/pergunta de verdade na tela). A/B/X/Y e analógico nunca abrem nem focam nada por cima da partida. */
+          if (ansMode && (performance.now() - menuT) > 2500 && !ansMode.some(function (b) { return (b.closest && b.closest('.qzl, .qzc, .qzp, .box, [role=dialog], .ov, .modal')) || /Continuar|Sair|Jogar|Recome|Voltar|Tentar|Pr[óo]xim|Menu/i.test(b.textContent || ''); })) ansMode = null;
+          try { document.documentElement.classList.toggle('rbx-ingame', !ansMode); } catch (x) { }
           if (!ansMode) {   /* jogando (sem pergunta na tela): o próprio jogo usa o controle */
-            if (gp.buttons[8] && gp.buttons[8].pressed && !prevButtons[8] && window.RBX_RESUMO) try { window.RBX_RESUMO(); } catch (x) { }   /* View/Back: resumo do conteúdo */
+            /* (View/Back não abre mais o resumo durante a partida) */
             var m9 = !!(gp.buttons[9] && gp.buttons[9].pressed);   /* botão Menu: abre a pausa/menu do jogo; só aí o controle navega pelas opções */
+            if (m9 && !prevButtons[9]) menuT = performance.now();
             if (m9 && !prevButtons[9] && !(isGameActive.mini && gpProprio)) { var mb = isGameActive.mini ? document.querySelector('[data-gp-menu]') : document.getElementById('pB'); if (mb) try { mb.click(); } catch (x) { } }
             stopAutoRepeat(); clearFocus();
             prevButtons = []; for (var pi = 0; pi < (gp.buttons || []).length; pi++) prevButtons[pi] = !!(gp.buttons[pi] && gp.buttons[pi].pressed);

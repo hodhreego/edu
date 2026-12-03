@@ -597,8 +597,9 @@ Uma pizza foi cortada em 8 fatias e foram comidas 3. Que fração sobrou?|5/8|3/
     return doRobiox(sel, Math.min(3, Math.ceil(nivel * 3 / 5)), R) || mat(7, nivel, R);
   }
   function nomeMateria(sel) { sel = +sel; if (sel >= 6 && sel <= 9) return 'Matemática'; if (sel === 10) return 'Inglês'; var m = window.RBX_MAT && RBX_MAT[sel]; return m ? m[1] : 'Matemática'; }
-  function discDe(sel) { return { 10: 'ing', 11: 'his', 12: 'geo' }[+sel] || null; }
+  function discDe(sel) { var MX = window.RBX_MIX; if (MX && MX.on) return 'mix'; return { 10: 'ing', 11: 'his', 12: 'geo' }[+sel] || null; }
   function pergunta(disc, nivel, R, ano) {
+    var MX = window.RBX_MIX; if (MX && MX.niv && MX.niv.length) { var lv = MX.niv[Math.floor((R || Math.random)() * MX.niv.length)]; if (/^[6-9]$/.test(lv)) ano = +lv; else { ano = 9; nivel = (nivel || 1) + 1; } }   /* nível/série(s) escolhidos na janela de disciplinas */
     nivel = Math.max(1, Math.min(5, nivel || 1));
     if (disc === 'mix') { var ds = ['mat', 'cie', 'his', 'geo', 'por', 'ing', 'ban']; disc = ds[Math.floor((R || Math.random)() * ds.length)]; }
     if (disc === 'mat' && (R || Math.random)() < 0.6) return mat(ano || 7, nivel, R);

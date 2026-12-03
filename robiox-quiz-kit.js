@@ -102,6 +102,7 @@
   };
   /* ano escolar (6–9) para as contas: ano do jogo atual ou o dígito da turma no login (ex.: 7cla6b → 6º) */
   K.ano = function (api) {
+    var MX = window.RBX_MIX; if (MX && MX.niv) { for (var i = 0; i < MX.niv.length; i++) if (/^[6-9]$/.test(MX.niv[i])) return +MX.niv[i]; if (MX.niv.length) return 9; }
     var a = api && api.ANO; if (a >= 6 && a <= 9) return a;
     var m = String(window.RBX_LOGIN || '').match(/(\d)[a-z]$/i); if (m && +m[1] >= 6 && +m[1] <= 9) return +m[1];
     return 7;
