@@ -585,7 +585,7 @@ Uma pizza foi cortada em 8 fatias e foram comidas 3. Que fração sobrou?|5/8|3/
     var G = window.RBXB && RBXB.G && RBXB.G[ano]; if (!G) return null;
     var ks = Object.keys(G).filter(function (k) { return typeof G[k] === 'function'; }); if (!ks.length) return null;
     var o = null, old = Math.random;
-    try { if (R) Math.random = R; var kk = ks[Math.floor(Math.random() * ks.length)]; o = G[kk](Math.max(1, Math.min(3, nv))); if (o) o.topic = (RBXB.TN && RBXB.TN[kk]) || o.topic; }
+    try { if (R) Math.random = R; if (ano === 10 && window.RBX_ING && Math.random() < .7) o = RBX_ING.q(); if (!o) { var kk = ks[Math.floor(Math.random() * ks.length)]; o = G[kk](Math.max(1, Math.min(3, nv))); if (o) o.topic = (RBXB.TN && RBXB.TN[kk]) || o.topic; } }
     catch (e) { o = null; } finally { Math.random = old; }
     if (!o || !o.q || !o.a || !o.d || o.d.length < 1) return null;
     o.disc = ano === 10 ? 'ing' : ano === 11 ? 'his' : ano === 12 ? 'geo' : 'mix'; o.tier = nv;
