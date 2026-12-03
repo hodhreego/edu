@@ -504,7 +504,7 @@
         if (isGameActive()) {
           ansMode = (isGameActive.mini && !gpProprio) ? answerButtons() : null;
           /* DENTRO DO JOGO o controle só navega por janelinhas se o jogador apertou Menu/Start (ou se já há menu/pergunta de verdade na tela). A/B/X/Y e analógico nunca abrem nem focam nada por cima da partida. */
-          if (ansMode && (performance.now() - menuT) > 2500 && !ansMode.some(function (b) { return (b.closest && b.closest('.qzl, .qzc, .qzp, .box, [role=dialog], .ov, .modal')) || /Continuar|Sair|Jogar|Recome|Voltar|Tentar|Pr[óo]xim|Menu/i.test(b.textContent || ''); })) ansMode = null;
+          if (ansMode && (performance.now() - menuT) > 2500 && ansMode.length < 2 && !ansMode.some(function (b) { return (b.closest && b.closest('.qzl, .qzc, .qzp, .box, [role=dialog], .ov, .modal')) || /Continuar|Sair|Jogar|Recome|Voltar|Tentar|Pr[óo]xim|Menu/i.test(b.textContent || ''); })) ansMode = null;
           try { document.documentElement.classList.toggle('rbx-ingame', !ansMode); } catch (x) { }
           if (!ansMode) {   /* jogando (sem pergunta na tela): o próprio jogo usa o controle */
             /* (View/Back não abre mais o resumo durante a partida) */
