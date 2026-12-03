@@ -175,10 +175,11 @@ function OBBY(api, o) {
   var pl = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, gr: false, gnd: null, coy: 0, jb: 0, face: 0, inv: 0 }; E.pl = pl;
   var av = mkAvatar(api.avatarColors || {}); sc.add(av);
   /* ❄️ HOMEM DE GELO (tecla G, 1 min, imune à lava) e 🛡️ HOMEM DE PLÁSTICO (tecla P, 1 min, imune ao raio): moedinhas azuis/laranja nas plataformas */
-  var PW = { gelo: { n: 0, t: 0, ic: '❄️', nm: 'Gelo', k: 'G', cor: '#22d3ee', aura: 0x67e8f9 }, plast: { n: 0, t: 0, ic: '🛡️', nm: 'Plástico', k: 'P', cor: '#fb923c', aura: 0xfde68a } }, pwHud = {}, pwAura = null;
+  var PW = { gelo: { n: 0, t: 0, ic: '❄️', nm: 'Gelo', k: 'G', cor: '#22d3ee', aura: 0x67e8f9 }, plast: { n: 0, t: 0, ic: '🛡️', nm: 'Plástico', k: 'P', cor: '#fb923c', aura: 0xfde68a }, astro: { n: 0, t: 0, ic: '🧑‍🚀', nm: 'Astronauta', k: 'F', cor: '#a78bfa', aura: 0xddd6fe } }, PWI = ['gelo', 'plast', 'astro'], pwHud = {}, pwAura = null, spaceMode = false;
+  function astroOn() { return PW.astro.t > 0 || spaceMode; }
   (function () {
     var box = document.createElement('div'); box.style.cssText = 'position:absolute;right:214px;bottom:22px;z-index:8;display:flex;flex-direction:column;gap:6px;pointer-events:none;font:800 13px system-ui,Arial';
-    ['gelo', 'plast'].forEach(function (id) {
+    PWI.forEach(function (id) {
       var d = PW[id], b = document.createElement('div'); b.style.cssText = 'display:flex;align-items:center;gap:7px;background:rgba(15,23,42,.8);color:#fff;border-radius:12px;padding:5px 10px;border:2px solid ' + d.cor + ';min-width:150px;transition:opacity .2s';
       b.innerHTML = '<span style="font:900 15px system-ui;background:' + d.cor + ';color:#0f172a;border-radius:6px;padding:1px 7px">' + d.k + '</span><span>' + d.ic + ' ' + d.nm + '</span><b style="margin-left:auto;font:900 14px system-ui">×0</b>';
       box.appendChild(b); pwHud[id] = b;
@@ -186,33 +187,57 @@ function OBBY(api, o) {
     root.appendChild(box);
   })();
   function pwPinta() {
-    ['gelo', 'plast'].forEach(function (id) {
-      var d = PW[id], b = pwHud[id], on = d.t > 0; b.style.opacity = (on || d.n > 0) ? '1' : '.55'; b.style.background = on ? d.cor : 'rgba(15,23,42,.8)'; b.style.color = on ? '#0f172a' : '#fff';
-      b.lastChild.textContent = on ? Math.ceil(d.t) + 's' : '×' + d.n;
+    PWI.forEach(function (id) {
+      var d = PW[id], b = pwHud[id], on = d.t > 0 || (d.act || 0) > 0 || (id === 'astro' && spaceMode), bk = d.bank || 0; b.style.opacity = (on || d.n > 0 || bk > 0) ? '1' : '.55'; b.style.background = on ? d.cor : 'rgba(15,23,42,.8)'; b.style.color = on ? '#0f172a' : '#fff';
+      b.lastChild.textContent = on ? (id === 'astro' && spaceMode ? '∞' : Math.ceil(d.t > 0 ? d.t : bk) + 's') : '×' + d.n + (bk > 0 ? ' +' + Math.ceil(bk) + 's' : '');
     });
   }
   E.power = function (id) {
     var d = PW[id]; if (!d || dead) return;
     if (d.t > 0) { E.toast && E.toast(d.ic + ' ' + d.nm + ' já está ativo!', 900); return; }
-    var ot = PW[id === 'gelo' ? 'plast' : 'gelo']; if (ot.t > 0) { E.toast && E.toast('Só dá para ser um de cada vez: espere acabar o ' + ot.nm + ' (' + Math.ceil(ot.t) + 's)', 1600); return; }
-    if (d.n <= 0) { E.toast && E.toast('Pegue uma moedinha ' + (id === 'gelo' ? 'azul ❄️' : 'laranja 🛡️') + ' para ativar (' + d.k + ')', 1400); return; }
-    d.n--; d.t = 60; pwPinta(); E.toast && E.toast(d.ic + ' Homem de ' + d.nm + ' por 1 minuto! ' + (id === 'gelo' ? 'Livre da lava.' : 'Livre do raio.'), 1800);
-    pwSkin(id);
+    if (spaceMode) { E.toast && E.toast('Você já está vestido de astronauta no espaço 🧑‍🚀', 1200); return; }
+    var ot = null; PWI.forEach(function (j) { if (j !== id && PW[j].t > 0) ot = PW[j]; }); if (ot) { E.toast && E.toast('Só dá para ser um de cada vez: espere acabar o ' + ot.nm + ' (' + Math.ceil(ot.t) + 's)', 1600); return; }
+    if (d.n <= 0) { E.toast && E.toast('Pegue uma moedinha ' + (id === 'gelo' ? 'azul ❄️' : id === 'plast' ? 'laranja 🛡️' : 'roxa 🧑‍🚀') + ' para ativar (' + d.k + ')', 1400); return; }
+    d.n--; d.t = id === 'astro' ? 30 : 60; pwPinta(); E.toast && E.toast(id === 'astro' ? '🧑‍🚀 Astronauta por 30 segundos! Segure ESPAÇO para o jetpack (vácuo: devagar e flutuando)' : d.ic + ' Homem de ' + d.nm + ' por 1 minuto! ' + (id === 'gelo' ? 'Livre da lava.' : 'Livre do raio.'), 2200);
+    pwSkin(id === 'astro' ? 'astro' : id);
   };
   /* corpo todo de uma cor lisa (sem textura): gelo = azul gelo, plástico = branco */
   var pwMat = {}, pwNow = null;
   function pwSkin(id) {
     if (pwNow === id) return; pwNow = id;
-    if (id && !pwMat[id]) pwMat[id] = new T.MeshLambertMaterial(id === 'gelo' ? { color: 0x1e90ff, emissive: 0x0a4a9a } : { color: 0xffffff, emissive: 0xd8d8d8 });
-    av.traverse(function (o) { if (!o.isMesh) return; if (!o.userData.orig) o.userData.orig = o.material; o.material = id ? pwMat[id] : o.userData.orig; });
+    if (id && !pwMat[id]) pwMat[id] = new T.MeshLambertMaterial(id === 'gelo' ? { color: 0x1e90ff, emissive: 0x0a4a9a } : id === 'astro' ? { color: 0xf1f5f9, emissive: 0xc4ccd8 } : { color: 0xffffff, emissive: 0xd8d8d8 });
+    av.traverse(function (o) { if (!o.isMesh || o.userData.keep) return; if (!o.userData.orig) o.userData.orig = o.material; o.material = id ? pwMat[id] : o.userData.orig; });
+    if (id === 'astro' && !astroGear) {   /* capacete de vidro + mochila jetpack laranja + chama */
+      astroGear = new T.Group();
+      var hel = new T.Mesh(new T.SphereGeometry(.56, 16, 12), new T.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: .35, depthWrite: false })); hel.position.set(0, 2.0, 0); hel.userData.keep = true; astroGear.add(hel);
+      var bp = new T.Mesh(new T.BoxGeometry(.62, .85, .3), new T.MeshLambertMaterial({ color: 0xf97316, emissive: 0x7c2d12 })); bp.position.set(0, 1.3, -.4); bp.userData.keep = true; astroGear.add(bp);
+      astroFlame = new T.Mesh(new T.ConeGeometry(.18, .7, 8), new T.MeshBasicMaterial({ color: 0xfbbf24 })); astroFlame.rotation.x = Math.PI; astroFlame.position.set(0, .55, -.4); astroFlame.userData.keep = true; astroFlame.visible = false; astroGear.add(astroFlame);
+      av.add(astroGear);
+    }
+    if (astroGear) astroGear.visible = id === 'astro';
+  }
+  var astroGear = null, astroFlame = null;
+  function pwAct(id) { var d = PW[id]; return d.t > 0 || (d.act || 0) > 0; }
+  /* 🛡️ proteção AUTOMÁTICA: ao pisar na lava (gelo) ou levar o raio (plástico) com moeda guardada, o poder liga sozinho e só gasta segundos enquanto o aluno está exposto */
+  function pwGuard(why) {
+    var id = why === 'lava' ? 'gelo' : why === 'zap' ? 'plast' : null; if (!id) return false;
+    var d = PW[id], other = id === 'gelo' ? 'plast' : 'gelo';
+    if (d.t > 0) return true;
+    if (pwAct(other) || astroOn()) return false;   /* só um poder de cada vez */
+    if ((d.bank || 0) <= 0) { if (d.n <= 0) return false; d.n--; d.bank = 60; E.toast && E.toast(d.ic + ' Moeda ativada sozinha: ' + (id === 'gelo' ? 'Homem de Gelo, livre da lava!' : 'Homem de Plástico, livre do raio!'), 1800); }
+    d.act = 1.2; pwPinta(); return true;
   }
   E.powerStep = function (dt) {
-    var on = false; ['gelo', 'plast'].forEach(function (id) { var d = PW[id]; if (d.t > 0) { d.t -= dt; on = true; if (d.t <= 0) { d.t = 0; E.toast && E.toast(d.ic + ' Acabou o efeito do ' + d.nm, 1200); } } });
+    var on = false; PWI.forEach(function (id) { var d = PW[id]; if (d.t > 0) { d.t -= dt; on = true; if (d.t <= 0) { d.t = 0; E.toast && E.toast(d.ic + ' Acabou o efeito do ' + d.nm, 1200); } } if ((d.act || 0) > 0) { d.act -= dt; d.bank -= dt; on = true; if (d.bank <= 0) { d.bank = 0; d.act = 0; E.toast && E.toast(d.ic + ' Acabaram os segundos do ' + d.nm, 1200); } } });
     if (on || pwNow) pwPinta();
-    pwSkin(PW.gelo.t > 0 ? 'gelo' : PW.plast.t > 0 ? 'plast' : null);
+    pwSkin(astroOn() ? 'astro' : pwAct('gelo') ? 'gelo' : pwAct('plast') ? 'plast' : null);
+    if (astroFlame) astroFlame.visible = astroOn() && (jHeld || E._thrust);
   };
-  E.powerReset = function () { PW.gelo.n = PW.gelo.t = PW.plast.n = PW.plast.t = 0; pwSkin(null); pwPinta(); };
-  E.powerOn = function (id) { return PW[id].t > 0; };
+  E.powerReset = function () { PWI.forEach(function (j) { PW[j].n = PW[j].t = PW[j].bank = PW[j].act = 0; }); spaceMode = false; pwSkin(null); pwPinta(); };
+  E.isSpace = function () { return spaceMode; };
+  E.spaceOn = function () { spaceMode = true; pwSkin('astro'); pwPinta(); };
+  E.powerOn = function (id) { return pwAct(id); };
+  E.trig = function (t) { TR.push(t); return t; };
   E.pcoin = function (x, y, z, id) {   /* moedinha de poder: disco colorido com a letra da tecla */
     var d = PW[id], cv = document.createElement('canvas'); cv.width = cv.height = 128; var g = cv.getContext('2d');
     g.fillStyle = d.cor; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill(); g.lineWidth = 8; g.strokeStyle = '#fff'; g.stroke();
@@ -431,7 +456,7 @@ function OBBY(api, o) {
   var spawn = { x: 0, y: 0, z: 0, yaw: 0 }, camYaw = 0, lastDrag = -9, dying = 0, snapCam = true, look = new T.Vector3();
   E.setSpawn = function (x, y, z, yaw) { spawn.x = x; spawn.y = y; spawn.z = z; spawn.yaw = yaw == null ? camYaw : yaw; };
   E.respawn = function () { pl.x = spawn.x; pl.y = spawn.y + .05; pl.z = spawn.z; pl.vx = pl.vy = pl.vz = 0; pl.gr = false; pl.gnd = null; camYaw = spawn.yaw; pl.face = spawn.yaw + Math.PI; snapCam = true; pl.inv = .6; dying = 0; av.visible = true; };
-  E.kill = function (why) { if (dying > 0 || pl.inv > 0 || dead) return; if ((why === 'lava' && PW.gelo.t > 0) || (why === 'zap' && PW.plast.t > 0)) return; dying = .75; E.deaths++; E.flash(why === 'lava' ? '#ff5a1f' : why === 'zap' ? '#fffbe0' : '#ff2d55', .5); snd(why === 'zap' ? 900 : 320, .35, 'sawtooth', .05, 70); E.burst(pl.x, pl.y + 1, pl.z, why === 'lava' ? 0xff7a1a : 0xffffff, 14); av.visible = false; if (o.onDeath) o.onDeath(why); };
+  E.kill = function (why) { if (dying > 0 || pl.inv > 0 || dead) return; if (pwGuard(why)) return; dying = .75; E.deaths++; E.flash(why === 'lava' ? '#ff5a1f' : why === 'zap' ? '#fffbe0' : '#ff2d55', .5); snd(why === 'zap' ? 900 : 320, .35, 'sawtooth', .05, 70); E.burst(pl.x, pl.y + 1, pl.z, why === 'lava' ? 0xff7a1a : 0xffffff, 14); av.visible = false; if (o.onDeath) o.onDeath(why); };
   function side() {
     for (var i = 0; i < P.length; i++) {
       var p = P[i]; if (!p.solid || !near(p, pl.x, pl.z)) continue; var top = p.y + p.hh, bot = p.y - p.hh;
@@ -484,7 +509,7 @@ function OBBY(api, o) {
     if (dead) return; var c = e.code;
     if (isOpen()) { if (E.mkey) E.mkey(e); return; }
     if (c === 'Escape') { E.pauseMenu(); e.preventDefault(); return; }
-    if ((c === 'KeyG' || c === 'KeyP') && !e.repeat) { E.power(c === 'KeyG' ? 'gelo' : 'plast'); e.preventDefault(); return; }
+    if ((c === 'KeyG' || c === 'KeyP' || c === 'KeyF') && !e.repeat) { E.power(c === 'KeyG' ? 'gelo' : c === 'KeyP' ? 'plast' : 'astro'); e.preventDefault(); return; }
     if (c === 'Space' || c === 'KeyJ') { if (!K[c]) pl.jb = .15; jHeld = true; }
     K[c] = 1; if (/^(Arrow|Space)/.test(c)) e.preventDefault();
   }
@@ -516,7 +541,7 @@ function OBBY(api, o) {
     camYaw += ((K.KeyQ || K.ArrowLeft ? 1 : 0) - (K.KeyE || K.ArrowRight ? 1 : 0)) * 2.4 * dt;   /* como no Roblox: setas ← → giram a câmera */
     /* como no Roblox: WASD anda em relação à câmera e o avatar vira para onde anda */
     var sy = Math.sin(camYaw), cy = Math.cos(camYaw), wx = -sy * az + cy * ax, wz = -cy * az - sy * ax;
-    var k = Math.min(1, (pl.gr ? 16 : 7) * dt); if (!(pl.fallT > 0)) { pl.vx += (wx * SPD - pl.vx) * k; pl.vz += (wz * SPD - pl.vz) * k; }
+    var sm = astroOn() ? (spaceMode ? .5 : .42) : 1, k = Math.min(1, (pl.gr ? 16 : astroOn() ? 1.6 : 7) * dt); if (!(pl.fallT > 0)) { pl.vx += (wx * SPD * sm - pl.vx) * k; pl.vz += (wz * SPD * sm - pl.vz) * k; }   /* astronauta: devagar e com inércia (vácuo) */
     if (m > .1) pl.face += angD(Math.atan2(wx, wz), pl.face) * Math.min(1, dt * 14);
     if (o.autoCam !== false && !camLivre && (E.isTouch || window.RBX_PAD) && gt - lastDrag > 1.5 && az > .2 && m > .15) camYaw += angD(Math.atan2(-wx, -wz), camYaw) * Math.min(1, dt * 1.2 * az);   /* no celular/controle a câmera acompanha devagar (como o Roblox); no PC não gira sozinha */
     if (pl.gr) pl.coy = .1; else pl.coy -= dt;
@@ -527,15 +552,18 @@ function OBBY(api, o) {
       pl.jn = ((pl.jn || 0) % 7) + 1; var jbm = pl.jn === 3 ? Math.SQRT2 : pl.jn === 6 ? Math.sqrt(3) : pl.jn === 7 ? 2.05 : 1; pl.hc = (pl.hc || 0) + 1; var hyp = !!(K.KeyH) || gpH || pl.hc % 10 === 0; if (!hyp && window.RBXM && RBXM.consumir()) hyp = true; if (hyp) jbm = Math.sqrt(20); if (gpM) jbm = Math.sqrt(200);   /* MEGA PULO: LT+RT juntos = 10x a altura do hiper pulo */   /* HIPER PULO 20x: 10º pulo sem soltar ou Espaço + H */
       var pbm = 1; if (jbm === 1 && E._plans) for (var pqi = 0; pqi < E._plans.length; pqi++) { var pq2 = E._plans[pqi]; if (Math.abs(pq2[1] - pl.y) < 4.5 && Math.hypot(pq2[0] - pl.x, pq2[2] - pl.z) < 9) { pbm = 1.3; break; } }   /* perto de planeta: pulo mais alto para alcançar o polo */
       if (gpM) { pl.mega = true; pl.megaY0 = pl.y; pl.megaT = gt; }   /* câmera de cima durante o mega pulo */
-      pl.vy = JV * jbm * pbm; pl.jb = 0; pl.coy = 0; pl.gr = false; pl.gnd = null; snd(jbm > 1 ? (pl.jn === 7 ? 820 : 660) : 520, .1, 'square', .03, 880);
+      pl.vy = JV * jbm * pbm * (astroOn() ? .55 : 1); pl.jb = 0; pl.coy = 0; pl.gr = false; pl.gnd = null; snd(jbm > 1 ? (pl.jn === 7 ? 820 : 660) : 520, .1, 'square', .03, 880);
       if (jbm > 1) { try { var tq = document.getElementById('rbxTurbo'); if (!tq) { tq = document.createElement('div'); tq.id = 'rbxTurbo'; tq.style.cssText = 'position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:2147483600;background:rgba(15,23,42,.82);color:#fde047;font:900 20px system-ui,Arial;padding:8px 16px;border-radius:12px;pointer-events:none;transition:opacity .3s;opacity:0'; document.body.appendChild(tq); } tq.textContent = hyp ? (gpM ? '🌋 MEGA PULO!' : '⚡ HIPER PULO!') : pl.jn === 7 ? '🚀 SUPER PULO!' : '🚀 Pulo turbo!'; tq.style.opacity = 1; clearTimeout(tq._t); tq._t = setTimeout(function () { tq.style.opacity = 0; }, 900); } catch (e) {} }
     }
-    pl.vy -= G * dt; if (pl.vy < -38) pl.vy = -38;
+    if (astroOn()) {   /* vácuo: gravidade fraca; segurar pulo = jetpack (sobe devagar) */
+      pl.vy -= (spaceMode ? 1.2 : 5) * dt; E._thrust = jHeld; if (jHeld) pl.vy = Math.min(pl.vy + (spaceMode ? 16 : 20) * dt, spaceMode ? 7 : 5.5); if (pl.vy < (spaceMode ? -5 : -9)) pl.vy = spaceMode ? -5 : -9;
+      if (spaceMode) { pl.vx *= 1 - .15 * dt; pl.vz *= 1 - .15 * dt; var rr = Math.hypot(pl.x, pl.z); if (rr > 70) { pl.x *= 70 / rr; pl.z *= 70 / rr; } if (pl.y < E.towerTop - 38) { pl.y = E.towerTop - 6; pl.vy = 0; } }
+    } else { E._thrust = false; pl.vy -= G * dt; if (pl.vy < -38) pl.vy = -38; }
     pl.x += pl.vx * dt; pl.z += pl.vz * dt; side();
     var py = pl.y; pl.y += pl.vy * dt; vert(py);
     for (i = 0; i < HZ.length; i++) { var h = HZ[i]; if (h.hit && h.hit(pl, gt)) { E.kill(h.why || 'hit'); return; } }
     if (pl.y < E.killY) { E.kill('fall'); return; }
-    for (i = 0; i < CO.length; i++) { var c3 = CO[i]; if (c3.got) continue; var dx = pl.x - c3.x, dy = pl.y + .9 - c3.y, dz = pl.z - c3.z; if (dx * dx + dy * dy + dz * dz < (c3.pw ? 2.4 : 1.7)) { c3.got = true; c3.m.visible = false; if (c3.pw) { PW[c3.pw].n++; pwPinta(); E.toast && E.toast((c3.pw === 'gelo' ? '❄️ Moeda de Gelo! Aperte G (livre da lava por 1 min)' : '🛡️ Moeda de Plástico! Aperte P (livre do raio por 1 min)'), 1800); } else E.coins++; snd(1320, .08, 'triangle', .05); setTimeout(function () { snd(1760, .12, 'triangle', .05); }, 70); E.burst(c3.x, c3.y, c3.z, 0xfde047, 6); } }
+    for (i = 0; i < CO.length; i++) { var c3 = CO[i]; if (c3.got) continue; var dx = pl.x - c3.x, dy = pl.y + .9 - c3.y, dz = pl.z - c3.z; if (dx * dx + dy * dy + dz * dz < (c3.pw ? 2.4 : 1.7)) { c3.got = true; c3.m.visible = false; if (c3.pw) { PW[c3.pw].n++; pwPinta(); E.toast && E.toast((c3.pw === 'gelo' ? '❄️ Moeda de Gelo! Aperte G (livre da lava por 1 min)' : c3.pw === 'plast' ? '🛡️ Moeda de Plástico! Aperte P (livre do raio por 1 min)' : '🧑‍🚀 Moeda de Astronauta! Aperte F (jetpack por 30 s)'), 1800); } else E.coins++; snd(1320, .08, 'triangle', .05); setTimeout(function () { snd(1760, .12, 'triangle', .05); }, 70); E.burst(c3.x, c3.y, c3.z, 0xfde047, 6); } }
     for (i = 0; i < TR.length; i++) { var tr = TR[i]; if (tr.off) continue; var ex = pl.x - tr.x, ez = pl.z - tr.z; if (ex * ex + ez * ez < tr.r * tr.r && pl.y > tr.y - 1 && pl.y < tr.y + (tr.h || 3)) { if (tr.once) tr.off = true; tr.fn(tr); } }
     if (o.onStep) o.onStep(dt, gt);
   }
@@ -824,9 +852,43 @@ function towerStart(api) {
         else if (['n', 'beam', 'mov', 'pedras', 'degraus'].indexOf(t) >= 0 && k > 1) { var pk13 = (k * 5 + i * 2) % 13; if (pk13 === 3) E.pcoin(x, py + 1.5, z, 'gelo'); else if (pk13 === 8) E.pcoin(x, py + 1.5, z, 'plast'); }   /* moedinhas de poder (sem r(), para não mudar o mapa) */
       }
     }
+    [.42, .72].forEach(function (fr) { var kk = Math.round(FL * fr); while (kk % CP === 0) kk++; var pq = padPos(kk); E.pcoin(pq.x, kk * FH + 1.6, pq.z, 'astro'); });   /* 2 moedas de astronauta no caminho */
+    mkISS();
     var sp = padPos(0); E.setSpawn(sp.x, 0, sp.z - 2.5, Math.PI); E.respawn(); E.killY = -4;
+    if (/[?&]testeiss/.test(location.search)) { var pt = padPos(FL); E.setSpawn(pt.x, FL * FH, pt.z, Math.atan2(Math.sin(pt.th), -Math.cos(pt.th))); E.respawn(); E.killY = FL * FH - 4; maxF = spF = FL - 1; }   /* teste: começa no topo, para entrar na ISS */
     if (/[?&]testealto/.test(location.search)) { var ka = Math.round(FL * .6); while (ka % CP === 0) ka++; var pa = padPos(ka); E.setSpawn(pa.x, ka * FH, pa.z, Math.atan2(Math.sin(pa.th), -Math.cos(pa.th))); E.respawn(); E.killY = ka * FH - 4; maxF = spF = ka; }   /* teste: já começa lá em cima, onde ficam os planetas */
   }
+  /* 🛰️ ESTAÇÃO ESPACIAL INTERNACIONAL acima da torre: depois do topo, o aluno entra no espaço (traje de astronauta) e flutua até ela */
+  var issY = 0, issArrived = false;
+  function mkISS() {
+    issY = FL * FH + 62; issArrived = false; var y = issY;
+    var branco = E.lam(0xe5e7eb, { em: 0x4b5563 }), ouro = E.lam(0xd9a441, { em: 0x6b4a10 }), azul = E.lam(0x1d4ed8, { em: 0x0b2a8a }), cinza = E.lam(0x94a3b8, { em: 0x334155 });
+    E.plat({ x: 0, y: y, z: 0, w: 26, d: 3.2, h: 3, yaw: 0, mat: branco });               /* módulo principal (dá para pousar em cima) */
+    E.plat({ x: 5, y: y, z: 0, w: 3.2, d: 14, h: 3, yaw: 0, mat: ouro });                 /* módulo cruzado */
+    E.plat({ x: -13.5, y: y, z: 0, w: 3, d: 4.6, h: 3.4, yaw: 0, mat: cinza });
+    E.plat({ x: 13.5, y: y, z: 0, w: 3, d: 4.6, h: 3.4, yaw: 0, mat: cinza });
+    E.box(1.1, 1.1, 44, cinza, -9, y + 2.2, 0, 0);                                        /* treliça */
+    [-23, -14, 14, 23].forEach(function (zz) { E.box(9, .16, 7, azul, -9, y + 2.2, zz, 0); E.box(9.2, .2, .35, branco, -9, y + 2.2, zz, 0); });   /* painéis solares */
+    E.box(.5, 6, 3, branco, 1, y + 4.5, -3, 0);                                            /* radiador */
+    E.label('🛰️ ISS', 0, y + 7, 0, 2.4, 'rgba(30,64,175,.92)');
+    E.label('Estação Espacial Internacional', 0, y + 5, 0, 1.2, 'rgba(15,23,42,.85)');
+    E.trig({ x: 0, y: y + 1.5, z: 0, r: 14, h: 6, once: false, fn: function () { if (E.isSpace() && !issArrived) issWin(); } });
+  }
+  function issWin() {
+    issArrived = true; E.frozen = true; E.flash('#e0f2fe', .4); [523, 659, 784, 1047, 1319].forEach(function (f, i) { setTimeout(function () { E.snd(f, .2, 'triangle', .05); }, i * 130); });
+    var pw = E.pl; E.burst(pw.x, pw.y + 1, pw.z, [0xfacc15, 0x38bdf8, 0xf472b6], 30);
+    setTimeout(function () {
+      var c = E.card(); E.el('h2', null, '🛰️ Você chegou à Estação Espacial Internacional!', c);
+      E.el('p', null, 'Você subiu ' + FL + ' andares, vestiu o traje de astronauta e flutuou no vácuo até a ISS. 🧑‍🚀', c);
+      E.btn(c, '🚀 Flutuar mais um pouco', '', function () { E.hide(); E.frozen = false; issArrived = false; });
+      E.btn(c, '🔁 Jogar de novo', 'b3', function () { E.hide(); E.frozen = false; intro(); }); E.btn(c, '🚪 Sair', 'b2', E.close);
+    }, 900);
+  }
+  function enterSpace() {
+    E.spaceOn(); E.killY = -1e9; E.frozen = false; var pl = E.pl; pl.vy = 4; pl.gr = false; pl.gnd = null;
+    E.toast('🧑‍🚀 No espaço! Segure ESPAÇO (jetpack) para subir até a ISS 🛰️ lá em cima', 3500);
+  }
+  E.enterSpace = enterSpace;
   /* 🫧 BOLHA DE SABÃO (rara): entrou nela, ela carrega o aluno até o andar de cima */
   var bolhaTex = null;
   function mkBolha(k, pp, y) { var pl = E.pl;
@@ -936,7 +998,8 @@ function towerStart(api) {
       E.el('p', null, '⏱ Tempo: ' + fmtT(tt) + (pen ? ' (inclui +' + (pen / 1000) + ' s de penalidade)' : ''), c);
       E.el('p', null, '💨 Quedas: ' + E.deaths + ' · ✅ Perguntas: ' + qOk + ' certas, ' + qErr + ' erradas · 🪙 ' + E.coins + ' moedas · +' + xp + ' XP', c);
       rankTable(c, list, ent);
-      E.btn(c, '🔁 Jogar de novo', '', function () { E.hide(); intro(); }); E.btn(c, '🚪 Sair', 'b2', E.close);
+      E.btn(c, '🚀 Entrar no espaço e ir para a ISS', '', function () { E.hide(); enterSpace(); });
+      E.btn(c, '🔁 Jogar de novo', 'b3', function () { E.hide(); intro(); }); E.btn(c, '🚪 Sair', 'b2', E.close);
     }, 1300);
   }
   function rankTable(c, list, ent) {
