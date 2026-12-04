@@ -103,8 +103,9 @@
       }
 
       function nextQuestion() {
+        if (PGx && qIndex > 0 && lives > 0 && qIndex < maxQ) PGx.set({ qIndex: qIndex, score: score, lives: lives, coins: coinsEarned, combo: combo, skipsLeft: skipsLeft, hintsLeft: hintsLeft });
         if (qIndex >= maxQ || lives <= 0) {
-          state = 'RESULT';
+          state = 'RESULT'; if (PGx) PGx.del();
           return;
         }
         qIndex++;
@@ -344,7 +345,7 @@
         lastTimestamp = ts;
 
         updateGamepad();
-        update(dt);
+        if (!hold) update(dt);
         render();
 
         rafId = requestAnimationFrame(loop);
@@ -950,6 +951,9 @@
         if (stroke) ctx.stroke();
       }
 
+      var hold = false;
+      var PGx = window.RBX_QZKIT ? RBX_QZKIT.prog(api, "quadro") : null;
+      if (PGx && PGx.get()) { hold = true; RBX_QZKIT.progAsk(PGx, function (d) { return "Pergunta " + (d.qIndex + 1) + "/" + maxQ + " · " + d.lives + " vidas"; }, function (r) { hold = false; if (r) { var d = PGx.get(); qIndex = d.qIndex; score = d.score; lives = d.lives; coinsEarned = d.coins; combo = d.combo; skipsLeft = d.skipsLeft; hintsLeft = d.hintsLeft; } else PGx.del(); }); }
       rafId = requestAnimationFrame(loop);
     }
   };

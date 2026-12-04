@@ -184,20 +184,48 @@ function OBBY(api, o) {
   var pl = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, gr: false, gnd: null, coy: 0, jb: 0, face: 0, inv: 0 }; E.pl = pl;
   var av = mkAvatar(api.avatarColors || {}); sc.add(av);
   /* ❄️ HOMEM DE GELO (tecla G, 1 min, imune à lava) e 🛡️ HOMEM DE PLÁSTICO (tecla P, 1 min, imune ao raio): moedinhas azuis/laranja nas plataformas */
-  var PW = { gelo: { n: 0, t: 0, ic: '❄️', nm: 'Gelo', k: 'G', cor: '#22d3ee', aura: 0x67e8f9 }, plast: { n: 0, t: 0, ic: '🛡️', nm: 'Plástico', k: 'P', cor: '#fb923c', aura: 0xfde68a }, astro: { n: 0, t: 0, ic: '🧑‍🚀', nm: 'Astronauta', k: 'F', cor: '#a78bfa', aura: 0xddd6fe }, anti: { n: 0, t: 0, ic: '🪂', nm: 'Antigravidade', k: '↑', cor: '#f0abfc', aura: 0xf5d0fe } }, PWI = ['gelo', 'plast', 'astro', 'anti'], pwHud = {}, pwAura = null, spaceMode = false;
+  var PW = { gelo: { n: 0, t: 0, ic: '❄️', nm: 'Gelo', k: 'G', cor: '#22d3ee', aura: 0x67e8f9 }, plast: { n: 0, t: 0, ic: '🛡️', nm: 'Plástico', k: 'P', cor: '#fb923c', aura: 0xfde68a }, astro: { n: 0, t: 0, ic: '🧑‍🚀', nm: 'Astronauta', k: 'F', cor: '#a78bfa', aura: 0xddd6fe }, anti: { n: 0, t: 0, ic: '🚀', nm: 'Jetpack', k: 'T', cor: '#fbbf24', aura: 0xfde68a } }, PWI = ['gelo', 'plast', 'astro', 'anti'], pwHud = {}, pwAura = null, spaceMode = false;
+  /* ➕ moedinhas extras (podem ser usadas junto com as outras): pulo duplo, paraquedas, tempo lento, escudo de vida, fantasma, ímã, dica e pular pergunta */
+  PW.dpulo = { n: 0, t: 0, dur: 60, ic: '🦘', nm: 'Pulo duplo', k: 'B', cor: '#4ade80', aura: 0x86efac, msg: 'Aperte B: segundo pulo no ar por 1 minuto' };
+  PW.para = { n: 0, t: 0, dur: 60, ic: '🪂', nm: 'Paraquedas', k: 'N', cor: '#38bdf8', aura: 0xbae6fd, msg: 'Aperte N: queda lenta e suave por 1 minuto' };
+  PW.tempo = { n: 0, t: 0, dur: 15, ic: '⏸️', nm: 'Tempo lento', k: 'Z', cor: '#c4b5fd', aura: 0xddd6fe, msg: 'Aperte Z: obstáculos em câmera lenta por 15 segundos' };
+  PW.esc = { n: 0, t: 0, auto: 1, ic: '💖', nm: 'Escudo de vida', k: '♥', cor: '#fb7185', aura: 0xfecdd3, msg: 'Guarda UMA morte: liga sozinho quando você ia morrer' };
+  PW.fant = { n: 0, t: 0, dur: 60, ic: '👻', nm: 'Fantasma', k: 'L', cor: '#e2e8f0', aura: 0xf1f5f9, msg: 'Aperte L: atravessa raios e barras giratórias por 1 minuto' };
+  PW.ima = { n: 0, t: 0, dur: 60, ic: '🧲', nm: 'Ímã', k: 'I', cor: '#f87171', aura: 0xfecaca, msg: 'Aperte I: atrai as moedas por perto por 1 minuto' };
+  PW.dica = { n: 0, t: 0, auto: 1, ic: '🎯', nm: 'Dica', k: '?', cor: '#facc15', aura: 0xfef08a, msg: 'Aparece na pergunta: apaga uma resposta errada (uso único)' };
+  PW.pular = { n: 0, t: 0, auto: 1, ic: '⏭️', nm: 'Pular pergunta', k: '»', cor: '#a3e635', aura: 0xd9f99d, msg: 'Aparece na pergunta de checkpoint: pula UMA vez (só uma vez por aluno)' };
+  /* ➕➕ 12 moedinhas novas */
+  PW.tramp = { n: 0, t: 0, dur: 45, ic: '🟠', nm: 'Trampolim', k: 'U', cor: '#fb923c', aura: 0xfed7aa, msg: 'Aperte U: todo pulo fica 1,5× mais alto por 45 segundos' };
+  PW.tele = { n: 0, t: 0, inst: 1, ic: '🌀', nm: 'Teletransporte', k: 'Y', cor: '#a78bfa', aura: 0xddd6fe, msg: 'Aperte Y: salta até 3 andares para cima (para antes do checkpoint com pergunta)' };
+  PW.mapa = { n: 0, t: 0, dur: 60, ic: '🗺️', nm: 'Mapa', k: 'V', cor: '#34d399', aura: 0xa7f3d0, msg: 'Aperte V: mostra a barra da torre com seu andar e os checkpoints por 1 minuto' };
+  PW.asas = { n: 0, t: 0, dur: 60, ic: '🪽', nm: 'Asas', k: 'O', cor: '#f9a8d4', aura: 0xfbcfe8, msg: 'Aperte O: no ar, segure PULO para planar para a frente por 1 minuto' };
+  PW.gato = { n: 0, t: 0, dur: 60, ic: '🐱', nm: 'Pé de gato', k: 'K', cor: '#fbbf24', aura: 0xfde68a, msg: 'Aperte K: você ainda pula mesmo depois de sair da borda, por 1 minuto' };
+  PW.bolha = { n: 0, t: 0, dur: 20, ic: '🫧', nm: 'Bolha de segurança', k: 'R', cor: '#67e8f9', aura: 0xcffafe, msg: 'Aperte R: imune a lava, raio e barras por 20 segundos (queda ainda conta)' };
+  PW.raio = { n: 0, t: 0, dur: 30, ic: '⚡', nm: 'Raio', k: 'X', cor: '#fde047', aura: 0xfef9c3, msg: 'Aperte X: corre 1,6× mais rápido por 30 segundos' };
+  PW.anc = { n: 0, t: 0, auto: 1, ic: '⚓', nm: 'Âncora', k: '↓', cor: '#94a3b8', aura: 0xcbd5e1, msg: 'Liga sozinha: se você cair, volta para a última plataforma onde pisou (e não para o checkpoint)' };
+  PW.meio = { n: 0, t: 0, auto: 1, ic: '✂️', nm: '50/50', k: '½', cor: '#f472b6', aura: 0xfbcfe8, msg: 'Aparece na pergunta: deixa só duas respostas (uso único)' };
+  PW.segunda = { n: 0, t: 0, auto: 1, ic: '🔁', nm: 'Segunda chance', k: '↺', cor: '#4ade80', aura: 0xbbf7d0, msg: 'Aparece na pergunta: errou? tem mais uma tentativa sem penalidade (uso único)' };
+  PW.tmais = { n: 0, t: 0, auto: 1, ic: '⏱️', nm: 'Tempo extra', k: '−', cor: '#38bdf8', aura: 0xbae6fd, onGet: function () { if (E.timeBonus) { E.timeBonus(15); E.toast && E.toast('⏱️ Tempo extra! −15 s no seu cronômetro', 1800); } else E.toast && E.toast('⏱️ Tempo extra! (aqui não há cronômetro)', 1500); } };
+  PW.pres = { n: 0, t: 0, auto: 1, ic: '🎁', nm: 'Presente', k: '?', cor: '#f43f5e', aura: 0xfecdd3, onGet: function () { var L = ['dpulo', 'para', 'tempo', 'esc', 'fant', 'ima', 'dica', 'tramp', 'asas', 'gato', 'bolha', 'raio', 'anc', 'meio', 'segunda'].filter(function (j) { return PW[j]; }), j = L[Math.floor(Math.random() * L.length)]; if (j === 'pular') j = 'dica'; PW[j].n++; E.toast && E.toast('🎁 Presente! Veio uma moeda: ' + PW[j].ic + ' ' + PW[j].nm + (PW[j].k.length === 1 && !PW[j].auto ? ' (' + PW[j].k + ')' : ''), 2400); } };
+  PW.tele.fn = function () { return E.teleFn ? E.teleFn() : false; };
+  var PWX = ['dpulo', 'para', 'tempo', 'esc', 'fant', 'ima', 'dica', 'pular', 'tramp', 'tele', 'mapa', 'asas', 'gato', 'bolha', 'raio', 'anc', 'meio', 'segunda', 'tmais', 'pres'], PWA = PWI.concat(PWX);
+  var pularKey = 'rbx_pular_' + (String(window.RBX_LOGIN || '') || 'anon');
+  function pularUsado() { try { return localStorage.getItem(pularKey) === '1'; } catch (e) { return false; } }
+  E.pularUsado = pularUsado; E.PW = PW;
   function astroOn() { return PW.astro.t > 0 || spaceMode; }
   (function () {
     var box = document.createElement('div'); box.style.cssText = 'position:absolute;right:214px;bottom:22px;z-index:8;display:flex;flex-direction:column;gap:6px;pointer-events:none;font:800 13px system-ui,Arial';
-    PWI.forEach(function (id) {
-      var d = PW[id], b = document.createElement('div'); b.style.cssText = 'display:flex;align-items:center;gap:7px;background:rgba(15,23,42,.8);color:#fff;border-radius:12px;padding:5px 10px;border:2px solid ' + d.cor + ';min-width:150px;transition:opacity .2s';
+    PWA.forEach(function (id) {
+      var d = PW[id], b = document.createElement('div'); b.style.cssText = 'display:flex;align-items:center;gap:7px;background:rgba(15,23,42,.8);color:#fff;border-radius:12px;padding:5px 10px;border:2px solid ' + d.cor + ';min-width:150px;transition:opacity .2s;pointer-events:auto;cursor:pointer' + (PWX.indexOf(id) >= 0 ? ';display:none' : '');
+      b.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); E.power(id); });   /* no celular: toque na linha liga o poder */
       b.innerHTML = '<span style="font:900 15px system-ui;background:' + d.cor + ';color:#0f172a;border-radius:6px;padding:1px 7px">' + d.k + '</span><span>' + d.ic + ' ' + d.nm + '</span><b style="margin-left:auto;font:900 14px system-ui">×0</b>';
       box.appendChild(b); pwHud[id] = b;
     });
     root.appendChild(box);
   })();
   function pwPinta() {
-    PWI.forEach(function (id) {
-      var d = PW[id], b = pwHud[id], on = d.t > 0 || (d.act || 0) > 0 || (id === 'astro' && spaceMode), bk = d.bank || 0; b.style.opacity = (on || d.n > 0 || bk > 0) ? '1' : '.55'; b.style.background = on ? d.cor : 'rgba(15,23,42,.8)'; b.style.color = on ? '#0f172a' : '#fff';
+    PWA.forEach(function (id) {
+      var d = PW[id], b = pwHud[id], on = d.t > 0 || (d.act || 0) > 0 || (id === 'astro' && spaceMode), bk = d.bank || 0; if (PWX.indexOf(id) >= 0) b.style.display = (on || d.n > 0) ? 'flex' : 'none'; b.style.opacity = (on || d.n > 0 || bk > 0) ? '1' : '.55'; b.style.background = on ? d.cor : 'rgba(15,23,42,.8)'; b.style.color = on ? '#0f172a' : '#fff';
       b.lastChild.textContent = on ? (id === 'astro' && spaceMode ? '∞' : Math.ceil(d.t > 0 ? d.t : bk) + 's') : '×' + d.n + (bk > 0 ? ' +' + Math.ceil(bk) + 's' : '');
     });
   }
@@ -205,30 +233,44 @@ function OBBY(api, o) {
     var d = PW[id]; if (!d || dead) return;
     if (d.t > 0) { E.toast && E.toast(d.ic + ' ' + d.nm + ' já está ativo!', 900); return; }
     if (spaceMode) { E.toast && E.toast('Você já está vestido de astronauta no espaço 🧑‍🚀', 1200); return; }
-    var ot = null; PWI.forEach(function (j) { if (j !== id && PW[j].t > 0) ot = PW[j]; }); if (ot) { E.toast && E.toast('Só dá para ser um de cada vez: espere acabar o ' + ot.nm + ' (' + Math.ceil(ot.t) + 's)', 1600); return; }
-    if (d.n <= 0) { E.toast && E.toast('Pegue uma moedinha ' + (id === 'gelo' ? 'azul ❄️' : id === 'plast' ? 'laranja 🛡️' : 'roxa 🧑‍🚀') + ' para ativar (' + d.k + ')', 1400); return; }
-    d.n--; d.t = id === 'astro' ? 30 : 60; pwPinta(); E.toast && E.toast(id === 'astro' ? '🧑‍🚀 Astronauta por 30 segundos! Segure ESPAÇO para o jetpack (vácuo: devagar e flutuando)' : d.ic + ' Homem de ' + d.nm + ' por 1 minuto! ' + (id === 'gelo' ? 'Livre da lava.' : 'Livre do raio.'), 2200);
-    pwSkin(id === 'astro' ? 'astro' : id);
+    if (d.auto) { E.toast && E.toast(d.ic + ' ' + d.nm + ' (' + d.n + '): ' + d.msg, 2400); return; }   /* escudo, dica e pular são automáticos */
+    var ot = null; if (PWI.indexOf(id) >= 0) PWI.forEach(function (j) { if (j !== id && PW[j].t > 0) ot = PW[j]; }); if (ot) { E.toast && E.toast('Só dá para ser um de cada vez: espere acabar o ' + ot.nm + ' (' + Math.ceil(ot.t) + 's)', 1600); return; }
+    if (d.n <= 0) { E.toast && E.toast('Pegue uma moedinha ' + (id === 'gelo' ? 'azul ❄️' : id === 'plast' ? 'laranja 🛡️' : id === 'anti' ? 'amarela 🚀' : id === 'astro' ? 'roxa 🧑‍🚀' : d.ic) + ' para ativar (' + d.k + ')', 1400); return; }
+    if (d.inst) { if (d.fn && d.fn()) { d.n--; pwPinta(); } return; }   /* teletransporte: gasta só se funcionou */
+    d.n--; d.t = d.dur || (id === 'astro' ? 30 : 60); pwPinta(); E.toast && E.toast(PWX.indexOf(id) >= 0 ? d.ic + ' ' + d.nm + '! ' + d.msg : id === 'anti' ? '🚀 Jetpack por 1 minuto! Segure ESPAÇO para subir, ↓ (ou X do controle) para descer, solte para flutuar' : id === 'astro' ? '🧑‍🚀 Astronauta por 30 segundos! Segure ESPAÇO para o jetpack (vácuo: devagar e flutuando)' : d.ic + ' Homem de ' + d.nm + ' por 1 minuto! ' + (id === 'gelo' ? 'Livre da lava.' : 'Livre do raio.'), 2200);
+    if (PWI.indexOf(id) >= 0) pwSkin(id === 'astro' ? 'astro' : id);
   };
   /* corpo todo de uma cor lisa (sem textura): gelo = azul gelo, plástico = branco */
   var pwMat = {}, pwNow = null;
   function pwSkin(id) {
     if (pwNow === id) return; pwNow = id;
-    if (id && !pwMat[id]) pwMat[id] = new T.MeshLambertMaterial(id === 'gelo' ? { color: 0x1e90ff, emissive: 0x0a4a9a } : id === 'astro' ? { color: 0xf1f5f9, emissive: 0xc4ccd8 } : id === 'anti' ? { color: 0xe879f9, emissive: 0x86198f } : { color: 0xffffff, emissive: 0xd8d8d8 });
-    av.traverse(function (o) { if (!o.isMesh || o.userData.keep) return; if (!o.userData.orig) o.userData.orig = o.material; o.material = id ? pwMat[id] : o.userData.orig; });
-    if (id === 'astro' && !astroGear) {   /* capacete de vidro + mochila jetpack laranja + chama */
+    if (id && id !== 'anti' && !pwMat[id]) pwMat[id] =new T.MeshLambertMaterial(id === 'gelo' ? { color: 0x1e90ff, emissive: 0x0a4a9a } : id === 'astro' ? { color: 0xf1f5f9, emissive: 0xc4ccd8 } : id === 'anti' ? { color: 0xe879f9, emissive: 0x86198f } : { color: 0xffffff, emissive: 0xd8d8d8 });
+    av.traverse(function (o) { if (!o.isMesh || o.userData.keep) return; if (!o.userData.orig) o.userData.orig = o.material; o.material = (id && pwMat[id]) ? pwMat[id] : o.userData.orig; });
+    if ((id === 'astro' || id === 'anti') && !astroGear) {   /* capacete de vidro + mochila jetpack laranja + chama */
       astroGear = new T.Group();
-      var hel = new T.Mesh(new T.SphereGeometry(.56, 16, 12), new T.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: .35, depthWrite: false })); hel.position.set(0, 2.0, 0); hel.userData.keep = true; astroGear.add(hel);
+      var hel = new T.Mesh(new T.SphereGeometry(.56, 16, 12), new T.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: .35, depthWrite: false })); hel.position.set(0, 2.0, 0); hel.userData.keep = true; astroGear.add(hel); astroGear.userData.hel = hel;
       var bp = new T.Mesh(new T.BoxGeometry(.62, .85, .3), new T.MeshLambertMaterial({ color: 0xf97316, emissive: 0x7c2d12 })); bp.position.set(0, 1.3, -.4); bp.userData.keep = true; astroGear.add(bp);
       astroFlame = new T.Mesh(new T.ConeGeometry(.18, .7, 8), new T.MeshBasicMaterial({ color: 0xfbbf24 })); astroFlame.rotation.x = Math.PI; astroFlame.position.set(0, .55, -.4); astroFlame.userData.keep = true; astroFlame.visible = false; astroGear.add(astroFlame);
       av.add(astroGear);
     }
-    if (astroGear) astroGear.visible = id === 'astro';
+    if (astroGear) { astroGear.visible = id === 'astro' || id === 'anti'; astroGear.userData.hel.visible = id === 'astro'; }   /* jetpack: só a mochila e a chama, sem capacete nem cor */
+    if (fantNow) fantVis(true);
   }
   var astroGear = null, astroFlame = null;
   function pwAct(id) { var d = PW[id]; return d.t > 0 || (d.act || 0) > 0; }
   /* 🛡️ proteção AUTOMÁTICA: ao pisar na lava (gelo) ou levar o raio (plástico) com moeda guardada, o poder liga sozinho e só gasta segundos enquanto o aluno está exposto */
   function pwGuard(why) {
+    if ((why === 'zap' || why === 'bar') && pwAct('fant')) return true;   /* 👻 fantasma atravessa raios e barras giratórias */
+    if (why !== 'fall' && pwAct('bolha')) return true;   /* 🫧 bolha: imune a tudo menos queda */
+    if (pwGuard0(why)) return true;
+    if (why === 'fall' && PW.anc.n > 0 && pl.safe && !dead) {   /* ⚓ âncora: volta para a última plataforma onde pisou */
+      PW.anc.n--; pwPinta(); pl.x = pl.safe.x; pl.y = pl.safe.y + .1; pl.z = pl.safe.z; pl.vx = pl.vy = pl.vz = 0; pl.gr = false; pl.gnd = null; pl.inv = 1.2; snapCam = true; E.flash('#cbd5e1', .4); E.snd(520, .25, 'triangle', .06, 900); E.burst(pl.x, pl.y + 1, pl.z, 0x94a3b8, 14); E.toast && E.toast('⚓ A âncora te trouxe de volta!' + (PW.anc.n > 0 ? ' (restam ' + PW.anc.n + ')' : ''), 1800); return true;
+    }
+    var de = PW.esc;   /* 💖 escudo de vida: guarda UMA morte (queda = volta ao checkpoint, o resto = segue de onde está) */
+    if (de.n > 0 && !dead) { de.n--; pwPinta(); E.flash('#fecdd3', .45); E.snd(660, .25, 'triangle', .06, 1200); E.burst(pl.x, pl.y + 1, pl.z, 0xfb7185, 16); E.toast && E.toast('💖 O escudo de vida salvou você!' + (de.n > 0 ? ' (restam ' + de.n + ')' : ''), 1800); if (why === 'fall') E.respawn(); else pl.inv = 1.5; return true; }
+    return false;
+  }
+  function pwGuard0(why) {
     if (why === 'fall') return pwAct('anti');   /* flutuando com antigravidade não morre na queda */
     var id = why === 'lava' ? 'gelo' : why === 'zap' ? 'plast' : null; if (!id) return false;
     var d = PW[id], other = id === 'gelo' ? 'plast' : 'gelo';
@@ -240,16 +282,44 @@ function OBBY(api, o) {
   /* 🪂 ANTIGRAVIDADE automática: quando o aluno está prestes a cair (abaixo do último checkpoint), a moeda liga sozinha e ele flutua de volta para cima; só gasta segundos enquanto flutua */
   function pwFall() {
     var d = PW.anti; if (astroOn() || dead || dying > 0) return;
-    if (!pl.gr && pl.vy < -4 && E.padY != null && pl.y < E.padY - 1.5 && !pwAct('anti')) { if ((d.bank || 0) <= 0) { if (d.n <= 0) return; d.n--; d.bank = 60; E.toast && E.toast('🪂 Antigravidade ligada sozinha! Flutue de volta para a plataforma', 2000); } d.act = .5; pwPinta(); }
-    else if (pwAct('anti') && !pl.gr) d.act = .5;
+    if (!pl.gr && pl.vy < -4 && E.padY != null && pl.y < E.padY - 1.5 && !pwAct('anti')) { if ((d.bank || 0) <= 0) { if (d.n <= 0) return; d.n--; d.bank = 60; E.toast && E.toast('🚀 Jetpack ligou sozinho! Ele te leva de volta para a plataforma', 2000); } d.act = .5; pwPinta(); }
+    else if (pwAct('anti') && !pl.gr && (d.bank || 0) > 0) d.act = .5;   /* só gasta o banco automático; o modo manual (T) usa o próprio cronômetro */
   }
   E.powerStep = function (dt) {
-    var on = false; PWI.forEach(function (id) { var d = PW[id]; if (d.t > 0) { d.t -= dt; on = true; if (d.t <= 0) { d.t = 0; E.toast && E.toast(d.ic + ' Acabou o efeito do ' + d.nm, 1200); } } if ((d.act || 0) > 0) { d.act -= dt; d.bank -= dt; on = true; if (d.bank <= 0) { d.bank = 0; d.act = 0; E.toast && E.toast(d.ic + ' Acabaram os segundos do ' + d.nm, 1200); } } });
+    var on = false; PWA.forEach(function (id) { var d = PW[id]; if (d.t > 0) { d.t -= dt; on = true; if (d.t <= 0) { d.t = 0; E.toast && E.toast(d.ic + ' Acabou o efeito do ' + d.nm, 1200); } } if ((d.act || 0) > 0) { d.act -= dt; d.bank -= dt; on = true; if (d.bank <= 0) { d.bank = 0; d.act = 0; E.toast && E.toast(d.ic + ' Acabaram os segundos do ' + d.nm, 1200); } } });
     if (on || pwNow) pwPinta();
     pwSkin(astroOn() ? 'astro' : pwAct('gelo') ? 'gelo' : pwAct('plast') ? 'plast' : pwAct('anti') ? 'anti' : null);
-    if (astroFlame) astroFlame.visible = astroOn() && (jHeld || E._thrust);
+    if (astroFlame) astroFlame.visible = (astroOn() || pwAct('anti')) && (jHeld || E._thrust);
+    var fq = pwAct('fant'); if (fq !== fantNow) { fantNow = fq; fantVis(fq); }   /* fantasma: corpo meio transparente */
+    if (pwAct('para') && !paraMesh) { paraMesh = new T.Mesh(new T.SphereGeometry(1.25, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshLambertMaterial({ color: 0x38bdf8, emissive: 0x0c4a6e, side: T.DoubleSide })); paraMesh.position.set(0, 3.2, 0); paraMesh.userData.keep = true; av.add(paraMesh); }
+    if (paraMesh) paraMesh.visible = pwAct('para') && !pl.gr && pl.vy < -1.5;
+    pwExtra(dt);
   };
-  E.powerReset = function () { PWI.forEach(function (j) { PW[j].n = PW[j].t = PW[j].bank = PW[j].act = 0; }); spaceMode = false; pwSkin(null); pwPinta(); };
+  var bubM = null, wingM = null, mapEl = null, mapFL = -1, rzT = 0, safeT = 0;
+  function pwExtra(dt) {
+    if (pl.ajT > 0) pl.ajT -= dt;
+    if (pl.gr && pl.gnd && !pl.gnd.haz && !dead && dying <= 0) { safeT += dt; if (safeT > .35) pl.safe = { x: pl.x, y: pl.y, z: pl.z }; } else if (!pl.gr) safeT = 0;   /* ⚓ lembra a última plataforma segura */
+    var bb = pwAct('bolha');
+    if (bb && !bubM) { bubM = new T.Mesh(new T.SphereGeometry(1.35, 18, 12), new T.MeshLambertMaterial({ color: 0x67e8f9, emissive: 0x0e7490, transparent: true, opacity: .28, depthWrite: false })); bubM.position.set(0, 1.0, 0); bubM.userData.keep = true; av.add(bubM); }
+    if (bubM) bubM.visible = bb;
+    var wa = pwAct('asas');
+    if (wa && !wingM) { wingM = new T.Group(); [-1, 1].forEach(function (sd) { var w = new T.Mesh(new T.BoxGeometry(1.1, .06, .5), new T.MeshLambertMaterial({ color: 0xffffff, emissive: 0xf9a8d4 })); w.position.set(sd * .75, 1.45, -.35); w.rotation.z = sd * -.35; w.userData.keep = true; wingM.add(w); }); av.add(wingM); }
+    if (wingM) { wingM.visible = wa; if (wa) wingM.rotation.z = Math.sin(gt * (pl.gr ? 3 : 12)) * .08; }
+    if (pwAct('raio') && (Math.abs(pl.vx) + Math.abs(pl.vz)) > 3 && (rzT -= dt) <= 0) { rzT = .07; E.burst(pl.x, pl.y + .4, pl.z, 0xfde047, 2); }
+    var mp = pwAct('mapa') && E.mapData ? E.mapData() : null;
+    if (!mp) { if (mapEl) mapEl.style.display = 'none'; return; }
+    if (!mapEl) { mapEl = document.createElement('div'); mapEl.style.cssText = 'position:absolute;left:12px;top:96px;bottom:96px;width:30px;z-index:8;background:rgba(15,23,42,.75);border:2px solid #34d399;border-radius:12px;pointer-events:none;font:800 11px system-ui'; root.appendChild(mapEl); }
+    if (mapFL !== mp.FL) {
+      mapFL = mp.FL; var h = '<div style="position:absolute;left:0;right:0;top:-20px;text-align:center;font-size:14px">🗺️</div>';
+      for (var q = mp.CP; q < mp.FL; q += mp.CP) h += '<div style="position:absolute;left:3px;right:3px;bottom:' + (q / mp.FL * 100) + '%;height:2px;background:#fbbf24"></div>';
+      h += '<div style="position:absolute;left:0;right:0;top:-1px;text-align:center;color:#fbbf24;transform:translateY(-100%)">🏁</div><div class="mk" style="position:absolute;left:-4px;width:34px;height:14px;margin-bottom:-7px;background:#34d399;color:#0f172a;border-radius:7px;text-align:center;line-height:14px;font-weight:900"></div>';
+      mapEl.innerHTML = h;
+    }
+    mapEl.style.display = 'block'; var mk = mapEl.querySelector('.mk'); mk.style.bottom = Math.max(0, Math.min(100, mp.f / mp.FL * 100)) + '%'; mk.textContent = Math.max(0, Math.floor(mp.f));
+  }
+  var fantNow = false, paraMesh = null;
+  function fantVis(on) { av.traverse(function (o) { if (!o.isMesh || o.userData.keep || !o.material) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { m.transparent = true; m.opacity = on ? .4 : 1; m.depthWrite = !on; m.needsUpdate = true; }); }); }
+  E.powerReset = function () { PWA.forEach(function (j) { PW[j].n = PW[j].t = PW[j].bank = PW[j].act = 0; }); spaceMode = false; pwSkin(null); pwPinta(); };
   E.isSpace = function () { return spaceMode; };
   E.spaceOn = function () { spaceMode = true; pwSkin('astro'); pwPinta(); };
   E.powerOn = function (id) { return pwAct(id); };
@@ -275,7 +345,7 @@ function OBBY(api, o) {
   E.burst = function (x, y, z, c, n) { for (var i = 0, j = 0; i < PT.length && j < (n || 12); i++) { var q = PT[i]; if (q.t > 0) continue; j++; q.t = .7 + Math.random() * .4; q.m.position.set(x, y, z); q.m.material.color.set(Array.isArray(c) ? c[j % c.length] : c); q.vx = (Math.random() - .5) * 8; q.vy = Math.random() * 7 + 2; q.vz = (Math.random() - .5) * 8; q.m.visible = true; } };
 
   /* ---------- plataformas, perigos, moedas, gatilhos ---------- */
-  var P = [], HZ = [], CO = [], TR = [];
+  var P = [], HZ = [], CO = [], TR = []; E.getCO = function () { return CO; };
   E.camA = null; function camAng() { return E.camA != null ? E.camA : Math.atan2(E.camH, E.camD); }
   function camTilt(d) { E.camA = Math.max(-1.5, Math.min(1.5, camAng() + d)); }
   E.P = P; E.killY = -40; E.coins = 0; E.deaths = 0; E.camD = 6.8; E.camH = 3.1;
@@ -529,7 +599,8 @@ function OBBY(api, o) {
     if (dead) return; var c = e.code;
     if (isOpen()) { if (E.mkey) E.mkey(e); return; }
     if (c === 'Escape') { E.pauseMenu(); e.preventDefault(); return; }
-    if ((c === 'KeyG' || c === 'KeyP' || c === 'KeyF') && !e.repeat) { E.power(c === 'KeyG' ? 'gelo' : c === 'KeyP' ? 'plast' : 'astro'); e.preventDefault(); return; }
+    var PKY = { KeyG: 'gelo', KeyP: 'plast', KeyF: 'astro', KeyT: 'anti', KeyB: 'dpulo', KeyN: 'para', KeyZ: 'tempo', KeyL: 'fant', KeyI: 'ima', KeyU: 'tramp', KeyY: 'tele', KeyV: 'mapa', KeyO: 'asas', KeyK: 'gato', KeyR: 'bolha', KeyX: 'raio' };
+    if (PKY[c] && !e.repeat && !e.ctrlKey && !e.metaKey) { E.power(PKY[c]); e.preventDefault(); return; }
     if (c === 'Space' || c === 'KeyJ') { if (!K[c]) pl.jb = .15; jHeld = true; }
     K[c] = 1; if (/^(Arrow|Space)/.test(c)) e.preventDefault();
   }
@@ -538,15 +609,16 @@ function OBBY(api, o) {
   window.addEventListener('keydown', kd); window.addEventListener('keyup', ku); window.addEventListener('blur', bl);
 
   /* ---------- simulação (60 Hz fixo, escala por RBX_SPEED) ---------- */
-  var STEP = 1 / 60, gt = 0, paused = false;
+  var STEP = 1 / 60, gt = 0, otm = 0, paused = false;   /* otm = relógio dos obstáculos (anda mais devagar com ⏸️ Tempo lento) */
   E.gt = function () { return gt; }; E.isPaused = function () { return paused; };
   E.setCam = function (y) { camYaw = y; snapCam = true; };
   if (/^(localhost|127.0.0.1)$/.test(location.hostname)) window.__obx = { pl: pl, P: P, face: function (dx, dz) { camYaw = Math.atan2(-dx, -dz); lastDrag = gt; } };   /* só no teste local */
   function step(dt) {
     gt += dt; var i;
     if (window.RBXM) { if (!MCo) MCo = RBXM.campo(T, function (m) { LG.add(m); }, function (m) { LG.remove(m); }); if (mPend && P.length > 3) { mPend = false; var cand = P.filter(function (q) { return !q.cyl && !q.hid && q.solid && !q.esc && q.hw < 4 && q.hd < 4; }), nm = Math.max(2, Math.round(cand.length * .025)); for (var mi = 0; mi < nm && cand.length; mi++) { var qq = cand.splice(Math.floor(Math.random() * cand.length), 1)[0]; MCo.por(qq.x, qq.y + qq.hh + 1.1, qq.z, qq); } } MCo.step(dt, pl.x, pl.y + .9, pl.z, function (q) { return q.hid ? null : { x: q.x, y: q.y + q.hh + 1.1, z: q.z }; }); }   /* 🪙 moedas de R$ 1 aleatórias (só algumas: ~2,5% das plataformas) */
-    for (i = 0; i < P.length; i++) { var p = P[i]; if (p.u) { var ox = p.x, oy = p.y, oz = p.z, oa = p.yaw; p.u(p, gt, dt); p.dx = p.x - ox; p.dy = p.y - oy; p.dz = p.z - oz; p.dyaw = p.yaw - oa; p.mesh.position.set(p.x, p.y, p.z); p.mesh.rotation.y = p.yaw; } }
-    for (i = 0; i < HZ.length; i++) if (HZ[i].u) HZ[i].u(gt, dt);
+    var tsc = pwAct('tempo') ? .35 : 1, odt = dt * tsc; otm += odt;
+    for (i = 0; i < P.length; i++) { var p = P[i]; if (p.u) { var ox = p.x, oy = p.y, oz = p.z, oa = p.yaw; p.u(p, otm, odt); p.dx = p.x - ox; p.dy = p.y - oy; p.dz = p.z - oz; p.dyaw = p.yaw - oa; p.mesh.position.set(p.x, p.y, p.z); p.mesh.rotation.y = p.yaw; } }
+    for (i = 0; i < HZ.length; i++) if (HZ[i].u) HZ[i].u(otm, odt);
     pwFall(); E.powerStep(dt); if (pl.gr && pl.gnd && pl.gnd.haz) pwGuard(pl.gnd.haz); if (pl.inv > 0) pl.inv -= dt; if (pl.tripT > 0) pl.tripT -= dt; if (pl.fallT > 0) pl.fallT -= dt;
     if (dying > 0) { dying -= dt; if (dying <= 0) E.respawn(); return; }
     if (E.frozen) return;
@@ -562,10 +634,10 @@ function OBBY(api, o) {
     camYaw += ((K.KeyQ || K.ArrowLeft ? 1 : 0) - (K.KeyE || K.ArrowRight ? 1 : 0)) * 2.4 * dt;   /* como no Roblox: setas ← → giram a câmera */
     /* como no Roblox: WASD anda em relação à câmera e o avatar vira para onde anda */
     var sy = Math.sin(camYaw), cy = Math.cos(camYaw), wx = -sy * az + cy * ax, wz = -cy * az - sy * ax;
-    var sm = astroOn() ? (spaceMode ? 1.7 : .42) : 1, k = Math.min(1, (pl.gr ? 16 : astroOn() ? (spaceMode ? 2.6 : 1.6) : 10) * dt);   /* mais controle no ar */ if (!(pl.fallT > 0)) { pl.vx += (wx * SPD * sm - pl.vx) * k; pl.vz += (wz * SPD * sm - pl.vz) * k; }   /* astronauta: devagar e com inércia (vácuo) */
+    var sm = (astroOn() ? (spaceMode ? 1.7 : .42) : 1) * (pwAct('raio') ? 1.6 : 1), k = Math.min(1, (pl.gr ? 16 : astroOn() ? (spaceMode ? 2.6 : 1.6) : 10) * dt);   /* mais controle no ar */ if (!(pl.fallT > 0)) { pl.vx += (wx * SPD * sm - pl.vx) * k; pl.vz += (wz * SPD * sm - pl.vz) * k; }   /* astronauta: devagar e com inércia (vácuo) */
     if (m > .1) pl.face += angD(Math.atan2(wx, wz), pl.face) * Math.min(1, dt * 14);
-    if (o.autoCam !== false && !camLivre && (E.isTouch || window.RBX_PAD) && gt - lastDrag > 1.5 && az > .2 && m > .15) camYaw += angD(Math.atan2(-wx, -wz), camYaw) * Math.min(1, dt * 1.2 * az);   /* no celular/controle a câmera acompanha devagar (como o Roblox); no PC não gira sozinha */
-    if (pl.gr) { pl.coy = .13; if (g && dt > 0) { pl.pvx = cl(g.dx / dt, -14, 14); pl.pvz = cl(g.dz / dt, -14, 14); } else { pl.pvx = pl.pvz = 0; } } else pl.coy -= dt;   /* tempo de graça maior na borda + guarda a velocidade da plataforma que se mexe */
+    if (o.autoCam !== false && !camLivre && (E.isTouch || window.RBX_PAD || E.camCtl) && gt - lastDrag > 1.5 && az > .2 && m > .15) camYaw += angD(Math.atan2(-wx, -wz), camYaw) * Math.min(1, dt * 1.2 * az);   /* no celular/controle a câmera acompanha devagar (como o Roblox); no PC não gira sozinha */
+    if (pl.gr) { pl.dj = false; pl.coy = pwAct('gato') ? .55 : .13; if (g && dt > 0) { pl.pvx = cl(g.dx / dt, -14, 14); pl.pvz = cl(g.dz / dt, -14, 14); } else { pl.pvx = pl.pvz = 0; } } else pl.coy -= dt;   /* tempo de graça maior na borda + guarda a velocidade da plataforma que se mexe */
     if (jHeld) pl.jb = Math.max(pl.jb, .06); if (pl.jb > 0) pl.jb -= dt;
     if (pl.gnd) pl.lg = pl.gnd; if (!jHeld) pl.hc = 0;
     if (pl.jb > 0 && pl.coy > 0) {   /* pulo turbo: 3º pulo seguido na mesma plataforma = alto, 6º = mais alto, 7º = bem mais alto */
@@ -573,11 +645,14 @@ function OBBY(api, o) {
       pl.jn = ((pl.jn || 0) % 7) + 1; var jbm = pl.jn === 3 ? Math.SQRT2 : pl.jn === 6 ? Math.sqrt(3) : pl.jn === 7 ? 2.05 : 1; pl.hc = (pl.hc || 0) + 1; var hyp = !!(K.KeyH) || gpH || pl.hc % 10 === 0; if (!hyp && window.RBXM && RBXM.consumir()) hyp = true; if (hyp) jbm = Math.sqrt(20); if (gpM) jbm = Math.sqrt(200);   /* MEGA PULO: LT+RT juntos = 10x a altura do hiper pulo */   /* HIPER PULO 20x: 10º pulo sem soltar ou Espaço + H */
       var pbm = 1; if (jbm === 1 && E._plans) for (var pqi = 0; pqi < E._plans.length; pqi++) { var pq2 = E._plans[pqi]; if (Math.abs(pq2[1] - pl.y) < 4.5 && Math.hypot(pq2[0] - pl.x, pq2[2] - pl.z) < 9) { pbm = 1.3; break; } }   /* perto de planeta: pulo mais alto para alcançar o polo */
       if (gpM) { pl.mega = true; pl.megaY0 = pl.y; pl.megaT = gt; }   /* câmera de cima durante o mega pulo */
-      pl.vy = JV * jbm * pbm * (astroOn() ? .55 : 1);
+      pl.vy = JV * jbm * pbm * (astroOn() ? .55 : 1) * (pwAct('tramp') ? 1.5 : 1); if (pwAct('anti')) pl.ajT = .5;   /* 🚀 com jetpack ligado o pulo normal continua valendo (meio segundo de gravidade normal) */
       if (gpM && E.towerTop) { var tTop = E.towerTop - 8, pk = tTop * (tTop > 500 ? 1.25 : 1.2); pl.vy = Math.sqrt(2 * G * Math.max(10, pk - pl.y)); }   /* MEGA PULO: sobe até o "andar 250" (torre de 200) ou 20% acima do topo (torre normal), só para ver lá de cima */
       pl.vx += pl.pvx || 0; pl.vz += pl.pvz || 0; pl.pvx = pl.pvz = 0; pl.jcut = jbm === 1 && !hyp && !astroOn();   /* herda a velocidade da plataforma; pulo normal tem altura variável (solte antes = pulo baixo) */
       pl.jb = 0; pl.coy = 0; pl.gr = false; pl.gnd = null; snd(jbm > 1 ? (pl.jn === 7 ? 820 : 660) : 520, .1, 'square', .03, 880);
       if (jbm > 1) { try { var tq = document.getElementById('rbxTurbo'); if (!tq) { tq = document.createElement('div'); tq.id = 'rbxTurbo'; tq.style.cssText = 'position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:2147483600;background:rgba(15,23,42,.82);color:#fde047;font:900 20px system-ui,Arial;padding:8px 16px;border-radius:12px;pointer-events:none;transition:opacity .3s;opacity:0'; document.body.appendChild(tq); } tq.textContent = hyp ? (gpM ? '🌋 MEGA PULO!' : '⚡ HIPER PULO!') : pl.jn === 7 ? '🚀 SUPER PULO!' : '🚀 Pulo turbo!'; tq.style.opacity = 1; clearTimeout(tq._t); tq._t = setTimeout(function () { tq.style.opacity = 0; }, 900); } catch (e) {} }
+    }
+    if (pl.jb > .1 && !pl.gr && pl.coy <= 0 && !pl.dj && pwAct('dpulo') && !astroOn() && !pwAct('anti') && !(pl.fallT > 0)) {   /* 🦘 pulo duplo: um segundo pulo no ar a cada vez que sai do chão (precisa apertar de novo) */
+      pl.dj = true; pl.vy = JV * .95; pl.jb = 0; pl.jcut = false; snd(740, .1, 'square', .04, 980); E.burst(pl.x, pl.y + .2, pl.z, 0x86efac, 8);
     }
     if (astroOn()) {   /* vácuo: gravidade fraca; segurar pulo = jetpack (sobe devagar) */
       pl.vy -= (spaceMode ? .25 : 5) * dt; E._thrust = jHeld;
@@ -590,14 +665,16 @@ function OBBY(api, o) {
       } else if (jHeld) pl.vy = Math.min(pl.vy + 20 * dt, 5.5);
       var vmin = spaceMode ? (dn ? -40 : -6) : -9; if (pl.vy < vmin) pl.vy += (vmin - pl.vy) * Math.min(1, 6 * dt);
       if (spaceMode) { if (!jHeld && !dn) pl.vy *= 1 - 1.1 * dt; pl.vx *= 1 - .3 * dt; pl.vz *= 1 - .3 * dt; var rr = Math.hypot(pl.x, pl.z); if (rr > 110) { pl.x *= 110 / rr; pl.z *= 110 / rr; } if (pl.y < 2) { pl.y = 2; pl.vy = 0; } }   /* livre para descer e ver TODOS os andares (e os colegas ao vivo); só o chão segura */
-    } else if (pwAct('anti') && !pl.gr) {   /* 🪂 antigravidade: sobe devagar de volta se estiver abaixo da plataforma, senão flutua/plana */
-      E._thrust = false; var vt = pl.y < (E.padY || 0) + 1 ? 7 : -2; pl.vy += (vt - pl.vy) * Math.min(1, 5 * dt);
-    } else { E._thrust = false; pl.vy -= G * (pl.vy < 0 ? 1.15 : (pl.jcut && !jHeld ? 2.2 : 1)) * dt; if (pl.vy < -44) pl.vy = -44; }   /* queda mais pesada, pulo cortado ao soltar o botão */
+    } else if (pwAct('anti') && !pl.gr && !(pl.ajT > 0 && !jHeld)) {   /* 🪂 antigravidade: sobe devagar de volta se estiver abaixo da plataforma, senão flutua/plana */
+      var dn2 = !!(K.ArrowDown || K.KeyC || K.ShiftLeft || K.ShiftRight || gpD); E._thrust = jHeld;   /* 🚀 jetpack: segura pulo = sobe, ↓/X = desce, solto = flutua; se for cair, volta sozinho */
+      var vt = jHeld ? 10 : dn2 ? -13 : (E.padY != null && pl.y < E.padY + 1) ? 7 : -2.5; pl.vy += (vt - pl.vy) * Math.min(1, 6 * dt);
+    } else { E._thrust = false; pl.vy -= G * (pl.vy < 0 ? 1.15 : (pl.jcut && !jHeld ? 2.2 : 1)) * dt; if (pl.vy < -44) pl.vy = -44; if (pwAct('para') && pl.vy < -3.2) pl.vy = Math.max(-3.2, pl.vy * .7); if (pwAct('asas') && jHeld && pl.vy < -1.4) { pl.vy = Math.max(-1.4, pl.vy * .8); pl.vx += Math.sin(pl.face) * 45 * dt; pl.vz += Math.cos(pl.face) * 45 * dt; } }   /* queda mais pesada, pulo cortado ao soltar o botão; 🪂 paraquedas = queda lenta */
     pl.x += pl.vx * dt; pl.z += pl.vz * dt; side();
     var py = pl.y; pl.y += pl.vy * dt; vert(py);
-    for (i = 0; i < HZ.length; i++) { var h = HZ[i]; if (h.hit && h.hit(pl, gt)) { E.kill(h.why || 'hit'); return; } }
+    for (i = 0; i < HZ.length; i++) { var h = HZ[i]; if (h.hit && h.hit(pl, otm)) { E.kill(h.why || 'hit'); return; } }
     if (pl.y < E.killY) { E.kill('fall'); return; }
-    for (i = 0; i < CO.length; i++) { var c3 = CO[i]; if (c3.got) continue; var dx = pl.x - c3.x, dy = pl.y + .9 - c3.y, dz = pl.z - c3.z; if (dx * dx + dy * dy + dz * dz < (c3.pw ? 2.4 : 1.7)) { c3.got = true; c3.m.visible = false; if (c3.pw) { PW[c3.pw].n++; pwPinta(); E.toast && E.toast((c3.pw === 'gelo' ? '❄️ Moeda de Gelo! Aperte G (livre da lava por 1 min)' : c3.pw === 'plast' ? '🛡️ Moeda de Plástico! Aperte P (livre do raio por 1 min)' : c3.pw === 'anti' ? '🪂 Moeda de Antigravidade! Liga sozinha quando você for cair (1 min no total)' : '🧑‍🚀 Moeda de Astronauta! Aperte F (jetpack por 30 s)'), 2200); } else E.coins++; snd(1320, .08, 'triangle', .05); setTimeout(function () { snd(1760, .12, 'triangle', .05); }, 70); E.burst(c3.x, c3.y, c3.z, 0xfde047, 6); } }
+    for (i = 0; i < CO.length; i++) { var c3 = CO[i]; if (c3.got) continue; if (pwAct('ima')) { var mdx = pl.x - c3.x, mdy = pl.y + .9 - c3.y, mdz = pl.z - c3.z; if (mdx * mdx + mdy * mdy + mdz * mdz < 100) { var mk = Math.min(1, 5 * dt); c3.x += mdx * mk; c3.y += mdy * mk; c3.z += mdz * mk; c3.m.position.set(c3.x, c3.y, c3.z); } }   /* 🧲 ímã */
+      var dx =pl.x - c3.x, dy = pl.y + .9 - c3.y, dz = pl.z - c3.z; if (dx * dx + dy * dy + dz * dz < (c3.pw ? 2.4 : 1.7)) { c3.got = true; c3.m.visible = false; if (c3.pw) { if (PW[c3.pw].onGet) PW[c3.pw].onGet(); else PW[c3.pw].n++; pwPinta(); if (!PW[c3.pw].onGet) E.toast && E.toast((c3.pw === 'gelo' ? '❄️ Moeda de Gelo! Aperte G (livre da lava por 1 min)' : c3.pw === 'plast' ? '🛡️ Moeda de Plástico! Aperte P (livre do raio por 1 min)' : c3.pw === 'anti' ? '🚀 Moeda de Jetpack! Aperte T (1 min): ESPAÇO sobe, ↓ desce. Também liga sozinho se você for cair' : c3.pw === 'astro' ? '🧑‍🚀 Moeda de Astronauta! Aperte F (jetpack por 30 s)' : PW[c3.pw].ic + ' Moeda: ' + PW[c3.pw].nm + '! ' + PW[c3.pw].msg), 2200); } else E.coins++; snd(1320, .08, 'triangle', .05); setTimeout(function () { snd(1760, .12, 'triangle', .05); }, 70); E.burst(c3.x, c3.y, c3.z, 0xfde047, 6); } }
     for (i = 0; i < TR.length; i++) { var tr = TR[i]; if (tr.off) continue; var ex = pl.x - tr.x, ez = pl.z - tr.z; if (ex * ex + ez * ez < tr.r * tr.r && pl.y > tr.y - 1 && pl.y < tr.y + (tr.h || 3)) { if (tr.once) tr.off = true; tr.fn(tr); } }
     if (o.onStep) o.onStep(dt, gt);
   }
@@ -652,19 +729,44 @@ function OBBY(api, o) {
   E.hide = function () { modal.classList.remove('on'); modal.innerHTML = ''; paused = false; E.mkey = null; last = performance.now(); };
   E.btn = function (par, txt, cls, fn) { var b = el('button', 'btn' + (cls ? ' ' + cls : ''), txt, par); b.onclick = function (e) { e.stopPropagation(); fn(); }; return b; };
   E.el = el;
-  E.pl = pl; if (/[?&](testeobs|testezig)/.test(location.search)) window.__TSE = E; E.ask = function (q, chip, cb, maxD) {
+  E.pl = pl; if (/[?&](testeobs|testezig|testemoedas)/.test(location.search)) window.__TSE = E; E.ask = function (q, chip, cb, maxD) {
     var c = E.card(); if (chip) el('div', 'chip', chip, c); el('div', 'q', String(q.q), c);
     var A = String(q.a), nd = maxD != null ? maxD : (api.easy && api.easy() ? 2 : 3), seen = {}; seen[A] = 1;
     var ds = (q.d || []).map(String).filter(function (x) { if (seen[x]) return false; seen[x] = 1; return true; }).slice(0, nd);
     var opts = shuf([A].concat(ds)), al = el('div', 'alts', null, c), ex = el('div', 'ex', null, c), done = false, fired = false, bs = [];
     function fin(ok) { if (fired) return; fired = true; cb(ok); }
     function pick(i) {
-      if (done) return; done = true; var ok = opts[i] === A;
+      if (done || (bs[i] && bs[i].disabled)) return; var ok = opts[i] === A;
+      if (!ok && PW.segunda.n > 0) {   /* 🔁 segunda chance: errou, tenta outra sem penalidade */
+        PW.segunda.n--; pwPinta(); bs[i].classList.add('no'); bs[i].disabled = true; bs[i].onclick = null; bs[i].style.opacity = .35; snd(300, .2, 'triangle', .05, 500); E.toast && E.toast('🔁 Segunda chance! Tente outra resposta', 1500); return;
+      }
+      done = true;
       bs.forEach(function (b, j) { b.classList.add(opts[j] === A ? 'ok' : j === i ? 'no' : 'dim'); });
       if (ok) { snd(880, .12, 'square', .05); setTimeout(function () { snd(1320, .16, 'square', .05); }, 110); setTimeout(function () { fin(true); }, 750); }
       else { snd(170, .35, 'sawtooth', .05); ex.style.display = 'block'; ex.textContent = '💡 ' + (q.e || ('A resposta certa é: ' + A)); E.btn(c, 'Continuar ➜', '', function () { fin(false); }); E.mkey = function (e) { if (e.code === 'Enter' || e.code === 'Space') fin(false); }; }
     }
     opts.forEach(function (t, i) { var b = el('button', 'alt c' + i, (i + 1) + ') ' + t, al); b.onclick = function (e) { e.stopPropagation(); pick(i); }; bs.push(b); });
+    var helps = el('div', null, null, c); helps.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px';
+    if (PW.dica.n > 0 && ds.length > 0) {   /* 🎯 dica: apaga uma resposta errada (uso único) */
+      var bdica = E.btn(helps, '🎯 Dica (×' + PW.dica.n + ')', 'b2', function () {
+        if (done) return; var wr = []; bs.forEach(function (b, j) { if (opts[j] !== A && !b.disabled) wr.push(j); }); if (!wr.length) return;
+        var j = wr[Math.floor(Math.random() * wr.length)]; bs[j].classList.add('dim'); bs[j].disabled = true; bs[j].onclick = null; bs[j].style.opacity = .3;
+        PW.dica.n--; pwPinta(); snd(980, .12, 'triangle', .05); bdica.style.display = 'none';
+      });
+    }
+    if (PW.meio.n > 0 && ds.length > 1) {   /* ✂️ 50/50: sobra só uma resposta errada */
+      var bmeio = E.btn(helps, '✂️ 50/50 (×' + PW.meio.n + ')', 'b2', function () {
+        if (done) return; var wr = []; bs.forEach(function (b, j) { if (opts[j] !== A && !b.disabled) wr.push(j); }); if (wr.length < 2) return;
+        wr.sort(function () { return Math.random() - .5; }); wr.slice(0, wr.length - 1).forEach(function (j) { bs[j].classList.add('dim'); bs[j].disabled = true; bs[j].onclick = null; bs[j].style.opacity = .3; });
+        PW.meio.n--; pwPinta(); snd(980, .12, 'triangle', .05); bmeio.style.display = 'none';
+      });
+    }
+    if (PW.pular.n > 0 && !pularUsado() && !/Bolha/.test(chip || '')) {   /* ⏭️ pular pergunta: só UMA vez por aluno */
+      E.btn(helps, '⏭️ Pular pergunta (só 1 vez)', 'b2', function () {
+        if (done) return; done = true; PW.pular.n = 0; try { localStorage.setItem(pularKey, '1'); } catch (e) { } pwPinta();
+        bs.forEach(function (b) { b.classList.add('dim'); }); ex.style.display = 'block'; ex.textContent = '⏭️ Você pulou esta pergunta. Essa moeda só vale uma vez!'; snd(520, .2, 'triangle', .05, 1040); setTimeout(function () { fin(true); }, 900);
+      });
+    }
     E.mkey = function (e) { var n = parseInt(e.key, 10); if (n >= 1 && n <= opts.length) pick(n - 1); };
   };
   E.pauseMenu = function () { if (isOpen() || dead) return; var c = E.card(); el('h2', null, '⏸ Pausado', c); if (o.pauseInfo) o.pauseInfo(c); E.btn(c, '▶ Continuar', '', E.hide); E.btn(c, '🚪 Sair', 'b2', E.close); E.mkey = function (e) { if (e.code === 'Escape' || e.code === 'Enter') E.hide(); }; };
@@ -811,9 +913,10 @@ function towerStart(api) {
   for (var qb = 0; qb < SEGS.length; qb++) { var st0 = Math.floor(zona * qb + (zona - SEGS[qb]) / 2); EI.push([Math.max(0, Math.min(FL - 1 - SEGS[qb], st0)), SEGS[qb], qb % 2]); }   /* trechos alternados: 0 = escada normal, 1 = ESCADA ROLANTE */
   function escRol(k) { for (var q = 0; q < EI.length; q++) if (k >= EI[q][0] && k < EI[q][0] + EI[q][1]) return EI[q][2] === 1; return false; }
   function escInt(k) { if (k < 0 || k >= FL) return false; for (var q = 0; q < EI.length; q++) if (k >= EI[q][0] && k < EI[q][0] + EI[q][1]) return true; return false; }
-  var login = String(window.RBX_LOGIN || ''), RK = 'rbx_towersky_rank' + (login ? '_' + login : '');
+  var CAMT = !!window.RBX_CAMMODE; window.RBX_CAMMODE = false;   /* 📷 torre duplicada: controle pela webcam (ranking e progresso separados) */
+  var login = String(window.RBX_LOGIN || ''), RK = 'rbx_towersky_rank' + (CAMT ? '_cam' : '') + (login ? '_' + login : '');
   var running = false, finished = false, tm = 0, pen = 0, cpF = 0, maxF = 0, qOk = 0, qErr = 0, paid = false, asking = false, hudT = 0, skyT = 0, multi = false, liveT = 0;
-  var L = LIVE('tower'), annDone = {};
+  var L = LIVE(CAMT ? 'towercam' : 'tower'), annDone = {};
   var E = OBBY(api, {
     fogD: .010, cullY: 30,
     camFix: function (x, y, z) { var d = Math.sqrt(x * x + z * z); if (d < 3.6) { var k = 3.6 / Math.max(d, .05); x *= k; z *= k; } return [x, y, z]; },
@@ -822,6 +925,7 @@ function towerStart(api) {
     pauseInfo: function (c) { E.el('p', null, '⏱ ' + fmtT(tm + pen) + ' · Andar ' + curF() + '/' + FL + ' · Checkpoint ' + (cpF / CP), c); }
   });
   if (!E) return;
+  if (CAMT) { E.camCtl = true; if (window.RBX_CAM) RBX_CAM.start({ root: E.root, alvo: function () { return !!E.root.parentNode && !E.dead(); } }); }
   E.setSky(0x3f9cff, 0xd8f0ff, 0xd8f0ff, .008); E.sea(-26);
   for (var c0 = 0; c0 < 26; c0++) { var a0 = Math.random() * 6.283, d0 = 26 + Math.random() * 70; E.cloud(Math.cos(a0) * d0, -14 + Math.random() * (FL * FH + 40), Math.sin(a0) * d0, 6 + Math.random() * 10, .85); }
   var PAL = [0x60a5fa, 0x34d399, 0xfbbf24, 0xf472b6, 0xa78bfa, 0x22d3ee, 0xfb7185, 0x4ade80];
@@ -844,7 +948,7 @@ function towerStart(api) {
   }
 
   /* torre: cada andar = meia volta da espiral com NS obstáculos (metade dos de antes); checkpoint com pergunta a cada CP andares */
-  var SVK = 'rbx_tsv' + FL + (login ? '_' + login : ''), curSeed = 0;
+  var SVK = 'rbx_tsv' + FL + (CAMT ? 'c' : '') + (login ? '_' + login : ''), curSeed = 0;
   function build(seed) {
     curSeed = seed; E.clear(); E.powerReset(); var r = rng(seed), k, i, spH = [];
     pads = []; cpF = 0; maxF = 0; spF = 0; annDone = {};
@@ -885,7 +989,7 @@ function towerStart(api) {
         var ob = E.obs(t, x, py, z, yaw, s, op);
         if (k >= FL * .5 && ob && ob.mesh && ['n', 'mov', 'beam', 'spin', 'spin2', 'spin3'].indexOf(t) >= 0 && r() < .5) { var NEONS = [0x22d3ee, 0xf472b6, 0xa3e635, 0xfacc15, 0xc084fc, 0xfb923c], nc = NEONS[(k + i) % NEONS.length]; ob.mesh.material = E.lam(nc, { em: nc }); }   /* NEON lá em cima */
         if (['n', 'beam', 'zig', 'esse', 'ele', 'ele2', 'pedras', 'degraus'].indexOf(t) >= 0 && r() < .4) E.coin(x, py + 1.3, z);
-        else if (['n', 'beam', 'mov', 'pedras', 'degraus'].indexOf(t) >= 0 && k > 1) { var pk13 = (k * 5 + i * 2) % 13; if (pk13 === 3) E.pcoin(x, py + 1.5, z, 'gelo'); else if (pk13 === 8) E.pcoin(x, py + 1.5, z, 'plast'); else if (pk13 === 11) E.pcoin(x, py + 1.5, z, 'anti'); }   /* moedinhas de poder (sem r(), para não mudar o mapa) */
+        else if (['n', 'beam', 'mov', 'pedras', 'degraus'].indexOf(t) >= 0 && k > 1) { var pk13 = (k * 5 + i * 2) % 13; if (pk13 === 3) E.pcoin(x, py + 1.5, z, 'gelo'); else if (pk13 === 8) E.pcoin(x, py + 1.5, z, 'plast'); else if (pk13 === 11) E.pcoin(x, py + 1.5, z, 'anti'); else { var pk37 = (k * 7 + i * 3) % 37, NCO = ['dpulo', 'para', 'tempo', 'esc', 'fant', 'ima', 'dica', 'pular']; var NC2 = ['tramp', 'tele', 'mapa', 'asas', 'gato', 'bolha', 'raio', 'anc', 'meio', 'segunda', 'tmais', 'pres']; var nc = NCO[pk37 % 8]; if (pk37 < 16 && !(nc === 'pular' && E.pularUsado())) E.pcoin(x, py + 1.5, z, nc); else if (pk37 >= 16 && pk37 < 22) E.pcoin(x, py + 1.5, z, NC2[(k * 3 + i) % 12]); } }   /* mais moedinhas de poder (sem r()) */   /* moedinhas de poder (sem r(), para não mudar o mapa) */
       }
     }
     if (FL >= 200) [.42, .72].forEach(function (fr) { var kk = Math.round(FL * fr); while (kk % CP === 0) kk++; var pq = padPos(kk); E.pcoin(pq.x, kk * FH + 1.6, pq.z, 'astro'); });   /* 2 moedas de astronauta no caminho */
@@ -1036,6 +1140,14 @@ function towerStart(api) {
     }
   }
   var topStar = null, spF = 0;
+  E.mapData = function () { return { f: E.pl.y / FH, FL: FL, CP: CP }; };
+  E.timeBonus = function (s) { pen -= s * 1000; };
+  E.teleFn = function () {   /* 🌀 até 3 andares para cima, mas para antes do próximo checkpoint com pergunta */
+    if (!running || finished || asking) return false;
+    var nextG = (Math.floor(spF / CP) + 1) * CP, f = Math.min(spF + 3, nextG - 1, FL - 1);
+    if (f <= spF) { E.toast('🌀 Já está colado no checkpoint: responda a pergunta!', 1600); return false; }
+    var pa = padPos(f); onPad({ fl: f }); E.pl.x = pa.x; E.pl.y = f * FH + .1; E.pl.z = pa.z; E.pl.vx = E.pl.vy = E.pl.vz = 0; E.pl.gr = false; E.pl.gnd = null; E.pl.inv = 1; E.flash('#ddd6fe', .5); E.snd(880, .2, 'triangle', .06, 1760); E.burst(pa.x, f * FH + 1, pa.z, 0xa78bfa, 20); E.toast('🌀 Teletransporte! Andar ' + f, 1600); return true;
+  };
 
   function onPad(p) {
     if (!running || finished) return; var k = p.fl;
@@ -1070,7 +1182,7 @@ function towerStart(api) {
     [523, 659, 784, 1047].forEach(function (f, i) { setTimeout(function () { E.snd(f, .2, 'square', .05); }, i * 140); });
     setTimeout(function () {
       var c = E.card(); E.el('h2', null, '🏆 Você chegou ao topo!', c);
-      E.el('p', null, '⏱ Tempo: ' + fmtT(tt) + (pen ? ' (inclui +' + (pen / 1000) + ' s de penalidade)' : ''), c);
+      E.el('p', null, '⏱ Tempo: ' + fmtT(tt) + (pen ? ' (inclui ' + (pen > 0 ? '+' : '') + (pen / 1000) + ' s de ' + (pen > 0 ? 'penalidade' : 'bônus') + ')' : ''), c);
       E.el('p', null, '💨 Quedas: ' + E.deaths + ' · ✅ Perguntas: ' + qOk + ' certas, ' + qErr + ' erradas · 🪙 ' + E.coins + ' moedas · +' + xp + ' XP', c);
       rankTable(c, list, ent);
       if (FL >= 200) E.btn(c, '🧑‍🚀 Ir ao vestiário e decolar para a ISS', '', function () { E.hide(); E.toast('🧑‍🚀 Entre no VESTIÁRIO ao lado do troféu para vestir o traje de astronauta', 3500); });
@@ -1152,6 +1264,11 @@ window.RBX_JOGOS.towersky = {
   nome: 'Tower of Sky \u2601\uFE0F', icone: '\u2601\uFE0F', destaque: true, servidor: true,
   desc: 'Escale a torre nas nuvens: obstaculos, cronometro e checkpoints com perguntas. Jogue com a turma!',
   start: function (api) { window.TOWER_FL = 0; try { towerStart(api); } catch (e) { try { console.error(e); } catch (x) { } var b = document.querySelector('.obx'); if (b && b.parentNode) b.parentNode.removeChild(b); if (api && api.onClose) api.onClose(); } }
+};
+window.RBX_JOGOS.towercam = {
+  nome: 'Tower of Sky 📷 Câmera (teste)', icone: '📷', destaque: true, servidor: true,
+  desc: 'Teste: controle o boneco com o corpo pela webcam. Incline para os lados, balance os braços para correr e pule de verdade!',
+  start: function (api) { window.TOWER_FL = 0; window.RBX_CAMMODE = true; try { towerStart(api); } catch (e) { window.RBX_CAMMODE = false; try { console.error(e); } catch (x) { } var b = document.querySelector('.obx'); if (b && b.parentNode) b.parentNode.removeChild(b); if (api.onClose) api.onClose(); } }
 };
 window.RBX_JOGOS.towersky200 = {
   nome: 'Tower of Sky 200 \uD83C\uDFD9\uFE0F', icone: '\uD83C\uDFD9\uFE0F', destaque: true, servidor: true,

@@ -20,6 +20,7 @@
       var av = api.avatarColors || { skin: '#ffcc99', shirt: '#2563eb', pants: '#1e3a8a', hair: '#3f2a14' };
       var ANO = K.ano(api), TIER = api.tier ? api.tier() : 2, FACIL = api.easy ? api.easy() : false;
       var SEL = (api && api.ANO >= 10) ? api.ANO : ANO, MN = QZ.nomeMateria(SEL), MATH = SEL <= 9;
+      var PG = K.prog(api, "torremat-" + (MATH ? "m" : SEL));   /* 💾 progresso salvo */
       var GOAL = 40, LIMITE = 150, modo = 'menu', R = null, lobby = null, menuEl = null, fimEl = null;
       var stars = []; for (var si = 0; si < 70; si++) stars.push({ x: Math.random(), y: Math.random(), s: Math.random() * 1.8 + .4 });
       var clouds = []; for (var ci = 0; ci < 8; ci++) clouds.push({ x: Math.random(), y: Math.random() * 1.6, s: .6 + Math.random() });
@@ -29,21 +30,23 @@
         menuEl = document.createElement('div'); menuEl.className = 'qzl';
         var h = '<div class="box"><h2>🧮 Corrida de Torre de ' + MN + '</h2><p>' + (MATH ? 'Resolva contas' : 'Acerte perguntas de ' + MN) + ' para subir ' + GOAL + ' degraus antes de todo mundo!<br>⚡ Rápido (até 3 s): +3 degraus · até 6 s: +2 · depois: +1 · 🔥 combo de 3: +1 extra · ❌ erro: escorrega 1.</p><p>' + (MATH ? 'Ano das contas:' : '') + '</p><div class="row">';
         if (MATH) [6, 7, 8, 9].forEach(function (a) { h += '<button data-a="' + a + '" class="' + (a === ANO ? 'y' : 'k') + '">' + a + 'º ano</button>'; });
-        h += '</div><div class="row"><button class="g" data-m="b">🤖 Contra bots + fantasma</button><button data-m="l">👥 Jogar com a turma</button></div><p style="font-size:12px;opacity:.75">Teclado: 1–4 ou setas + Enter.</p></div>';
+        h += '</div>' + K.progBtn(PG, function (d) { return "degrau " + d.passos + "/" + GOAL; }) + '<div class="row"><button class="g" data-m="b">🤖 Contra bots + fantasma</button><button data-m="l">👥 Jogar com a turma</button></div><p style="font-size:12px;opacity:.75">Teclado: 1–4 ou setas + Enter.</p></div>';
         menuEl.innerHTML = h; wrap.appendChild(menuEl);
         menuEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
         menuEl.addEventListener('click', function (e) {
           var b = e.target.closest('button'); if (!b) return;
           if (b.dataset.a) { ANO = +b.dataset.a; [].forEach.call(menuEl.querySelectorAll('[data-a]'), function (x) { x.className = +x.dataset.a === ANO ? 'y' : 'k'; }); return; }
           tiraMenu();
-          if (b.dataset.m === 'b') corrida(null);
+          if (b.dataset.m === 'c') { var sv0 = PG.get(); if (sv0) { if (MATH && sv0.ano) ANO = sv0.ano; corrida(null, sv0); } else corrida(null); }
+          else if (b.dataset.m === 'b') { PG.del(); corrida(null); }
           else lobby = K.lobby(wrap, { jogo: 'tm' + (MATH ? ANO : SEL), titulo: 'Torre de ' + MN + (MATH ? ' · ' + ANO + 'º ano' : ''), minimo: 2, onSolo: function () { lobby = null; corrida(null); }, onSair: function () { lobby = null; menu(); }, onLargada: function (info) { lobby = null; corrida(info); } });
         });
       }
       function tiraMenu() { if (menuEl && menuEl.parentNode) menuEl.parentNode.removeChild(menuEl); menuEl = null; }
       function ghostKey() { return 'rbx_torremat_ghost_' + (MATH ? ANO : SEL); }
 
-      function corrida(info) {
+      function guarda() { if (!R || R.fim || R.live) return; PG.set({ ano: ANO, passos: R.passos, acertos: R.acertos, erros: R.erros, moedas: R.moedas, tempo: Math.max(0, (performance.now() - R.inicio) / 1000) }); }
+      function corrida(info, ret) {
         modo = 'corrida';
         var ghost = null; try { ghost = JSON.parse(localStorage.getItem(ghostKey()) || 'null'); } catch (e) {}
         R = { live: info, S: info ? info.sala : null, T0: info ? info.inicio : 0, t: 0, inicio: performance.now() + (info ? 0 : 3200), passos: 0, vis: 0, combo: 0, acertos: 0, erros: 0, moedas: 0, fim: false, chegada: 0, marcas: [], runners: [], ghost: ghost, fimEspera: 0, flash: 0, shake: 0 };
@@ -53,6 +56,7 @@
           if (ghost && ghost.m && ghost.m.length) R.runners.push({ id: 'g', n: '👻 Seu recorde', c: av, ghost: true, passos: 0, vis: 0, chegada: 0 });
           try { var PS = K.sala({ jogo: 'tm' + ANO }); if (PS.ativo) { PS.set({ p: 0, v: 1, s: 'solo' }); R.passiva = PS; } } catch (e) {}
         } else { R.S.set({ p: 0, v: 1, s: info.tag }); }
+        if (ret && !info && ret.passos > 0) { R.passos = Math.min(GOAL - 1, ret.passos); R.vis = R.passos; R.acertos = ret.acertos || 0; R.erros = ret.erros || 0; R.moedas = ret.moedas || 0; R.inicio -= (ret.tempo || 0) * 1000; marca(); }
         if (!info) msg('3… 2… 1…', 2800);
         setTimeout(function () { if (!fechado && R && !R.fim) { msg('VAI! 🏁', 900); pergunta(); } }, info ? 200 : 3100);
       }
@@ -70,7 +74,7 @@
             sobe(ganho); api.gain(5 + Math.min(R.combo, 10), 1);
             if (R.combo % 3 === 0) msg('🔥 COMBO x' + R.combo + '!', 900);
           } else { R.combo = 0; R.erros++; R.passos = Math.max(0, R.passos - 1); R.shake = .4; marca(); }
-          if (!R.fim) pergunta();
+          if (!R.fim) { guarda(); pergunta(); }
         });
       }
       function sobe(n) {
@@ -80,7 +84,7 @@
       }
       function marca() { var t = relogio(); if (R.passiva) R.passiva.set({ p: R.chegada ? GOAL : R.passos }); while (R.marcas.length < R.passos) R.marcas.push(Math.round(t * 10) / 10); if (R.live) { R.S.set({ p: R.chegada ? 1000000 - Math.round(R.chegada * 10) : R.passos }); R.S.agoraJa(); } }
       function terminar() {
-        if (R.fim) return; R.fim = true; painel.esconder();
+        if (R.fim) return; R.fim = true; if (!R.live) PG.del(); painel.esconder();
         var t = R.chegada || relogio();
         if (R.chegada) { msg('🏁 CHEGOU! ' + fmtT(t), 2200); K.beep(1047, .3, 'triangle'); }
         else msg('⏰ Tempo esgotado!', 1800);

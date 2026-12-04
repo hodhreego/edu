@@ -19,6 +19,7 @@
       window.addEventListener('keydown', onEsc);
       var ANO = K.ano(api), TIER = api.tier ? api.tier() : 2, FACIL = api.easy ? api.easy() : false;
       var FASES = 8, disc = 'mix', G = null, S = null, lobby = null, menuEl = null, fimEl = null;
+      var PG = K.prog(api, "obbytrivia");   /* 💾 progresso salvo */
       try { disc = localStorage.getItem('rbx_ot_disc') || 'mix'; } catch (e) {}
       var ddM = QZ.discDe && QZ.discDe(api && api.ANO); if (ddM) disc = ddM;
       function dInfo(id) { for (var i = 0; i < QZ.DISC.length; i++) if (QZ.DISC[i].id === id) return QZ.DISC[i]; return QZ.DISC[0]; }
@@ -76,23 +77,26 @@
         menuEl = document.createElement('div'); menuEl.className = 'qzl';
         var h = '<div class="box"><h2>🏁 Obby Trivia Challenge</h2><p>Responda, atravesse o obby, responda de novo! Errou? Obby extra vermelho para salvar a vida. ' + FASES + ' fases.</p><div class="grid">';
         QZ.DISC.forEach(function (d) { h += '<button data-d="' + d.id + '" style="background:' + d.cor + ';' + (d.id === disc ? 'outline:3px solid #facc15;outline-offset:2px' : '') + '"><span>' + d.icone + '</span>' + d.nome + '</button>'; });
-        h += '</div><div class="row"><button class="g" data-m="j">▶ Jogar</button><button data-m="l">👥 Largada com a turma</button></div><p style="font-size:12px;opacity:.75">Setas/WASD + Espaço · no celular: joystick + PULAR. Colegas da turma aparecem como fantasmas.</p></div>';
+        h += '</div>' + K.progBtn(PG, function (d) { return "fase " + d.fase + "/" + FASES + " · ❤️ " + d.vidas; }) + '<div class="row"><button class="g" data-m="j">▶ Jogar</button><button data-m="l">👥 Largada com a turma</button></div><p style="font-size:12px;opacity:.75">Setas/WASD + Espaço · no celular: joystick + PULAR. Colegas da turma aparecem como fantasmas.</p></div>';
         menuEl.innerHTML = h; wrap.appendChild(menuEl);
         menuEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
         menuEl.addEventListener('click', function (e) {
           var b = e.target.closest('button'); if (!b) return;
           if (b.dataset.d) { disc = b.dataset.d; try { localStorage.setItem('rbx_ot_disc', disc); } catch (x) {} [].forEach.call(menuEl.querySelectorAll('[data-d]'), function (x) { x.style.outline = x.dataset.d === disc ? '3px solid #facc15' : ''; }); return; }
           tira();
-          if (b.dataset.m === 'j') jogar(null);
+          if (b.dataset.m === 'c') { var sv0 = PG.get(); if (sv0) { if (sv0.disc) disc = sv0.disc; jogar(null, sv0); } else jogar(null); }
+          else if (b.dataset.m === 'j') { PG.del(); jogar(null); }
           else lobby = K.lobby(wrap, { jogo: 'ot', titulo: 'Obby Trivia · largada da turma', minimo: 2, onSolo: function () { lobby = null; jogar(null); }, onSair: function () { lobby = null; menu(); }, onLargada: function (info) { lobby = null; jogar(info); } });
         });
         O.pausar(true);
       }
       function tira() { if (menuEl && menuEl.parentNode) menuEl.parentNode.removeChild(menuEl); menuEl = null; }
       function semDia() { var d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
-      function jogar(info) {
-        var seed = info ? info.seed : semDia();
-        G = { fase: 1, vidas: 3, moedas: 0, acertos: 0, emExtra: false, t0: performance.now(), tag: info ? info.tag : 'solo', fim: false, perguntando: false, ckZ: 0 };
+      function guarda() { if (!G || G.fim || G.tag !== 'solo') return; PG.set({ seed: G.seed, disc: disc, fase: G.fase, vidas: G.vidas, moedas: G.moedas, acertos: G.acertos }); }
+      function jogar(info, ret) {
+        var seed = info ? info.seed : ret ? ret.seed : semDia();
+        G = { seed: seed, fase: 1, vidas: 3, moedas: 0, acertos: 0, emExtra: false, t0: performance.now(), tag: info ? info.tag : 'solo', fim: false, perguntando: false, ckZ: 0 };
+        if (ret && !info) { G.fase = Math.max(1, Math.min(FASES, ret.fase || 1)); G.vidas = ret.vidas || 3; G.moedas = ret.moedas || 0; G.acertos = ret.acertos || 0; }
         G.pista = construir(seed);
         if (info) S = info.sala; else { S = K.sala({ jogo: 'ot' }); if (!S.ativo) S = null; }
         if (S) S.set({ p: 1000, v: 3, s: G.tag });
@@ -100,12 +104,13 @@
         O.onCair = cair;
         G.pista.fases.forEach(function (ph) { O.gatilho(0, ph.z0, 3.6, function () { if (G && ph.f > 1) chegouPad(ph); }, ph.y0 - .5); });
         O.gatilho(0, G.pista.fimZ, 4, vitoria, G.pista.fimY - .5);
-        var p1 = G.pista.fases[0]; O.spawn(0, p1.y0 + .2, p1.z0 + 2);
+        var p1 = G.pista.fases[G.fase - 1]; O.spawn(0, p1.y0 + .2, p1.z0 + 2);
+        if (G.fase > 1) msg('💾 Continuando da fase ' + G.fase + '!', 1500);
         setTimeout(function () { chegouPad(p1); }, 600);
       }
       function chegouPad(ph) {
         if (!G || G.fim) return;
-        G.fase = ph.f; G.ph = ph; G.perguntando = true; O.pausar(true); envia();
+        G.fase = ph.f; G.ph = ph; G.perguntando = true; O.pausar(true); envia(); guarda();
         var nv = Math.max(1, Math.min(5, Math.ceil(ph.f * 5 / FASES) + (TIER - 2)));
         var q = QZ.pergunta(disc, nv, null, ANO), di = dInfo(q.disc);
         msg('📜 Fase ' + ph.f + '/' + FASES, 1000);
@@ -121,7 +126,7 @@
       function cair() {
         if (!G || G.fim) return;
         if (G.emExtra) {
-          G.emExtra = false; extra.forEach(O.remover); extra = []; G.vidas--; K.beep(150, .4, 'sawtooth');
+          G.emExtra = false; extra.forEach(O.remover); extra = []; G.vidas--; K.beep(150, .4, 'sawtooth'); guarda();
           if (G.vidas <= 0) { fimJogo(false); return; }
           msg('💔 Caiu no obby extra: -1 vida', 1800); seguir(); envia(); return;
         }
@@ -130,7 +135,7 @@
       function vitoria() { if (!G || G.fim) return; api.gain(40 + G.vidas * 10, 3); fimJogo(true); }
       function envia() { if (!S || !G) return; var prog = G.ph ? Math.max(0, Math.min(999, Math.round((G.ph.z0 - O.P.z) * 10))) : 0; if (G.emExtra) prog = 0; S.set({ p: (G.fim && G.venceu ? FASES + 1 : G.fase) * 1000 + (G.fim ? 0 : prog), v: G.vidas }); }
       function fimJogo(venceu) {
-        G.fim = true; G.venceu = venceu; O.pausar(true); painel.esconder(); envia(); if (S) { S.set({ s: 'fim' }); S.agoraJa(); }
+        G.fim = true; G.venceu = venceu; if (G.tag === 'solo') PG.del(); O.pausar(true); painel.esconder(); envia(); if (S) { S.set({ s: 'fim' }); S.agoraJa(); }
         var t = (performance.now() - G.t0) / 1000;
         fimEl = document.createElement('div'); fimEl.className = 'qzl';
         fimEl.innerHTML = '<div class="box"><h2>' + (venceu ? '🏆 Obby completo!' : '💀 Fim de jogo') + '</h2><p>' + (venceu ? 'Você terminou as ' + FASES + ' fases em ' + Math.floor(t / 60) + ':' + ('0' + Math.floor(t % 60)).slice(-2) + '!' : 'Você chegou à fase ' + G.fase + '.') + '</p><p>✅ ' + G.acertos + ' acertos · 🪙 ' + G.moedas + ' moedas · ❤️ ' + G.vidas + '</p><div class="row"><button class="g" data-a="r">Jogar de novo</button><button class="k" data-a="m">Menu</button><button class="r" data-a="s">Sair</button></div></div>';

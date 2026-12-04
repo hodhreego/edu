@@ -20,6 +20,7 @@
       var av = api.avatarColors || { skin: '#ffcc99', shirt: '#2563eb', pants: '#1e3a8a', hair: '#3f2a14' };
       var ANO = K.ano(api), TIER = api.tier ? api.tier() : 2, FACIL = api.easy ? api.easy() : false;
       var SEL = (api && api.ANO >= 10) ? api.ANO : ANO, MN = QZ.nomeMateria(SEL), MATH = SEL <= 9;
+      var PG = K.prog(api, "tesouro-" + (MATH ? "m" : SEL));   /* 💾 progresso salvo */
       var C = 9, NB = 6, RAIO = .27, G = null, S = null, lobby = null, menuEl = null, fimEl = null, pausaEl = null;
       var keys = {}, joy = null, gpPrev = {};
 
@@ -55,14 +56,15 @@
         menuEl = document.createElement('div'); menuEl.className = 'qzl';
         var h = '<div class="box"><h2>🗝️ Caça ao Tesouro · ' + MN + '</h2><p>Ande pelo labirinto e encoste nos baús. ' + (MATH ? 'Resolva a conta' : 'Acerte a pergunta') + ' para abrir: cada baú dá uma 🗝️ e vira checkpoint. Com ' + NB + ' chaves, abra o 💎 tesouro! Cuidado com os 🦀 caranguejos.</p><p>' + (MATH ? 'Ano das contas:' : '') + '</p><div class="row">';
         if (MATH) [6, 7, 8, 9].forEach(function (a) { h += '<button data-a="' + a + '" class="' + (a === ANO ? 'y' : 'k') + '">' + a + 'º ano</button>'; });
-        h += '</div><div class="row"><button class="g" data-m="j">▶ Jogar</button><button data-m="l">👥 Largada com a turma</button></div><p style="font-size:12px;opacity:.75">Setas/WASD · celular: arraste o dedo na tela · respostas: 1–4 ou toque · Esc pausa.</p></div>';
+        h += '</div>' + K.progBtn(PG, function (d) { return "🗝️ " + d.chaves + "/" + NB + " chaves"; }) + '<div class="row"><button class="g" data-m="j">▶ Jogar</button><button data-m="l">👥 Largada com a turma</button></div><p style="font-size:12px;opacity:.75">Setas/WASD · celular: arraste o dedo na tela · respostas: 1–4 ou toque · Esc pausa.</p></div>';
         menuEl.innerHTML = h; wrap.appendChild(menuEl);
         menuEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
         menuEl.addEventListener('click', function (e) {
           var b = e.target.closest('button'); if (!b) return;
           if (b.dataset.a) { ANO = +b.dataset.a; if (MATH) SEL = ANO; [].forEach.call(menuEl.querySelectorAll('[data-a]'), function (x) { x.className = +x.dataset.a === ANO ? 'y' : 'k'; }); return; }
           tira();
-          if (b.dataset.m === 'j') jogar(null);
+          if (b.dataset.m === 'c') { var sv0 = PG.get(); if (sv0) { if (sv0.ano) { ANO = sv0.ano; if (MATH) SEL = ANO; } jogar(null, sv0); } else jogar(null); }
+          else if (b.dataset.m === 'j') { PG.del(); jogar(null); }
           else lobby = K.lobby(wrap, { jogo: sk(), titulo: 'Caça ao Tesouro · ' + MN + (MATH ? ' · ' + ANO + 'º ano' : ''), minimo: 2, onSolo: function () { lobby = null; jogar(null); }, onSair: function () { lobby = null; menu(); }, onLargada: function (info) { lobby = null; jogar(info); } });
         });
       }
@@ -109,13 +111,15 @@
         var moedas = resto.filter(function (c) { return !usados[c.x + ',' + c.y]; }).slice(0, 10).map(function (c) { return { x: c.x + .5, y: c.y + .5, ok: false }; });
         return { cel: cel, at: at, baus: baus, tes: { x: tes.x, y: tes.y }, crabs: corr.map(function (k, i) { return { x0: k.x + .5, y0: k.y + .5, dx: DX[k.d], dy: DY[k.d], len: k.len - 1, t: R() * 6, vel: .55 + i * .08 }; }), moedas: moedas };
       }
-      function jogar(info) {
+      function guarda() { if (!G || G.fim || G.tag !== 'solo') return; PG.set({ seed: G.seed - 9991, ano: ANO, chaves: G.chaves, abertos: G.abertos, ck: G.ck, acertos: G.acertos, moedas: G.moedas }); }
+      function jogar(info, ret) {
         despausar();
-        var seed = (info ? info.seed : semDia() + (MATH ? ANO : SEL) * 101) + 9991;
+        var seed = (info ? info.seed : ret ? ret.seed : semDia() + (MATH ? ANO : SEL) * 101) + 9991;
         G = { seed: seed, M: gerar(seed), x: .5, y: .5, ck: { x: .5, y: .5 }, chaves: 0, abertos: {}, trava: {}, tent: {}, acertos: 0, moedas: 0, fim: false, pausa: false, q: false, t0: performance.now(), tag: info ? info.tag : 'solo', anda: 0, dir: 1 };
+        if (ret && !info) { G.chaves = ret.chaves || 0; G.abertos = ret.abertos || {}; G.ck = ret.ck || G.ck; G.x = G.ck.x; G.y = G.ck.y; G.acertos = ret.acertos || 0; G.moedas = ret.moedas || 0; }
         if (info) S = info.sala; else { S = K.sala({ jogo: sk() }); if (!S.ativo) S = null; }
         if (S) S.set({ p: 0, v: 0, s: G.tag });
-        msg('🗺️ Encontre os ' + NB + ' baús!', 1600);
+        msg(G.chaves > 0 ? '💾 Continuando com ' + G.chaves + '/' + NB + ' chaves!' : '🗺️ Encontre os ' + NB + ' baús!', 1600);
       }
       function perguntaBau(j) {
         var final = j === NB, t = G.tent[j] = (G.tent[j] || 0) + 1;
@@ -131,7 +135,7 @@
             G.chaves++; var b = G.M.baus[j]; G.ck = { x: b.x + .5, y: b.y + .5 };
             api.gain(Math.max(4, 10 - (t - 1) * 3), 1);
             msg(G.chaves >= NB ? '🗝️ Todas as chaves!\nVá ao 💎 tesouro!' : '🗝️ Chave ' + G.chaves + '/' + NB + ' · Checkpoint!', 1700);
-            envia();
+            envia(); guarda();
           } else {
             G.trava[j] = performance.now() + 2000; K.beep(150, .4, 'sawtooth', .05);
             msg('🔒 Trancado! Tente de novo daqui a pouco', 1500);
@@ -141,7 +145,7 @@
       }
       function afasta(b) { var dx = G.x - (b.x + .5), dy = G.y - (b.y + .5), m = Math.hypot(dx, dy) || 1; tenta(G.x + dx / m * .25, G.y + dy / m * .25); }
       function vitoria() {
-        G.fim = true; envia(); if (S) { S.set({ s: 'fim' }); S.agoraJa(); }
+        G.fim = true; if (G.tag === 'solo') PG.del(); envia(); if (S) { S.set({ s: 'fim' }); S.agoraJa(); }
         var t = (performance.now() - G.t0) / 1000;
         api.gain(40, 3); if (G.moedas) api.gain(G.moedas, 0);
         fimEl = document.createElement('div'); fimEl.className = 'qzl';

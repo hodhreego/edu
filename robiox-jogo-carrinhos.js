@@ -48,6 +48,7 @@
       var av = api.avatarColors || { skin: '#ffcc99', shirt: '#2563eb', pants: '#1e3a8a', hair: '#3f2a14' };
       var ANO = K.ano(api), TIER = api.tier ? api.tier() : 2, FACIL = api.easy ? api.easy() : false;
       var SEL = (api && api.ANO >= 10) ? api.ANO : ANO, MN = QZ.nomeMateria(SEL), MATH = SEL <= 9;
+      var PG = K.prog(api, "carrinhos-" + (MATH ? "m" : SEL));   /* 💾 progresso salvo */
       var NG = 10, ESP = 210, S0 = 150, LEN = S0 + (NG - 1) * ESP + 160, NL = FACIL ? 3 : 4, LW = 3.6, HW = NL * LW / 2, VIS = 140, CB = 6, CH = 2.6;
       var G = null, S = null, lobby = null, menuEl = null, fimEl = null, pausaEl = null;
       function laneU(j) { return (j - (NL - 1) / 2) * LW; }
@@ -88,24 +89,26 @@
         menuEl = document.createElement('div'); menuEl.className = 'qzl';
         var h = '<div class="box"><h2>🏎️ Carrinhos do Quiz · ' + MN + '</h2><p>' + (MATH ? 'Resolva a conta' : 'Leia a pergunta') + ' e pilote até a <b>faixa da resposta certa</b> antes do arco. Certa = 🔥 nitro · errada = 🌀 derrapada. ' + NG + ' arcos até a bandeirada!</p><p>' + (MATH ? 'Ano das contas:' : '') + '</p><div class="row">';
         if (MATH) [6, 7, 8, 9].forEach(function (a) { h += '<button data-a="' + a + '" class="' + (a === ANO ? 'y' : 'k') + '">' + a + 'º ano</button>'; });
-        h += '</div><div class="row"><button class="g" data-m="j">🤖 Contra bots</button><button data-m="l">👥 Jogar com a turma</button></div><p style="font-size:12px;opacity:.75">← → ou A/D trocam de faixa · 1–4 vai direto à faixa · celular: ◀ ▶, toque nos lados da tela ou na resposta · Esc pausa.</p></div>';
+        h += '</div>' + K.progBtn(PG, function (d) { return "arco " + d.k + "/" + NG; }) + '<div class="row"><button class="g" data-m="j">🤖 Contra bots</button><button data-m="l">👥 Jogar com a turma</button></div><p style="font-size:12px;opacity:.75">← → ou A/D trocam de faixa · 1–4 vai direto à faixa · celular: ◀ ▶, toque nos lados da tela ou na resposta · Esc pausa.</p></div>';
         menuEl.innerHTML = h; wrap.appendChild(menuEl);
         menuEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
         menuEl.addEventListener('click', function (e) {
           var b = e.target.closest('button'); if (!b) return;
           if (b.dataset.a) { ANO = +b.dataset.a; if (MATH) SEL = ANO; [].forEach.call(menuEl.querySelectorAll('[data-a]'), function (x) { x.className = +x.dataset.a === ANO ? 'y' : 'k'; }); return; }
           tira();
-          if (b.dataset.m === 'j') jogar(null);
+          if (b.dataset.m === 'c') { var sv0 = PG.get(); if (sv0) { if (sv0.ano) { ANO = sv0.ano; if (typeof MATH !== "undefined" && MATH) SEL = ANO; } jogar(null, sv0); } else jogar(null); }
+          else if (b.dataset.m === 'j') { PG.del(); jogar(null); }
           else lobby = K.lobby(wrap, { jogo: sk(), titulo: 'Carrinhos do Quiz · ' + MN + (MATH ? ' · ' + ANO + 'º ano' : ''), minimo: 2, onSolo: function () { lobby = null; jogar(null); }, onSair: function () { lobby = null; menu(); }, onLargada: function (info) { lobby = null; jogar(info); } });
         });
       }
       function tira() { if (menuEl && menuEl.parentNode) menuEl.parentNode.removeChild(menuEl); menuEl = null; }
       function semDia() { var d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
 
-      function jogar(info) {
+      function guarda() { if (!G || G.fim || G.live || G.tag !== 'solo') return; PG.set({ seed: G.seed - 6661, ano: ANO, k: G.k, s: G.arcos[G.k - 1] ? G.arcos[G.k - 1].s + 15 : 0, acertos: G.acertos, moedas: G.moedas }); }
+      function jogar(info, ret) {
         despausar();
-        var seed = (info ? info.seed : semDia() + (MATH ? ANO : SEL) * 101 + (FACIL ? 7 : 0)) + 6661, R0 = QZ.rng(seed), vistos = {};
-        G = { s: 0, u: 0, lane: Math.floor(NL / 2), v: 0, boost: 0, freio: 0, gira: 0, k: 0, acertos: 0, combo: 0, moedas: 0, fim: false, pausa: false, arcos: [], obst: [], coins: [], bots: [], t: 0, live: !!info, tag: info ? info.tag : 'solo', chegada: 0, flash: 0 };
+        var seed = (info ? info.seed : ret ? ret.seed : semDia() + (MATH ? ANO : SEL) * 101 + (FACIL ? 7 : 0)) + 6661, R0 = QZ.rng(seed), vistos = {};
+        G = { seed: seed, s: 0, u: 0, lane: Math.floor(NL / 2), v: 0, boost: 0, freio: 0, gira: 0, k: 0, acertos: 0, combo: 0, moedas: 0, fim: false, pausa: false, arcos: [], obst: [], coins: [], bots: [], t: 0, live: !!info, tag: info ? info.tag : 'solo', chegada: 0, flash: 0 };
         for (var k = 0; k < NG; k++) {
           var R = QZ.rng((seed * 7 + (k + 1) * 7919) >>> 0), nv = Math.max(1, Math.min(5, 1 + Math.floor(k / 2) + (TIER - 2))), q = null;
           for (var t = 0; t < 6; t++) { q = QZ.porMateria(MATH ? ANO : SEL, nv, R); if (!vistos[q.q]) break; }
@@ -120,10 +123,15 @@
             var cj = Math.floor(R0() * NL); for (var c = 0; c < 6; c++) G.coins.push({ s: gs - ESP + 60 + c * 8, j: cj, ok: false });
           }
         }
+        if (ret && !info && ret.k > 0) {   /* 💾 retoma logo depois do último arco */
+          G.k = Math.min(NG - 1, ret.k); G.s = ret.s || (G.arcos[G.k - 1].s + 15); G.acertos = ret.acertos || 0; G.moedas = ret.moedas || 0;
+          for (var rk = 0; rk < G.k; rk++) G.arcos[rk].feito = true;
+          G.obst.forEach(function (o) { if (o.s < G.s) o.hit = true; }); G.coins.forEach(function (c) { if (c.s < G.s) c.ok = true; });
+        }
         G.u = laneU(G.lane);
         if (info) S = info.sala; else {
           S = K.sala({ jogo: sk() }); if (!S.ativo) S = null;
-          QZ.shuf(K.BOTS).slice(0, 3).forEach(function (n, i) { G.bots.push({ n: '🤖 ' + n, c: K.botCores(i + 2).shirt, s: -4 - i * 4, v: 0, lane: i % NL, u: laneU(i % NL), acerto: .62 + i * .08 + (TIER - 2) * .05 - (FACIL ? .08 : 0), boost: 0, freio: 0, k: 0, chegada: 0 }); });
+          QZ.shuf(K.BOTS).slice(0, 3).forEach(function (n, i) { G.bots.push({ n: '🤖 ' + n, c: K.botCores(i + 2).shirt, s: G.s - 4 - i * 4, v: 0, lane: i % NL, u: laneU(i % NL), acerto: .62 + i * .08 + (TIER - 2) * .05 - (FACIL ? .08 : 0), boost: 0, freio: 0, k: G.k, chegada: 0 }); });
         }
         if (S) S.set({ p: 0, v: 0, s: G.tag });
         G.largada = performance.now() + (info ? 0 : 2600);
@@ -143,11 +151,11 @@
         ban.marcar(j, ok); if (!ok) ban.marcar(a.ci, true);
         if (ok) { G.acertos++; G.combo++; G.boost = 2.4; api.gain(6 + Math.min(G.combo, 10), 1); K.beep(990, .15, 'triangle', .05); msg('🔥 NITRO! Certo!', 1100); }
         else { G.combo = 0; G.freio = 1.5; G.gira = 1; G.flash = .5; K.beep(150, .4, 'sawtooth', .05); msg('🌀 Derrapou! Certa: ' + a.alts[a.ci], 1700); }
-        G.k++;
+        G.k++; guarda();
         setTimeout(function () { if (G && !G.fim) mostraPergunta(); }, ok ? 500 : 1300);
       }
       function chegou() {
-        G.fim = true; G.chegada = G.t; ban.esconder(); envia(); if (S) { S.set({ s: 'fim' }); S.agoraJa(); }
+        G.fim = true; if (G.tag === 'solo') PG.del(); G.chegada = G.t; ban.esconder(); envia(); if (S) { S.set({ s: 'fim' }); S.agoraJa(); }
         var pos = 1;
         G.bots.forEach(function (b) { if (b.chegada && b.chegada < G.chegada) pos++; });
         if (S) S.outros().forEach(function (x) { if (x.s === 'fim' && x.p >= LEN) pos++; });

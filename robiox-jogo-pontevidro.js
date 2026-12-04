@@ -142,7 +142,9 @@
       function onEsc(e) { if (e.key === 'Escape') fechar(); }
       window.addEventListener('keydown', onEsc);
       var ANO = K.ano(api);
-      var ROWS = FRASE ? 24 : 30, SEC = FRASE ? 4 : 5, GAP = 1.4, PX = FRASE ? 5.2 : 3.0, PW = FRASE ? 9.2 : 4.4, PD = FRASE ? 4.4 : 3.6, BW = PX + PW / 2 + .2;
+      var QZm = window.RBX_QZ, MATANO = (!FRASE && QZm && QZm.porMateria && api.ANO >= 6 && api.ANO <= 9) ? api.ANO : 0, MODO = 'en';   /* 🔢 se o aluno escolheu Matemática antes, dá para jogar a ponte com contas */
+      var PG = K.prog(api, FRASE ? 'pontefrases' : 'pontevidro');   /* 💾 progresso salvo (no último checkpoint) */
+      var ROWS =FRASE ? 24 : 30, SEC = FRASE ? 4 : 5, GAP = 1.4, PX = FRASE ? 5.2 : 3.0, PW = FRASE ? 9.2 : 4.4, PD = FRASE ? 4.4 : 3.6, BW = PX + PW / 2 + .2;
       var NOME = FRASE ? 'Ponte de Vidro: Frases' : 'Ponte de Vidro: Spelling';
 
       /* estilo próprio */
@@ -171,6 +173,13 @@
           else deck = embaralha(a6.concat(a8));
         }
         return deck.shift();
+      }
+      var vistosM = {};
+      function puxaMat() {
+        var nv = Math.max(1, Math.min(5, 1 + Math.floor((G ? G.cur : 0) / 6))), q = null, R = QZm.rng((Math.random() * 4e9) >>> 0);
+        for (var t = 0; t < 10; t++) { q = QZm.porMateria(MATANO, nv, R); if (q && !vistosM[q.q]) break; }
+        vistosM[q.q] = 1; var al = QZm.alts(q, 2, R), errado = al.filter(function (x) { return String(x) !== String(q.a); })[0];
+        return [String(q.q), String(q.a), String(errado), q.e || ''];
       }
 
       /* ---------- materiais e rótulos ---------- */
@@ -218,7 +227,7 @@
       }
       function novaPergunta(L) {
         L.pans.forEach(O.remover); L.spr.forEach(function (s) { O.scene.remove(s); }); L.pans = []; L.spr = []; L.quebrou = false;
-        var it = puxa(); L.it = it; L.lado = Math.random() < .5 ? 0 : 1;
+        var it = MODO === 'mat' ? puxaMat() : puxa(); L.it = it; L.lado = Math.random() < .5 ? 0 : 1;
         var certo = FRASE ? it[0] : it[1], errado = FRASE ? it[1] : it[2];
         L.op = L.lado === 0 ? [certo, errado] : [errado, certo];
         for (var k = 0; k < 2; k++) {
@@ -261,7 +270,7 @@
         else if (G.cur % SEC === 0) { alvo = ckps[G.cur / SEC - 1]; W = Math.min(alvo.w - .6, 6); H = 2.2; x = alvo.x; z = alvo.z - .8; }
         else { var pr = linhas[G.cur - 1], pn = pr.pans[pr.lado]; alvo = pn; W = PW - .3; H = PD - .3; x = pn.x; z = pn.z; }
         y = alvo.y + (alvo.h || .3) * 0 + .24;
-        qpl = pisoPergunta(FRASE ? 'Qual frase está CERTA? ______' : '“' + L.it[0] + '” = ______', W, H); qpl.position.set(x, y, z); O.scene.add(qpl);
+        qpl = pisoPergunta(FRASE ? 'Qual frase está CERTA? ______' : MODO === 'mat' ? L.it[0] : '“' + L.it[0] + '” = ______', W, H); qpl.position.set(x, y, z); O.scene.add(qpl);
       }
 
       /* ---------- painel de cima ---------- */
@@ -269,9 +278,9 @@
         atualizaPergunta();
         if (!G || G.fim) { card.style.display = 'none'; return; }
         var L = linhas[G.cur]; if (!L) { card.style.display = 'none'; return; }
-        var h = '<div class="t">🌉 Degrau ' + (G.cur + 1) + '/' + ROWS + (FRASE ? ' · Qual frase está CERTA?' : ' · Como se escreve em inglês:') + '</div>';
-        if (!FRASE) h += '<div class="h">“' + L.it[0] + '”</div>';
-        h += '<div class="s">' + (FRASE ? 'A frase está escrita no vidro. ' : 'A escrita está no vidro. ') + 'Pule na placa certa: a errada quebra! 💥</div>';
+        var h = '<div class="t">🌉 Degrau ' + (G.cur + 1) + '/' + ROWS + (FRASE ? ' · Qual frase está CERTA?' : MODO === 'mat' ? ' · Matemática: resolva' : ' · Como se escreve em inglês:') + '</div>';
+        if (!FRASE) h += '<div class="h">' + (MODO === 'mat' ? '' : '“') + L.it[0] + (MODO === 'mat' ? '' : '”') + '</div>';
+        h += '<div class="s">' + (FRASE ? 'A frase está escrita no vidro. ' : MODO === 'mat' ? 'A resposta está no vidro. ' : 'A escrita está no vidro. ') + 'Pule na placa certa: a errada quebra! 💥</div>';
         if (erro) h += '<div class="x">' + erro + '</div>';
         card.innerHTML = h; card.style.display = '';
       }
@@ -296,12 +305,16 @@
         menuEl = caixa('<h2>' + (FRASE ? '🪟 ' : '🌉 ') + NOME + '</h2>' +
           '<p>' + (FRASE ? 'Em cada degrau há duas placas de vidro com duas frases em inglês. Só a frase <b>certa</b> aguenta o seu peso!' : 'Em cada degrau aparece uma palavra em português e duas placas de vidro com o jeito de escrever em inglês. Só a escrita <b>certa</b> aguenta o seu peso!') + '</p>' +
           '<p>Errou? O vidro quebra 💥, você volta ao último checkpoint e aquele degrau ganha outra ' + (FRASE ? 'frase' : 'palavra') + '. Só chega ao final quem acertar <b>todos os ' + ROWS + ' degraus</b>.</p>' +
-          '<div class="row"><button class="g" data-m="j">▶ Jogar</button><button data-m="r">📖 Resumo / dicas</button></div>' +
+          K.progBtn(PG, function (d) { return (d.modo === 'mat' ? 'Matemática · ' : '') + 'degrau ' + d.cur + '/' + ROWS; }) +
+          (MATANO ? '<p>🔢 Você escolheu <b>Matemática</b>: escolha com o que quer jogar a ponte.</p><div class="row"><button class="g" data-m="mat">▶ Jogar com Matemática (' + MATANO + 'º ano)</button></div>' : '') +
+          '<div class="row"><button class="g" data-m="j">▶ Jogar' + (MATANO ? ' em Inglês (Spelling)' : '') + '</button><button data-m="r">📖 Resumo / dicas</button></div>' +
           '<p style="font-size:12px;opacity:.75">Setas/WASD + Espaço · no celular: joystick + PULAR · controle: analógico + A. Nesta ponte não tem hiper pulo.</p>');
         menuEl.addEventListener('click', function (e) {
           var b = e.target.closest('button'); if (!b) return;
           tiraEl(menuEl); menuEl = null;
-          if (b.dataset.m === 'j') jogar(); else resumo(menu);
+          if (b.dataset.m === 'c') { var sv0 = PG.get(); jogar(sv0); }
+          else if (b.dataset.m === 'mat') { PG.del(); MODO = 'mat'; vistosM = {}; jogar(); }
+          else if (b.dataset.m === 'j') { PG.del(); MODO = 'en'; jogar(); } else resumo(menu);
         });
       }
       function resumo(volta) {
@@ -309,13 +322,22 @@
         el.querySelector('.box').insertAdjacentHTML('beforeend', '<div class="row"><button class="g" data-m="v">↩ Voltar</button></div>');
         el.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; tiraEl(el); volta(); });
       }
-      function jogar() {
+      function guarda() { if (!G || G.fim) return; var c = Math.floor(G.cur / SEC) * SEC; if (c > 0 && c < ROWS) PG.set({ cur: c, erros: G.erros, quedas: G.quedas, modo: MODO }); }
+      function jogar(ret) {
+        if (ret && ret.modo) MODO = (ret.modo === 'mat' && MATANO) ? 'mat' : 'en';
         G = { cur: 0, erros: 0, quedas: 0, t0: performance.now(), fim: false, ultimo: null, erroTxt: '' };
         deck = []; construir();
-        S = K.sala({ jogo: FRASE ? 'pf' : 'pv' }); if (!S.ativo) S = null; if (S) S.set({ p: 0, v: 0, s: 'jog' });
+        var resume = ret && ret.cur > 0 && ret.cur < ROWS && ckps[ret.cur / SEC - 1];
+        if (resume) {   /* 💾 retoma no checkpoint: degraus anteriores já resolvidos */
+          G.cur = ret.cur; G.erros = ret.erros || 0; G.quedas = ret.quedas || 0;
+          linhas.forEach(function (L) { if (L.r < G.cur) { L.ok = true; L.pans.forEach(function (p) { if (p.k !== L.lado) { p.quebrada = true; p.vivo = false; p.mesh.visible = false; } }); } });
+          trava();
+        }
+        S = K.sala({ jogo: FRASE ? 'pf' : MODO === 'mat' ? 'pvm' : 'pv' }); if (!S.ativo) S = null; if (S) S.set({ p: 0, v: 0, s: 'jog' });
         O.onCair = cair;
-        O.spawn(0, .2, 1.5); O.pausar(false); O.camReset(); mostraCard();
-        msg('🌉 Pule na placa certa!', 1500);
+        if (resume) { var ck = ckps[G.cur / SEC - 1]; O.spawn(0, .2, ck.z + 1); } else O.spawn(0, .2, 1.5);
+        O.pausar(false); O.camReset(); mostraCard();
+        msg(resume ? '💾 Continuando do degrau ' + G.cur + '!' : '🌉 Pule na placa certa!', 1500);
       }
       function ondeVoltar() { var k = Math.floor(G.cur / SEC) - 1; return k >= 0 && ckps[k] ? ckps[k] : start; }
       function cair() {
@@ -334,21 +356,21 @@
           if (L.ok || L.r !== G.cur) return;
           L.ok = true; G.cur++;
           K.beep(880, .1, 'triangle', .05); setTimeout(function () { K.beep(1320, .12, 'triangle', .05); }, 90);
-          try { api.log({ q: FRASE ? 'Frase certa: ' + L.it[0] : 'Spelling: ' + L.it[0], a: FRASE ? L.it[0] : L.it[1], topic: FRASE ? 'Frases em inglês' : 'Spelling (inglês)', tier: 1 }, true, 1); } catch (e) {}
+          try { api.log(MODO === 'mat' ? { q: L.it[0], a: L.it[1], topic: 'Matemática', tier: 1 } : { q: FRASE ? 'Frase certa: ' + L.it[0] : 'Spelling: ' + L.it[0], a: FRASE ? L.it[0] : L.it[1], topic: FRASE ? 'Frases em inglês' : 'Spelling (inglês)', tier: 1 }, true, 1); } catch (e) {}
           var sec = G.cur % SEC === 0;
           try { api.gain(3, sec ? 1 : 0); } catch (e) {}
-          if (sec && G.cur < ROWS) msg('🚩 Checkpoint! ' + G.cur + '/' + ROWS, 1500); else if (G.cur < ROWS) msg('✅', 500);
+          if (sec && G.cur < ROWS) { msg('🚩 Checkpoint! ' + G.cur + '/' + ROWS, 1500); guarda(); } else if (G.cur < ROWS) msg('✅', 500);
           trava(); mostraCard(); envia();
         } else {
           quebraVidro(p); L.quebrou = true; G.erros++;
           var certo = FRASE ? L.it[0] : L.it[1];
-          G.erroTxt = FRASE ? '💥 A frase certa era: <b>' + certo + '</b><br>💡 ' + L.it[3] : '💥 “' + L.it[0] + '” se escreve <b>' + certo + '</b> (e não ' + L.it[2] + ').';
-          try { api.log({ q: FRASE ? 'Frase certa: ' + L.it[0] : 'Spelling: ' + L.it[0], a: certo, topic: FRASE ? 'Frases em inglês' : 'Spelling (inglês)', tier: 1 }, false, 1); } catch (e) {}
+          G.erroTxt = MODO === 'mat' ? '💥 A resposta certa era <b>' + certo + '</b>.' + (L.it[3] ? '<br>💡 ' + L.it[3] : '') : FRASE ? '💥 A frase certa era: <b>' + certo + '</b><br>💡 ' + L.it[3] : '💥 “' + L.it[0] + '” se escreve <b>' + certo + '</b> (e não ' + L.it[2] + ').';
+          try { api.log(MODO === 'mat' ? { q: L.it[0], a: certo, topic: 'Matemática', tier: 1 } : { q: FRASE ? 'Frase certa: ' + L.it[0] : 'Spelling: ' + L.it[0], a: certo, topic: FRASE ? 'Frases em inglês' : 'Spelling (inglês)', tier: 1 }, false, 1); } catch (e) {}
           mostraCard(G.erroTxt); envia();
         }
       }
       function vitoria() {
-        if (!G || G.fim) return; G.fim = true; O.pausar(true); card.style.display = 'none';
+        if (!G || G.fim) return; G.fim = true; PG.del(); O.pausar(true); card.style.display = 'none';
         try { api.gain(30, 1); } catch (e) {}
         envia(); if (S) { S.set({ s: 'fim' }); S.agoraJa(); }
         var t = (performance.now() - G.t0) / 1000;

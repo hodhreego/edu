@@ -169,8 +169,9 @@
       }
 
       function nextQuestion() {
+        if (PGx && qIndex > 0 && lives > 0 && qIndex < 10) PGx.set({ qIndex: qIndex, score: score, lives: lives, coins: coins, combo: combo });
         if (lives <= 0 || qIndex >= 10) {
-          state = 'OVER';
+          state = 'OVER'; if (PGx) PGx.del();
           return;
         }
         var topics = api.topics ? api.topics() : ['Geral'];
@@ -885,10 +886,13 @@
         if (!running) return;
         var dt = Math.min((now - lastTime) / 1000, 0.1);
         lastTime = now;
-        update(dt);
+        if (!hold) update(dt);
         render();
         reqId = requestAnimationFrame(loop);
       }
+      var hold = false;
+      var PGx = window.RBX_QZKIT ? RBX_QZKIT.prog(api, "baloes") : null;
+      if (PGx && PGx.get()) { hold = true; RBX_QZKIT.progAsk(PGx, function (d) { return "Pergunta " + (d.qIndex + 1) + "/10 · " + d.lives + " vidas"; }, function (r) { hold = false; if (r) { var d = PGx.get(); qIndex = d.qIndex; score = d.score; lives = d.lives; coins = d.coins; combo = d.combo; } else PGx.del(); }); }
       reqId = requestAnimationFrame(loop);
     }
   };

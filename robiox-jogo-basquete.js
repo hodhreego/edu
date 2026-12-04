@@ -108,11 +108,12 @@
 
       function loadQuestion() {
         if (qIndex >= totalQuestions || lives <= 0) {
-          state = 'GAMEOVER';
+          state = 'GAMEOVER'; if (PGq) PGq.del();
           gameoverBtn = 0;
           return;
         }
 
+        if (PGq && qIndex > 0) PGq.set({ lives: lives, coins: coins, combo: combo, correctCount: correctCount, qIndex: qIndex });
         var topics = api.topics();
         var topic = topics[Math.floor(Math.random() * topics.length)] || 'Geral';
         curQ = api.B.make(api.ANO, topic, api.tier());
@@ -821,12 +822,15 @@
       }
 
       function loop() {
-        update();
+        if (!hold) update();
         render();
         animId = requestAnimationFrame(loop);
       }
 
       startCountdown();
+      var hold = false;
+      var PGq = window.RBX_QZKIT ? RBX_QZKIT.prog(api, "basquete") : null;
+      if (PGq && PGq.get()) { hold = true; RBX_QZKIT.progAsk(PGq, function (d) { return "Pergunta " + (d.qIndex + 1) + "/" + totalQuestions + " · " + d.lives + " vidas"; }, function (r) { hold = false; if (r) { var d = PGq.get(); lives = d.lives; coins = d.coins; combo = d.combo; correctCount = d.correctCount; qIndex = d.qIndex; } else PGq.del(); startCountdown(); }); }
       loop();
     }
   };

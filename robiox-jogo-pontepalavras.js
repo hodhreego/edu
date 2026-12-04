@@ -46,6 +46,7 @@
       var ANO = K.ano(api), TIER = api.tier ? api.tier() : 2, FACIL = api.easy ? api.easy() : false;
       var META = 60, NOME = DISC ? 'Ponte de Palavras: Disciplinas' : 'Ponte de Palavras: Inglês';
       var disc = 'mix';
+      var PG = K.prog(api, DISC ? "pontedisc" : "pontepalavras");   /* 💾 progresso salvo */
       if (DISC) { try { disc = localStorage.getItem('rbx_pp_disc') || 'mix'; } catch (e) {} var dd = QZ.discDe && QZ.discDe(api.ANO); if (dd) disc = dd; }
       function dInfo(id) { for (var i = 0; i < QZ.DISC.length; i++) if (QZ.DISC[i].id === id) return QZ.DISC[i]; return QZ.DISC[0]; }
 
@@ -126,14 +127,14 @@
         if (DISC) {
           h += '<div class="grid">'; QZ.DISC.forEach(function (d) { h += '<button data-d="' + d.id + '" style="background:' + d.cor + ';' + (d.id === disc ? 'outline:3px solid #facc15;outline-offset:2px' : '') + '"><span>' + d.icone + '</span>' + d.nome + '</button>'; }); h += '</div>';
         } else h += '<p>Vocabulário do <b>' + Math.max(6, Math.min(9, ANO)) + 'º ano</b>' + (ANO > 6 ? ' + revisão dos anos anteriores' : '') + '.</p>';
-        h += '<div class="row"><button class="g" data-m="j">▶ Jogar</button>' + (DISC ? '' : '<button data-m="r">📖 Lista de palavras</button>') + '</div>';
+        h += K.progBtn(PG, function (d) { return "ponte " + Math.round(d.tab * 100 / META) + "%"; }) + '<div class="row"><button class="g" data-m="j">▶ Jogar</button>' + (DISC ? '' : '<button data-m="r">📖 Lista de palavras</button>') + '</div>';
         h += '<p style="font-size:12px;opacity:.75">' + (DISC ? 'Escolha a alternativa com o mouse, o dedo, as teclas 1–4 ou o controle.' : 'Digite e aperte Enter. Sem teclado ou no controle: botão 🔤 Opções (vale metade das tábuas).') + '</p>';
         menuEl = caixa(h);
         menuEl.addEventListener('click', function (e) {
           var b = e.target.closest('button'); if (!b) return;
           if (b.dataset.d) { disc = b.dataset.d; try { localStorage.setItem('rbx_pp_disc', disc); } catch (x) {} [].forEach.call(menuEl.querySelectorAll('[data-d]'), function (x) { x.style.outline = x.dataset.d === disc ? '3px solid #facc15' : ''; }); return; }
           tiraEl(menuEl); menuEl = null;
-          if (b.dataset.m === 'j') jogar(); else lista();
+          if (b.dataset.m === 'c') { var sv0 = PG.get(); if (sv0 && sv0.disc) disc = sv0.disc; jogar(sv0); } else if (b.dataset.m === 'j') { PG.del(); jogar(); } else lista();
         });
       }
       function lista() {
@@ -143,18 +144,21 @@
         var el = caixa(h); el.querySelector('ul').style.columns = '2 180px';
         el.addEventListener('click', function (e) { if (e.target.closest('button')) { tiraEl(el); menu(); } });
       }
-      function jogar() {
+      function guarda() { if (!G || G.fim) return; if (tabuas.length > 0 && tabuas.length < META) PG.set({ tab: tabuas.length, disc: disc, acertos: G.acertos, erros: G.erros, pago: G.pago }); }
+      function jogar(ret) {
         G = { acertos: 0, erros: 0, t0: performance.now(), fim: false, pago: 0, chegando: false };
         deck = []; construir();
         S = K.sala({ jogo: DISC ? 'ppd' : 'ppi' }); if (!S.ativo) S = null; if (S) S.set({ p: 0, v: 0, s: 'jog' });
         O.onCair = function () { O.spawn(0, .3, ponta() + .4); };
-        O.spawn(0, .2, 1); O.pausar(true); O.camReset();
+        if (ret && ret.tab > 0) { for (var ti = 0; ti < ret.tab; ti++) addTabua(""); G.acertos = ret.acertos || 0; G.erros = ret.erros || 0; G.pago = ret.pago || 0; msg("💾 Continuando a ponte!", 1400); }
+        O.spawn(0, .2, ret && ret.tab > 0 ? ponta() + .4 : 1); O.pausar(true); O.camReset();
         msg('🔤 Construa a sua ponte!', 1300);
         setTimeout(proxima, 700);
       }
       function ponta() { return tabuas.length ? tabuas[tabuas.length - 1].z : -3.2; }
       function proxima() {
         if (!G || G.fim || G.chegando) return;
+        guarda();
         if (DISC) perguntaDisc(); else perguntaIng();
       }
       function pagar() {   /* só trecho concluído rende: 1/3, 2/3 e chegada */
@@ -222,6 +226,7 @@
       }
       function vitoria() {
         if (!G || G.fim) return; G.fim = true;
+        PG.del();
         while (G.pago < 2) { G.pago++; try { api.gain(10, 1); } catch (e) {} }
         try { api.gain(30, 1); } catch (e) {}
         envia(); if (S) { S.set({ s: 'fim' }); S.agoraJa(); }

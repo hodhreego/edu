@@ -18,6 +18,7 @@
       window.addEventListener('keydown', onEsc);
       var av = api.avatarColors || { skin: '#ffcc99', shirt: '#2563eb', pants: '#1e3a8a', hair: '#3f2a14' };
       var ANO = K.ano(api), TIER = api.tier ? api.tier() : 2, FACIL = api.easy ? api.easy() : false;
+      var PG = K.prog(api, "quizduels");   /* 💾 progresso salvo */
       var disc = 'mix', modo = 'menu', parts = [], moedas = 0, acertos = 0;
       try { disc = localStorage.getItem('rbx_qd_disc') || 'mix'; } catch (e) {}
       var ddM = QZ.discDe && QZ.discDe(api && api.ANO); if (ddM) disc = ddM;
@@ -30,14 +31,15 @@
         menuEl = document.createElement('div'); menuEl.className = 'qzl';
         var h = '<div class="box"><h2>⚔️ Duelos de Quiz</h2><p>Escolha a disciplina (' + QZ.total() + '+ perguntas autorais):</p><div class="grid">';
         QZ.DISC.forEach(function (d) { h += '<button data-d="' + d.id + '" style="background:' + d.cor + ';' + (d.id === disc ? 'outline:3px solid #facc15;outline-offset:2px' : '') + '"><span>' + d.icone + '</span>' + d.nome + '</button>'; });
-        h += '</div><div class="row"><button class="y" data-m="t">🏆 Torneio contra bots</button><button class="g" data-m="l">👥 Jogar com a turma</button></div>' +
+        h += '</div>' + K.progBtn(PG, function (d) { return RNOME[d.rodada] + " · " + d.vidas + " vida" + (d.vidas > 1 ? "s" : ""); }) + '<div class="row"><button class="y" data-m="t">🏆 Torneio contra bots</button><button class="g" data-m="l">👥 Jogar com a turma</button></div>' +
           '<p style="font-size:12px;opacity:.75">Teclado: 1–4 ou setas + Enter. Torneio: 3 vidas, quartas → semifinal → final. Turma: mesma pergunta para todos, quem erra ou demora sai; o último de pé vence.</p></div>';
         menuEl.innerHTML = h; wrap.appendChild(menuEl);
         menuEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
         menuEl.addEventListener('click', function (e) {
           var b = e.target.closest('button'); if (!b) return;
           if (b.dataset.d) { disc = b.dataset.d; try { localStorage.setItem('rbx_qd_disc', disc); } catch (x) {} [].forEach.call(menuEl.querySelectorAll('[data-d]'), function (x) { x.style.outline = x.dataset.d === disc ? '3px solid #facc15' : ''; x.style.outlineOffset = '2px'; }); K.beep(660, .05); return; }
-          if (b.dataset.m === 't') { fecharMenu(); torneio(); }
+          if (b.dataset.m === 'c') { var sv0 = PG.get(); fecharMenu(); if (sv0 && sv0.ps) { if (sv0.disc) disc = sv0.disc; torneio(sv0); } else torneio(); }
+          if (b.dataset.m === 't') { PG.del(); fecharMenu(); torneio(); }
           if (b.dataset.m === 'l') { fecharMenu(); aoVivo(); }
         });
       }
@@ -45,7 +47,9 @@
 
       /* ---------------- torneio contra bots ---------------- */
       var TR = null, RNOME = ['Quartas de final', 'Semifinal', 'Final'];
-      function torneio() {
+      function guarda() { if (!TR || modo !== 'torneio') return; PG.set({ disc: disc, ps: TR.ps, rodada: TR.rodada, vidas: TR.vidas, vivos: TR.vivos, opp: TR.opp, acertos: acertos, moedas: moedas }); }
+      function torneio(ret) {
+        if (ret) { TR = { ps: ret.ps, rodada: ret.rodada || 0, vidas: ret.vidas || 3, vivos: ret.vivos, opp: ret.opp, eu: 0, op: 0, qn: 0, streak: 0, botAnim: 0, flash: 0 }; modo = 'torneio'; moedas = ret.moedas || 0; acertos = ret.acertos || 0; msg('💾 Continuando o torneio!', 1500); duelo(); return; }
         var nomes = QZ.shuf(K.BOTS).slice(0, 7);
         var ps = [{ n: 'Você', c: av, me: true }].concat(nomes.map(function (n, i) { return { n: '🤖 ' + n, c: K.botCores(i), forca: .5 + Math.random() * .2 }; }));
         TR = { ps: ps, rodada: 0, vidas: 3, vivos: [0, 1, 2, 3, 4, 5, 6, 7], opp: 1, eu: 0, op: 0, qn: 0, streak: 0, botAnim: 0, flash: 0 };
@@ -58,7 +62,7 @@
         TR.opp = nv[nv.indexOf(0) ^ 1];
       }
       function duelo() {
-        TR.eu = 0; TR.op = 0; TR.qn = 0; TR.morte = 0;
+        TR.eu = 0; TR.op = 0; TR.qn = 0; TR.morte = 0; guarda();
         if (TR.rodada === 0) TR.opp = 1;
         msg('⚔️ ' + RNOME[TR.rodada] + '\nVocê × ' + TR.ps[TR.opp].n, 2000); K.beep(440, .1); setTimeout(function () { K.beep(660, .15); }, 150);
         setTimeout(proxima, 1900);
@@ -100,7 +104,7 @@
       }
       var fimEl = null;
       function fimJogo(campeao, extra) {
-        modo = 'fim'; painel.esconder();
+        modo = 'fim'; PG.del(); painel.esconder();
         fimEl = document.createElement('div'); fimEl.className = 'qzl';
         fimEl.innerHTML = '<div class="box"><h2>' + (campeao ? '🏆 CAMPEÃO!' : '⚔️ Fim do torneio') + '</h2>' + (extra || '<p>' + (campeao ? 'Você venceu todos os duelos!' : 'Você chegou até: <b>' + RNOME[TR ? TR.rodada : 0] + '</b>') + '</p>') +
           '<p>✅ Acertos: <b>' + acertos + '</b> · 🪙 Moedas: <b>' + moedas + '</b></p><div class="row"><button class="g" data-a="r">Jogar de novo</button><button class="k" data-a="m">Menu</button><button class="r" data-a="s">Sair</button></div></div>';

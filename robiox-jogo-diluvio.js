@@ -46,6 +46,7 @@
       function onEsc(e) { if (e.key === 'Escape') fechar(); }
       window.addEventListener('keydown', onEsc);
       var ANO = K.ano(api), TIER = api.tier ? api.tier() : 2, FACIL = api.easy ? api.easy() : false;
+      var PG = K.prog(api, "diluvio");   /* 💾 progresso salvo */
       var disc = 'mix';
       try { disc = localStorage.getItem('rbx_dl_disc') || 'mix'; } catch (e) {}
       var ddM = QZ.discDe && QZ.discDe(api.ANO); if (ddM) disc = ddM;
@@ -130,26 +131,29 @@
         O.pausar(true); card.style.display = 'none'; hud([]); placar.mostrar(null);
         var h = '<div class="box"><h2>🌊 Dilúvio</h2><p>A cidade está alagando! Em cada rodada aparece uma pergunta e <b>7 pisos</b> em colmeia (A a G). Corra para o piso da resposta certa antes do tempo acabar — os pisos errados <b>afundam</b>! Você tem <b>3 vidas 💧</b> e ' + NR + ' rodadas.</p><div class="grid">';
         QZ.DISC.forEach(function (d) { h += '<button data-d="' + d.id + '" style="background:' + d.cor + ';' + (d.id === disc ? 'outline:3px solid #facc15;outline-offset:2px' : '') + '"><span>' + d.icone + '</span>' + d.nome + '</button>'; });
-        h += '</div><div class="row"><button class="g" data-m="j">▶ Jogar (contra bots)</button><button data-m="l">👥 Com a turma</button></div><p style="font-size:12px;opacity:.75">Setas/WASD · no celular: joystick · controle: analógico. Com a turma todos jogam as mesmas perguntas ao mesmo tempo.</p></div>';
+        h += '</div>' + K.progBtn(PG, function (d) { return "rodada " + (d.r + 1) + "/" + NR + " · 💧 " + d.vidas; }) + '<div class="row"><button class="g" data-m="j">▶ Jogar (contra bots)</button><button data-m="l">👥 Com a turma</button></div><p style="font-size:12px;opacity:.75">Setas/WASD · no celular: joystick · controle: analógico. Com a turma todos jogam as mesmas perguntas ao mesmo tempo.</p></div>';
         menuEl = document.createElement('div'); menuEl.className = 'qzl'; menuEl.innerHTML = h; wrap.appendChild(menuEl);
         menuEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
         menuEl.addEventListener('click', function (e) {
           var b = e.target.closest('button'); if (!b) return;
           if (b.dataset.d) { disc = b.dataset.d; try { localStorage.setItem('rbx_dl_disc', disc); } catch (x) {} [].forEach.call(menuEl.querySelectorAll('[data-d]'), function (x) { x.style.outline = x.dataset.d === disc ? '3px solid #facc15' : ''; }); return; }
           tiraEl(menuEl); menuEl = null;
-          if (b.dataset.m === 'j') jogar(null);
+          if (b.dataset.m === 'c') { var sv0 = PG.get(); if (sv0) { if (sv0.ano) { ANO = sv0.ano; if (typeof MATH !== "undefined" && MATH) SEL = ANO; } jogar(null, sv0); } else jogar(null); }
+          else if (b.dataset.m === 'j') { PG.del(); jogar(null); }
           else lobby = K.lobby(wrap, { jogo: 'dl', titulo: 'Dilúvio · largada da turma', minimo: 2, onSolo: function () { lobby = null; jogar(null); }, onSair: function () { lobby = null; menu(); }, onLargada: function (info) { lobby = null; jogar(info); } });
         });
       }
       function tiraEl(el) { if (el && el.parentNode) el.parentNode.removeChild(el); }
-      function jogar(info) {
-        var seed = info ? info.seed : ((Date.now() / 1000) | 0);
+      function guarda() { if (!G || G.fim || G.turma) return; PG.set({ seed: G.seed, disc: disc, r: G.r + 1, vidas: G.vidas, acertos: G.acertos }); }
+      function jogar(info, ret) {
+        if (ret && !info && ret.disc) disc = ret.disc;
+        var seed = info ? info.seed : ret ? ret.seed : ((Date.now() / 1000) | 0);
         sq = QZ.sequencia(disc, seed, ANO);
         G = { seed: seed, r: -1, vidas: 3, acertos: 0, fora: false, fim: false, ev: -1, t0: Date.now(), turma: !!info };
         S = info ? info.sala : K.sala({ jogo: 'dl' }); if (S && !S.ativo) S = null;
         if (S) S.set({ p: 0, v: 3, s: 'jog' });
         bots = []; if (!info || !S) { var nb = 5; for (var i = 0; i < nb; i++) bots.push({ n: BOTS[i], v: 3, a: 0, ok: .62 + Math.random() * .22 }); }
-        tStart = (info ? info.inicio : Date.now()) + 2600;
+        tStart = (info ? info.inicio : Date.now()) + 2600; if (ret && !info && ret.r > 0) { G.vidas = ret.vidas || 3; G.acertos = ret.acertos || 0; tStart -= ret.r * ROUND; msg("💾 Continuando da rodada " + (ret.r + 1) + "!", 1800); }
         limpaArena(); criaCruz(); O.spawn(0, .3, SZ); O.pausar(false); O.camReset(); O.onCair = function () { if (G && !G.fim) renasce(); };
         msg('🌊 Prepare-se…', 1800);
       }
@@ -181,11 +185,11 @@
           }
         } else extra = '<div class="ok">👀 Resposta: <b>' + esc(q.a) + '</b></div>';
         bots.forEach(function (b) { if (b.v <= 0) return; if (Math.random() < b.ok) b.a++; else b.v--; });
-        mostraCard(q, extra); envia();
+        mostraCard(q, extra); envia(); if (!G.fora) guarda();
       }
       function envia() { if (S && G) S.set({ p: G.acertos, v: Math.max(0, G.vidas), s: G.fim ? 'fim' : (G.fora ? 'fora' : 'jog') }); }
       function fimJogo() {
-        if (G.fim) return; G.fim = true; O.pausar(true); card.style.display = 'none'; envia(); if (S) S.agoraJa();
+        if (G.fim) return; G.fim = true; if (!G.turma) PG.del(); O.pausar(true); card.style.display = 'none'; envia(); if (S) S.agoraJa();
         if (!G.fora) { try { api.gain(30, 1); } catch (e) {} }
         var lin = ranking(), pos = 1; lin.forEach(function (l, i) { if (l.me) pos = i + 1; });
         var h = '<div class="box"><h2>' + (G.fora ? '💧 Fim de jogo' : '🏆 Você sobreviveu!') + '</h2><p>' + (G.fora ? 'Suas vidas acabaram na rodada ' + (G.r + 1) + '.' : 'Atravessou as ' + NR + ' rodadas!') + ' Você ficou em <b>' + pos + 'º</b> lugar.</p><p>✅ ' + G.acertos + ' acertos · 💧 ' + Math.max(0, G.vidas) + ' vidas</p><ul>';

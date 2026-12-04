@@ -162,7 +162,7 @@
         if (LIVE) { state = 'WAIT'; nextStart = Math.ceil(sNow() / CYCLE) * CYCLE; }
         else beginSing();
       }
-      function resetGame() { lives = 3; progress = 0; combo = 0; coins = 0; hits = 0; qNum = 0; usadas = {}; state = 'COUNTDOWN'; timer = 3; dollRot = 0; calar(); }
+      function resetGame() { if (typeof PGb !== "undefined" && PGb) PGb.del(); lives = 3; progress = 0; combo = 0; coins = 0; hits = 0; qNum = 0; usadas = {}; state = 'COUNTDOWN'; timer = 3; dollRot = 0; calar(); }
       function closeGame() {
         if (destroyed) return;
         destroyed = true; calar();
@@ -263,7 +263,7 @@
           }
         } else if (state === 'FEEDBACK') {
           feedbackTimer -= dt;
-          if (feedbackTimer <= 0) { qNum++; if (qNum >= TOTAL) { progress = 100; state = 'VICTORY'; calar(); confetti(); try { api.gain(hits * 5, hits); api.say('Nota ' + hits + '/10', 2500); } catch (e) {} } else toNextRound(); }
+          if (feedbackTimer <= 0) { qNum++; if (qNum >= TOTAL) { if (PGb) PGb.del(); progress = 100; state = 'VICTORY'; calar(); confetti(); try { api.gain(hits * 5, hits); api.say('Nota ' + hits + '/10', 2500); } catch (e) {} } else { guarda(); toNextRound(); } }
         }
         if (state === 'SINGING' || state === 'WAIT' || state === 'COUNTDOWN') dollRot = Math.max(0, dollRot - dt * 4);
         for (var i = particles.length - 1; i >= 0; i--) { var p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.4; p.life -= dt; if (p.life <= 0) particles.splice(i, 1); }
@@ -446,10 +446,13 @@
       function loop(t) {
         if (destroyed) return;
         var now = t / 1000; if (!lastT) lastT = now;
-        update(Math.min(0.1, now - lastT)); lastT = now;
+        if (!hold) update(Math.min(0.1, now - lastT)); lastT = now;
         render();
         animId = requestAnimationFrame(loop);
       }
+      var PGb = (window.RBX_QZKIT && !LIVE) ? RBX_QZKIT.prog(api, "batatinha") : null, hold = false;
+      function guarda() { if (PGb) PGb.set({ lives: lives, progress: progress, combo: combo, coins: coins, hits: hits, qNum: qNum }); }
+      if (PGb && PGb.get()) { hold = true; RBX_QZKIT.progAsk(PGb, function (d) { return "Pergunta " + (d.qNum + 1) + "/" + TOTAL + " · " + d.hits + " acertos"; }, function (r) { hold = false; if (r) { var d = PGb.get(); lives = d.lives; progress = d.progress; combo = d.combo; coins = d.coins; hits = d.hits; qNum = d.qNum; } else PGb.del(); }); }
       animId = requestAnimationFrame(loop);
     }
   };

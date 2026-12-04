@@ -518,5 +518,29 @@
     return O;
   };
 
+  /* 💾 PROGRESSO SALVO (por aluno, no aparelho e na nuvem via api.prog → ST.prog). Uso:
+     var PG = K.prog(api, 'obbymat-7'); PG.get() → objeto salvo ou null; PG.set({...}); PG.del();
+     K.progBtn(PG, function(d){ return 'plataforma 7/20'; }) → HTML do botão ▶ Continuar (data-m="c") ou ''. */
+  K.prog = function (api, id) {
+    var login = String(window.RBX_LOGIN || 'anon'), key = 'rbx_pg_' + login + '_' + id;
+    return {
+      get: function () { var d = null; try { d = api.prog && api.prog.get(id); } catch (e) { } if (d) return d; try { var l = JSON.parse(localStorage.getItem(key) || 'null'); if (l && Date.now() - l.t < 2592e6) return l.d; } catch (e) { } return null; },
+      set: function (d) { try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), d: d })); } catch (e) { } try { if (api.prog) api.prog.set(id, d); } catch (e) { } },
+      del: function () { try { localStorage.removeItem(key); } catch (e) { } try { if (api.prog) api.prog.del(id); } catch (e) { } }
+    };
+  };
+  K.progBtn = function (PG, desc) { var d = PG.get(); if (!d) return ''; var s = ''; try { s = desc(d) || ''; } catch (e) { } return '<div class="row"><button class="y" data-m="c">▶ Continuar de onde parei' + (s ? ' · ' + s : '') + '</button></div>'; };
+
+  /* Jogos sem menu: K.progAsk(PG, desc, cb) -> cb(true)=continuar, cb(false)=novo; sem salvo chama cb(false) direto. */
+  K.progAsk = function (PG, desc, cb) {
+    var d = PG.get(); if (!d) { cb(false); return; }
+    var s = ''; try { s = desc(d) || ''; } catch (e) { }
+    var o = document.createElement('div');
+    o.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif';
+    o.innerHTML = '<div style="background:#1b2336;color:#fff;border-radius:16px;padding:22px 26px;text-align:center;max-width:90%"><div style="font-size:22px;font-weight:800;margin-bottom:6px">💾 Progresso salvo</div><div style="opacity:.8;margin-bottom:14px">' + s + '</div><button data-c="1" style="font-size:18px;font-weight:800;padding:10px 18px;border:0;border-radius:10px;background:#ffd54f;cursor:pointer;margin:4px">▶ Continuar de onde parei</button><button data-c="0" style="font-size:16px;padding:10px 16px;border:0;border-radius:10px;background:#37445f;color:#fff;cursor:pointer;margin:4px">Novo jogo</button></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button'); if (!b) return; o.remove(); cb(b.getAttribute('data-c') === '1'); });
+  };
+
   window.RBX_QZKIT = K;
 })();

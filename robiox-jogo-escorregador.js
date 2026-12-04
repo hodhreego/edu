@@ -53,6 +53,7 @@
       var av = api.avatarColors || { skin: '#ffcc99', shirt: '#2563eb', pants: '#1e3a8a', hair: '#3f2a14' };
       var ANO = K.ano(api), TIER = api.tier ? api.tier() : 2, FACIL = api.easy ? api.easy() : false;
       var SEL = (api && api.ANO >= 10) ? api.ANO : ANO, MN = QZ.nomeMateria(SEL), MATH = SEL <= 9;
+      var PG = K.prog(api, "escorregador-" + (MATH ? "m" : SEL));   /* 💾 progresso salvo */
       var NG = 10, ESP = 95, S0 = 60, LEN = S0 + (NG - 1) * ESP + 70, NL = FACIL ? 3 : 4, LW = 3.2, HW = NL * LW / 2;
       var G = null, S = null, lobby = null, menuEl = null, fimEl = null, pausaEl = null;
 
@@ -149,14 +150,15 @@
         menuEl = document.createElement('div'); menuEl.className = 'qzl';
         var h = '<div class="box"><h2>🛝 Escorregador do Saber · ' + MN + '</h2><p>Desça o tobogã! ' + (MATH ? 'Resolva a conta' : 'Leia a pergunta') + ' e vá para a faixa da <b>porta certa</b> antes do portal. Certa = ⚡ turbo · errada = 🟥 gelatina que freia. ' + NG + ' portais até a piscina!</p><p>' + (MATH ? 'Ano das contas:' : '') + '</p><div class="row">';
         if (MATH) [6, 7, 8, 9].forEach(function (a) { h += '<button data-a="' + a + '" class="' + (a === ANO ? 'y' : 'k') + '">' + a + 'º ano</button>'; });
-        h += '</div><div class="row"><button class="g" data-m="j">🤖 Contra bots</button><button data-m="l">👥 Jogar com a turma</button></div><p style="font-size:12px;opacity:.75">← → ou A/D mudam de faixa · 1–4 vai direto à porta · celular: botões ◀ ▶, deslize o dedo ou toque na resposta · Esc pausa.</p></div>';
+        h += '</div>' + K.progBtn(PG, function (d) { return "portal " + d.k + "/" + NG; }) + '<div class="row"><button class="g" data-m="j">🤖 Contra bots</button><button data-m="l">👥 Jogar com a turma</button></div><p style="font-size:12px;opacity:.75">← → ou A/D mudam de faixa · 1–4 vai direto à porta · celular: botões ◀ ▶, deslize o dedo ou toque na resposta · Esc pausa.</p></div>';
         menuEl.innerHTML = h; wrap.appendChild(menuEl);
         menuEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
         menuEl.addEventListener('click', function (e) {
           var b = e.target.closest('button'); if (!b) return;
           if (b.dataset.a) { ANO = +b.dataset.a; if (MATH) SEL = ANO; [].forEach.call(menuEl.querySelectorAll('[data-a]'), function (x) { x.className = +x.dataset.a === ANO ? 'y' : 'k'; }); return; }
           tira();
-          if (b.dataset.m === 'j') jogar(null);
+          if (b.dataset.m === 'c') { var sv0 = PG.get(); if (sv0) { if (sv0.ano) { ANO = sv0.ano; if (typeof MATH !== "undefined" && MATH) SEL = ANO; } jogar(null, sv0); } else jogar(null); }
+          else if (b.dataset.m === 'j') { PG.del(); jogar(null); }
           else lobby = K.lobby(wrap, { jogo: sk(), titulo: 'Escorregador do Saber · ' + MN + (MATH ? ' · ' + ANO + 'º ano' : ''), minimo: 2, onSolo: function () { lobby = null; jogar(null); }, onSair: function () { lobby = null; menu(); }, onLargada: function (info) { lobby = null; jogar(info); } });
         });
       }
@@ -166,10 +168,11 @@
       /* ---------- partida ---------- */
       var pista = new T.Group(); sc.add(pista);
       function limparPista() { while (pista.children.length) { var c = pista.children[0]; pista.remove(c); c.traverse(function (n) { if (n.material && n.material.map) n.material.map.dispose(); }); } }
-      function jogar(info) {
+      function guarda() { if (!G || G.fim || G.live || G.tag !== 'solo') return; PG.set({ seed: G.seed - 3331, ano: ANO, k: G.k, s: G.gates[G.k - 1] ? G.gates[G.k - 1].s + 12 : 0, acertos: G.acertos, moedas: G.moedas }); }
+      function jogar(info, ret) {
         limparPista(); despausar();
-        var seed = (info ? info.seed : semDia() + (MATH ? ANO : SEL) * 101 + (FACIL ? 7 : 0)) + 3331, R0 = QZ.rng(seed), vistos = {};
-        G = { nitro: 25, acel: 0, free: false, uT: 0, s: 0, u: 0, lane: Math.floor(NL / 2), v: 0, boost: 0, freio: 0, k: 0, acertos: 0, combo: 0, moedas: 0, fim: false, pausa: false, gates: [], boias: [], coins: [], bots: [], t: 0, live: !!info, tag: info ? info.tag : 'solo', chegada: 0 };
+        var seed = (info ? info.seed : ret ? ret.seed : semDia() + (MATH ? ANO : SEL) * 101 + (FACIL ? 7 : 0)) + 3331, R0 = QZ.rng(seed), vistos = {};
+        G = { seed: seed, nitro: 25, acel: 0, free: false, uT: 0, s: 0, u: 0, lane: Math.floor(NL / 2), v: 0, boost: 0, freio: 0, k: 0, acertos: 0, combo: 0, moedas: 0, fim: false, pausa: false, gates: [], boias: [], coins: [], bots: [], t: 0, live: !!info, tag: info ? info.tag : 'solo', chegada: 0 };
         for (var k = 0; k < NG; k++) {
           var R = QZ.rng((seed * 7 + (k + 1) * 7919) >>> 0), nv = Math.max(1, Math.min(5, 1 + Math.floor(k / 2) + (TIER - 2))), q = null;
           for (var t = 0; t < 6; t++) { q = QZ.porMateria(MATH ? ANO : SEL, nv, R); if (!vistos[q.q]) break; }
@@ -194,11 +197,16 @@
             for (var c = 0; c < 5; c++) { var cs = gs - ESP + 30 + c * 6, mm = window.RBXM && RBXM.moeda50 ? RBXM.moeda50(T, .5) : new T.Mesh(new T.CylinderGeometry(.45, .45, .12, 14), new T.MeshLambertMaterial({ color: 0xfacc15, emissive: 0x664400 })); mm.rotation.x = Math.PI / 2; mm.position.copy(ponto(cs, laneU(cj), 1)); pista.add(mm); G.coins.push({ s: cs, u: laneU(cj), m: mm, ok: false }); }
           }
         }
+        if (ret && !info && ret.k > 0) {   /* 💾 retoma logo depois do último portal */
+          G.k = Math.min(NG - 1, ret.k); G.s = ret.s || (G.gates[G.k - 1].s + 12); G.acertos = ret.acertos || 0; G.moedas = ret.moedas || 0;
+          for (var rk = 0; rk < G.k; rk++) G.gates[rk].feito = true;
+          G.boias.forEach(function (b) { if (b.s < G.s) b.hit = true; }); G.coins.forEach(function (c) { if (c.s < G.s) { c.ok = true; c.m.visible = false; } });
+        }
         G.u = laneU(G.lane);
         if (info) S = info.sala; else {
           S = K.sala({ jogo: sk() }); if (!S.ativo) S = null;
           var nomes = QZ.shuf(K.BOTS).slice(0, 3);
-          nomes.forEach(function (n, i) { var bm = boneco(K.botCores(i + 2)); pista.add(bm); G.bots.push({ n: '🤖 ' + n, s: -3 - i * 2.5, v: 0, u: laneU(i % NL), lane: i % NL, acerto: .62 + i * .08 + (TIER - 2) * .05 - (FACIL ? .08 : 0), boost: 0, freio: 0, k: 0, m: bm, chegada: 0 }); });
+          nomes.forEach(function (n, i) { var bm = boneco(K.botCores(i + 2)); pista.add(bm); G.bots.push({ n: '🤖 ' + n, s: G.s - 3 - i * 2.5, k: G.k, v: 0, u: laneU(i % NL), lane: i % NL, acerto: .62 + i * .08 + (TIER - 2) * .05 - (FACIL ? .08 : 0), boost: 0, freio: 0, m: bm, chegada: 0 }); });
         }
         if (S) S.set({ p: 0, v: 0, s: G.tag });
         G.largada = performance.now() + (info ? 0 : 2600);
@@ -219,11 +227,11 @@
         g.cort.forEach(function (c, i) { c.material.opacity = i === g.ci ? .85 : .2; if (i === g.ci) c.material.color.set(0x22c55e); });
         if (ok) { G.acertos++; G.combo++; G.boost = 2.2 + Math.min(G.combo, 6) * .3; G.nitro = Math.min(100, G.nitro + 25); api.gain(6 + Math.min(G.combo, 10), 1); K.beep(990, .15, 'triangle', .05); msg('⚡ TURBO! Certo!', 1100); }
         else { G.combo = 0; G.freio = 1.6; K.beep(150, .4, 'sawtooth', .05); msg('🟥 Gelatina! Certa: ' + g.alts[g.ci], 1700); }
-        G.k++;
+        G.k++; guarda();
         setTimeout(function () { if (G && !G.fim) mostraPergunta(); }, ok ? 500 : 1300);
       }
       function chegou() {
-        G.fim = true; G.chegada = G.t; ban.esconder(); envia(); if (S) { S.set({ s: 'fim' }); S.agoraJa(); }
+        G.fim = true; if (G.tag === 'solo') PG.del(); G.chegada = G.t; ban.esconder(); envia(); if (S) { S.set({ s: 'fim' }); S.agoraJa(); }
         var pos = 1;
         G.bots.forEach(function (b) { if (b.chegada && b.chegada < G.chegada) pos++; else if (!b.chegada && b.s > G.s) pos++; });
         if (S) S.outros().forEach(function (x) { if (x.s === 'fim' && x.p >= LEN) pos++; });

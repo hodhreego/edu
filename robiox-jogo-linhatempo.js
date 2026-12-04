@@ -43,6 +43,7 @@
       var K = window.RBX_QZKIT;
       if (!K || !window.THREE) { if (api.onClose) api.onClose(); return; }
       var T = THREE, wrap = K.wrap(), fechado = false;
+      var PG = K.prog(api, 'linhatempo');   /* 💾 progresso salvo */
       var av = api.avatarColors || { skin: '#ffcc99', shirt: '#2563eb', pants: '#1e3a8a', hair: '#3f2a14' };
       var O = K.obby(wrap, { cores: av, ceu: 0xf3d9a4, semHiper: true });
       if (!O) { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); if (api.onClose) api.onClose(); return; }
@@ -93,21 +94,28 @@
         O.pausar(true); card.style.display = 'none'; hud([]); placar.mostrar(null);
         var h = '<div class="b"><h2>🕰️ Linha do Tempo</h2><p>Pise nas pedras na <b>ordem certa</b>! Cada rodada tem um desafio (do mais antigo ao mais novo, do menor ao maior…). Acertou: a pedra fica <b style="color:#16a34a">verde</b> e mostra o valor. Errou: você volta à praça e perde <b>' + PEN + 's</b>. São ' + NR + ' rodadas.</p><div class="g">';
         DISC.forEach(function (d) { h += '<button data-d="' + d[0] + '" class="' + (d[0] === discAtual ? 's' : '') + '">' + d[1] + '</button>'; });
-        h += '</div><div class="r"><button data-a="go">▶ Jogar</button></div></div>';
+        h += '</div><div class="r">' + (PG.get() ? '<button data-a="c">▶ Continuar · rodada ' + (PG.get().rodada + 1) + '/' + NR + '</button>' : '') + '<button data-a="go">▶ Jogar</button></div></div>';
         menuEl = document.createElement('div'); menuEl.className = 'ltm'; menuEl.innerHTML = h; wrap.appendChild(menuEl);
         menuEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
         menuEl.addEventListener('click', function (e) {
           var b = e.target.closest('button'); if (!b) return;
           if (b.dataset.d) { discAtual = b.dataset.d; try { localStorage.setItem('rbx_lt_disc', discAtual); } catch (x) {} [].forEach.call(menuEl.querySelectorAll('[data-d]'), function (z) { z.className = z.dataset.d === discAtual ? 's' : ''; }); return; }
-          tiraEl(menuEl); menuEl = null; comeca();
+          tiraEl(menuEl); menuEl = null;
+          if (b.dataset.a === 'c') { var sv0 = PG.get(); if (sv0) { comeca(sv0); return; } }
+          PG.del(); comeca();
         });
       }
-      function comeca() {
+      function guarda() { if (!rounds.length || rodada >= NR) return; PG.set({ disc: discAtual, idx: rounds.map(function (s) { return SETS.indexOf(s); }), rodada: rodada, erros: errosTot, acertos: acertosTot, tempo: tempoTot, penal: penal }); }
+      function comeca(ret) {
         rodada = 0; errosTot = 0; acertosTot = 0; tempoTot = 0; rounds = [];
+        if (ret && ret.idx && ret.idx.length === NR && ret.idx.every(function (i) { return SETS[i]; })) {   /* 💾 retoma: mesmas rodadas, a partir da salva */
+          discAtual = ret.disc || discAtual; rounds = ret.idx.map(function (i) { return SETS[i]; }); rodada = Math.min(NR - 1, ret.rodada || 0); errosTot = ret.erros || 0; acertosTot = ret.acertos || 0; tempoTot = ret.tempo || 0; if (ret.penal) penal = ret.penal;
+        } else {
         var pool = SETS.filter(function (s) { return discAtual === 'mix' || s[2] === discAtual; });
         var bag = pool.slice().sort(function () { return Math.random() - .5; });
         while (bag.length < NR) bag = bag.concat(pool.slice().sort(function () { return Math.random() - .5; }));
         rounds = bag.slice(0, NR);
+        }
         S = K.sala({ jogo: 'lt' }); if (S && !S.ativo) S = null;
         if (S) S.set({ p: 0, e: 0, s: 'jog' });
         O.pausar(false); novaRodada();
@@ -148,10 +156,10 @@
         try { api.gain(6 + (G.erros === 0 ? 4 : 0), rodada === 1 || rodada === 3 ? 1 : 0); } catch (e) {}
         msg('🎉 Ordem certa! ' + seg.toFixed(1) + 's' + (G.erros ? ' (' + G.erros + ' erro' + (G.erros > 1 ? 's' : '') + ')' : ' · sem erros!'), 2200); K.beep(900, .2, 'triangle', .06);
         if (S) S.set({ p: rodada + 1, e: errosTot, s: 'jog' });
-        setTimeout(function () { if (fechado) return; rodada++; if (rodada >= NR) fimJogo(); else novaRodada(); }, 2400);
+        setTimeout(function () { if (fechado) return; rodada++; if (rodada >= NR) fimJogo(); else { guarda(); novaRodada(); } }, 2400);
       }
       function fimJogo() {
-        O.pausar(true); card.style.display = 'none'; limpa();
+        PG.del(); O.pausar(true); card.style.display = 'none'; limpa();
         try { api.gain(30, 1); } catch (e) {}
         if (S) { S.set({ p: NR, e: errosTot, s: 'fim' }); S.agoraJa(); }
         var h = '<div class="b"><h2>🏆 Linha do Tempo concluída!</h2><p>' + NR + ' rodadas · ⏱ ' + tempoTot.toFixed(1) + 's no total · ❌ ' + errosTot + ' erro' + (errosTot === 1 ? '' : 's') + '</p><div class="r"><button data-a="n">🔁 Jogar de novo</button><button data-a="m">📋 Menu</button><button data-a="s">🚪 Sair</button></div></div>';

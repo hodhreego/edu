@@ -180,6 +180,106 @@ function OBBY(api, o) {
   var blob = new T.Mesh(blobG, blobM); sc.add(blob);
 
   /* ---------- partículas ---------- */
+  /* ➕ MOEDINHAS DE PODER (as mesmas do Tower of Sky, sem gelo/plástico/astronauta/jetpack) */
+  var PW = {}, pwHud = {};
+  PW.dpulo = { n: 0, t: 0, dur: 60, ic: '🦘', nm: 'Pulo duplo', k: 'B', cor: '#4ade80', aura: 0x86efac, msg: 'Aperte B: segundo pulo no ar por 1 minuto' };
+  PW.para = { n: 0, t: 0, dur: 60, ic: '🪂', nm: 'Paraquedas', k: 'N', cor: '#38bdf8', aura: 0xbae6fd, msg: 'Aperte N: queda lenta e suave por 1 minuto' };
+  PW.tempo = { n: 0, t: 0, dur: 15, ic: '⏸️', nm: 'Tempo lento', k: 'Z', cor: '#c4b5fd', aura: 0xddd6fe, msg: 'Aperte Z: obstáculos em câmera lenta por 15 segundos' };
+  PW.esc = { n: 0, t: 0, auto: 1, ic: '💖', nm: 'Escudo de vida', k: '♥', cor: '#fb7185', aura: 0xfecdd3, msg: 'Guarda UMA morte: liga sozinho quando você ia morrer' };
+  PW.fant = { n: 0, t: 0, dur: 60, ic: '👻', nm: 'Fantasma', k: 'L', cor: '#e2e8f0', aura: 0xf1f5f9, msg: 'Aperte L: atravessa raios e barras giratórias por 1 minuto' };
+  PW.ima = { n: 0, t: 0, dur: 60, ic: '🧲', nm: 'Ímã', k: 'I', cor: '#f87171', aura: 0xfecaca, msg: 'Aperte I: atrai as moedas por perto por 1 minuto' };
+  PW.dica = { n: 0, t: 0, auto: 1, ic: '🎯', nm: 'Dica', k: '?', cor: '#facc15', aura: 0xfef08a, msg: 'Aparece na pergunta: apaga uma resposta errada (uso único)' };
+  PW.pular = { n: 0, t: 0, auto: 1, ic: '⏭️', nm: 'Pular pergunta', k: '»', cor: '#a3e635', aura: 0xd9f99d, msg: 'Aparece na pergunta de checkpoint: pula UMA vez (só uma vez por aluno)' };
+  /* ➕➕ 12 moedinhas novas */
+  PW.tramp = { n: 0, t: 0, dur: 45, ic: '🟠', nm: 'Trampolim', k: 'U', cor: '#fb923c', aura: 0xfed7aa, msg: 'Aperte U: todo pulo fica 1,5× mais alto por 45 segundos' };
+  PW.tele = { n: 0, t: 0, inst: 1, ic: '🌀', nm: 'Teletransporte', k: 'Y', cor: '#a78bfa', aura: 0xddd6fe, msg: 'Aperte Y: salta até 3 andares para cima (para antes do checkpoint com pergunta)' };
+  PW.mapa = { n: 0, t: 0, dur: 60, ic: '🗺️', nm: 'Mapa', k: 'V', cor: '#34d399', aura: 0xa7f3d0, msg: 'Aperte V: mostra a barra da torre com seu andar e os checkpoints por 1 minuto' };
+  PW.asas = { n: 0, t: 0, dur: 60, ic: '🪽', nm: 'Asas', k: 'O', cor: '#f9a8d4', aura: 0xfbcfe8, msg: 'Aperte O: no ar, segure PULO para planar para a frente por 1 minuto' };
+  PW.gato = { n: 0, t: 0, dur: 60, ic: '🐱', nm: 'Pé de gato', k: 'K', cor: '#fbbf24', aura: 0xfde68a, msg: 'Aperte K: você ainda pula mesmo depois de sair da borda, por 1 minuto' };
+  PW.bolha = { n: 0, t: 0, dur: 20, ic: '🫧', nm: 'Bolha de segurança', k: 'R', cor: '#67e8f9', aura: 0xcffafe, msg: 'Aperte R: imune a lava, raio e barras por 20 segundos (queda ainda conta)' };
+  PW.raio = { n: 0, t: 0, dur: 30, ic: '⚡', nm: 'Raio', k: 'X', cor: '#fde047', aura: 0xfef9c3, msg: 'Aperte X: corre 1,6× mais rápido por 30 segundos' };
+  PW.anc = { n: 0, t: 0, auto: 1, ic: '⚓', nm: 'Âncora', k: '↓', cor: '#94a3b8', aura: 0xcbd5e1, msg: 'Liga sozinha: se você cair, volta para a última plataforma onde pisou (e não para o checkpoint)' };
+  PW.meio = { n: 0, t: 0, auto: 1, ic: '✂️', nm: '50/50', k: '½', cor: '#f472b6', aura: 0xfbcfe8, msg: 'Aparece na pergunta: deixa só duas respostas (uso único)' };
+  PW.segunda = { n: 0, t: 0, auto: 1, ic: '🔁', nm: 'Segunda chance', k: '↺', cor: '#4ade80', aura: 0xbbf7d0, msg: 'Aparece na pergunta: errou? tem mais uma tentativa sem penalidade (uso único)' };
+  PW.tmais = { n: 0, t: 0, auto: 1, ic: '⏱️', nm: 'Tempo extra', k: '−', cor: '#38bdf8', aura: 0xbae6fd, onGet: function () { if (E.timeBonus) { E.timeBonus(15); E.toast && E.toast('⏱️ Tempo extra! −15 s no seu cronômetro', 1800); } else E.toast && E.toast('⏱️ Tempo extra! (aqui não há cronômetro)', 1500); } };
+  PW.pres = { n: 0, t: 0, auto: 1, ic: '🎁', nm: 'Presente', k: '?', cor: '#f43f5e', aura: 0xfecdd3, onGet: function () { var L = ['dpulo', 'para', 'tempo', 'esc', 'fant', 'ima', 'dica', 'tramp', 'asas', 'gato', 'bolha', 'raio', 'anc', 'meio', 'segunda'].filter(function (j) { return PW[j]; }), j = L[Math.floor(Math.random() * L.length)]; if (j === 'pular') j = 'dica'; PW[j].n++; E.toast && E.toast('🎁 Presente! Veio uma moeda: ' + PW[j].ic + ' ' + PW[j].nm + (PW[j].k.length === 1 && !PW[j].auto ? ' (' + PW[j].k + ')' : ''), 2400); } };
+  PW.tele.fn = function () { return E.teleFn ? E.teleFn() : false; };
+  var PWX = ['dpulo', 'para', 'tempo', 'esc', 'fant', 'ima', 'dica', 'pular', 'tramp', 'tele', 'mapa', 'asas', 'gato', 'bolha', 'raio', 'anc', 'meio', 'segunda', 'tmais', 'pres'], PWA = PWX;
+  var pularKey = 'rbx_pular_' + (String(window.RBX_LOGIN || '') || 'anon');
+  function pularUsado() { try { return localStorage.getItem(pularKey) === '1'; } catch (e) { return false; } }
+  E.pularUsado = pularUsado; E.PW = PW;
+  function pwAct(id) { return PW[id].t > 0; }
+  (function () {
+    var box = document.createElement('div'); box.style.cssText = 'position:absolute;right:214px;bottom:22px;z-index:8;display:flex;flex-direction:column;gap:6px;pointer-events:none;font:800 13px system-ui,Arial';
+    PWA.forEach(function (id) {
+      var d = PW[id], b = document.createElement('div'); b.style.cssText = 'display:none;align-items:center;gap:7px;background:rgba(15,23,42,.8);color:#fff;border-radius:12px;padding:5px 10px;border:2px solid ' + d.cor + ';min-width:150px;pointer-events:auto;cursor:pointer';
+      b.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); E.power(id); });
+      b.innerHTML = '<span style="font:900 15px system-ui;background:' + d.cor + ';color:#0f172a;border-radius:6px;padding:1px 7px">' + d.k + '</span><span>' + d.ic + ' ' + d.nm + '</span><b style="margin-left:auto;font:900 14px system-ui">×0</b>';
+      box.appendChild(b); pwHud[id] = b;
+    });
+    root.appendChild(box);
+  })();
+  function pwPinta() {
+    PWA.forEach(function (id) { var d = PW[id], b = pwHud[id], on = d.t > 0; b.style.display = (on || d.n > 0) ? 'flex' : 'none'; b.style.background = on ? d.cor : 'rgba(15,23,42,.8)'; b.style.color = on ? '#0f172a' : '#fff'; b.lastChild.textContent = on ? Math.ceil(d.t) + 's' : '×' + d.n; });
+  }
+  E.power = function (id) {
+    var d = PW[id]; if (!d || dead) return;
+    if (d.t > 0) { E.toast(d.ic + ' ' + d.nm + ' já está ativo!', 900); return; }
+    if (d.auto) { E.toast(d.ic + ' ' + d.nm + ' (' + d.n + '): ' + (d.msg || 'efeito automático'), 2400); return; }
+    if (d.n <= 0) { E.toast('Pegue uma moedinha ' + d.ic + ' para ativar (' + d.k + ')', 1400); return; }
+    if (d.inst) { if (d.fn && d.fn()) { d.n--; pwPinta(); } return; }
+    d.n--; d.t = d.dur || 60; pwPinta(); E.toast(d.ic + ' ' + d.nm + '! ' + d.msg, 2200);
+  };
+  function pwGuard(why) {
+    if ((why === 'zap' || why === 'bar') && pwAct('fant')) return true;   /* 👻 fantasma atravessa raios e barras giratórias */
+    if (why !== 'fall' && pwAct('bolha')) return true;   /* 🫧 bolha: imune a tudo menos queda */
+    if (why === 'fall' && PW.anc.n > 0 && pl.safe && !dead) {   /* ⚓ âncora: volta para a última plataforma onde pisou */
+      PW.anc.n--; pwPinta(); pl.x = pl.safe.x; pl.y = pl.safe.y + .1; pl.z = pl.safe.z; pl.vx = pl.vy = pl.vz = 0; pl.gr = false; pl.gnd = null; pl.inv = 1.2; snapCam = true; E.flash('#cbd5e1', .4); E.snd(520, .25, 'triangle', .06, 900); E.burst(pl.x, pl.y + 1, pl.z, 0x94a3b8, 14); E.toast && E.toast('⚓ A âncora te trouxe de volta!' + (PW.anc.n > 0 ? ' (restam ' + PW.anc.n + ')' : ''), 1800); return true;
+    }
+    var de = PW.esc;   /* 💖 escudo de vida: guarda UMA morte (queda = volta ao checkpoint, o resto = segue de onde está) */
+    if (de.n > 0 && !dead) { de.n--; pwPinta(); E.flash('#fecdd3', .45); E.snd(660, .25, 'triangle', .06, 1200); E.burst(pl.x, pl.y + 1, pl.z, 0xfb7185, 16); E.toast && E.toast('💖 O escudo de vida salvou você!' + (de.n > 0 ? ' (restam ' + de.n + ')' : ''), 1800); if (why === 'fall') E.respawn(); else pl.inv = 1.5; return true; }
+    return false;
+  }
+  E.powerStep = function (dt) {
+    PWA.forEach(function (id) { var d = PW[id]; if (d.t > 0) { d.t -= dt; if (d.t <= 0) { d.t = 0; E.toast(d.ic + ' Acabou o efeito do ' + d.nm, 1200); } pwPinta(); } });
+    var fq = pwAct('fant'); if (fq !== fantNow) { fantNow = fq; fantVis(fq); }
+    if (pwAct('para') && !paraMesh) { paraMesh = new T.Mesh(new T.SphereGeometry(1.25, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshLambertMaterial({ color: 0x38bdf8, emissive: 0x0c4a6e, side: T.DoubleSide })); paraMesh.position.set(0, 3.2, 0); paraMesh.userData.keep = true; av.add(paraMesh); }
+    if (paraMesh) paraMesh.visible = pwAct('para') && !pl.gr && pl.vy < -1.5;
+    pwExtra(dt);
+  };
+  var bubM = null, wingM = null, mapEl = null, mapFL = -1, rzT = 0, safeT = 0;
+  function pwExtra(dt) {
+    if (pl.gr && pl.gnd && !pl.gnd.haz && !dead && dying <= 0) { safeT += dt; if (safeT > .35) pl.safe = { x: pl.x, y: pl.y, z: pl.z }; } else if (!pl.gr) safeT = 0;   /* ⚓ lembra a última plataforma segura */
+    var bb = pwAct('bolha');
+    if (bb && !bubM) { bubM = new T.Mesh(new T.SphereGeometry(1.35, 18, 12), new T.MeshLambertMaterial({ color: 0x67e8f9, emissive: 0x0e7490, transparent: true, opacity: .28, depthWrite: false })); bubM.position.set(0, 1.0, 0); bubM.userData.keep = true; av.add(bubM); }
+    if (bubM) bubM.visible = bb;
+    var wa = pwAct('asas');
+    if (wa && !wingM) { wingM = new T.Group(); [-1, 1].forEach(function (sd) { var w = new T.Mesh(new T.BoxGeometry(1.1, .06, .5), new T.MeshLambertMaterial({ color: 0xffffff, emissive: 0xf9a8d4 })); w.position.set(sd * .75, 1.45, -.35); w.rotation.z = sd * -.35; w.userData.keep = true; wingM.add(w); }); av.add(wingM); }
+    if (wingM) { wingM.visible = wa; if (wa) wingM.rotation.z = Math.sin(gt * (pl.gr ? 3 : 12)) * .08; }
+    if (pwAct('raio') && (Math.abs(pl.vx) + Math.abs(pl.vz)) > 3 && (rzT -= dt) <= 0) { rzT = .07; E.burst(pl.x, pl.y + .4, pl.z, 0xfde047, 2); }
+    var mp = pwAct('mapa') && E.mapData ? E.mapData() : null;
+    if (!mp) { if (mapEl) mapEl.style.display = 'none'; return; }
+    if (!mapEl) { mapEl = document.createElement('div'); mapEl.style.cssText = 'position:absolute;left:12px;top:96px;bottom:96px;width:30px;z-index:8;background:rgba(15,23,42,.75);border:2px solid #34d399;border-radius:12px;pointer-events:none;font:800 11px system-ui'; root.appendChild(mapEl); }
+    if (mapFL !== mp.FL) {
+      mapFL = mp.FL; var h = '<div style="position:absolute;left:0;right:0;top:-20px;text-align:center;font-size:14px">🗺️</div>';
+      for (var q = mp.CP; q < mp.FL; q += mp.CP) h += '<div style="position:absolute;left:3px;right:3px;bottom:' + (q / mp.FL * 100) + '%;height:2px;background:#fbbf24"></div>';
+      h += '<div style="position:absolute;left:0;right:0;top:-1px;text-align:center;color:#fbbf24;transform:translateY(-100%)">🏁</div><div class="mk" style="position:absolute;left:-4px;width:34px;height:14px;margin-bottom:-7px;background:#34d399;color:#0f172a;border-radius:7px;text-align:center;line-height:14px;font-weight:900"></div>';
+      mapEl.innerHTML = h;
+    }
+    mapEl.style.display = 'block'; var mk = mapEl.querySelector('.mk'); mk.style.bottom = Math.max(0, Math.min(100, mp.f / mp.FL * 100)) + '%'; mk.textContent = Math.max(0, Math.floor(mp.f));
+  }
+  var fantNow = false, paraMesh = null;
+  function fantVis(on) { av.traverse(function (o) { if (!o.isMesh || o.userData.keep || !o.material) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { m.transparent = true; m.opacity = on ? .4 : 1; m.depthWrite = !on; m.needsUpdate = true; }); }); }
+  E.powerReset = function () { PWA.forEach(function (j) { PW[j].n = PW[j].t = 0; }); pwPinta(); };
+  E.powerOn = function (id) { return pwAct(id); };
+  E.pcoin = function (x, y, z, id) {   /* moedinha de poder: disco colorido com a letra da tecla */
+    var d = PW[id], cv = document.createElement('canvas'); cv.width = cv.height = 128; var g = cv.getContext('2d');
+    g.fillStyle = d.cor; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill(); g.lineWidth = 8; g.strokeStyle = '#fff'; g.stroke();
+    g.fillStyle = '#0f172a'; g.font = '900 78px system-ui,Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(d.k, 64, 70);
+    var tx = new T.CanvasTexture(cv), mt = new T.MeshLambertMaterial({ map: tx, emissive: d.aura, emissiveIntensity: .35 }), edge = new T.MeshLambertMaterial({ color: d.cor, emissive: d.aura });
+    var ge = new T.CylinderGeometry(.6, .6, .16, 20); ge.rotateX(Math.PI / 2); LD.push(ge, tx, mt, edge);
+    var m = new T.Mesh(ge, [edge, mt, mt]); m.position.set(x, y, z); LG.add(m); var c = { m: m, x: x, y: y, z: z, got: false, pw: id }; CO.push(c); return c;
+  };
   var PT = [];
   (function () { for (var i = 0; i < 40; i++) { var m = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true }); DSP.push(m); var me = new T.Mesh(UB(), m); me.scale.setScalar(.2); me.visible = false; sc.add(me); PT.push({ m: me, vx: 0, vy: 0, vz: 0, t: 0 }); } })();
   E.burst = function (x, y, z, c, n) { for (var i = 0, j = 0; i < PT.length && j < (n || 12); i++) { var q = PT[i]; if (q.t > 0) continue; j++; q.t = .7 + Math.random() * .4; q.m.position.set(x, y, z); q.m.material.color.set(Array.isArray(c) ? c[j % c.length] : c); q.vx = (Math.random() - .5) * 8; q.vy = Math.random() * 7 + 2; q.vz = (Math.random() - .5) * 8; q.m.visible = true; } };
@@ -338,7 +438,7 @@ function OBBY(api, o) {
   var spawn = { x: 0, y: 0, z: 0, yaw: 0 }, camYaw = 0, lastDrag = -9, dying = 0, snapCam = true, look = new T.Vector3();
   E.setSpawn = function (x, y, z, yaw) { spawn.x = x; spawn.y = y; spawn.z = z; spawn.yaw = yaw == null ? camYaw : yaw; };
   E.respawn = function () { pl.x = spawn.x; pl.y = spawn.y + .05; pl.z = spawn.z; pl.vx = pl.vy = pl.vz = 0; pl.gr = false; pl.gnd = null; camYaw = spawn.yaw; pl.face = spawn.yaw + Math.PI; snapCam = true; pl.inv = .6; dying = 0; av.visible = true; };
-  E.kill = function (why) { if (dying > 0 || pl.inv > 0 || dead) return; dying = .75; E.deaths++; E.flash(why === 'lava' ? '#ff5a1f' : why === 'zap' ? '#fffbe0' : '#ff2d55', .5); snd(why === 'zap' ? 900 : 320, .35, 'sawtooth', .05, 70); E.burst(pl.x, pl.y + 1, pl.z, why === 'lava' ? 0xff7a1a : 0xffffff, 14); av.visible = false; if (o.onDeath) o.onDeath(why); };
+  E.kill = function (why) { if (dying > 0 || pl.inv > 0 || dead) return; if (pwGuard(why)) return; dying = .75; E.deaths++; E.flash(why === 'lava' ? '#ff5a1f' : why === 'zap' ? '#fffbe0' : '#ff2d55', .5); snd(why === 'zap' ? 900 : 320, .35, 'sawtooth', .05, 70); E.burst(pl.x, pl.y + 1, pl.z, why === 'lava' ? 0xff7a1a : 0xffffff, 14); av.visible = false; if (o.onDeath) o.onDeath(why); };
   function side() {
     for (var i = 0; i < P.length; i++) {
       var p = P[i]; if (!p.solid || !near(p, pl.x, pl.z)) continue; var top = p.y + p.hh, bot = p.y - p.hh;
@@ -391,6 +491,8 @@ function OBBY(api, o) {
     if (dead) return; var c = e.code;
     if (isOpen()) { if (E.mkey) E.mkey(e); return; }
     if (c === 'Escape' || c === 'KeyP') { E.pauseMenu(); e.preventDefault(); return; }
+    var PKY = { KeyB: 'dpulo', KeyN: 'para', KeyZ: 'tempo', KeyL: 'fant', KeyI: 'ima', KeyU: 'tramp', KeyY: 'tele', KeyV: 'mapa', KeyO: 'asas', KeyK: 'gato', KeyR: 'bolha', KeyX: 'raio' };
+    if (PKY[c] && !e.repeat && !e.ctrlKey && !e.metaKey) { E.power(PKY[c]); e.preventDefault(); return; }
     if (c === 'Space' || c === 'KeyJ') { if (!K[c]) pl.jb = .15; jHeld = true; }
     K[c] = 1; if (/^(Arrow|Space)/.test(c)) e.preventDefault();
   }
@@ -402,13 +504,13 @@ function OBBY(api, o) {
   var STEP = 1 / 60, gt = 0, paused = false;
   E.gt = function () { return gt; }; E.isPaused = function () { return paused; };
   E.setCam = function (y) { camYaw = y; snapCam = true; };
-  if (/^(localhost|127.0.0.1)$/.test(location.hostname)) window.__obx = { pl: pl, P: P, face: function (dx, dz) { camYaw = Math.atan2(-dx, -dz); lastDrag = gt; } };   /* só no teste local */
+  if (/^(localhost|127.0.0.1)$/.test(location.hostname)) window.__obx = { E: E, pl: pl, P: P, face: function (dx, dz) { camYaw = Math.atan2(-dx, -dz); lastDrag = gt; } };   /* só no teste local */
   function step(dt) {
     gt += dt; var i;
     if (window.RBXM) { if (!MCo) MCo = RBXM.campo(T, function (m) { LG.add(m); }, function (m) { LG.remove(m); }); if (mPend && P.length > 3) { mPend = false; var cand = P.filter(function (q) { return !q.cyl && !q.hid && q.solid && !q.esc && q.hw < 4 && q.hd < 4; }), nm = Math.max(2, Math.round(cand.length * .025)); for (var mi = 0; mi < nm && cand.length; mi++) { var qq = cand.splice(Math.floor(Math.random() * cand.length), 1)[0]; MCo.por(qq.x, qq.y + qq.hh + 1.1, qq.z, qq); } } MCo.step(dt, pl.x, pl.y + .9, pl.z, function (q) { return q.hid ? null : { x: q.x, y: q.y + q.hh + 1.1, z: q.z }; }); }   /* 🪙 moedas de R$ 1 aleatórias (só algumas: ~2,5% das plataformas) */
     for (i = 0; i < P.length; i++) { var p = P[i]; if (p.u) { var ox = p.x, oy = p.y, oz = p.z, oa = p.yaw; p.u(p, gt, dt); p.dx = p.x - ox; p.dy = p.y - oy; p.dz = p.z - oz; p.dyaw = p.yaw - oa; p.mesh.position.set(p.x, p.y, p.z); p.mesh.rotation.y = p.yaw; } }
     for (i = 0; i < HZ.length; i++) if (HZ[i].u) HZ[i].u(gt, dt);
-    if (pl.inv > 0) pl.inv -= dt; if (pl.tripT > 0) pl.tripT -= dt; if (pl.fallT > 0) pl.fallT -= dt;
+    E.powerStep(dt); if (pl.inv > 0) pl.inv -= dt; if (pl.tripT > 0) pl.tripT -= dt; if (pl.fallT > 0) pl.fallT -= dt;
     if (dying > 0) { dying -= dt; if (dying <= 0) E.respawn(); return; }
     if (E.frozen) return;
     var g = pl.gnd;
@@ -420,25 +522,30 @@ function OBBY(api, o) {
     camYaw += ((K.KeyQ || K.ArrowLeft ? 1 : 0) - (K.KeyE || K.ArrowRight ? 1 : 0)) * 2.4 * dt;   /* como no Roblox: setas ← → giram a câmera */
     /* como no Roblox: WASD anda em relação à câmera e o avatar vira para onde anda */
     var sy = Math.sin(camYaw), cy = Math.cos(camYaw), wx = -sy * az + cy * ax, wz = -cy * az - sy * ax;
-    var k = Math.min(1, (pl.gr ? 16 : 10) * dt); if (!(pl.fallT > 0)) { pl.vx += (wx * SPD - pl.vx) * k; pl.vz += (wz * SPD - pl.vz) * k; }
+    var k = Math.min(1, (pl.gr ? 16 : 10) * dt); if (!(pl.fallT > 0)) { pl.vx += (wx * SPD * (pwAct('raio') ? 1.6 : 1) - pl.vx) * k; pl.vz += (wz * SPD * (pwAct('raio') ? 1.6 : 1) - pl.vz) * k; }
     if (m > .1) pl.face += angD(Math.atan2(wx, wz), pl.face) * Math.min(1, dt * 14);
     if (o.autoCam !== false && !camLivre && (E.isTouch || window.RBX_PAD) && gt - lastDrag > 1.5 && az > .2 && m > .15) camYaw += angD(Math.atan2(-wx, -wz), camYaw) * Math.min(1, dt * 1.2 * az);   /* no celular/controle a câmera acompanha devagar (como o Roblox); no PC não gira sozinha */
-    if (pl.gr) { pl.coy = .13; if (g && dt > 0) { pl.pvx = cl(g.dx / dt, -14, 14); pl.pvz = cl(g.dz / dt, -14, 14); } else { pl.pvx = pl.pvz = 0; } } else pl.coy -= dt;
+    if (pl.gr) { pl.coy = pwAct('gato') ? .55 : .13; if (g && dt > 0) { pl.pvx = cl(g.dx / dt, -14, 14); pl.pvz = cl(g.dz / dt, -14, 14); } else { pl.pvx = pl.pvz = 0; } } else pl.coy -= dt;
     if (jHeld) pl.jb = Math.max(pl.jb, .06); if (pl.jb > 0) pl.jb -= dt;
     if (pl.gnd) pl.lg = pl.gnd; if (!jHeld) pl.hc = 0;
     if (pl.jb > 0 && pl.coy > 0) {   /* pulo turbo: 3º pulo seguido na mesma plataforma = alto, 6º = mais alto, 7º = bem mais alto */
       if (pl.lg !== pl.jplat) { pl.jn = 0; pl.jplat = pl.lg; }
       pl.jn = ((pl.jn || 0) % 7) + 1; var jbm = pl.jn === 3 ? Math.SQRT2 : pl.jn === 6 ? Math.sqrt(3) : pl.jn === 7 ? 2.05 : 1; pl.hc = (pl.hc || 0) + 1; var hyp = !!(K.KeyH) || gpH || pl.hc % 10 === 0; if (!hyp && window.RBXM && RBXM.consumir()) hyp = true; if (hyp) jbm = Math.sqrt(20); if (gpM) jbm = Math.sqrt(200);   /* MEGA PULO: LT+RT juntos = 10x a altura do hiper pulo */   /* HIPER PULO 20x: 10º pulo sem soltar ou Espaço + H */
       pl.vx += pl.pvx || 0; pl.vz += pl.pvz || 0; pl.pvx = pl.pvz = 0; pl.jcut = jbm === 1 && !hyp;
-      pl.vy = JV * jbm; pl.jb = 0; pl.coy = 0; pl.gr = false; pl.gnd = null; snd(jbm > 1 ? (pl.jn === 7 ? 820 : 660) : 520, .1, 'square', .03, 880);
+      pl.vy = JV * jbm * (pwAct('tramp') ? 1.5 : 1); pl.jb = 0; pl.coy = 0; pl.gr = false; pl.gnd = null; snd(jbm > 1 ? (pl.jn === 7 ? 820 : 660) : 520, .1, 'square', .03, 880);
       if (jbm > 1) { try { var tq = document.getElementById('rbxTurbo'); if (!tq) { tq = document.createElement('div'); tq.id = 'rbxTurbo'; tq.style.cssText = 'position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:2147483600;background:rgba(15,23,42,.82);color:#fde047;font:900 20px system-ui,Arial;padding:8px 16px;border-radius:12px;pointer-events:none;transition:opacity .3s;opacity:0'; document.body.appendChild(tq); } tq.textContent = hyp ? (gpM ? '🌋 MEGA PULO!' : '⚡ HIPER PULO!') : pl.jn === 7 ? '🚀 SUPER PULO!' : '🚀 Pulo turbo!'; tq.style.opacity = 1; clearTimeout(tq._t); tq._t = setTimeout(function () { tq.style.opacity = 0; }, 900); } catch (e) {} }
     }
-    pl.vy -= G * (pl.vy < 0 ? 1.15 : (pl.jcut && !jHeld ? 2.2 : 1)) * dt; if (pl.vy < -44) pl.vy = -44;
+    if (pl.jb > .1 && !pl.gr && pl.coy <= 0 && !pl.dj && pwAct('dpulo') && !(pl.fallT > 0)) {   /* 🦘 pulo duplo */
+      pl.dj = true; pl.vy = JV * .95; pl.jb = 0; pl.jcut = false; snd(740, .1, 'square', .04, 980); E.burst(pl.x, pl.y + .2, pl.z, 0x86efac, 8);
+    }
+    if (pl.gr) pl.dj = false;
+    pl.vy -= G * (pl.vy < 0 ? 1.15 : (pl.jcut && !jHeld ? 2.2 : 1)) * dt; if (pl.vy < -44) pl.vy = -44; if (pwAct('para') && pl.vy < -3.2) pl.vy = Math.max(-3.2, pl.vy * .7); if (pwAct('asas') && jHeld && pl.vy < -1.4) { pl.vy = Math.max(-1.4, pl.vy * .8); pl.vx += Math.sin(pl.face) * 45 * dt; pl.vz += Math.cos(pl.face) * 45 * dt; }
     pl.x += pl.vx * dt; pl.z += pl.vz * dt; side();
     var py = pl.y; pl.y += pl.vy * dt; vert(py);
     for (i = 0; i < HZ.length; i++) { var h = HZ[i]; if (h.hit && h.hit(pl, gt)) { E.kill(h.why || 'hit'); return; } }
     if (pl.y < E.killY) { E.kill('fall'); return; }
-    for (i = 0; i < CO.length; i++) { var c3 = CO[i]; if (c3.got) continue; var dx = pl.x - c3.x, dy = pl.y + .9 - c3.y, dz = pl.z - c3.z; if (dx * dx + dy * dy + dz * dz < 1.7) { c3.got = true; c3.m.visible = false; E.coins++; snd(1320, .08, 'triangle', .05); setTimeout(function () { snd(1760, .12, 'triangle', .05); }, 70); E.burst(c3.x, c3.y, c3.z, 0xfde047, 6); } }
+    for (i = 0; i < CO.length; i++) { var c3 = CO[i]; if (c3.got) continue; if (pwAct('ima')) { var mdx = pl.x - c3.x, mdy = pl.y + .9 - c3.y, mdz = pl.z - c3.z; if (mdx * mdx + mdy * mdy + mdz * mdz < 100) { var mk = Math.min(1, 5 * dt); c3.x += mdx * mk; c3.y += mdy * mk; c3.z += mdz * mk; c3.m.position.set(c3.x, c3.y, c3.z); } }   /* 🧲 ímã */
+      var dx = pl.x - c3.x, dy = pl.y + .9 - c3.y, dz = pl.z - c3.z; if (dx * dx + dy * dy + dz * dz < (c3.pw ? 2.4 : 1.7)) { c3.got = true; c3.m.visible = false; if (c3.pw) { if (PW[c3.pw].onGet) PW[c3.pw].onGet(); else PW[c3.pw].n++; pwPinta(); if (!PW[c3.pw].onGet) E.toast(PW[c3.pw].ic + ' Moeda: ' + PW[c3.pw].nm + '! ' + PW[c3.pw].msg, 2200); } else E.coins++; snd(1320, .08, 'triangle', .05); setTimeout(function () { snd(1760, .12, 'triangle', .05); }, 70); E.burst(c3.x, c3.y, c3.z, 0xfde047, 6); } }
     for (i = 0; i < TR.length; i++) { var tr = TR[i]; if (tr.off) continue; var ex = pl.x - tr.x, ez = pl.z - tr.z; if (ex * ex + ez * ez < tr.r * tr.r && pl.y > tr.y - 1 && pl.y < tr.y + (tr.h || 3)) { if (tr.once) tr.off = true; tr.fn(tr); } }
     if (o.onStep) o.onStep(dt, gt);
   }
@@ -491,12 +598,37 @@ function OBBY(api, o) {
     var opts = shuf([A].concat(ds)), al = el('div', 'alts', null, c), ex = el('div', 'ex', null, c), done = false, fired = false, bs = [];
     function fin(ok) { if (fired) return; fired = true; cb(ok); }
     function pick(i) {
-      if (done) return; done = true; var ok = opts[i] === A;
+      if (done || (bs[i] && bs[i].disabled)) return; var ok = opts[i] === A;
+      if (!ok && PW.segunda.n > 0) {   /* 🔁 segunda chance */
+        PW.segunda.n--; pwPinta(); bs[i].classList.add('no'); bs[i].disabled = true; bs[i].onclick = null; bs[i].style.opacity = .35; snd(300, .2, 'triangle', .05, 500); E.toast('🔁 Segunda chance! Tente outra resposta', 1500); return;
+      }
+      done = true;
       bs.forEach(function (b, j) { b.classList.add(opts[j] === A ? 'ok' : j === i ? 'no' : 'dim'); });
       if (ok) { snd(880, .12, 'square', .05); setTimeout(function () { snd(1320, .16, 'square', .05); }, 110); setTimeout(function () { fin(true); }, 750); }
       else { snd(170, .35, 'sawtooth', .05); ex.style.display = 'block'; ex.textContent = '💡 ' + (q.e || ('A resposta certa é: ' + A)); E.btn(c, 'Continuar ➜', '', function () { fin(false); }); E.mkey = function (e) { if (e.code === 'Enter' || e.code === 'Space') fin(false); }; }
     }
     opts.forEach(function (t, i) { var b = el('button', 'alt c' + i, (i + 1) + ') ' + t, al); b.onclick = function (e) { e.stopPropagation(); pick(i); }; bs.push(b); });
+    var helps = el('div', null, null, c); helps.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px';
+    if (PW.dica.n > 0 && ds.length > 0) {   /* 🎯 dica: apaga uma resposta errada (uso único) */
+      var bdica = E.btn(helps, '🎯 Dica (×' + PW.dica.n + ')', 'b2', function () {
+        if (done) return; var wr = []; bs.forEach(function (b, j) { if (opts[j] !== A && !b.disabled) wr.push(j); }); if (!wr.length) return;
+        var j = wr[Math.floor(Math.random() * wr.length)]; bs[j].classList.add('dim'); bs[j].disabled = true; bs[j].onclick = null; bs[j].style.opacity = .3;
+        PW.dica.n--; pwPinta(); snd(980, .12, 'triangle', .05); bdica.style.display = 'none';
+      });
+    }
+    if (PW.meio.n > 0 && ds.length > 1) {   /* ✂️ 50/50: sobra só uma resposta errada */
+      var bmeio = E.btn(helps, '✂️ 50/50 (×' + PW.meio.n + ')', 'b2', function () {
+        if (done) return; var wr = []; bs.forEach(function (b, j) { if (opts[j] !== A && !b.disabled) wr.push(j); }); if (wr.length < 2) return;
+        wr.sort(function () { return Math.random() - .5; }); wr.slice(0, wr.length - 1).forEach(function (j) { bs[j].classList.add('dim'); bs[j].disabled = true; bs[j].onclick = null; bs[j].style.opacity = .3; });
+        PW.meio.n--; pwPinta(); snd(980, .12, 'triangle', .05); bmeio.style.display = 'none';
+      });
+    }
+    if (PW.pular.n > 0 && !pularUsado() && !/Bolha/.test(chip || '')) {   /* ⏭️ pular pergunta: só UMA vez por aluno */
+      E.btn(helps, '⏭️ Pular pergunta (só 1 vez)', 'b2', function () {
+        if (done) return; done = true; PW.pular.n = 0; try { localStorage.setItem(pularKey, '1'); } catch (e) { } pwPinta();
+        bs.forEach(function (b) { b.classList.add('dim'); }); ex.style.display = 'block'; ex.textContent = '⏭️ Você pulou esta pergunta. Essa moeda só vale uma vez!'; snd(520, .2, 'triangle', .05, 1040); setTimeout(function () { fin(true); }, 900);
+      });
+    }
     E.mkey = function (e) { var n = parseInt(e.key, 10); if (n >= 1 && n <= opts.length) pick(n - 1); };
   };
   E.pauseMenu = function () { if (isOpen() || dead) return; var c = E.card(); el('h2', null, '⏸ Pausado', c); if (o.pauseInfo) o.pauseInfo(c); E.btn(c, '▶ Continuar', '', E.hide); E.btn(c, '🚪 Sair', 'b2', E.close); E.mkey = function (e) { if (e.code === 'Escape' || e.code === 'Enter') E.hide(); }; };
@@ -870,9 +1002,21 @@ function triviaStart(api) {
   }
 
   /* fase p: percurso determinístico (mesma fase = mesmo percurso para toda a turma). Metade dos obstáculos da versão anterior. */
-  var PATH = [];
+  var PATH = [], PATHT = [];
+  var NCT = ['dpulo', 'para', 'tempo', 'esc', 'fant', 'ima', 'dica', 'pular', 'tramp', 'tele', 'mapa', 'asas', 'gato', 'bolha', 'raio', 'anc', 'meio', 'segunda', 'tmais', 'pres'];
+  E.mapData = function () { return { f: progress() / 9.99, FL: 100, CP: 1e9 }; };
+  E.timeBonus = function (s) { tm = Math.max(0, tm - s * 1000); };
+  E.teleFn = function () {   /* 🌀 salta 1 a 3 plataformas à frente (só pousa em plataforma segura) */
+    if (!playing) return false;
+    var pl = E.pl, cur = 0, bd = 1e9, i, j;
+    for (i = 0; i < PATH.length; i++) { var q = PATH[i], dd = (pl.x - q[0]) * (pl.x - q[0]) + (pl.z - q[2]) * (pl.z - q[2]) + (pl.y - q[1]) * (pl.y - q[1]); if (dd < bd) { bd = dd; cur = i; } }
+    for (j = Math.min(cur + 3, PATH.length - 2); j > cur; j--) if (['n', 'beam', 'cp', 'pedras', 'degraus', 'mov'].indexOf(PATHT[j]) >= 0) {
+      var t = PATH[j]; pl.x = t[0]; pl.y = t[1] + .1; pl.z = t[2]; pl.vx = pl.vy = pl.vz = 0; pl.gr = false; pl.gnd = null; pl.inv = 1; E.flash('#ddd6fe', .5); E.snd(880, .2, 'triangle', .06, 1760); E.burst(t[0], t[1] + 1, t[2], 0xa78bfa, 20); E.toast('🌀 Teletransporte!', 1400); return true;
+    }
+    E.toast('🌀 Não há plataforma segura à frente agora', 1400); return false;
+  };
   function build(p) {
-    E.clear(); PATH = [];
+    E.clear(); PATH = []; PATHT = ['start'];
     var th = TTH[Math.min(9, Math.floor((p - 1) / 10))]; E.setSky(th.t, th.b, th.b, .0075); E.stars(!!th.st); if (E.seaMesh) E.seaMesh.material.color.copy(E.col(th.b)).lerp(E.col(0xffffff), .5);
     var r = rng(p * 7919 + 101), d = (p - 1) / 99, n = Math.min(17, 4 + Math.floor(p * .13)), x = 0, y = 0, z = 0, h = Math.PI, prevHalf = 2.5, prevT = 'start', minY = 0, cpAt = p >= 30 ? Math.floor(n / 2) : -1, i;
     E.plat({ x: 0, y: 0, z: 0, w: 5, d: 5, h: 1.2, col: th.s }); E.label('FASE ' + p, 0, 3.3, -2.3, 1.5); PATH.push([0, 0, 0]);
@@ -893,8 +1037,9 @@ function triviaStart(api) {
         if (t === 'jump') s = Math.max(s, 2.4);
         E.obs(t, x, y, z, h, s, op);
         if (['n', 'beam', 'zig', 'esse', 'ele', 'pedras', 'degraus'].indexOf(t) >= 0 && r() < .35) E.coin(x, y + 1.3, z);
+        else if (['n', 'beam', 'mov', 'pedras', 'degraus'].indexOf(t) >= 0 && i > 0 && (p * 7 + i * 3) % 11 < 2) { var nct = NCT[(p + i * 5) % NCT.length]; if (!(nct === 'pular' && E.pularUsado())) E.pcoin(x, y + 1.5, z, nct); }   /* moedinhas de poder (sem r(), para não mudar o mapa) */
       }
-      PATH.push([x, y, z]); minY = Math.min(minY, y); prevHalf = half; prevT = t;
+      PATH.push([x, y, z]); PATHT.push(t); minY = Math.min(minY, y); prevHalf = half; prevT = t;
     }
     var dist2 = prevHalf + 1.8 + 3; x += Math.sin(h) * dist2; z += Math.cos(h) * dist2; y += prevT === 'jump' ? 2.8 : .3;
     var fp = E.plat({ x: x, y: y, z: z, w: 6, d: 6, h: 1, yaw: h, col: 0xfacc15 }); fp.land = phaseDone; PATH.push([x, y, z]);

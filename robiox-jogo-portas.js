@@ -174,10 +174,10 @@
 
       function startNextRound() {
         if (qIndex >= maxQuestions || lives <= 0) {
-          state = 'GAME_OVER';
+          state = 'GAME_OVER'; if (PGp) PGp.del();
           return;
         }
-        qIndex++;
+        if (PGp && qIndex > 0) PGp.set({ lives: lives, qIndex: qIndex, coins: coins, combo: combo }); qIndex++;
         loadQuestion();
         state = 'QUESTION_WAIT';
       }
@@ -815,7 +815,7 @@
         qIndex = 0;
         coins = 0;
         combo = 0;
-        countdownVal = 3;
+        countdownVal = 3; if (PGp) PGp.del();
         countdownTimer = 0;
         state = 'COUNTDOWN';
       }
@@ -894,7 +894,7 @@
         var dt = Math.min((now - lastTime) / 1000, 0.1);
         lastTime = now;
 
-        update(dt);
+        if (!hold) update(dt);
 
         ctx.save();
         ctx.scale(dpr, dpr);
@@ -921,6 +921,9 @@
         animId = requestAnimationFrame(loop);
       }
 
+      var hold = false;
+      var PGp = window.RBX_QZKIT ? RBX_QZKIT.prog(api, "portas") : null;
+      if (PGp && PGp.get()) { hold = true; RBX_QZKIT.progAsk(PGp, function (d) { return "Pergunta " + (d.qIndex + 1) + "/" + maxQuestions + " · " + d.lives + " vidas"; }, function (r) { hold = false; if (r) { var d = PGp.get(); lives = d.lives; qIndex = d.qIndex; coins = d.coins; combo = d.combo; } else PGp.del(); }); }
       animId = requestAnimationFrame(loop);
     }
   };

@@ -75,8 +75,9 @@
       }
 
       function nextQuestion() {
+        if (PGx && qIndex > 0 && lives > 0 && qIndex < totalQ) PGx.set({ qIndex: qIndex, score: score, lives: lives, coins: coins, combo: combo, hits: hits });
         if (qIndex >= totalQ || lives <= 0) {
-          state = 'END';
+          state = 'END'; if (PGx) PGx.del();
           return;
         }
         qIndex++;
@@ -1085,10 +1086,13 @@
         if (!active) return;
         var dt = Math.min((now - lastTime) / 1000, 0.1);
         lastTime = now;
-        update(dt);
+        if (!hold) update(dt);
         draw();
         animId = requestAnimationFrame(loop);
       }
+      var hold = false;
+      var PGx = window.RBX_QZKIT ? RBX_QZKIT.prog(api, "penalti") : null;
+      if (PGx && PGx.get()) { hold = true; RBX_QZKIT.progAsk(PGx, function (d) { return "Pergunta " + (d.qIndex + 1) + "/" + totalQ + " · " + d.lives + " vidas"; }, function (r) { hold = false; if (r) { var d = PGx.get(); qIndex = d.qIndex; score = d.score; lives = d.lives; coins = d.coins; combo = d.combo; hits = d.hits; } else PGx.del(); }); }
       animId = requestAnimationFrame(loop);
     }
   };
