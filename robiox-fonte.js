@@ -39,11 +39,15 @@
     + 'border-radius:.35em;padding:0 .38em;font:900 .95em Arial,sans-serif}'
     + '.rbxPainel .dica{color:#94a3b8;font-size:.92em;margin-top:.4em}'
     /* Celular: acessibilidade/ajuda/logins no topo (abaixo do HUD), deixando o rodapé livre para os botões de jogo */
+    + '#rbxMoreBtn{display:none}'
     + '@media (max-width:820px){'
-    + '#rbxFonteBar{left:auto!important;bottom:auto!important;right:calc(4px / var(--rbxz,1));top:calc(4px / var(--rbxz,1));gap:calc(6px / var(--rbxz,1));opacity:.85}'
-    + '#rbxFonteBar button{width:calc(34px / var(--rbxz,1))!important;height:calc(34px / var(--rbxz,1))!important;border-radius:calc(10px / var(--rbxz,1))!important;font-size:calc(14px / var(--rbxz,1))!important}'
+    + '#rbxFonteBar{display:flex!important;left:auto!important;bottom:auto!important;right:calc(4px / var(--rbxz,1));top:calc(4px / var(--rbxz,1));flex-direction:column!important;align-items:flex-end;gap:calc(5px / var(--rbxz,1));opacity:.9}'
+    + '#rbxMoreBtn{align-self:flex-end;display:block!important;width:calc(34px / var(--rbxz,1))!important;height:calc(34px / var(--rbxz,1))!important;border-radius:calc(10px / var(--rbxz,1))!important;font-size:calc(17px / var(--rbxz,1))!important}'
+    + '#rbxFonteBar button:not(#rbxMoreBtn),#rbxFonteBar .lgw-btn{display:none!important}'
+    + 'body.rbxm-open #rbxFonteBar button:not(#rbxMoreBtn),body.rbxm-open #rbxFonteBar .lgw-btn{display:block!important}'
+    + '#rbxFonteBar button:not(#rbxMoreBtn),#rbxFonteBar .lgw-btn{align-self:stretch}#rbxFonteBar button:not(#rbxMoreBtn){width:auto!important;min-width:calc(104px / var(--rbxz,1));height:calc(34px / var(--rbxz,1))!important;padding:0 12px!important;border-radius:calc(10px / var(--rbxz,1))!important;font-size:calc(14px / var(--rbxz,1))!important;text-align:left}'
+    + '#rbxFonteBar .lgw-btn{position:static!important;margin:0!important;width:auto!important;min-width:calc(104px / var(--rbxz,1));height:calc(34px / var(--rbxz,1))!important;padding:0 12px!important;opacity:1!important;font-size:calc(14px / var(--rbxz,1))!important;border-radius:calc(10px / var(--rbxz,1))!important}'
     + '.rbxPainel{bottom:auto!important;left:auto!important;right:calc(4px / var(--rbxz,1));top:calc(44px / var(--rbxz,1))}'
-    + '.lgw-btn{left:auto!important;bottom:auto!important;right:calc(84px / var(--rbxz,1))!important;top:calc(4px / var(--rbxz,1))!important;height:calc(34px / var(--rbxz,1))!important;padding:0 10px!important;font-size:12px!important;opacity:.85}'
     + '}'
     + '@media print{#rbxFonteBar,.rbxPainel{display:none!important}}';
 
@@ -62,6 +66,14 @@
     bar.innerHTML = '<button id="rbxFonteBtn" type="button" title="Tamanho da letra" aria-label="Tamanho da letra">Aa</button>'
       + '<button id="rbxAjudaBtn" type="button" title="Como jogar" aria-label="Como jogar">?</button>';
     document.body.appendChild(bar);
+    var more = document.createElement('button');
+    more.id = 'rbxMoreBtn'; more.type = 'button'; more.textContent = '⚙'; more.title = 'Opções'; more.setAttribute('aria-label', 'Opções');
+    bar.insertBefore(more, bar.firstChild);
+    more.addEventListener('click', function (ev) { ev.stopPropagation(); document.body.classList.toggle('rbxm-open'); });
+    document.addEventListener('click', function (ev) { if (!bar.contains(ev.target)) document.body.classList.remove('rbxm-open'); });
+    bar.addEventListener('click', function (ev) { if (ev.target !== more && ev.target.closest('button')) setTimeout(function () { document.body.classList.remove('rbxm-open'); }, 0); });
+    (function pega() { var l = document.querySelector('.lgw-btn'); if (l && l.parentNode !== bar) bar.appendChild(l); })();
+    var tent = 0, iv = setInterval(function () { var l = document.querySelector('.lgw-btn'); if (l && l.parentNode !== bar) bar.appendChild(l); if (++tent > 40) clearInterval(iv); }, 500);
 
     var box = document.createElement('div');
     box.className = 'rbxPainel';
