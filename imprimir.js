@@ -1,3 +1,4 @@
+(function(){if(!/[?&]imp=1/.test(location.search)){var s=document.createElement('style');s.textContent='.painel,#painel{display:none!important}';document.head.appendChild(s)}})();
 (function(){function f(){var c=window.EDU_COD?EDU_COD():'';[].forEach.call(document.querySelectorAll('.gcod'),function(e){e.textContent=c})}addEventListener('load',f);setTimeout(f,600);setTimeout(f,2000)})();
 /* Versão para impressão (?imp=1): só abre com a SENHA do professor (hash em config.js). */
 (function(){
