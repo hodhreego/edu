@@ -222,11 +222,12 @@ function OBBY(api, o) {
   function pwPinta() {
     PWA.forEach(function (id) { var d = PW[id], b = pwHud[id], on = d.t > 0; b.style.display = (on || d.n > 0) ? 'flex' : 'none'; b.style.background = on ? d.cor : 'rgba(15,23,42,.8)'; b.style.color = on ? '#0f172a' : '#fff'; b.lastChild.textContent = on ? Math.ceil(d.t) + 's' : '×' + d.n; });
   }
-  E.power = function (id) {
+  E.power = function (id, ok) {
     var d = PW[id]; if (!d || dead) return;
     if (d.t > 0) { E.toast(d.ic + ' ' + d.nm + ' já está ativo!', 900); return; }
     if (d.auto) { E.toast(d.ic + ' ' + d.nm + ' (' + d.n + '): ' + (d.msg || 'efeito automático'), 2400); return; }
     if (d.n <= 0) { E.toast('Pegue uma moedinha ' + d.ic + ' para ativar (' + d.k + ')', 1400); return; }
+    if (!ok && E.pwQuiz) { E.pwQuiz(d, function (good) { if (good) E.power(id, true); else { d.n--; pwPinta(); E.toast && E.toast(d.ic + " Errou! A moeda foi perdida", 1800); } }); return; }   /* só usa o poder quem acerta uma pergunta */
     if (d.inst) { if (d.fn && d.fn()) { d.n--; pwPinta(); } return; }
     d.n--; d.t = d.dur || 60; pwPinta(); E.toast(d.ic + ' ' + d.nm + '! ' + d.msg, 2200);
   };
@@ -1075,6 +1076,15 @@ function triviaStart(api) {
     phase = p; PG.f = p; save(); build(p);
     playing = false; E.frozen = true; ask(0);
   }
+  var pwAsking = false;
+  E.pwQuiz = function (d, cb) {   /* 🎓 usar uma moeda de poder exige acertar uma pergunta; errou = perde a moeda */
+    if (pwAsking || !playing || E.frozen) return; pwAsking = true; playing = false; var q = nextQ(phase);
+    E.ask(q, d.ic + ' ' + d.nm + ' · acerte para usar o poder', function (ok) {
+      try { if (api.log) api.log(q, ok, 1); } catch (e) { }
+      E.hide(); pwAsking = false; playing = true;
+      cb(ok);
+    }, 2);
+  };
   function ask(tries) {
     var q = nextQ(phase);
     E.ask(q, q._chip + ' · Fase ' + phase, function (ok) {

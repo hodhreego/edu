@@ -184,7 +184,7 @@ function OBBY(api, o) {
   var pl = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, gr: false, gnd: null, coy: 0, jb: 0, face: 0, inv: 0 }; E.pl = pl;
   var av = mkAvatar(api.avatarColors || {}); sc.add(av);
   /* ❄️ HOMEM DE GELO (tecla G, 1 min, imune à lava) e 🛡️ HOMEM DE PLÁSTICO (tecla P, 1 min, imune ao raio): moedinhas azuis/laranja nas plataformas */
-  var PW = { gelo: { n: 0, t: 0, ic: '❄️', nm: 'Gelo', k: 'G', cor: '#22d3ee', aura: 0x67e8f9 }, plast: { n: 0, t: 0, ic: '🛡️', nm: 'Plástico', k: 'P', cor: '#fb923c', aura: 0xfde68a }, astro: { n: 0, t: 0, ic: '🧑‍🚀', nm: 'Astronauta', k: 'F', cor: '#a78bfa', aura: 0xddd6fe }, anti: { n: 0, t: 0, ic: '🚀', nm: 'Jetpack', k: 'T', cor: '#fbbf24', aura: 0xfde68a } }, PWI = ['gelo', 'plast', 'astro', 'anti'], pwHud = {}, pwAura = null, spaceMode = false;
+  var PW = { gelo: { n: 0, t: 0, ic: '❄️', nm: 'Gelo', k: 'G', cor: '#22d3ee', aura: 0x67e8f9 }, plast: { n: 0, t: 0, ic: '🛡️', nm: 'Plástico', k: 'P', cor: '#fb923c', aura: 0xfde68a }, astro: { n: 0, t: 0, ic: '🧑‍🚀', nm: 'Astronauta', k: 'F', cor: '#a78bfa', aura: 0xddd6fe }, anti: { n: 0, t: 0, dur: 10, ic: '🚀', nm: 'Jetpack', k: 'T', cor: '#fbbf24', aura: 0xfde68a } }, PWI = ['gelo', 'plast', 'astro', 'anti'], pwHud = {}, pwAura = null, spaceMode = false;
   /* ➕ moedinhas extras (podem ser usadas junto com as outras): pulo duplo, paraquedas, tempo lento, escudo de vida, fantasma, ímã, dica e pular pergunta */
   PW.dpulo = { n: 0, t: 0, dur: 60, ic: '🦘', nm: 'Pulo duplo', k: 'B', cor: '#4ade80', aura: 0x86efac, msg: 'Aperte B: segundo pulo no ar por 1 minuto' };
   PW.para = { n: 0, t: 0, dur: 60, ic: '🪂', nm: 'Paraquedas', k: 'N', cor: '#38bdf8', aura: 0xbae6fd, msg: 'Aperte N: queda lenta e suave por 1 minuto' };
@@ -229,15 +229,16 @@ function OBBY(api, o) {
       b.lastChild.textContent = on ? (id === 'astro' && spaceMode ? '∞' : Math.ceil(d.t > 0 ? d.t : bk) + 's') : '×' + d.n + (bk > 0 ? ' +' + Math.ceil(bk) + 's' : '');
     });
   }
-  E.power = function (id) {
+  E.power = function (id, ok) {
     var d = PW[id]; if (!d || dead) return;
     if (d.t > 0) { E.toast && E.toast(d.ic + ' ' + d.nm + ' já está ativo!', 900); return; }
     if (spaceMode) { E.toast && E.toast('Você já está vestido de astronauta no espaço 🧑‍🚀', 1200); return; }
     if (d.auto) { E.toast && E.toast(d.ic + ' ' + d.nm + ' (' + d.n + '): ' + d.msg, 2400); return; }   /* escudo, dica e pular são automáticos */
     var ot = null; if (PWI.indexOf(id) >= 0) PWI.forEach(function (j) { if (j !== id && PW[j].t > 0) ot = PW[j]; }); if (ot) { E.toast && E.toast('Só dá para ser um de cada vez: espere acabar o ' + ot.nm + ' (' + Math.ceil(ot.t) + 's)', 1600); return; }
     if (d.n <= 0) { E.toast && E.toast('Pegue uma moedinha ' + (id === 'gelo' ? 'azul ❄️' : id === 'plast' ? 'laranja 🛡️' : id === 'anti' ? 'amarela 🚀' : id === 'astro' ? 'roxa 🧑‍🚀' : d.ic) + ' para ativar (' + d.k + ')', 1400); return; }
+    if (!ok && E.pwQuiz) { E.pwQuiz(d, function (good) { if (good) E.power(id, true); else { d.n--; pwPinta(); E.toast && E.toast(d.ic + " Errou! A moeda foi perdida", 1800); } }); return; }   /* só usa o poder quem acerta uma pergunta */
     if (d.inst) { if (d.fn && d.fn()) { d.n--; pwPinta(); } return; }   /* teletransporte: gasta só se funcionou */
-    d.n--; d.t = d.dur || (id === 'astro' ? 30 : 60); pwPinta(); E.toast && E.toast(PWX.indexOf(id) >= 0 ? d.ic + ' ' + d.nm + '! ' + d.msg : id === 'anti' ? '🚀 Jetpack por 1 minuto! Segure ESPAÇO para subir, ↓ (ou X do controle) para descer, solte para flutuar' : id === 'astro' ? '🧑‍🚀 Astronauta por 30 segundos! Segure ESPAÇO para o jetpack (vácuo: devagar e flutuando)' : d.ic + ' Homem de ' + d.nm + ' por 1 minuto! ' + (id === 'gelo' ? 'Livre da lava.' : 'Livre do raio.'), 2200);
+    d.n--; d.t = d.dur || (id === 'astro' ? 30 : 60); pwPinta(); E.toast && E.toast(PWX.indexOf(id) >= 0 ? d.ic + ' ' + d.nm + '! ' + d.msg : id === 'anti' ? '🚀 Jetpack por 10 segundos! Segure ESPAÇO para subir, ↓ (ou X do controle) para descer, solte para flutuar' : id === 'astro' ? '🧑‍🚀 Astronauta por 30 segundos! Segure ESPAÇO para o jetpack (vácuo: devagar e flutuando)' : d.ic + ' Homem de ' + d.nm + ' por 1 minuto! ' + (id === 'gelo' ? 'Livre da lava.' : 'Livre do raio.'), 2200);
     if (PWI.indexOf(id) >= 0) pwSkin(id === 'astro' ? 'astro' : id);
   };
   /* corpo todo de uma cor lisa (sem textura): gelo = azul gelo, plástico = branco */
@@ -282,7 +283,7 @@ function OBBY(api, o) {
   /* 🪂 ANTIGRAVIDADE automática: quando o aluno está prestes a cair (abaixo do último checkpoint), a moeda liga sozinha e ele flutua de volta para cima; só gasta segundos enquanto flutua */
   function pwFall() {
     var d = PW.anti; if (astroOn() || dead || dying > 0) return;
-    if (!pl.gr && pl.vy < -4 && E.padY != null && pl.y < E.padY - 1.5 && !pwAct('anti')) { if ((d.bank || 0) <= 0) { if (d.n <= 0) return; d.n--; d.bank = 60; E.toast && E.toast('🚀 Jetpack ligou sozinho! Ele te leva de volta para a plataforma', 2000); } d.act = .5; pwPinta(); }
+    if (!pl.gr && pl.vy < -4 && E.padY != null && pl.y < E.padY - 1.5 && !pwAct('anti')) { if ((d.bank || 0) <= 0) { if (d.n <= 0) return; d.n--; d.bank = 10; E.toast && E.toast('🚀 Jetpack ligou sozinho! Ele te leva de volta para a plataforma', 2000); } d.act = .5; pwPinta(); }
     else if (pwAct('anti') && !pl.gr && (d.bank || 0) > 0) d.act = .5;   /* só gasta o banco automático; o modo manual (T) usa o próprio cronômetro */
   }
   E.powerStep = function (dt) {
@@ -1158,6 +1159,14 @@ function towerStart(api) {
     if (k === FL) { finish(); return; }
     if (p.gate && !p.gate.open && !asking) askCP(p);
   }
+  E.pwQuiz = function (d, cb) {   /* 🎓 usar uma moeda de poder exige acertar uma pergunta; errou = perde a moeda */
+    if (asking || finished || !running) return; asking = true; var q = getQ();
+    E.ask(q, d.ic + ' ' + d.nm + ' · acerte para usar o poder', function (ok) {
+      try { if (api.log) api.log(q, ok, 1); } catch (e) { }
+      E.hide(); asking = false;
+      if (ok) qOk++; else qErr++; cb(ok);
+    }, 2);
+  };
   function askCP(p) {
     asking = true; var tries = 0, q = getQ();
     function go() {

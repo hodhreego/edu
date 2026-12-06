@@ -125,6 +125,26 @@
     '<li><b>Países de língua inglesa e capitais:</b> UK – London; USA – Washington, D.C.; Canada – Ottawa; Australia – Canberra; Ireland – Dublin; New Zealand – Wellington; Scotland – Edinburgh.</li>' +
     '<li><b>Família:</b> aunt (tia), uncle (tio), cousin (primo/prima), grandmother (avó).</li></ul>';
 
+  /* cenário da ponte (uma vez por jogo): cânion com rio lá embaixo, pilares, montanhas ao fundo e luz quente lateral */
+  function cenarioPV(O) {
+    var T = THREE, cen = new T.Group(), BOXG = new T.BoxGeometry(1, 1, 1);
+    O.scene.add(cen);
+    function caixa(w, h, d, x, y, z, cor, mat) { var m = new T.Mesh(BOXG, mat || new T.MeshLambertMaterial({ color: cor })); m.scale.set(w, h, d); m.position.set(x, y, z); cen.add(m); return m; }
+    var agua = new T.MeshLambertMaterial({ color: 0x0f5f73 });
+    caixa(700, 1, 700, 0, -26, -120, 0, agua);   /* rio lá embaixo */
+    var rocha = new T.MeshLambertMaterial({ color: 0xa16207 }), rocha2 = new T.MeshLambertMaterial({ color: 0x78716c }), pilar = new T.MeshLambertMaterial({ color: 0x57534e });
+    for (var z = 30; z > -260; z -= 14) {   /* paredes do cânion, afastadas e mais baixas (não tampam a ponte) */
+      var h = 12 + ((z * 7) % 9), lado = (Math.abs(Math.round(z / 14)) % 2) ? rocha : rocha2;
+      caixa(10, h, 12, -40 - ((z * 3) % 5), -h / 2 + 2, z, 0, lado); caixa(10, h, 12, 40 + ((z * 5) % 5), -h / 2 + 2, z, 0, lado);
+    }
+    var cone = new T.MeshLambertMaterial({ color: 0x64748b });
+    for (var i = 0; i < 16; i++) {   /* montanhas distantes */
+      var mt = new T.Mesh(new T.ConeGeometry(14 + (i * 5) % 11, 30 + (i * 13) % 22, 6), i % 3 ? cone : new T.MeshLambertMaterial({ color: 0x94a3b8 }));
+      mt.position.set((i % 2 ? 1 : -1) * (75 + i * 8), 2, -150 - (i % 4) * 14); cen.add(mt);   /* v20: montanhas só nas laterais (antes uma ficava em cima da ponte e tampava as perguntas) */
+    }
+    for (var zp = 24; zp > -230; zp -= 12) { caixa(.9, 22, .9, -3, -12, zp, 0, pilar); caixa(.9, 22, .9, 3, -12, zp, 0, pilar); }   /* pilares sob a ponte */
+    var lz = new T.DirectionalLight(0xffe0b2, .45); lz.position.set(-14, 16, -24); O.scene.add(lz);
+  }
   function embaralha(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
   function criar(FRASE) {
@@ -135,16 +155,18 @@
       var T = THREE, wrap = K.wrap(), fechado = false;
       wrap.classList.add('pvw');
       var av = api.avatarColors || { skin: '#ffcc99', shirt: '#2563eb', pants: '#1e3a8a', hair: '#3f2a14' };
-      var O = K.obby(wrap, { cores: av, ceu: 0xbfe3ff, semHiper: true, velocidade: 11 });
+      var O = K.obby(wrap, { cores: av, ceu: 0xbfe3ff, semHiper: true, velocidade: 7.5, pernas: true, extraControles: true });   /* v12: andar mais controlável, pernas articuladas, mouse/roda/gamepad B */
       if (!O) { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); if (api.onClose) api.onClose(); return; }
+      cenarioPV(O);
       var msg = K.msg(wrap), hud = K.hud(wrap), placar = K.placar(wrap);
       K.btnFechar(wrap, fechar);
+      window.__pvTest = function () { return { G: G, linhas: linhas, P: O.P, O: O, camR: camR }; };   /* só leitura: usado pelo teste sintético */
       function onEsc(e) { if (e.key === 'Escape') fechar(); }
       window.addEventListener('keydown', onEsc);
       var ANO = K.ano(api);
       var QZm = window.RBX_QZ, MATANO = (!FRASE && QZm && QZm.porMateria && api.ANO >= 6 && api.ANO <= 9) ? api.ANO : 0, MODO = 'en';   /* 🔢 se o aluno escolheu Matemática antes, dá para jogar a ponte com contas */
       var PG = K.prog(api, FRASE ? 'pontefrases' : 'pontevidro');   /* 💾 progresso salvo (no último checkpoint) */
-      var ROWS =FRASE ? 24 : 30, SEC = FRASE ? 4 : 5, GAP = 1.4, PX = FRASE ? 5.2 : 3.0, PW = FRASE ? 9.2 : 4.4, PD = FRASE ? 4.4 : 3.6, BW = PX + PW / 2 + .2;
+      var ROWS =FRASE ? 24 : 30, SEC = FRASE ? 4 : 5, GAP = 3.2, PX = FRASE ? 4.7 : 2.3, PW = FRASE ? 9.2 : 4.4, PD = FRASE ? 4.4 : 3.6, BW = PX + PW / 2 + .2;
       var NOME = FRASE ? 'Ponte de Vidro: Frases' : 'Ponte de Vidro: Spelling';
 
       /* estilo próprio */
@@ -174,21 +196,37 @@
         }
         return deck.shift();
       }
-      var vistosM = {};
-      function puxaMat() {
-        var nv = Math.max(1, Math.min(5, 1 + Math.floor((G ? G.cur : 0) / 6))), q = null, R = QZm.rng((Math.random() * 4e9) >>> 0);
-        for (var t = 0; t < 10; t++) { q = QZm.porMateria(MATANO, nv, R); if (q && !vistosM[q.q]) break; }
+      var vistosM = {}, LV = null;
+      function rngS(s) { var a = (s >>> 0) || 1; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+      var deckS = null;
+      function puxaSeed(L) {   /* baralho embaralhado pela semente da largada: o degrau r (tentativa k) usa sempre o mesmo item */
+        if (!deckS) {
+          var EX = window.RBX_PV_EXTRA || {}, LL = (FRASE ? FRA.concat(EX.fra || []) : PAL.concat(EX.pal || [])), a6 = [], a8 = [], vis = {}, R = rngS(LV.seed);
+          LL = LL.filter(function (it) { var k = it[FRASE ? 0 : 1]; if (vis[k]) return false; vis[k] = 1; return true; });
+          LL.forEach(function (it) { ((FRASE ? it[2] : it[3]) === 8 ? a8 : a6).push(it); });
+          function sh(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(R() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+          deckS = ANO === 6 ? sh(a6) : ANO === 8 ? sh(a8).concat(sh(a6)) : sh(a6.concat(a8));
+        }
+        return deckS[(L.r + L.tent * ROWS) % deckS.length];
+      }
+      function puxaMat(RL, lin) {
+        var nv = Math.max(1, Math.min(5, 1 + Math.floor((RL ? lin : (G ? G.cur : 0)) / 6))), q = null, R = RL || QZm.rng((Math.random() * 4e9) >>> 0);
+        for (var t = 0; t < 10; t++) { q = QZm.porMateria(MATANO, nv, R); if (q && (RL || !vistosM[q.q])) break; }
         vistosM[q.q] = 1; var al = QZm.alts(q, 2, R), errado = al.filter(function (x) { return String(x) !== String(q.a); })[0];
         return [String(q.q), String(q.a), String(errado), q.e || ''];
       }
 
       /* ---------- materiais e rótulos ---------- */
-      function vid(c, op) { return new T.MeshLambertMaterial({ color: c, transparent: true, opacity: op, emissive: 0x0b2540 }); }
-      var MAT = { a: vid(0x9cc9ff, .5), b: vid(0xffc79a, .5), ok: vid(0x4ade80, .72), tranca: vid(0xdbeafe, .16), ck: new T.MeshLambertMaterial({ color: 0x94a3b8 }), ckT: vid(0x94a3b8, .2), fim: new T.MeshLambertMaterial({ color: 0xfacc15 }), fimT: vid(0xfacc15, .22) };
+      /* vidro: cor com brilho especular (reflexo) em vez de Lambert chapado; estados: a/b = placas, ok = acerto, tranca = trancada */
+      function vid(c, op, sh) { return new T.MeshPhongMaterial({ color: c, transparent: true, opacity: op, shininess: sh || 90, specular: 0xffffff, emissive: 0x0b2540, depthWrite: false }); }
+      var MAT = { a: vid(0x7dd3fc, .62), b: vid(0xfdba74, .62), ok: vid(0x4ade80, .88), tranca: vid(0xe0f2fe, .2), ck: new T.MeshLambertMaterial({ color: 0x6b7a90 }), ckT: vid(0x94a3b8, .28), fim: new T.MeshPhongMaterial({ color: 0xfacc15, emissive: 0x553300, shininess: 80 }), fimT: vid(0xfacc15, .32) };
       function rotulo(txt, k) {
         var c = document.createElement('canvas'), g = c.getContext('2d'), W = FRASE ? 1100 : 640, H = Math.round(W * PD / PW);
         c.width = W; c.height = H;
         g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+        /* cartão branco com borda colorida: o texto fica legível sobre o vidro (azul = placa A, laranja = placa B) */
+        g.fillStyle = 'rgba(255,255,255,.96)'; K.rr(g, 18, 18, W - 36, H - 36, 44); g.fill();
+        g.lineWidth = 18; g.strokeStyle = k ? '#ea580c' : '#2563eb'; K.rr(g, 18, 18, W - 36, H - 36, 44); g.stroke();
         var fs = FRASE ? 120 : 200, lines;
         function quebra(f) { g.font = '900 ' + f + 'px system-ui,Arial'; var ws = String(txt).split(' '), ln = '', out = []; ws.forEach(function (w) { var t = ln ? ln + ' ' + w : w; if (g.measureText(t).width > W - 50 && ln) { out.push(ln); ln = w; } else ln = t; }); out.push(ln); return out; }
         lines = quebra(fs);
@@ -202,18 +240,21 @@
       /* ---------- construção da ponte ---------- */
       var G = null, linhas = [], ckps = [], fimP = null, start = null, deco = [], cacos = [];
       var GEO = new T.BoxGeometry(1, 1, 1);
+      var mds = [], CGEO = new T.CylinderGeometry(.5, .5, .14, 20), CMAT = new T.MeshPhongMaterial({ color: 0xfacc15, emissive: 0x7a4a00, shininess: 100, specular: 0xffffff });   /* 🪙 moedinhas douradas */
       function enfeite(x, y, z, w, h, d, cor) { var m = new T.Mesh(GEO, new T.MeshLambertMaterial({ color: cor })); m.scale.set(w, h, d); m.position.set(x, y, z); O.scene.add(m); deco.push(m); return m; }
       function construir() {
-        O.limpar(); if (qpl) { O.scene.remove(qpl); qpl = null; } deco.forEach(function (m) { O.scene.remove(m); }); deco = []; linhas.forEach(function (L) { (L.spr || []).forEach(function (s) { O.scene.remove(s); }); }); linhas = []; ckps = [];
-        start = O.plat({ x: 0, y: 0, z: 0, w: BW * 2 + .6, d: 8, cor: 0x64748b }); start.mesh.material = MAT.ck;
+        O.limpar(); mds.forEach(function (c) { O.scene.remove(c.m); }); mds = []; if (qpl) { O.scene.remove(qpl); qpl = null; } deco.forEach(function (m) { O.scene.remove(m); }); deco = []; linhas.forEach(function (L) { (L.spr || []).forEach(function (s) { O.scene.remove(s); }); }); linhas = []; ckps = [];
+        start = O.plat({ x: 0, y: 0, z: 0, w: BW * 2 + .6, d: 16, cor: 0x64748b }); start.mesh.material = MAT.ck;
         deco.push(O.bandeira(-3.8, 0, -3.2, 0x22c55e));
-        var edge = -4;
+        var edge = -8;   /* plataforma inicial mais comprida (z -8..8): dá tempo de ler a pergunta antes da 1ª lacuna */
+        function faixa(z0) { var f = O.plat({ x: 0, y: 0, z: z0 - GAP / 2, w: PX * 2 + PW, d: GAP, h: .3, cor: 0xcbd5e1 }); f.mesh.material = MAT.ck; var pos = [-PX, 0, PX], qtd = Math.random() < .3 ? (Math.random() < .35 ? 2 : 1) : 0, esc = []; while (esc.length < qtd) { var ix = Math.floor(Math.random() * 3); if (esc.indexOf(ix) < 0) esc.push(ix); }   /* 🪙 só de vez em quando: ~30% das faixas, 1 ou 2 moedas em lugares sortudos */
+          esc.forEach(function (ix) { var cx = pos[ix] + (Math.random() - .5) * 1.2, m = new T.Mesh(CGEO, CMAT); m.rotation.x = Math.PI / 2; m.position.set(cx, 1.1, z0 - GAP / 2); O.scene.add(m); mds.push({ m: m, x: cx, y: 1.1, z: z0 - GAP / 2, ok: false }); }); return f; }   /* 🪙 3 moedinhas em cada faixa (neutras: não entregam a resposta) */   /* v17: faixa firme entre os degraus: dá para trocar de lado andando, sem pular; só o vidro errado quebra */
         for (var r = 0; r < ROWS; r++) {
-          edge -= GAP; var zc = edge - PD / 2; edge = zc - PD / 2;
+          faixa(edge); edge -= GAP; var zc = edge - PD / 2; edge = zc - PD / 2;
           var L = { r: r, z: zc, pans: [], spr: [], ok: false };
           linhas.push(L); novaPergunta(L);
           if ((r + 1) % SEC === 0) {
-            edge -= GAP;
+            faixa(edge); edge -= GAP;
             var ult = r === ROWS - 1, dd = ult ? 9 : 5, p = O.plat({ x: 0, y: 0, z: edge - dd / 2, w: BW * 2 + (ult ? 1.5 : .6), d: dd, cor: ult ? 0xfacc15 : 0x94a3b8 });
             p.ck = ult ? -1 : ckps.length; if (ult) fimP = p; else { ckps.push(p); deco.push(O.bandeira(-3.6, 0, edge - dd / 2, 0x3b82f6)); }
             edge -= dd;
@@ -221,13 +262,16 @@
         }
         deco.push(O.bandeira(0, 0, fimP.z - 3.4, 0xef4444));
         /* trilhos decorativos (não seguram ninguém) */
-        var zi = -4, zf = fimP.z + 4.5, len = zi - zf, zm = (zi + zf) / 2;
+        var zi = -8, zf = fimP.z + 4.5, len = zi - zf, zm = (zi + zf) / 2;
         enfeite(-BW, -.35, zm, .22, .22, len, 0x475569); enfeite(BW, -.35, zm, .22, .22, len, 0x475569); enfeite(0, -.35, zm, .16, .16, len, 0x64748b);
         trava();
       }
       function novaPergunta(L) {
         L.pans.forEach(O.remover); L.spr.forEach(function (s) { O.scene.remove(s); }); L.pans = []; L.spr = []; L.quebrou = false;
-        var it = MODO === 'mat' ? puxaMat() : puxa(); L.it = it; L.lado = Math.random() < .5 ? 0 : 1;
+        L.tent = L.tent == null ? 0 : L.tent + 1;
+        var it, RL = LV ? rngS(LV.seed * 131 + L.r * 17 + L.tent * 5) : null;   /* 👥 largada da turma: mesma palavra/frase e mesmo lado para todos (por degrau e nº da tentativa) */
+        if (LV) it = MODO === 'mat' ? puxaMat(RL, L.r) : puxaSeed(L); else it = MODO === 'mat' ? puxaMat() : puxa();
+        L.it = it; L.lado = (RL || Math.random)() < .5 ? 0 : 1;
         var certo = FRASE ? it[0] : it[1], errado = FRASE ? it[1] : it[2];
         L.op = L.lado === 0 ? [certo, errado] : [errado, certo];
         for (var k = 0; k < 2; k++) {
@@ -266,11 +310,11 @@
         if (qpl) { O.scene.remove(qpl); try { qpl.material.map.dispose(); qpl.material.dispose(); } catch (e) {} qpl = null; }
         if (!G || G.fim) return; var L = linhas[G.cur]; if (!L) return;
         var alvo, W, H, x, z, y;
-        if (G.cur === 0) { alvo = start; W = Math.min(alvo.w - .6, 6); H = 2.4; x = alvo.x; z = alvo.z - 2.4; }
-        else if (G.cur % SEC === 0) { alvo = ckps[G.cur / SEC - 1]; W = Math.min(alvo.w - .6, 6); H = 2.2; x = alvo.x; z = alvo.z - .8; }
+        if (G.cur === 0) { alvo = start; W = Math.min(alvo.w - .6, 6); H = 2.4; x = alvo.x; z = alvo.z + 6.4; }   /* v16: texto atrás do boneco (lado da câmera), assim ele não fica na frente */
+        else if (G.cur % SEC === 0) { alvo = ckps[G.cur / SEC - 1]; W = Math.min(alvo.w - .6, 6); H = 2.2; x = alvo.x; z = alvo.z + .5; }
         else { var pr = linhas[G.cur - 1], pn = pr.pans[pr.lado]; alvo = pn; W = PW - .3; H = PD - .3; x = pn.x; z = pn.z; }
         y = alvo.y + (alvo.h || .3) * 0 + .24;
-        qpl = pisoPergunta(FRASE ? 'Qual frase está CERTA? ______' : MODO === 'mat' ? L.it[0] : '“' + L.it[0] + '” = ______', W, H); qpl.position.set(x, y, z); O.scene.add(qpl);
+        qpl = pisoPergunta(FRASE ? 'Qual frase está CERTA?' : MODO === 'mat' ? L.it[0] : '“' + L.it[0] + '”', W, H);   /* v20: sem lacuna: o aluno responde entrando na placa certa */ qpl.position.set(x, y, z); O.scene.add(qpl);
       }
 
       /* ---------- painel de cima ---------- */
@@ -280,7 +324,7 @@
         var L = linhas[G.cur]; if (!L) { card.style.display = 'none'; return; }
         var h = '<div class="t">🌉 Degrau ' + (G.cur + 1) + '/' + ROWS + (FRASE ? ' · Qual frase está CERTA?' : MODO === 'mat' ? ' · Matemática: resolva' : ' · Como se escreve em inglês:') + '</div>';
         if (!FRASE) h += '<div class="h">' + (MODO === 'mat' ? '' : '“') + L.it[0] + (MODO === 'mat' ? '' : '”') + '</div>';
-        h += '<div class="s">' + (FRASE ? 'A frase está escrita no vidro. ' : MODO === 'mat' ? 'A resposta está no vidro. ' : 'A escrita está no vidro. ') + 'Pule na placa certa: a errada quebra! 💥</div>';
+        h += '<div class="s">' + (FRASE ? 'A frase está escrita no vidro. ' : MODO === 'mat' ? 'A resposta está no vidro. ' : 'A escrita está no vidro. ') + 'Ande até a placa certa: a errada quebra! 💥</div>';
         if (erro) h += '<div class="x">' + erro + '</div>';
         card.innerHTML = h; card.style.display = '';
       }
@@ -297,9 +341,15 @@
       }
 
       /* ---------- fluxo ---------- */
-      var menuEl = null, fimEl = null, S = null;
+      var menuEl = null, fimEl = null, S = null, lobby = null, rankT = 0;
       function caixa(html) { var el = document.createElement('div'); el.className = 'qzl'; el.innerHTML = '<div class="box">' + html + '</div>'; wrap.appendChild(el); el.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); return el; }
       function tiraEl(el) { if (el && el.parentNode) el.parentNode.removeChild(el); }
+      var camR = null;   /* 📷 controle pela câmera/sensor (robiox-cam.js): corpo = A/D e andar sozinho; pulo = corpo */
+      function startCam() {
+        if (camR || !window.RBX_CAM) return;
+        camR = RBX_CAM.start({ root: wrap, analogo: true, alvo: function () { return !fechado && !!wrap.parentNode; } });   /* corpo = velocidade proporcional à inclinação (sem tranco) */
+        O.entrada = function () { return camR && camR.analogo ? camR.analogo() : null; };
+      }
       function menu() {
         O.pausar(true); card.style.display = 'none';
         menuEl = caixa('<h2>' + (FRASE ? '🪟 ' : '🌉 ') + NOME + '</h2>' +
@@ -308,13 +358,21 @@
           K.progBtn(PG, function (d) { return (d.modo === 'mat' ? 'Matemática · ' : '') + 'degrau ' + d.cur + '/' + ROWS; }) +
           (MATANO ? '<p>🔢 Você escolheu <b>Matemática</b>: escolha com o que quer jogar a ponte.</p><div class="row"><button class="g" data-m="mat">▶ Jogar com Matemática (' + MATANO + 'º ano)</button></div>' : '') +
           '<div class="row"><button class="g" data-m="j">▶ Jogar' + (MATANO ? ' em Inglês (Spelling)' : '') + '</button><button data-m="r">📖 Resumo / dicas</button></div>' +
+          '<div class="row"><button class="k" data-m="l">👥 Largada com a turma' + (MATANO ? ' · Inglês' : '') + '</button>' + (MATANO ? '<button class="k" data-m="lm">👥 Largada · Matemática</button>' : '') + '</div>' +
+          (window.RBX_CAM ? '<div class="row"><button class="k" data-m="cam">📷 Jogar com câmera / sensor</button></div>' : '') +
           '<p style="font-size:12px;opacity:.75">Setas/WASD + Espaço · no celular: joystick + PULAR · controle: analógico + A. Nesta ponte não tem hiper pulo.</p>');
         menuEl.addEventListener('click', function (e) {
           var b = e.target.closest('button'); if (!b) return;
           tiraEl(menuEl); menuEl = null;
           if (b.dataset.m === 'c') { var sv0 = PG.get(); jogar(sv0); }
           else if (b.dataset.m === 'mat') { PG.del(); MODO = 'mat'; vistosM = {}; jogar(); }
-          else if (b.dataset.m === 'j') { PG.del(); MODO = 'en'; jogar(); } else resumo(menu);
+          else if (b.dataset.m === 'j') { PG.del(); MODO = 'en'; jogar(); }
+          else if (b.dataset.m === 'cam') { PG.del(); MODO = 'en'; startCam(); jogar(); }
+          else if (b.dataset.m === 'l' || b.dataset.m === 'lm') {   /* 👥 sala da turma: largada simultânea e as mesmas palavras para todos */
+            MODO = b.dataset.m === 'lm' ? 'mat' : 'en'; vistosM = {};
+            lobby = K.lobby(wrap, { jogo: (FRASE ? 'pf' : MODO === 'mat' ? 'pvm' : 'pv') + (MODO === 'mat' ? MATANO : ANO), titulo: NOME + ' · largada da turma', minimo: 2, soloTxt: '▶ Jogar sozinho',
+              onSolo: function () { lobby = null; jogar(); }, onSair: function () { lobby = null; menu(); }, onLargada: function (info) { lobby = null; jogar(null, info); } });
+          } else resumo(menu);
         });
       }
       function resumo(volta) {
@@ -322,10 +380,11 @@
         el.querySelector('.box').insertAdjacentHTML('beforeend', '<div class="row"><button class="g" data-m="v">↩ Voltar</button></div>');
         el.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; tiraEl(el); volta(); });
       }
-      function guarda() { if (!G || G.fim) return; var c = Math.floor(G.cur / SEC) * SEC; if (c > 0 && c < ROWS) PG.set({ cur: c, erros: G.erros, quedas: G.quedas, modo: MODO }); }
-      function jogar(ret) {
+      function guarda() { if (!G || G.fim || LV) return; var c = Math.floor(G.cur / SEC) * SEC; if (c > 0 && c < ROWS) PG.set({ cur: c, erros: G.erros, quedas: G.quedas, modo: MODO }); }
+      function jogar(ret, info) {
+        LV = info || null; deckS = null; if (rankT) { clearInterval(rankT); rankT = 0; }
         if (ret && ret.modo) MODO = (ret.modo === 'mat' && MATANO) ? 'mat' : 'en';
-        G = { cur: 0, erros: 0, quedas: 0, t0: performance.now(), fim: false, ultimo: null, erroTxt: '' };
+        G = { cur: 0, erros: 0, quedas: 0, t0: performance.now(), fim: false, ultimo: null, erroTxt: '', moedas: 0, pend: 0, seq: 0, melhor: 0 };
         deck = []; construir();
         var resume = ret && ret.cur > 0 && ret.cur < ROWS && ckps[ret.cur / SEC - 1];
         if (resume) {   /* 💾 retoma no checkpoint: degraus anteriores já resolvidos */
@@ -333,11 +392,13 @@
           linhas.forEach(function (L) { if (L.r < G.cur) { L.ok = true; L.pans.forEach(function (p) { if (p.k !== L.lado) { p.quebrada = true; p.vivo = false; p.mesh.visible = false; } }); } });
           trava();
         }
-        S = K.sala({ jogo: FRASE ? 'pf' : MODO === 'mat' ? 'pvm' : 'pv' }); if (!S.ativo) S = null; if (S) S.set({ p: 0, v: 0, s: 'jog' });
+        if (S && !info) { try { S.parar(); } catch (e) { } }
+        if (info) { S = info.sala; S.set({ p: 0, v: 0, s: info.tag }); } else { S = K.sala({ jogo: FRASE ? 'pf' : MODO === 'mat' ? 'pvm' : 'pv' }); if (!S.ativo) S = null; if (S) S.set({ p: 0, v: 0, s: 'jog' }); }
         O.onCair = cair;
-        if (resume) { var ck = ckps[G.cur / SEC - 1]; O.spawn(0, .2, ck.z + 1); } else O.spawn(0, .2, 1.5);
+        O.onMoeda = function () { if (!G || G.fim) return; G.moedas++; G.pend++; };   /* 🪙 cada 3 moedinhas viram 1 moeda de verdade, creditada nos checkpoints e no fim */
+        if (resume) { var ck = ckps[G.cur / SEC - 1]; O.spawn(0, .2, ck.z + 1); } else O.spawn(0, .2, 5.5);
         O.pausar(false); O.camReset(); mostraCard();
-        msg(resume ? '💾 Continuando do degrau ' + G.cur + '!' : '🌉 Pule na placa certa!', 1500);
+        msg(resume ? '💾 Continuando do degrau ' + G.cur + '!' : '🌉 Ande até a placa certa!', 1500);
       }
       function ondeVoltar() { var k = Math.floor(G.cur / SEC) - 1; return k >= 0 && ckps[k] ? ckps[k] : start; }
       function cair() {
@@ -346,7 +407,7 @@
         linhas.forEach(function (L) { if (L.quebrou && !L.ok) novaPergunta(L); else if (L.quebrou) { L.quebrou = false; } });
         linhas.forEach(function (L) { L.pans.forEach(function (p) { if (p.quebrada && L.ok) { p.quebrada = false; } }); });
         trava();
-        var c = ondeVoltar(); O.spawn(0, .2, c === start ? 1.5 : c.z + 1);
+        var c = ondeVoltar(); O.spawn(0, .2, c === start ? 5.5 : c.z + 1);
         mostraCard(G.erroTxt); G.erroTxt = '';
         msg(c === start ? '↩️ De volta ao começo!' : '↩️ De volta ao checkpoint!', 1300);
       }
@@ -354,34 +415,39 @@
         var L = p.row; if (!L || !G || G.fim) return;
         if (p.k === L.lado) {
           if (L.ok || L.r !== G.cur) return;
-          L.ok = true; G.cur++;
+          L.ok = true; G.cur++; G.seq++; if (G.seq > G.melhor) G.melhor = G.seq;
+          if (G.seq % 5 === 0) { G.pend += 5; msg('🔥 Sequência de ' + G.seq + ' acertos! +5 🪙', 1500); }   /* 🔥 bônus de sequência */
           K.beep(880, .1, 'triangle', .05); setTimeout(function () { K.beep(1320, .12, 'triangle', .05); }, 90);
           try { api.log(MODO === 'mat' ? { q: L.it[0], a: L.it[1], topic: 'Matemática', tier: 1 } : { q: FRASE ? 'Frase certa: ' + L.it[0] : 'Spelling: ' + L.it[0], a: FRASE ? L.it[0] : L.it[1], topic: FRASE ? 'Frases em inglês' : 'Spelling (inglês)', tier: 1 }, true, 1); } catch (e) {}
           var sec = G.cur % SEC === 0;
           try { api.gain(3, sec ? 1 : 0); } catch (e) {}
+          if (sec) banca();
           if (sec && G.cur < ROWS) { msg('🚩 Checkpoint! ' + G.cur + '/' + ROWS, 1500); guarda(); } else if (G.cur < ROWS) msg('✅', 500);
           trava(); mostraCard(); envia();
         } else {
-          quebraVidro(p); L.quebrou = true; G.erros++;
+          quebraVidro(p); L.quebrou = true; G.erros++; G.seq = 0;
           var certo = FRASE ? L.it[0] : L.it[1];
           G.erroTxt = MODO === 'mat' ? '💥 A resposta certa era <b>' + certo + '</b>.' + (L.it[3] ? '<br>💡 ' + L.it[3] : '') : FRASE ? '💥 A frase certa era: <b>' + certo + '</b><br>💡 ' + L.it[3] : '💥 “' + L.it[0] + '” se escreve <b>' + certo + '</b> (e não ' + L.it[2] + ').';
           try { api.log(MODO === 'mat' ? { q: L.it[0], a: certo, topic: 'Matemática', tier: 1 } : { q: FRASE ? 'Frase certa: ' + L.it[0] : 'Spelling: ' + L.it[0], a: certo, topic: FRASE ? 'Frases em inglês' : 'Spelling (inglês)', tier: 1 }, false, 1); } catch (e) {}
           mostraCard(G.erroTxt); envia();
         }
       }
+      function banca() { var n = Math.floor((G.pend || 0) / 3); if (n > 0) { G.pend -= n * 3; try { api.gain(0, n); } catch (e) {} msg('🪙 +' + n + ' moeda' + (n > 1 ? 's' : '') + ' guardada' + (n > 1 ? 's' : '') + '!', 1200); } }
       function vitoria() {
-        if (!G || G.fim) return; G.fim = true; PG.del(); O.pausar(true); card.style.display = 'none';
+        if (!G || G.fim) return; G.fim = true; if (!LV) PG.del(); O.pausar(true); card.style.display = 'none';
         try { api.gain(30, 1); } catch (e) {}
+        banca(); G.est = G.erros <= 2 ? 3 : G.erros <= 6 ? 2 : 1;
+        var t = (performance.now() - G.t0) / 1000; G.tfim = t;
         envia(); if (S) { S.set({ s: 'fim' }); S.agoraJa(); }
-        var t = (performance.now() - G.t0) / 1000;
-        fimEl = caixa('<h2>🏆 Você atravessou a ponte!</h2><p>Acertou os ' + ROWS + ' degraus em ' + Math.floor(t / 60) + ':' + ('0' + Math.floor(t % 60)).slice(-2) + '.</p><p>💥 Vidros quebrados: ' + G.erros + '</p>' +
+        fimEl = caixa('<h2>🏆 Você atravessou a ponte!</h2><p style="font-size:30px;margin:2px 0">' + '⭐⭐⭐'.slice(0, G.est) + '☆☆☆'.slice(0, 3 - G.est) + '</p><p>🪙 Moedinhas: ' + G.moedas + ' &nbsp; 🔥 Maior sequência: ' + G.melhor + '</p><p>Acertou os ' + ROWS + ' degraus em ' + Math.floor(t / 60) + ':' + ('0' + Math.floor(t % 60)).slice(-2) + '.</p><p>💥 Vidros quebrados: ' + G.erros + '</p>' + (LV && S ? '<div class="rk"></div>' : '') +
           '<div class="row"><button class="g" data-a="n">🔁 Jogar de novo</button><button data-a="m">📋 Menu</button><button data-a="s">🚪 Sair</button></div>');
+        if (LV && S && K.rankFim) rankT = K.rankFim(S, fimEl.querySelector('.rk'));
         fimEl.addEventListener('click', function (e) {
-          var b = e.target.closest('button'); if (!b) return; tiraEl(fimEl); fimEl = null; if (S) S.parar(); S = null; G = null;
+          var b = e.target.closest('button'); if (!b) return; tiraEl(fimEl); fimEl = null; if (rankT) { clearInterval(rankT); rankT = 0; } if (S) S.parar(); S = null; G = null; LV = null;
           if (b.dataset.a === 's') fechar(); else if (b.dataset.a === 'm') menu(); else jogar();
         });
       }
-      function envia() { if (S && G) S.set({ p: (G.fim ? ROWS + 1 : G.cur) * 1000 + Math.min(999, G.erros), v: 0 }); }
+      function envia() { if (S && G) S.set({ p: (G.fim ? ROWS + 1 : G.cur) * 1000 + Math.min(999, G.erros), v: G.fim ? Math.round((G.tfim || 0) * 10) / 10 : 0 }); }
 
       /* ---------- laço ---------- */
       var acc = 0;
@@ -389,12 +455,16 @@
       O.loop(function (dt) {
         for (var i = cacos.length - 1; i >= 0; i--) { var c = cacos[i]; c.vy -= 24 * dt; c.m.position.x += c.vx * dt; c.m.position.y += c.vy * dt; c.m.position.z += c.vz * dt; c.m.rotation.x += c.rx * dt; c.vida -= dt; if (c.vida <= 0) { O.scene.remove(c.m); cacos.splice(i, 1); } }
         if (!G) { hud([]); placar.mostrar(null); return; }
+        mds.forEach(function (c) {   /* 🪙 gira e coleta ao encostar */
+          if (c.ok) return; c.m.rotation.z += dt * 3.2;
+          if (!G.fim && Math.abs(O.P.x - c.x) < 1.1 && Math.abs(O.P.z - c.z) < 1.1 && Math.abs(O.P.y + 1 - c.y) < 1.6) { c.ok = true; O.scene.remove(c.m); K.beep(1320, .07, 'triangle', .04); setTimeout(function () { K.beep(1760, .07, 'triangle', .04); }, 60); if (O.onMoeda) O.onMoeda(); }
+        });
         var ch = O.P.chao;
         if (ch !== G.ultimo) { G.ultimo = ch; if (ch && ch.row) pisou(ch); }
         if (ch && ch === fimP && G.cur >= ROWS && !G.fim) vitoria();
         acc += dt; if (acc > .5) { acc = 0; envia(); }
         var t = G.fim ? 0 : (performance.now() - G.t0) / 1000;
-        hud(['🌉 ' + Math.min(G.cur, ROWS) + '/' + ROWS, '💥 ' + G.erros, '⏱ ' + Math.floor(t / 60) + ':' + ('0' + Math.floor(t % 60)).slice(-2)]);
+        hud(['🌉 ' + Math.min(G.cur, ROWS) + '/' + ROWS, '🪙 ' + G.moedas, G.seq > 1 ? '🔥 ' + G.seq : '💥 ' + G.erros, '⏱ ' + Math.floor(t / 60) + ':' + ('0' + Math.floor(t % 60)).slice(-2)]);
         if (!S) { placar.mostrar(null); O.fantasmas([]); return; }
         var lin = [{ n: '⭐ ' + S.nick, v: (G.fim ? '🏆' : 'Degrau ' + (G.cur + 1)), me: true }], lst = [];
         S.outros().forEach(function (x, i) {
@@ -407,7 +477,9 @@
       function fechar() {
         if (fechado) return; fechado = true;
         if (S) try { S.parar(); } catch (e) {}
+        if (lobby) try { lobby.fechar(); } catch (e) {} if (rankT) clearInterval(rankT);
         cacos.forEach(function (c) { O.scene.remove(c.m); }); cacos = [];
+        if (camR) try { camR.stop(); } catch (e) {}
         O.destruir(); window.removeEventListener('keydown', onEsc);
         if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
         if (api.onClose) api.onClose();

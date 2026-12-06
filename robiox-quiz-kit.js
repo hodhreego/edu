@@ -242,7 +242,7 @@
       '<div class="row"><input class="cod" inputmode="numeric" maxlength="4" placeholder="----" aria-label="Código da sala"><button class="k ent">Usar código</button></div>' +
       '<p style="font-size:12px;opacity:.7">Código de 4 dígitos é opcional (o professor pode passar um para separar grupos).</p>' +
       '<p class="stt">Conectando…</p><div class="cd"></div><ul class="lst"></ul>' +
-      '<div class="row"><button class="g solo">🤖 Jogar contra bots</button><button class="r sair">Sair</button></div></div>';
+      '<div class="row"><button class="g solo">' + (o.soloTxt || '🤖 Jogar contra bots') + '</button><button class="r sair">Sair</button></div></div>';
     var $ = function (s) { return el.querySelector(s); };
     $('.cod').value = codigo;
     ['keydown', 'keyup', 'keypress'].forEach(function (t) { $('.cod').addEventListener(t, function (e) { e.stopPropagation(); }); });
@@ -285,6 +285,21 @@
     function esc(t) { return String(t).replace(/[&<>]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]; }); }
     conectar();
     return { fechar: sair };
+  };
+  /* classificação da largada (tela final): quem terminou, por tempo (v = segundos); atualiza sozinha. Devolve o id do intervalo. */
+  K.rankFim = function (S, el) {
+    if (!el) return 0;
+    function t2(s) { return Math.floor(s / 60) + ':' + ('0' + Math.floor(s % 60)).slice(-2); }
+    function esc(t) { return String(t).replace(/[&<>]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]; }); }
+    function draw() {
+      var me = S.eu(), fin = [{ n: '⭐ ' + S.nick + ' (você)', v: +me.v || 0, me: 1 }], rest = [];
+      S.outros().forEach(function (x) { if (x.s === 'fim') fin.push({ n: esc(x.n), v: x.v }); else rest.push(esc(x.n)); });
+      fin.sort(function (a, b) { return a.v - b.v; });
+      var md = ['🥇', '🥈', '🥉'];
+      el.innerHTML = '<p style="margin:6px 0 2px;font-weight:900">🏁 Classificação da largada</p>' + fin.map(function (f, i) { return '<div style="display:flex;justify-content:space-between;gap:10px;' + (f.me ? 'font-weight:900;color:#fde047' : '') + '"><span>' + (md[i] || (i + 1) + 'º') + ' ' + f.n + '</span><span>' + t2(f.v) + '</span></div>'; }).join('') +
+        (rest.length ? '<p style="font-size:12px;opacity:.75;margin:4px 0 0">Ainda na ponte: ' + rest.join(', ') + '</p>' : '');
+    }
+    draw(); return setInterval(draw, 1500);
   };
   /* placar ao vivo (canto da tela) */
   K.placar = function (wrap) {
@@ -336,7 +351,9 @@
     var C = o.cores || {}, pg = new T.Group();
     function part(w, h, d, c, x, y) { var m = new T.Mesh(BOX, mat(c)); m.scale.set(w, h, d); m.position.set(x, y, 0); pg.add(m); return m; }
     var col = function (s, d) { try { return new T.Color(s || d).getHex(); } catch (e) { return d; } };
-    part(.42, .72, .42, col(C.pants, 0x1e3a8a), -.24, .36); part(.42, .72, .42, col(C.pants, 0x1e3a8a), .24, .36);
+    var pernaL = null, pernaR = null;   /* o.pernas (ponte): pernas articuladas no quadril, que balançam ao andar */
+    function perna(x) { var g = new T.Group(); g.position.set(x, .72, 0); var m = new T.Mesh(BOX, mat(col(C.pants, 0x1e3a8a))); m.scale.set(.42, .72, .42); m.position.y = -.36; g.add(m); pg.add(g); return g; }
+    if (o.pernas) { pernaL = perna(-.24); pernaR = perna(.24); } else { part(.42, .72, .42, col(C.pants, 0x1e3a8a), -.24, .36); part(.42, .72, .42, col(C.pants, 0x1e3a8a), .24, .36); }
     var torso = part(1, .85, .55, col(C.shirt, 0x2563eb), 0, 1.15);
     var la = part(.3, .8, .3, col(C.skin, 0xffcc99), -.66, 1.15), ra = part(.3, .8, .3, col(C.skin, 0xffcc99), .66, 1.15);
     part(.7, .7, .7, col(C.skin, 0xffcc99), 0, 1.95); part(.74, .2, .74, col(C.hair, 0x3f2a14), 0, 2.32);
@@ -403,6 +420,12 @@
     jb.addEventListener('pointerup', function () { P.jb = 0; });
     var jbase = document.createElement('div'); jbase.className = 'qzt touch'; jbase.style.cssText += 'left:16px;bottom:64px;width:120px;height:120px;background:rgba(255,255,255,.1)'; var knob = document.createElement('div'); knob.style.cssText = 'width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.55);pointer-events:none'; jbase.appendChild(knob); wrap.appendChild(jbase);
     var jid = null;
+    /* controles extra (só com o.extraControles, ex.: Ponte de Vidro): botão esquerdo do mouse = anda na direção do ponteiro;
+       botão direito = freia; roda do mouse = anda (para cima = frente); gamepad B = freia */
+    var mp = null, rodaT = 0, rodaDir = 0;
+    window.addEventListener('pointermove', function (e) { if (mp && e.pointerType === 'mouse') { mp.x = e.clientX; mp.y = e.clientY; } });
+    window.addEventListener('pointerup', function (e) { if (mp && e.pointerType === 'mouse') mp = null; });
+    window.addEventListener('pointercancel', function (e) { if (mp && e.pointerType === 'mouse') mp = null; });
     function jmove(e) { if (e.pointerId !== jid) return; var r = jbase.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), m = Math.hypot(dx, dy), R = r.width / 2; if (m > R) { dx *= R / m; dy *= R / m; } joy.x = dx / R; joy.y = dy / R; knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; }
     jbase.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); jid = e.pointerId; try { jbase.setPointerCapture(jid); } catch (x) {} jmove(e); });
     jbase.addEventListener('pointermove', jmove);
@@ -413,14 +436,14 @@
     var camYaw = 0, camDist = 9, camH = 5.6, cdrag = null, camLivre = false, camT = 0, isTouchQ = matchMedia('(pointer: coarse)').matches, cvE = ren.domElement;
     function cl2(v, a, b) { return v < a ? a : v > b ? b : v; }
     wrap.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    wrap.addEventListener('pointerdown', function (e) { if (e.target !== cvE) return; cdrag = { id: e.pointerId, x: e.clientX, y: e.clientY }; if (camLivre && e.pointerType === 'mouse' && document.pointerLockElement !== cvE) try { cvE.requestPointerLock(); } catch (x) {} });
+    wrap.addEventListener('pointerdown', function (e) { if (e.target !== cvE) return; if (o.extraControles && e.pointerType === 'mouse') mp = { x: e.clientX, y: e.clientY, b: e.button }; else cdrag = { id: e.pointerId, x: e.clientX, y: e.clientY }; if (camLivre && e.pointerType === 'mouse' && document.pointerLockElement !== cvE) try { cvE.requestPointerLock(); } catch (x) {} });
     function cmove(e) {
       if (camLivre && document.pointerLockElement === cvE && e.pointerType === 'mouse') { camT = performance.now(); camYaw -= (e.movementX || 0) * .006; camH = cl2(camH + (e.movementY || 0) * .015, 2, 12); return; }
       if (!cdrag || e.pointerId !== cdrag.id) return; camT = performance.now(); camYaw -= (e.clientX - cdrag.x) * .012; camH = cl2(camH + (e.clientY - cdrag.y) * .025, 2, 12); cdrag.x = e.clientX; cdrag.y = e.clientY;
     }
     function cup(e) { if (cdrag && e.pointerId === cdrag.id) cdrag = null; }
     window.addEventListener('pointermove', cmove); window.addEventListener('pointerup', cup); window.addEventListener('pointercancel', cup);
-    wrap.addEventListener('wheel', function (e) { camDist = cl2(camDist + (e.deltaY > 0 ? .8 : -.8), 4, 18); }, { passive: true });
+    wrap.addEventListener('wheel', function (e) { if (o.extraControles) { rodaDir = e.deltaY < 0 ? -1 : 1; rodaT = performance.now(); return; } camDist = cl2(camDist + (e.deltaY > 0 ? .8 : -.8), 4, 18); }, { passive: true });
     var camBt = document.createElement('button'); camBt.type = 'button'; camBt.textContent = '🖱️ Câmera livre';
     camBt.style.cssText = 'position:absolute;right:12px;bottom:12px;z-index:6;border:0;border-radius:10px;padding:7px 11px;font:800 calc(13px * var(--qzs,1)) system-ui,Arial;background:rgba(15,23,42,.72);color:#fff;cursor:pointer';
     camBt.title = 'Ligado: clique na cena e gire a câmera só mexendo o mouse (Esc solta). Desligado: arraste com o mouse para girar. Rodinha: aproximar/afastar.';
@@ -449,7 +472,14 @@
       if (!pausado) {
         if (keys.a) ix -= 1; if (keys.d) ix += 1; if (keys.arrowleft) camYaw += 2.4 * dt; if (keys.arrowright) camYaw -= 2.4 * dt; if (keys.arrowup || keys.w) iz -= 1; if (keys.arrowdown || keys.s) iz += 1;
         ix += joy.x; iz += joy.y;
-        try { var gp = navigator.getGamepads ? navigator.getGamepads()[0] : null; if (gp) { if (Math.abs(gp.axes[0]) > .2) ix += gp.axes[0]; if (Math.abs(gp.axes[1]) > .2) iz += gp.axes[1]; var gL = !!(gp.buttons[6] && (gp.buttons[6].pressed || gp.buttons[6].value > .4)), gR = !!(gp.buttons[7] && (gp.buttons[7].pressed || gp.buttons[7].value > .4)); keys.gph = gL || gR; keys.gpm = gL && gR; if (Math.abs((window.RBX_GPAX ? RBX_GPAX(gp, 2) : 0)) > .25) camYaw -= (window.RBX_GPAX ? RBX_GPAX(gp, 2) : 0) * 2.4 * dt; if (Math.abs((window.RBX_GPAX ? RBX_GPAX(gp, 3) : 0)) > .25) camH = cl2(camH - (window.RBX_GPAX ? RBX_GPAX(gp, 3) : 0) * 7 * dt, 2, 12);   /* analógico direito: câmera para os lados e para cima/baixo */ var pr = (gp.buttons[0] && gp.buttons[0].pressed) || keys.gph; keys.gpa = !!pr; if (pr && !gpPrev) jumpQ = true; gpPrev = pr; if (gp.buttons[14] && gp.buttons[14].pressed) ix -= 1; if (gp.buttons[15] && gp.buttons[15].pressed) ix += 1; if (gp.buttons[12] && gp.buttons[12].pressed) iz -= 1; if (gp.buttons[13] && gp.buttons[13].pressed) iz += 1; } } catch (e) {}
+        var freio = false;
+        if (o.extraControles) {
+          if (mp) { if (mp.b === 2) freio = true; else { var rc = cvE.getBoundingClientRect(), ax = cl2((mp.x - rc.left - rc.width / 2) / (rc.width * .3), -1, 1), ay = cl2(-(mp.y - rc.top - rc.height / 2) / (rc.height * .3), -1, 1); ix += ax; iz -= ay; } }
+          if (performance.now() - rodaT < 260) iz += rodaDir;   /* roda: para cima = pra frente, para baixo = pra trás */
+        }
+        try { var gp = navigator.getGamepads ? navigator.getGamepads()[0] : null; if (gp) { if (Math.abs(gp.axes[0]) > .2) ix += gp.axes[0]; if (Math.abs(gp.axes[1]) > .2) iz += gp.axes[1]; var gL = !!(gp.buttons[6] && (gp.buttons[6].pressed || gp.buttons[6].value > .4)), gR = !!(gp.buttons[7] && (gp.buttons[7].pressed || gp.buttons[7].value > .4)); keys.gph = gL || gR; keys.gpm = gL && gR; if (Math.abs((window.RBX_GPAX ? RBX_GPAX(gp, 2) : 0)) > .25) camYaw -= (window.RBX_GPAX ? RBX_GPAX(gp, 2) : 0) * 2.4 * dt; if (Math.abs((window.RBX_GPAX ? RBX_GPAX(gp, 3) : 0)) > .25) camH = cl2(camH - (window.RBX_GPAX ? RBX_GPAX(gp, 3) : 0) * 7 * dt, 2, 12);   /* analógico direito: câmera para os lados e para cima/baixo */ var pr = (gp.buttons[0] && gp.buttons[0].pressed) || keys.gph; keys.gpa = !!pr; if (pr && !gpPrev) jumpQ = true; gpPrev = pr; if (o.extraControles && gp.buttons[1] && gp.buttons[1].pressed) freio = true; if (gp.buttons[14] && gp.buttons[14].pressed) ix -= 1; if (gp.buttons[15] && gp.buttons[15].pressed) ix += 1; if (gp.buttons[12] && gp.buttons[12].pressed) iz -= 1; if (gp.buttons[13] && gp.buttons[13].pressed) iz += 1; } } catch (e) {}
+        if (O.entrada) { try { var en = O.entrada(); if (en) { ix += en.x || 0; iz += en.y || 0; if (en.pular) jumpQ = true; } } catch (e) { } }   /* entrada extra (ex.: câmera analógica da ponte) */
+        if (freio) { ix = 0; iz = 0; }   /* freio (botão direito / gamepad B): para de andar */
         var m = Math.hypot(ix, iz); if (m > 1) { ix /= m; iz /= m; }
       } else jumpQ = false;
       /* como no Roblox: WASD anda em relação à câmera; setas ← → giram a câmera; o avatar vira para onde anda */
@@ -495,6 +525,7 @@
       var mv = Math.hypot(P.vx, P.vz); if (mv > .5) P.yaw = Math.atan2(-P.vx, -P.vz); anim += dt * mv * 1.3;
       pg.position.set(P.x, P.y, P.z); pg.rotation.y += ((P.yaw - pg.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 12);
       la.rotation.x = Math.sin(anim) * .7 * Math.min(1, mv / 4); ra.rotation.x = -la.rotation.x;
+      if (pernaL) { var passo = Math.sin(anim) * .75 * Math.min(1, mv / 4); pernaL.rotation.x = passo; pernaR.rotation.x = -passo; pg.position.y += Math.abs(Math.sin(anim * 2)) * .05 * Math.min(1, mv / 4); }   /* o.pernas: passada e leve quique */
       var ty = O.topoEm(P.x, P.z); blob.visible = ty != null && ty <= P.y + .05; if (blob.visible) blob.position.set(P.x, ty + .02, P.z);
       /* fantasmas */
       for (var k in ghosts) { var g = ghosts[k]; g.x += (g.tx - g.x) * Math.min(1, dt * 3); g.y += (g.ty - g.y) * Math.min(1, dt * 3); g.z += (g.tz - g.z) * Math.min(1, dt * 3); g.g.position.set(g.x, g.y, g.z); }

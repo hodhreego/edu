@@ -27,7 +27,7 @@
   var LISTA = {};
   Object.keys(VOC).forEach(function (a) { LISTA[a] = VOC[a].split(';').map(function (s) { var p = s.split('='); return { pt: p[0], en: p[1].split('|'), ano: +a }; }); });
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]/g, ''); }
-  function embaralha(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function embaralha(a, R) { R = R || Math.random; for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(R() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
   function criar(DISC) {
     return function (api) {
@@ -71,10 +71,11 @@
       var deck = [];
       function puxaPalavra() {
         if (!deck.length) {
-          var a = Math.max(6, Math.min(9, ANO)), meu = embaralha(LISTA[a].slice()), ant = [];
+          var RS = LV ? QZ.rng(LV.seed) : null;   /* 👥 largada da turma: mesma ordem de palavras para todos */
+          var a = Math.max(6, Math.min(9, ANO)), meu = embaralha(LISTA[a].slice(), RS), ant = [];
           for (var y = 6; y < a; y++) ant = ant.concat(LISTA[y]);
-          embaralha(ant);
-          var n = Math.round(meu.length * .43); deck = embaralha(meu.concat(ant.slice(0, n)));
+          embaralha(ant, RS);
+          var n = Math.round(meu.length * .43); deck = embaralha(meu.concat(ant.slice(0, n)), RS);
         }
         return deck.shift();
       }
@@ -117,7 +118,7 @@
       }
 
       /* ---------- fluxo ---------- */
-      var menuEl = null, fimEl = null, S = null;
+      var menuEl = null, fimEl = null, S = null, LV = null, lobby = null, rankT = 0;
       function caixa(html) { var el = document.createElement('div'); el.className = 'qzl'; el.innerHTML = '<div class="box">' + html + '</div>'; wrap.appendChild(el); el.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); return el; }
       function tiraEl(el) { if (el && el.parentNode) el.parentNode.removeChild(el); }
       function menu() {
@@ -127,14 +128,18 @@
         if (DISC) {
           h += '<div class="grid">'; QZ.DISC.forEach(function (d) { h += '<button data-d="' + d.id + '" style="background:' + d.cor + ';' + (d.id === disc ? 'outline:3px solid #facc15;outline-offset:2px' : '') + '"><span>' + d.icone + '</span>' + d.nome + '</button>'; }); h += '</div>';
         } else h += '<p>Vocabulário do <b>' + Math.max(6, Math.min(9, ANO)) + 'º ano</b>' + (ANO > 6 ? ' + revisão dos anos anteriores' : '') + '.</p>';
-        h += K.progBtn(PG, function (d) { return "ponte " + Math.round(d.tab * 100 / META) + "%"; }) + '<div class="row"><button class="g" data-m="j">▶ Jogar</button>' + (DISC ? '' : '<button data-m="r">📖 Lista de palavras</button>') + '</div>';
+        h += K.progBtn(PG, function (d) { return "ponte " + Math.round(d.tab * 100 / META) + "%"; }) + '<div class="row"><button class="g" data-m="j">▶ Jogar</button>' + (DISC ? '' : '<button data-m="r">📖 Lista de palavras</button>') + '</div><div class="row"><button data-m="l" style="background:#2563eb">👥 Largada com a turma</button></div>';
         h += '<p style="font-size:12px;opacity:.75">' + (DISC ? 'Escolha a alternativa com o mouse, o dedo, as teclas 1–4 ou o controle.' : 'Digite e aperte Enter. Sem teclado ou no controle: botão 🔤 Opções (vale metade das tábuas).') + '</p>';
         menuEl = caixa(h);
         menuEl.addEventListener('click', function (e) {
           var b = e.target.closest('button'); if (!b) return;
           if (b.dataset.d) { disc = b.dataset.d; try { localStorage.setItem('rbx_pp_disc', disc); } catch (x) {} [].forEach.call(menuEl.querySelectorAll('[data-d]'), function (x) { x.style.outline = x.dataset.d === disc ? '3px solid #facc15' : ''; }); return; }
           tiraEl(menuEl); menuEl = null;
-          if (b.dataset.m === 'c') { var sv0 = PG.get(); if (sv0 && sv0.disc) disc = sv0.disc; jogar(sv0); } else if (b.dataset.m === 'j') { PG.del(); jogar(); } else lista();
+          if (b.dataset.m === 'c') { var sv0 = PG.get(); if (sv0 && sv0.disc) disc = sv0.disc; jogar(sv0); } else if (b.dataset.m === 'j') { PG.del(); jogar(); }
+          else if (b.dataset.m === 'l') {   /* 👥 sala da turma: largada simultânea, mesmas palavras/perguntas para todos */
+            lobby = K.lobby(wrap, { jogo: (DISC ? 'ppd' + disc : 'ppi' + ANO), titulo: NOME + ' · largada da turma', minimo: 2, soloTxt: '▶ Jogar sozinho',
+              onSolo: function () { lobby = null; jogar(); }, onSair: function () { lobby = null; menu(); }, onLargada: function (info) { lobby = null; jogar(null, info); } });
+          } else lista();
         });
       }
       function lista() {
@@ -144,11 +149,13 @@
         var el = caixa(h); el.querySelector('ul').style.columns = '2 180px';
         el.addEventListener('click', function (e) { if (e.target.closest('button')) { tiraEl(el); menu(); } });
       }
-      function guarda() { if (!G || G.fim) return; if (tabuas.length > 0 && tabuas.length < META) PG.set({ tab: tabuas.length, disc: disc, acertos: G.acertos, erros: G.erros, pago: G.pago }); }
-      function jogar(ret) {
-        G = { acertos: 0, erros: 0, t0: performance.now(), fim: false, pago: 0, chegando: false };
+      function guarda() { if (!G || G.fim || LV) return; if (tabuas.length > 0 && tabuas.length < META) PG.set({ tab: tabuas.length, disc: disc, acertos: G.acertos, erros: G.erros, pago: G.pago }); }
+      function jogar(ret, info) {
+        LV = info || null; if (rankT) { clearInterval(rankT); rankT = 0; }
+        G = { acertos: 0, erros: 0, t0: performance.now(), fim: false, pago: 0, chegando: false, qi: 0 };
         deck = []; construir();
-        S = K.sala({ jogo: DISC ? 'ppd' : 'ppi' }); if (!S.ativo) S = null; if (S) S.set({ p: 0, v: 0, s: 'jog' });
+        if (S && !info) { try { S.parar(); } catch (e) { } }
+        if (info) { S = info.sala; S.set({ p: 0, v: 0, s: info.tag }); } else { S = K.sala({ jogo: DISC ? 'ppd' : 'ppi' }); if (!S.ativo) S = null; if (S) S.set({ p: 0, v: 0, s: 'jog' }); }
         O.onCair = function () { O.spawn(0, .3, ponta() + .4); };
         if (ret && ret.tab > 0) { for (var ti = 0; ti < ret.tab; ti++) addTabua(""); G.acertos = ret.acertos || 0; G.erros = ret.erros || 0; G.pago = ret.pago || 0; msg("💾 Continuando a ponte!", 1400); }
         O.spawn(0, .2, ret && ret.tab > 0 ? ponta() + .4 : 1); O.pausar(true); O.camReset();
@@ -211,8 +218,9 @@
       /* --- disciplinas (múltipla escolha) --- */
       function perguntaDisc() {
         var nv = Math.max(1, Math.min(5, 1 + Math.floor(tabuas.length * 3 / META) + (TIER - 2)));
-        var q = QZ.pergunta(disc, nv, null, ANO), di = dInfo(q.disc || disc);
-        painel.perguntar({ q: q, alts: QZ.alts(q, FACIL ? 3 : 4), titulo: di.icone + ' ' + di.nome, sub: 'Ponte ' + Math.round(tabuas.length * 100 / META) + '%', cor: di.cor, aguardar: 'erro', semExplicacao: true }, function (r) {
+        var RQ = LV ? QZ.rng(LV.seed * 131 + (G.qi++) * 7) : null;   /* 👥 mesma pergunta e mesma ordem de alternativas para todos */
+        var q = QZ.pergunta(disc, nv, RQ, ANO), di = dInfo(q.disc || disc);
+        painel.perguntar({ q: q, alts: QZ.alts(q, FACIL ? 3 : 4, RQ), titulo: di.icone + ' ' + di.nome, sub: 'Ponte ' + Math.round(tabuas.length * 100 / META) + '%', cor: di.cor, aguardar: 'erro', semExplicacao: true }, function (r) {
           painel.esconder();
           try { api.log(q, r.ok, 1); } catch (e) {}
           if (r.ok) { G.acertos++; msg('✅ +5 tábuas', 900); cresce('', 5); setTimeout(function () { pagar(); proxima(); }, 600); }
@@ -226,19 +234,20 @@
       }
       function vitoria() {
         if (!G || G.fim) return; G.fim = true;
-        PG.del();
+        if (!LV) PG.del();
         while (G.pago < 2) { G.pago++; try { api.gain(10, 1); } catch (e) {} }
         try { api.gain(30, 1); } catch (e) {}
+        var t = (performance.now() - G.t0) / 1000; G.tfim = t;
         envia(); if (S) { S.set({ s: 'fim' }); S.agoraJa(); }
-        var t = (performance.now() - G.t0) / 1000;
-        fimEl = caixa('<h2>🏆 Ponte completa!</h2><p>Você atravessou em ' + Math.floor(t / 60) + ':' + ('0' + Math.floor(t % 60)).slice(-2) + '.</p><p>✅ ' + G.acertos + ' acertos · ❌ ' + G.erros + ' erros</p>' +
+        fimEl = caixa('<h2>🏆 Ponte completa!</h2><p>Você atravessou em ' + Math.floor(t / 60) + ':' + ('0' + Math.floor(t % 60)).slice(-2) + '.</p><p>✅ ' + G.acertos + ' acertos · ❌ ' + G.erros + ' erros</p>' + (LV && S ? '<div class="rk"></div>' : '') +
           '<div class="row"><button class="g" data-a="n">🔁 Jogar de novo</button><button data-a="m">📋 Menu</button><button data-a="s">🚪 Sair</button></div>');
+        if (LV && S && K.rankFim) rankT = K.rankFim(S, fimEl.querySelector('.rk'));
         fimEl.addEventListener('click', function (e) {
-          var b = e.target.closest('button'); if (!b) return; tiraEl(fimEl); fimEl = null; if (S) S.parar(); S = null; G = null;
+          var b = e.target.closest('button'); if (!b) return; tiraEl(fimEl); fimEl = null; if (rankT) { clearInterval(rankT); rankT = 0; } if (S) S.parar(); S = null; G = null; LV = null;
           if (b.dataset.a === 's') fechar(); else if (b.dataset.a === 'm') menu(); else jogar();
         });
       }
-      function envia() { if (S && G) S.set({ p: G.fim ? 1000 : Math.round(tabuas.length * 999 / META), v: G.acertos }); }
+      function envia() { if (S && G) S.set({ p: G.fim ? 1000 : Math.round(tabuas.length * 999 / META), v: G.fim ? Math.round(G.tfim || 0) : G.acertos }); }
 
       /* ---------- laço: o avatar anda sozinho até a ponta ---------- */
       var acc = 0;
@@ -263,6 +272,7 @@
       function fechar() {
         if (fechado) return; fechado = true;
         if (S) try { S.parar(); } catch (e) {}
+        if (lobby) try { lobby.fechar(); } catch (e) { } if (rankT) clearInterval(rankT);
         try { if (painel) painel.destruir(); } catch (e) {}
         O.destruir(); window.removeEventListener('keydown', onEsc);
         if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
