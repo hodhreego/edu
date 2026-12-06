@@ -164,7 +164,7 @@
       function onEsc(e) { if (e.key === 'Escape') fechar(); }
       window.addEventListener('keydown', onEsc);
       var ANO = K.ano(api);
-      var QZm = window.RBX_QZ, MATANO = (!FRASE && QZm && QZm.porMateria && api.ANO >= 6 && api.ANO <= 9) ? api.ANO : 0, MODO = 'en';   /* 🔢 se o aluno escolheu Matemática antes, dá para jogar a ponte com contas */
+      var QZm = window.RBX_QZ, MATANO = (!FRASE && QZm && QZm.porMateria && api.ANO >= 6 && api.ANO <= 9) ? api.ANO : 0, MODO = window.RBX_PV_MIX ? 'mat' : 'en';   /* 🔢 se o aluno escolheu Matemática antes, dá para jogar a ponte com contas */
       var PG = K.prog(api, FRASE ? 'pontefrases' : 'pontevidro');   /* 💾 progresso salvo (no último checkpoint) */
       var ROWS =FRASE ? 24 : 30, SEC = FRASE ? 4 : 5, GAP = 3.2, PX = FRASE ? 4.7 : 2.3, PW = FRASE ? 9.2 : 4.4, PD = FRASE ? 4.4 : 3.6, BW = PX + PW / 2 + .2;
       var NOME = FRASE ? 'Ponte de Vidro: Frases' : 'Ponte de Vidro: Spelling';
@@ -209,9 +209,10 @@
         }
         return deckS[(L.r + L.tent * ROWS) % deckS.length];
       }
+      function selMix() { var L = [(api.ANO >= 6 && api.ANO <= 9) ? api.ANO : 7, 11, 12, 13, 14, 15]; return window.RBX_PV_MIX ? L[Math.floor(Math.random() * L.length)] : MATANO; }
       function puxaMat(RL, lin) {
         var nv = Math.max(1, Math.min(5, 1 + Math.floor((RL ? lin : (G ? G.cur : 0)) / 6))), q = null, R = RL || QZm.rng((Math.random() * 4e9) >>> 0);
-        for (var t = 0; t < 10; t++) { q = QZm.porMateria(MATANO, nv, R); if (q && (RL || !vistosM[q.q])) break; }
+        for (var t = 0; t < 10; t++) { q = QZm.porMateria(selMix(), nv, R); if (q && (RL || !vistosM[q.q])) break; }
         vistosM[q.q] = 1; var al = QZm.alts(q, 2, R), errado = al.filter(function (x) { return String(x) !== String(q.a); })[0];
         return [String(q.q), String(q.a), String(errado), q.e || ''];
       }
@@ -322,7 +323,7 @@
         atualizaPergunta();
         if (!G || G.fim) { card.style.display = 'none'; return; }
         var L = linhas[G.cur]; if (!L) { card.style.display = 'none'; return; }
-        var h = '<div class="t">🌉 Degrau ' + (G.cur + 1) + '/' + ROWS + (FRASE ? ' · Qual frase está CERTA?' : MODO === 'mat' ? ' · Matemática: resolva' : ' · Como se escreve em inglês:') + '</div>';
+        var h = '<div class="t">🌉 Degrau ' + (G.cur + 1) + '/' + ROWS + (FRASE ? ' · Qual frase está CERTA?' : MODO === 'mat' ? (window.RBX_PV_MIX ? ' · Responda a pergunta' : ' · Matemática: resolva') : ' · Como se escreve em inglês:') + '</div>';
         if (!FRASE) h += '<div class="h">' + (MODO === 'mat' ? '' : '“') + L.it[0] + (MODO === 'mat' ? '' : '”') + '</div>';
         h += '<div class="s">' + (FRASE ? 'A frase está escrita no vidro. ' : MODO === 'mat' ? 'A resposta está no vidro. ' : 'A escrita está no vidro. ') + 'Ande até a placa certa: a errada quebra! 💥</div>';
         if (erro) h += '<div class="x">' + erro + '</div>';
@@ -357,7 +358,7 @@
           '<p>Errou? O vidro quebra 💥, você volta ao último checkpoint e aquele degrau ganha outra ' + (FRASE ? 'frase' : 'palavra') + '. Só chega ao final quem acertar <b>todos os ' + ROWS + ' degraus</b>.</p>' +
           K.progBtn(PG, function (d) { return (d.modo === 'mat' ? 'Matemática · ' : '') + 'degrau ' + d.cur + '/' + ROWS; }) +
           (MATANO ? '<p>🔢 Você escolheu <b>Matemática</b>: escolha com o que quer jogar a ponte.</p><div class="row"><button class="g" data-m="mat">▶ Jogar com Matemática (' + MATANO + 'º ano)</button></div>' : '') +
-          '<div class="row"><button class="g" data-m="j">▶ Jogar' + (MATANO ? ' em Inglês (Spelling)' : '') + '</button><button data-m="r">📖 Resumo / dicas</button></div>' +
+          '<div class="row"><button class="g" data-m="j">▶ Jogar' + ((MATANO && !window.RBX_PV_MIX) ? ' em Inglês (Spelling)' : '') + '</button><button data-m="r">📖 Resumo / dicas</button></div>' +
           '<div class="row"><button class="k" data-m="l">👥 Largada com a turma' + (MATANO ? ' · Inglês' : '') + '</button>' + (MATANO ? '<button class="k" data-m="lm">👥 Largada · Matemática</button>' : '') + '</div>' +
           (window.RBX_CAM ? '<div class="row"><button class="k" data-m="cam">📷 Jogar com câmera / sensor</button></div>' : '') +
           '<p style="font-size:12px;opacity:.75">Setas/WASD + Espaço · no celular: joystick + PULAR · controle: analógico + A. Nesta ponte não tem hiper pulo.</p>');
@@ -383,7 +384,7 @@
       function guarda() { if (!G || G.fim || LV) return; var c = Math.floor(G.cur / SEC) * SEC; if (c > 0 && c < ROWS) PG.set({ cur: c, erros: G.erros, quedas: G.quedas, modo: MODO }); }
       function jogar(ret, info) {
         LV = info || null; deckS = null; if (rankT) { clearInterval(rankT); rankT = 0; }
-        if (ret && ret.modo) MODO = (ret.modo === 'mat' && MATANO) ? 'mat' : 'en';
+        if (window.RBX_PV_MIX) MODO = 'mat'; else if (ret && ret.modo) MODO = (ret.modo === 'mat' && MATANO) ? 'mat' : 'en';
         G = { cur: 0, erros: 0, quedas: 0, t0: performance.now(), fim: false, ultimo: null, erroTxt: '', moedas: 0, pend: 0, seq: 0, melhor: 0 };
         deck = []; construir();
         var resume = ret && ret.cur > 0 && ret.cur < ROWS && ckps[ret.cur / SEC - 1];

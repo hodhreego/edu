@@ -273,4 +273,16 @@
         desenha();
       })();
     });
+  /* Ponte de Vidro: outras matérias — usa o motor da Ponte de Vidro com perguntas de todas as matérias do banco */
+  J.pontemix = {
+    nome: 'Ponte de Vidro: outras matérias 🪟', icone: '🪟', servidor: true,
+    desc: 'Ponte de vidro com perguntas de todas as matérias do banco. Só a placa certa aguenta!',
+    start: function (api) {
+      api = api || {};
+      window.RBX_PV_MIX = 1;
+      var oc = api.onClose;
+      api.onClose = function () { window.RBX_PV_MIX = 0; if (oc) oc(); };
+      return J.pontevidro.start(api);
+    }
+  };
 })();
