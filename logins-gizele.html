@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Logins Gizele 6º, 7º e 8º</title>
+<style>
+  :root { --azul:#1e3a8a; --fundo:#f4f6fb; --linha:#d6dbe8; --txt:#1f2937; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, Segoe UI, Arial, sans-serif; background:var(--fundo); color:var(--txt); }
+  header { background:var(--azul); color:#fff; padding:14px 18px; }
+  header h1 { margin:0; font-size:19px; }
+  header p { margin:4px 0 0; font-size:13px; opacity:.9; }
+  #entrada { max-width:360px; margin:60px auto; padding:22px; background:#fff; border:1px solid var(--linha); border-radius:10px; }
+  #entrada h2 { margin:0 0 6px; font-size:18px; color:var(--azul); }
+  #entrada p { margin:0 0 14px; font-size:14px; }
+  #entrada input { width:100%; padding:11px; font-size:16px; border:1px solid var(--linha); border-radius:6px; }
+  #entrada button { margin-top:12px; width:100%; padding:11px; font-size:16px; background:var(--azul); color:#fff; border:0; border-radius:6px; }
+  #erro { color:#b91c1c; font-size:13px; min-height:18px; margin-top:8px; }
+  #area { display:none; }
+  .barra { display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:12px 18px; background:#fff; border-bottom:1px solid var(--linha); position:sticky; top:0; z-index:2; }
+  .barra input, .barra select { padding:9px; border:1px solid var(--linha); border-radius:6px; font-size:15px; }
+  .barra input { flex:1 1 160px; min-width:0; }
+  .contagem { font-size:13px; color:#555; }
+  main { padding:8px 10px 40px; overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; background:#fff; font-size:15px; }
+  th, td { padding:8px 8px; border-bottom:1px solid var(--linha); text-align:left; }
+  th { background:#e8edf9; position:sticky; top:0; }
+  td.login { font-family: Consolas, monospace; font-weight:600; }
+  tr:nth-child(even) td { background:#fafbfe; }
+  @media print {
+    header, .barra, #entrada { display:none !important; }
+    #area { display:block !important; }
+    body { background:#fff; }
+    tr { page-break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Logins da professora Gizele</h1>
+  <p>6º, 7º e 8º anos · turmas A a E · números 1 a 60</p>
+</header>
+
+<section id="entrada">
+  <h2>Acesso da professora</h2>
+  <p>Digite seu telefone (somente números, com DDD).</p>
+  <input id="tel" type="tel" inputmode="numeric" autocomplete="off" placeholder="DDD + número">
+  <button id="ok" type="button">Entrar</button>
+  <div id="erro"></div>
+</section>
+
+<div id="area">
+  <div class="barra">
+    <input id="busca" type="search" placeholder="Buscar login ou número…" autocomplete="off">
+    <select id="filtro"><option value="">Todas as turmas</option></select>
+    <span class="contagem" id="contagem"></span>
+  </div>
+  <main>
+    <table>
+      <thead><tr><th>Ano</th><th>Turma</th><th>Nº</th><th>Login</th><th>Senha</th></tr></thead>
+      <tbody id="corpo"></tbody>
+    </table>
+  </main>
+</div>
+
+<script>
+(function () {
+  /* Hash SHA-256 de "gizele-logins:" + telefone. O telefone não fica escrito no arquivo. */
+  var HASH_ESPERADO = 'aa2bb73e77355503de9aacaf3002aa26239f2ada8b4b738ffbd697bb62ab19b3';
+  var SENHA = '2026.2026', ANOS = [6, 7, 8], TURMAS = ['a', 'b', 'c', 'd', 'e'], N = 60;
+
+  var entrada = document.getElementById('entrada'), area = document.getElementById('area'),
+      tel = document.getElementById('tel'), erro = document.getElementById('erro'),
+      corpo = document.getElementById('corpo'), busca = document.getElementById('busca'),
+      filtro = document.getElementById('filtro'), contagem = document.getElementById('contagem');
+  var linhas = [];
+
+  function sha256Hex(texto) {
+    var bytes = new TextEncoder().encode(texto);
+    return crypto.subtle.digest('SHA-256', bytes).then(function (buf) {
+      return Array.from(new Uint8Array(buf)).map(function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    });
+  }
+
+  function montaLista() {
+    ANOS.forEach(function (ano) {
+      TURMAS.forEach(function (t) {
+        var chave = ano + t;
+        var op = document.createElement('option'); op.value = chave; op.textContent = ano + 'º ano · turma ' + t.toUpperCase(); filtro.appendChild(op);
+        for (var n = 1; n <= N; n++) linhas.push({ chave: chave, ano: ano + 'º', turma: t.toUpperCase(), n: n, login: n + 'giz' + ano + t });
+      });
+    });
+  }
+
+  function desenha() {
+    var q = busca.value.trim().toLowerCase(), f = filtro.value, html = '', visiveis = 0;
+    linhas.forEach(function (l) {
+      if (f && l.chave !== f) return;
+      if (q && l.login.indexOf(q) < 0 && String(l.n) !== q) return;
+      visiveis++;
+      html += '<tr><td>' + l.ano + '</td><td>' + l.turma + '</td><td>' + l.n + '</td><td class="login">' + l.login + '</td><td>' + SENHA + '</td></tr>';
+    });
+    corpo.innerHTML = html;
+    contagem.textContent = visiveis + ' de ' + linhas.length;
+  }
+
+  function abre() {
+    montaLista();
+    entrada.style.display = 'none';
+    area.style.display = 'block';
+    busca.addEventListener('input', desenha);
+    filtro.addEventListener('change', desenha);
+    desenha();
+  }
+
+  function tenta() {
+    var digitos = tel.value.replace(/\D/g, '');
+    erro.textContent = '';
+    if (digitos.length < 10) { erro.textContent = 'Digite o telefone com DDD.'; return; }
+    sha256Hex('gizele-logins:' + digitos).then(function (h) {
+      if (h === HASH_ESPERADO) { abre(); }
+      else { erro.textContent = 'Telefone não confere.'; }
+    }, function () {
+      erro.textContent = 'Seu navegador não conseguiu verificar. Abra pelo link https.';
+    });
+  }
+
+  document.getElementById('ok').addEventListener('click', tenta);
+  tel.addEventListener('keydown', function (e) { if (e.key === 'Enter') tenta(); });
+})();
+</script>
+</body>
+</html>
