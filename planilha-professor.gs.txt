@@ -63,6 +63,7 @@ function loginCol_(sh, sid, login) {
   for (var i = ids.length - 1; i >= 0; i--) if (ids[i][0] === sid) { sh.getRange(i + HR + 1, 24).setValue(String(login).toLowerCase()); return; }
 }
 
+var GIZ_SS_ID = '1TsVu54Niemgche5p6O6ZCvi6lIP1MDW4P1PPWYlwpBA';   // planilha "Resultados dos Alunos - Profª Gizele"
 function gravaResultado_(d) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var agora = new Date();
@@ -77,6 +78,18 @@ function gravaResultado_(d) {
     d.dinheiro == null ? '' : Number(d.dinheiro), Math.round((Number(d.segundos) || 0) / 6) / 10,
     d.senhas || '', d.acoes || d.itens || '', d.sid || ''
   ];
+  /* Profª Gizele: logins Ngiz<ano><turma> vão para a planilha separada dela (pública), nunca para os Retidos. */
+  var lg = String(d.login || '').toLowerCase(), mg = lg.match(/^\d{1,3}giz([678])([a-e])$/);
+  if (mg) {
+    var sg = SpreadsheetApp.openById(GIZ_SS_ID), lp = linha.slice();
+    lp[20] = '';   // senhas dos apps nunca vão para a planilha pública
+    var aba = mg[1] + 'º ' + mg[2].toUpperCase();
+    gravar_(det_(sg, 'Todos'), lp, d.sid, DET.length, 17);
+    try { loginCol_(sg.getSheetByName('Todos'), d.sid, lg); } catch (err) { }
+    gravar_(det_(sg, aba), lp, d.sid, DET.length, 17);
+    try { loginCol_(sg.getSheetByName(aba), d.sid, lg); } catch (err) { }
+    return ok_('ok');
+  }
   if (!liberada_(ss, d.escola)) {
     gravar_(det_(ss, 'Retidos (outros)'), linha, d.sid, DET.length, 17);
     try { loginCol_(ss.getSheetByName('Retidos (outros)'), d.sid, d.login); } catch (err) { }
@@ -235,7 +248,7 @@ function base_(ss, nome, cab, titulo) {
 }
 
 function det_(ss, nome) {
-  var b = base_(ss, nome, DET, nome === 'Todos' ? '📋 Todos os resultados (professor)' : '⏳ Retidos — escolas ainda não liberadas');
+  var b = base_(ss, nome, DET, nome === 'Todos' ? '📋 Todos os resultados (professor)' : nome === 'Retidos (outros)' ? '⏳ Retidos — escolas ainda não liberadas' : '📋 Turma ' + nome);
   var sh = b.sh;
   if (!b.novo) sh.setConditionalFormatRules(regras_(sh.getRange(HR + 1, 16, sh.getMaxRows() - HR, 1), sh.getRange(HR + 1, 15, sh.getMaxRows() - HR, 1)));
   if (b.novo) {

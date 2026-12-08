@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Planilhas ao vivo</title>
+<style>
+  :root { --azul:#1e3a8a; --fundo:#f4f6fb; --linha:#d6dbe8; --txt:#1f2937; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui, Segoe UI, Arial, sans-serif; background:var(--fundo); color:var(--txt); }
+  header { background:var(--azul); color:#fff; padding:14px 18px; }
+  header h1 { margin:0; font-size:19px; }
+  header p { margin:4px 0 0; font-size:13px; opacity:.9; }
+  .caixa { max-width:420px; margin:28px auto; padding:20px; background:#fff; border:1px solid var(--linha); border-radius:10px; }
+  .caixa h2 { margin:0 0 6px; font-size:17px; color:var(--azul); }
+  .caixa p { margin:0 0 12px; font-size:14px; }
+  input { width:100%; padding:11px; font-size:16px; border:1px solid var(--linha); border-radius:6px; }
+  button { font-size:15px; border-radius:6px; border:0; cursor:pointer; }
+  .pri { margin-top:12px; width:100%; padding:11px; background:var(--azul); color:#fff; font-size:16px; }
+  #erro { color:#b91c1c; font-size:13px; min-height:18px; margin-top:8px; }
+  .grade { display:grid; grid-template-columns:repeat(auto-fill, minmax(88px, 1fr)); gap:8px; }
+  .grade button { padding:12px 6px; background:#e8edf9; color:var(--azul); font-weight:700; }
+  .grade button.todos { grid-column:1 / -1; background:var(--azul); color:#fff; }
+  .links { display:flex; flex-direction:column; gap:8px; margin-top:14px; }
+  .links a { display:block; text-align:center; padding:10px; border:1px solid var(--azul); border-radius:6px; color:var(--azul); text-decoration:none; font-weight:600; }
+  #vista { display:none; padding:0 10px 30px; }
+  #vista .topo { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0; }
+  #vista .topo button { padding:9px 12px; background:#e8edf9; color:var(--azul); font-weight:700; }
+  #vista .topo span { font-weight:700; color:var(--azul); }
+  iframe { width:100%; height:75vh; border:1px solid var(--linha); border-radius:8px; background:#fff; }
+  .oculto { display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Planilhas ao vivo</h1>
+  <p>Digite o celular para liberar a sua planilha e escolha a turma.</p>
+</header>
+
+<section class="caixa" id="passo1">
+  <h2>Acesso</h2>
+  <p>Celular com DDD, só os números.</p>
+  <input id="tel" type="tel" inputmode="numeric" autocomplete="off" placeholder="DDD + número">
+  <button class="pri" id="ok" type="button">Entrar</button>
+  <div id="erro"></div>
+</section>
+
+<section class="caixa oculto" id="passo2">
+  <h2 id="titulo2">Escolha a turma</h2>
+  <p>A turma abre ao vivo aqui na página. Para atualizar, toque na turma de novo.</p>
+  <div class="grade" id="grade"></div>
+  <div class="links" id="links"></div>
+</section>
+
+<section id="vista">
+  <div class="topo">
+    <button type="button" id="voltar">← Turmas</button>
+    <button type="button" id="atualizar">↻ Atualizar</button>
+    <span id="nomeTurma"></span>
+  </div>
+  <iframe id="quadro" title="Planilha da turma"></iframe>
+</section>
+
+<script>
+(function () {
+  /* Hash SHA-256 de "edu-planilhas:" + celular. Nenhum número fica escrito neste arquivo. */
+  var CONTAS = {
+    '87410541b3d5ad830088c0918fc0feca781c055a5cd861a981f4a1a24fc2ce70': {
+      nome: 'Profª Gizele',
+      id: '1TsVu54Niemgche5p6O6ZCvi6lIP1MDW4P1PPWYlwpBA',
+      turmas: ['6º A','6º B','6º C','6º D','6º E','7º A','7º B','7º C','7º D','7º E','8º A','8º B','8º C','8º D','8º E'],
+      extra: [['🔑 Lista de logins dos alunos', 'logins-gizele.html']]
+    },
+    'd6d2b4813f78df91ad040029e46e8a70fec3ae03b6beaa20dac1cc02f881506a': {
+      nome: 'Prof. Rodrigo',
+      id: '1foyR-x6Q6P4MebXUfTe91KMQJoYhODr5c6AFiTIzGDM',
+      turmas: ['6º A','6º B','6º C','6º D','8º A','8º B','8º C','9º A','9º B','9º C','2º C','3º B','3º C'],
+      extra: [
+        ['📊 Planilha da Profª Gizele', 'https://docs.google.com/spreadsheets/d/1TsVu54Niemgche5p6O6ZCvi6lIP1MDW4P1PPWYlwpBA/edit'],
+        ['🔑 Logins da Profª Gizele', 'logins-gizele.html'],
+        ['🧑‍🏫 Painel do professor', 'professor.html']
+      ]
+    }
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var conta = null, turmaAtual = '';
+
+  function sha256Hex(t) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (b) {
+      return Array.from(new Uint8Array(b)).map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    });
+  }
+
+  function urlAba(nome) {
+    return 'https://docs.google.com/spreadsheets/d/' + conta.id + '/gviz/tq?tqx=out:html&sheet=' + encodeURIComponent(nome) + '&t=' + Date.now();
+  }
+
+  function mostraTurma(nome) {
+    turmaAtual = nome;
+    $('nomeTurma').textContent = conta.nome + ' · ' + nome;
+    $('quadro').src = urlAba(nome);
+    $('passo2').classList.add('oculto');
+    $('vista').style.display = 'block';
+  }
+
+  function montaPasso2() {
+    $('titulo2').textContent = conta.nome + ': escolha a turma';
+    var g = $('grade'); g.innerHTML = '';
+    conta.turmas.forEach(function (t) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = t;
+      b.onclick = function () { mostraTurma(t); }; g.appendChild(b);
+    });
+    var todos = document.createElement('button'); todos.type = 'button'; todos.className = 'todos'; todos.textContent = 'Todas as turmas';
+    todos.onclick = function () { mostraTurma('Todos'); }; g.appendChild(todos);
+    var l = $('links'); l.innerHTML = '';
+    var a0 = document.createElement('a'); a0.href = 'https://docs.google.com/spreadsheets/d/' + conta.id + '/edit'; a0.target = '_blank'; a0.rel = 'noopener';
+    a0.textContent = '📄 Abrir a planilha completa'; l.appendChild(a0);
+    conta.extra.forEach(function (e) {
+      var a = document.createElement('a'); a.href = e[1]; if (/^https?:/.test(e[1])) { a.target = '_blank'; a.rel = 'noopener'; }
+      a.textContent = e[0]; l.appendChild(a);
+    });
+    $('passo1').classList.add('oculto');
+    $('passo2').classList.remove('oculto');
+  }
+
+  function tenta() {
+    var d = $('tel').value.replace(/\D/g, ''); $('erro').textContent = '';
+    if (d.length < 10) { $('erro').textContent = 'Digite o celular com DDD.'; return; }
+    sha256Hex('edu-planilhas:' + d).then(function (h) {
+      if (CONTAS[h]) { conta = CONTAS[h]; montaPasso2(); }
+      else $('erro').textContent = 'Celular não confere.';
+    }, function () { $('erro').textContent = 'Seu navegador não conseguiu verificar. Abra pelo link https.'; });
+  }
+
+  $('ok').onclick = tenta;
+  $('tel').addEventListener('keydown', function (e) { if (e.key === 'Enter') tenta(); });
+  $('voltar').onclick = function () { $('vista').style.display = 'none'; $('passo2').classList.remove('oculto'); };
+  $('atualizar').onclick = function () { if (turmaAtual) $('quadro').src = urlAba(turmaAtual); };
+})();
+</script>
+</body>
+</html>
