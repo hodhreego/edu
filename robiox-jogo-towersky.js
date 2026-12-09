@@ -27,7 +27,7 @@ var OBCSS = '.obx{position:fixed;inset:0;z-index:2147483000;background:#8ec9ff;o
   '.obx .obfl{position:absolute;inset:0;pointer-events:none;background:#fff;opacity:0}' +
   '.obx .obsb{position:absolute;right:8px;top:58px;width:210px;max-width:46vw;background:rgba(10,25,60,.6);border:2px solid rgba(255,255,255,.35);border-radius:12px;padding:5px 7px;font-size:12px;font-weight:800;line-height:1.4;pointer-events:none;display:none;max-height:46vh;overflow:hidden}' +
   '.obx .obsb b{display:block;font-size:12px;color:#fde68a;margin-bottom:2px}.obx .obsb div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.obx .obsb .me{color:#86efac}' +
-  '.obx .obm{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,15,40,.45);padding:12px;box-sizing:border-box;z-index:5}' +
+  '.obx .obm{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,15,40,.45);padding:12px;box-sizing:border-box;z-index:9}' +
   '.obx .obm.on{display:flex}' +
   '.obx .card{background:linear-gradient(180deg,#fff,#eef6ff);color:#0f2346;border-radius:20px;border:4px solid #fff;box-shadow:0 10px 0 rgba(0,0,0,.15),0 14px 40px rgba(0,0,0,.4);width:min(560px,100%);max-height:100%;overflow:auto;padding:14px 16px;box-sizing:border-box;text-align:center}' +
   '.obx .card h2{margin:2px 0 6px;font-size:24px;font-weight:900;color:#1d4ed8}.obx .card p{margin:6px 0;font-weight:700;font-size:15px}' +
@@ -770,7 +770,35 @@ function OBBY(api, o) {
     }
     E.mkey = function (e) { var n = parseInt(e.key, 10); if (n >= 1 && n <= opts.length) pick(n - 1); };
   };
-  E.pauseMenu = function () { if (isOpen() || dead) return; var c = E.card(); el('h2', null, '⏸ Pausado', c); if (o.pauseInfo) o.pauseInfo(c); E.btn(c, '▶ Continuar', '', E.hide); E.btn(c, '🚪 Sair', 'b2', E.close); E.mkey = function (e) { if (e.code === 'Escape' || e.code === 'Enter') E.hide(); }; };
+  E.pauseMenu = function () { if (isOpen() || dead) return; var c = E.card(); el('h2', null, '⏸ Pausado', c); if (o.pauseInfo) o.pauseInfo(c); E.btn(c, '▶ Continuar', '', E.hide); E.btn(c, '🪙 O que cada moeda faz', 'b3', E.ajudaMoedas); E.btn(c, '🚪 Sair', 'b2', E.close); E.mkey = function (e) { if (e.code === 'Escape' || e.code === 'Enter') E.hide(); }; };
+  /* 🪙 AJUDA: lista de todas as moedas de poder (ícone, tecla e o que faz). Abre por cima do cartão atual (menu inicial ou pausa) e volta para ele. */
+  E.ajudaMoedas = function () {
+    var old = modal.firstChild, oldKey = E.mkey; if (old) old.style.display = 'none';
+    var h = el('div', 'card', null, modal);
+    function volta() { if (h.parentNode) h.parentNode.removeChild(h); if (old) old.style.display = ''; E.mkey = oldKey; }
+    el('h2', null, '🪙 O que cada moeda faz', h);
+    el('p', null, 'Pegue as moedas coloridas pelo caminho. Elas ficam guardadas na lista do canto direito: aperte a tecla indicada (ou toque na linha, no celular) para usar.', h);
+    var EXTRA = {
+      gelo: 'Moeda azul. Liga sozinha quando você toca na lava: por 1 minuto você é o Homem de Gelo e não se queima. Também dá para ligar antes, com a tecla.',
+      plast: 'Moeda laranja. Liga sozinha quando um raio te atinge: por 1 minuto você é o Homem de Plástico e o raio não te machuca.',
+      astro: 'Moeda roxa. Veste você de astronauta por 30 segundos: segure ESPAÇO para subir e a seta ↓ para descer.',
+      anti: 'Moeda amarela. Jetpack por 10 segundos: segure ESPAÇO para subir e ↓ para descer. Se você cair, ele liga sozinho e te leva de volta para a plataforma.',
+      tmais: 'Tira 15 segundos do seu cronômetro na hora.',
+      pres: 'Dá um poder sorteado.'
+    };
+    var list = el('div', null, null, h); list.style.cssText = 'text-align:left;display:flex;flex-direction:column;gap:6px;margin:8px 0';
+    PWA.forEach(function (id) {
+      var d = PW[id]; if (!d) return; var txt = EXTRA[id] || d.msg; if (!txt) return;
+      var r = el('div', null, null, list); r.style.cssText = 'display:flex;gap:10px;align-items:flex-start;background:#f1f5f9;border-radius:12px;padding:7px 10px;border-left:6px solid ' + d.cor;
+      var ic = el('span', null, d.ic, r); ic.style.cssText = 'font-size:24px;line-height:1.1';
+      var tx = el('div', null, null, r); tx.style.cssText = 'font-weight:700;font-size:14px;line-height:1.35';
+      var tt = el('b', null, d.nm + (d.k && !d.auto ? '  [' + d.k + ']' : ''), tx); tt.style.display = 'block';
+      el('span', null, txt, tx);
+    });
+    E.btn(h, '⬅ Voltar', '', volta);
+    E.mkey = function (e) { if (e.code === 'Escape' || e.code === 'Enter') volta(); };
+  };
+
   bPause.onclick = function (e) { e.stopPropagation(); E.pauseMenu(); };
   bClose.onclick = function (e) { e.stopPropagation(); E.close(); };
 
@@ -1228,6 +1256,7 @@ function towerStart(api) {
       E.btn(c, '🔄 Recomeçar do zero (nova torre)', 'b3', function () { svDel(); intro(); });
     } else E.btn(c, '▶ Jogar sozinho', '', function () { E.hide(); go(); });
     E.btn(c, '👥 Jogar com a turma', 'b3', function () { LOBBY(E, L, 'Tower of Sky com a turma', function (st, m) { multi = !!m; if (st) build(st | 0); E.hide(); if (st) countdown(); else go(); }, intro); });
+    E.btn(c, '🪙 O que cada moeda faz', 'b3', E.ajudaMoedas);
     E.btn(c, '🚪 Sair', 'b2', E.close);
     E.mkey = function (e) { if (e.code === 'Enter' || e.code === 'Space') { E.hide(); go(); } };
   }
