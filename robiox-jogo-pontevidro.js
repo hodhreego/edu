@@ -325,7 +325,7 @@
         var L = linhas[G.cur]; if (!L) { card.style.display = 'none'; return; }
         var h = '<div class="t">🌉 Degrau ' + (G.cur + 1) + '/' + ROWS + (FRASE ? ' · Qual frase está CERTA?' : MODO === 'mat' ? (window.RBX_PV_MIX ? ' · Responda a pergunta' : ' · Matemática: resolva') : ' · Como se escreve em inglês:') + '</div>';
         if (!FRASE) h += '<div class="h">' + (MODO === 'mat' ? '' : '“') + L.it[0] + (MODO === 'mat' ? '' : '”') + '</div>';
-        h += '<div class="s">' + (FRASE ? 'A frase está escrita no vidro. ' : MODO === 'mat' ? 'A resposta está no vidro. ' : 'A escrita está no vidro. ') + 'Ande até a placa certa: a errada quebra! 💥</div>';
+        h += '<div class="s">' + (FRASE ? 'A frase está escrita no vidro. ' : MODO === 'mat' ? 'A resposta está no vidro. ' : 'A escrita está no vidro. ') + 'Pule até a placa certa: a errada quebra! 💥</div>';
         if (erro) h += '<div class="x">' + erro + '</div>';
         card.innerHTML = h; card.style.display = '';
       }
