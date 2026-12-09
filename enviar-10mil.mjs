@@ -49,6 +49,12 @@ if (!process.argv.includes('--sim') && (await ask('\nDigite ENVIAR para confirma
 
 for (const x of turmas) {
   const id = ('p10k' + x.turma).slice(0, 20);   // fixo por turma: repetir nao credita de novo
-  const r = await post({ acao: 'profenviarturma', hp, turma: x.turma, centavos: CENT, nota: NOTA, id });
+  let r;
+  for (let i = 0; i < 6; i++) {
+    r = await post({ acao: 'profenviarturma', hp, turma: x.turma, centavos: CENT, nota: NOTA, id });
+    if (r.ok || !/ocupado|tente/i.test(r.erro || '')) break;
+    await new Promise(z => setTimeout(z, 5000 * (i + 1)));
+  }
+  await new Promise(z => setTimeout(z, 2500));
   console.log(`${x.turma}: ${r.ok ? (r.dup ? 'ja enviado antes (dup)' : 'ok, ' + (r.n ?? '?') + ' alunos') : 'ERRO ' + r.erro}`);
 }
