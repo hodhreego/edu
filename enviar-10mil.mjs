@@ -1,7 +1,8 @@
 // Envia R$ 10.000,00 a cada aluno das turmas de xus e cla (credito do professor, nao debita ninguem).
 // Uso (Node 18+):
 //   node enviar-10mil.mjs            -> so LISTA as turmas (nao envia nada)
-//   node enviar-10mil.mjs --enviar   -> envia de verdade (pede confirmacao)
+//   node enviar-10mil.mjs --enviar   -> envia de verdade (pede confirmacao; --sim dispensa)
+// A senha pode vir da variavel de ambiente EDU_PROF_SENHA (senao e digitada).
 // A senha do professor e digitada na hora; so o hash SHA-256 de 'prof:'+senha vai ao servidor.
 // NAO commitar este arquivo com senha. Ele nao contem nenhuma.
 import { readFileSync } from 'node:fs';
@@ -30,7 +31,7 @@ async function post(body) {
   try { return JSON.parse(t); } catch { return { ok: 0, erro: 'Resposta invalida: ' + t.slice(0, 120) }; }
 }
 
-const senha = await ask('Senha do professor: ', true);
+const senha = process.env.EDU_PROF_SENHA || await ask('Senha do professor: ', true);
 const hp = createHash('sha256').update('prof:' + senha).digest('hex');
 
 const t = await post({ acao: 'profturmas', hp });
@@ -44,7 +45,7 @@ for (const x of turmas) { console.log(`  ${x.escola}  ${x.turma.padEnd(8)} ${x.a
 console.log(`\nTotal: ${turmas.length} turmas, ${total} alunos x R$ 10.000,00 = R$ ${(total * 10000).toLocaleString('pt-BR')}`);
 
 if (!enviar) { console.log('\n(Nada foi enviado. Rode com --enviar para enviar.)'); process.exit(0); }
-if ((await ask('\nDigite ENVIAR para confirmar: ')).trim() !== 'ENVIAR') { console.log('Cancelado.'); process.exit(0); }
+if (!process.argv.includes('--sim') && (await ask('\nDigite ENVIAR para confirmar: ')).trim() !== 'ENVIAR') { console.log('Cancelado.'); process.exit(0); }
 
 for (const x of turmas) {
   const id = ('p10k' + x.turma).slice(0, 20);   // fixo por turma: repetir nao credita de novo
