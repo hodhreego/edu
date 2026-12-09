@@ -949,7 +949,11 @@ function towerStart(api) {
   }
 
   /* torre: cada andar = meia volta da espiral com NS obstáculos (metade dos de antes); checkpoint com pergunta a cada CP andares */
-  var SVK = 'rbx_tsv' + FL + (CAMT ? 'c' : '') + (login ? '_' + login : ''), curSeed = 0;
+  var SVK = 'rbx_tsv' + FL + (CAMT ? 'c' : '') + (login ? '_' + login : ''), curSeed = 0, SVID = 'towersky' + FL + (CAMT ? 'c' : '');
+  /* 💾 checkpoint salvo no aparelho (localStorage) E na conta do aluno (api.prog -> nuvem), para não se perder ao trocar de Chromebook/limpar o navegador; vale o mais recente */
+  function svGet() { var a = null, b = LS(SVK); try { a = api.prog && api.prog.get(SVID); } catch (e) { } if (a && !(a.f > 0 && a.seed)) a = null; if (b && !(b.f > 0 && b.seed)) b = null; return a && b ? ((a.d || 0) >= (b.d || 0) ? a : b) : (a || b); }
+  function svSet(v) { LS(SVK, v); try { if (api.prog) api.prog.set(SVID, v); } catch (e) { } }
+  function svDel() { LS(SVK, null); try { if (api.prog) api.prog.del(SVID); } catch (e) { } }
   function build(seed) {
     curSeed = seed; E.clear(); E.powerReset(); var r = rng(seed), k, i, spH = [];
     pads = []; cpF = 0; maxF = 0; spF = 0; annDone = {};
@@ -1155,7 +1159,7 @@ function towerStart(api) {
     if (k > maxF) { maxF = k; if (!p.gate && k < FL) E.toast('🚩 Andar ' + k + '/' + FL + ': checkpoint salvo!', 1100); }
     /* cada andar numerado é um checkpoint: caiu, volta para o último andar alcançado */
     if (k > spF && k < FL) { spF = k; var sp2 = padPos(k); E.setSpawn(sp2.x, k * FH, sp2.z, Math.atan2(Math.sin(sp2.th), -Math.cos(sp2.th))); E.setKill(k * FH); }
-    if (k > 0 && k < FL && !multi && k >= spF) LS(SVK, { seed: curSeed, f: spF, d: Date.now() });   /* 💾 salva o andar alcançado */
+    if (k > 0 && k < FL && !multi && k >= spF) svSet({ seed: curSeed, f: spF, d: Date.now() });   /* 💾 salva o andar alcançado */
     if (k === FL) { finish(); return; }
     if (p.gate && !p.gate.open && !asking) askCP(p);
   }
@@ -1183,7 +1187,7 @@ function towerStart(api) {
     go();
   }
   function finish() {
-    finished = true; running = false; LS(SVK, null); var tt = Math.round(tm + pen), list = LS(RK) || [], ent = { t: tt, d: Date.now(), f: E.deaths, a: api.ANO };
+    finished = true; running = false; svDel(); var tt = Math.round(tm + pen), list = LS(RK) || [], ent = { t: tt, d: Date.now(), f: E.deaths, a: api.ANO };
     list.push(ent); list.sort(function (a, b) { return a.t - b.t; }); list = list.slice(0, 10); LS(RK, list);
     var xp = 40 + FL * 3 + Math.min(30, E.coins * 2); paid = true; try { api.gain(xp, 3); } catch (e) { }
     if (multi && L.on) { L.me.s = L.packS('f', E.pl.y, tt / 1000); L.send(); }
@@ -1212,7 +1216,7 @@ function towerStart(api) {
   function resumeAt(f) { var pa = padPos(f); E.setSpawn(pa.x, f * FH, pa.z, Math.atan2(Math.sin(pa.th), -Math.cos(pa.th))); E.respawn(); E.setKill(f * FH); maxF = spF = f; cpF = Math.floor(f / CP) * CP; }
   function intro() {
     try { L.stop(); } catch (e) { }
-    var sv0 = LS(SVK); if (sv0 && !(sv0.f > 0 && sv0.seed)) sv0 = null;   /* 💾 progresso salvo: mesma torre (semente) e último andar */
+    var sv0 = svGet(); if (sv0 && !(sv0.f > 0 && sv0.seed)) sv0 = null;   /* 💾 progresso salvo: mesma torre (semente) e último andar */
     build(sv0 ? sv0.seed : (Date.now() % 1000000) | 0); curSeed = sv0 ? sv0.seed : curSeed; multi = false; finished = false; running = false; tm = 0; pen = 0; qOk = 0; qErr = 0; paid = false; E.deaths = 0; E.coins = 0; E.sb.style.display = 'none';
     var c = E.card(); E.el('h2', null, 'Tower of Sky ☁️', c);
     E.el('p', null, 'Suba a torre de ' + FL + ' andares acima das nuvens! Plataformas que somem, giratórias, lava e raios. A cada ' + CP + ' andares há um checkpoint: acerte a pergunta para liberar. Cada andar numerado é um checkpoint: caiu, volta ao último andar alcançado.', c);
@@ -1221,7 +1225,7 @@ function towerStart(api) {
     if (sv0) {
       E.el('p', null, '💾 Seu progresso está salvo: andar ' + sv0.f + ' de ' + FL + '.', c);
       E.btn(c, '▶ Continuar do andar ' + sv0.f, '', function () { E.hide(); resumeAt(sv0.f); go(); });
-      E.btn(c, '🔄 Recomeçar do zero (nova torre)', 'b3', function () { LS(SVK, null); intro(); });
+      E.btn(c, '🔄 Recomeçar do zero (nova torre)', 'b3', function () { svDel(); intro(); });
     } else E.btn(c, '▶ Jogar sozinho', '', function () { E.hide(); go(); });
     E.btn(c, '👥 Jogar com a turma', 'b3', function () { LOBBY(E, L, 'Tower of Sky com a turma', function (st, m) { multi = !!m; if (st) build(st | 0); E.hide(); if (st) countdown(); else go(); }, intro); });
     E.btn(c, '🚪 Sair', 'b2', E.close);
