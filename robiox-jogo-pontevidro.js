@@ -248,8 +248,8 @@
         start = O.plat({ x: 0, y: 0, z: 0, w: BW * 2 + .6, d: 16, cor: 0x64748b }); start.mesh.material = MAT.ck;
         deco.push(O.bandeira(-3.8, 0, -3.2, 0x22c55e));
         var edge = -8;   /* plataforma inicial mais comprida (z -8..8): dá tempo de ler a pergunta antes da 1ª lacuna */
-        function faixa(z0) { var f = O.plat({ x: 0, y: 0, z: z0 - GAP / 2, w: PX * 2 + PW, d: GAP, h: .3, cor: 0xcbd5e1 }); f.mesh.material = MAT.ck; var pos = [-PX, 0, PX], qtd = Math.random() < .3 ? (Math.random() < .35 ? 2 : 1) : 0, esc = []; while (esc.length < qtd) { var ix = Math.floor(Math.random() * 3); if (esc.indexOf(ix) < 0) esc.push(ix); }   /* 🪙 só de vez em quando: ~30% das faixas, 1 ou 2 moedas em lugares sortudos */
-          esc.forEach(function (ix) { var cx = pos[ix] + (Math.random() - .5) * 1.2, m = new T.Mesh(CGEO, CMAT); m.rotation.x = Math.PI / 2; m.position.set(cx, 1.1, z0 - GAP / 2); O.scene.add(m); mds.push({ m: m, x: cx, y: 1.1, z: z0 - GAP / 2, ok: false }); }); return f; }   /* 🪙 3 moedinhas em cada faixa (neutras: não entregam a resposta) */   /* v17: faixa firme entre os degraus: dá para trocar de lado andando, sem pular; só o vidro errado quebra */
+        function faixa(z0) { var pos = [-PX, 0, PX], qtd = Math.random() < .3 ? (Math.random() < .35 ? 2 : 1) : 0, esc = []; while (esc.length < qtd) { var ix = Math.floor(Math.random() * 3); if (esc.indexOf(ix) < 0) esc.push(ix); }   /* 🪙 só de vez em quando: ~30% das faixas, 1 ou 2 moedas em lugares sortudos */
+          esc.forEach(function (ix) { var cx = pos[ix] + (Math.random() - .5) * 1.2, m = new T.Mesh(CGEO, CMAT); m.rotation.x = Math.PI / 2; m.position.set(cx, 1.9, z0 - GAP / 2); O.scene.add(m); mds.push({ m: m, x: cx, y: 1.9, z: z0 - GAP / 2, ok: false }); }); }   /* v27: SEM faixa firme: entre as fileiras (e antes dos checkpoints) há um vão de GAP m (vazio) e o aluno TEM que pular; moedinhas flutuam sobre o vão (y 1.9) */
         for (var r = 0; r < ROWS; r++) {
           faixa(edge); edge -= GAP; var zc = edge - PD / 2; edge = zc - PD / 2;
           var L = { r: r, z: zc, pans: [], spr: [], ok: false };
@@ -325,7 +325,7 @@
         var L = linhas[G.cur]; if (!L) { card.style.display = 'none'; return; }
         var h = '<div class="t">🌉 Degrau ' + (G.cur + 1) + '/' + ROWS + (FRASE ? ' · Qual frase está CERTA?' : MODO === 'mat' ? (window.RBX_PV_MIX ? ' · Responda a pergunta' : ' · Matemática: resolva') : ' · Como se escreve em inglês:') + '</div>';
         if (!FRASE) h += '<div class="h">' + (MODO === 'mat' ? '' : '“') + L.it[0] + (MODO === 'mat' ? '' : '”') + '</div>';
-        h += '<div class="s">' + (FRASE ? 'A frase está escrita no vidro. ' : MODO === 'mat' ? 'A resposta está no vidro. ' : 'A escrita está no vidro. ') + 'Ande até a placa certa: a errada quebra! 💥</div>';
+        h += '<div class="s">' + (FRASE ? 'A frase está escrita no vidro. ' : MODO === 'mat' ? 'A resposta está no vidro. ' : 'A escrita está no vidro. ') + 'Pule até a placa certa: a errada quebra! 💥</div>';
         if (erro) h += '<div class="x">' + erro + '</div>';
         card.innerHTML = h; card.style.display = '';
       }
@@ -399,7 +399,7 @@
         O.onMoeda = function () { if (!G || G.fim) return; G.moedas++; G.pend++; };   /* 🪙 cada 3 moedinhas viram 1 moeda de verdade, creditada nos checkpoints e no fim */
         if (resume) { var ck = ckps[G.cur / SEC - 1]; O.spawn(0, .2, ck.z + 1); } else O.spawn(0, .2, 5.5);
         O.pausar(false); O.camReset(); mostraCard();
-        msg(resume ? '💾 Continuando do degrau ' + G.cur + '!' : '🌉 Ande até a placa certa!', 1500);
+        msg(resume ? '💾 Continuando do degrau ' + G.cur + '!' : '🌉 Pule até a placa certa!', 1500);
       }
       function ondeVoltar() { var k = Math.floor(G.cur / SEC) - 1; return k >= 0 && ckps[k] ? ckps[k] : start; }
       function cair() {
