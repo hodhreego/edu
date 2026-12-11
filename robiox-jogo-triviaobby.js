@@ -173,7 +173,7 @@ function OBBY(api, o) {
   var PR = .36, PH = 1.85, G = 32, JV = 11.5, SPD = o.speed || 6.8;
   E.JV = JV;
   var pl = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, gr: false, gnd: null, coy: 0, jb: 0, face: 0, inv: 0 }; E.pl = pl;
-  var av = mkAvatar(api.avatarColors || {}); sc.add(av);
+  var av = mkAvatar(api.avatarColors || {}); sc.add(av); E.av = av;
   var blobT = cvTex('blob', 64, 64, function (g) { var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
   var blobG = new T.PlaneGeometry(1.3, 1.3); blobG.rotateX(-Math.PI / 2);
   var blobM = new T.MeshBasicMaterial({ map: blobT, transparent: true, depthWrite: false }); DSP.push(blobG, blobM);
@@ -1157,18 +1157,36 @@ function triviaStart(api, psi) {
   function go() { E.respawn(); E.frozen = false; playing = true; tm = 0; coins0 = E.coins; deaths0 = E.deaths; E.toast('Fase ' + phase + ' — vai! 🏁', 1300); E.snd(880, .2, 'square', .05); }
 
   /* ---------- 🌀 portal → dimensão especial (psicodélico) ---------- */
+  var warp = null, popT = -1;
   function portalEnter() {
     if (!playing) return; playing = false; E.frozen = true;
     snap = { tm: tm, d: E.deaths }; var nome = DIMN[(phase - 1) % DIMN.length];
     E.flash('#7dff4a', .8); E.burst(E.pl.x, E.pl.y + 1.5, E.pl.z, [0x39ff14, 0xff2bd6, 0x00f5ff, 0xffe600], 40);
     [392, 523, 659, 988].forEach(function (f, i) { setTimeout(function () { E.snd(f, .2, 'sine', .06, f * 2); }, i * 110); });
-    setTimeout(function () {
-      var c = E.card(); E.el('h2', null, '🌀 O portal se abriu!', c);
-      E.el('p', null, 'Do outro lado fica a ' + nome + '. Lá tem moedas de sobra e nada de perigo de verdade: é só atravessar e voltar.', c);
-      E.btn(c, '🌀 Entrar na dimensão', '', function () { E.hide(); enterDim(nome); });
-      E.btn(c, '⏭ Pular a dimensão', 'b2', function () { E.hide(); snap = null; playing = true; phaseDone(); });
-      E.mkey = function (e) { if (e.code === 'Enter' || e.code === 'Space') { E.hide(); enterDim(nome); } };
-    }, 700);
+    if (!fin) { enterDim(nome); return; }
+    warp = { t: 0, nome: nome, x0: E.pl.x, y0: E.pl.y, z0: E.pl.z, f0: E.pl.face, cx: fin.tor.position.x, cy: fin.tor.position.y - 1.2, cz: fin.tor.position.z, done: false };
+    E.pl.vx = E.pl.vy = E.pl.vz = 0;
+  }
+  /* animação: o bonequinho gira em espiral, encolhe e some dentro do portal; depois reaparece na outra dimensão */
+  function warpStep(dt) {
+    var w = warp, av = E.av; if (!w) return; w.t += dt;
+    var D = 1.5, u = Math.min(1, w.t / D), e = u * u * (3 - 2 * u), ang = u * Math.PI * 6, rad = (1 - e) * 1.1, pl = E.pl;
+    if (!w.done) {
+      pl.x = w.x0 + (w.cx - w.x0) * e + Math.cos(ang) * rad * (1 - e) * .0 + Math.sin(ang) * rad * .35;
+      pl.z = w.z0 + (w.cz - w.z0) * e + Math.cos(ang) * rad * .35;
+      pl.y = w.y0 + (w.cy - w.y0) * e + Math.sin(u * Math.PI) * 1.1;
+      pl.face = w.f0 + ang * 1.3; av.scale.setScalar(Math.max(.02, 1 - e * .98)); av.rotation.z = Math.sin(ang) * .35 * (1 - e);
+      if (Math.random() < .5) E.burst(pl.x, pl.y + .8, pl.z, [0x39ff14, 0xff2bd6, 0x00f5ff], 2);
+      if (fin) { fin.tor.rotation.z += dt * 6; if (fin.t2) fin.t2.rotation.z -= dt * 8; }
+      if (u >= 1) { w.done = true; w.t = 0; av.visible = false; E.flash('#ffffff', .9); E.snd(1320, .3, 'sine', .07, 330); E.burst(w.cx, w.cy + 1, w.cz, [0xffffff, 0xff2bd6, 0x39ff14, 0x00f5ff, 0xffe600], 60); }
+    } else if (w.t > .45) {
+      var nome = w.nome; warp = null; av.scale.setScalar(.05); av.visible = true; av.rotation.z = 0; popT = 0;
+      enterDim(nome); E.frozen = true;
+    }
+  }
+  function popStep(dt) { var av = E.av;
+    if (popT < 0) return; popT += dt; var u = Math.min(1, popT / .7), k = u < 1 ? 1 + Math.sin(u * Math.PI) * .25 : 1; av.scale.setScalar(Math.max(.05, Math.min(1.25, u * 1.0 * k + (u < 1 ? 0 : 0)) )); E.pl.face += dt * (1 - u) * 14;
+    if (u >= 1) { popT = -1; av.scale.setScalar(1); E.frozen = false; playing = true; }
   }
   function enterDim(nome) {
     dim = { nome: nome, c0: E.coins };
@@ -1193,7 +1211,7 @@ function triviaStart(api, psi) {
     for (i = 0; i < 16; i++) { var pp = PATH[Math.floor(r() * PATH.length)], sd = r() < .5 ? -1 : 1; E.cloud(pp[0] + sd * (10 + r() * 26), pp[1] - 4 + r() * 18, pp[2] + (r() - .5) * 20, 6 + r() * 9, .8, th.p[i % th.p.length], true); }
     E.killY = Math.min(0, y) - 18; E.setSpawn(0, 0, 1.2, 0); E.respawn();
     E.flash('#ffffff', .9); E.toast('🌀 ' + nome + '!', 1800); E.snd(660, .25, 'triangle', .06, 1320);
-    E.frozen = false; playing = true;
+    E.burst(E.pl.x, E.pl.y + 1.5, E.pl.z, [0xffffff, 0xff2bd6, 0x39ff14, 0x00f5ff], 40);
   }
   function dimDone() {
     if (!playing || !dim) return; playing = false; E.frozen = true;
@@ -1226,6 +1244,7 @@ function triviaStart(api, psi) {
 
   function onFrame(dt, paused) {
     if (playing && !paused) tm += dt * 1000;
+    if (warp) warpStep(dt); if (popT >= 0) popStep(dt);
     if (fin) { fin.tor.rotation.z += dt * .8; fin.disc.material.opacity = .35 + .15 * Math.sin(Date.now() / 300); if (fin.t2) { fin.t2.rotation.z -= dt * 1.6; fin.t3.rotation.z += dt * 2.6; var sc2 = 1 + .08 * Math.sin(Date.now() / 220); fin.t2.scale.set(sc2, sc2, 1); } }
     if (psi) { hueT -= dt; if (hueT <= 0) { hueT = .3; hue = (hue + .012) % 1; var cA = new T.Color(), cB = new T.Color(), cC = new T.Color(); cA.setHSL(hue, .95, .5); cB.setHSL((hue + .45) % 1, .95, .65); cC.setHSL((hue + .2) % 1, .9, .8); E.setSky(cA.getHex(), cB.getHex(), cC.getHex(), .0075); } }
     hudT -= dt; if (hudT <= 0) { hudT = .2; E.setHud((psi ? '🌀 TRIVIA PSICODÉLICO\n' + (dim ? '✨ ' + dim.nome + '\n' : '') : '🧠 TRIVIA OBBY\n') + '🏁 Fase ' + phase + '/100\n⏱ ' + fmtT(tm) + '\n🪙 ' + (E.coins - coins0) + ' · 💨 ' + (E.deaths - deaths0)); }
