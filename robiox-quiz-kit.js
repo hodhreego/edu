@@ -334,15 +334,19 @@
     if (!window.THREE) return null;
     var T = THREE, W = 0, H = 0;
     var cv = document.createElement('canvas'); cv.className = 'qzc'; wrap.insertBefore(cv, wrap.firstChild);
-    var ren = new T.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' });
+    var ren = new T.WebGLRenderer({ canvas: cv, antialias: !((navigator.hardwareConcurrency || 4) <= 4 || Math.min(screen.width, screen.height) < 500), powerPreference: 'high-performance' });
     var lowEnd = (navigator.hardwareConcurrency || 4) <= 4 || Math.min(screen.width, screen.height) < 500;
     ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowEnd ? 1 : 1.5));
-    var sc = new T.Scene(), sky = new T.Color(o.ceu || 0x7cc8ff); sc.background = sky; sc.fog = new T.Fog(sky, 40, 120);
+    var sc = new T.Scene(), sky = new T.Color(o.ceu || 0x7cc8ff); sc.background = sky; sc.fog = new T.Fog(sky.clone().lerp(new T.Color(0xffffff), .25), 45, 130);
+    try { var sg = document.createElement('canvas'); sg.width = 4; sg.height = 128; var sx = sg.getContext('2d'), gr = sx.createLinearGradient(0, 0, 0, 128), c0 = sky.clone().multiplyScalar(.62), c1 = sky.clone().lerp(new T.Color(0xffffff), .55);
+      gr.addColorStop(0, '#' + c0.getHexString()); gr.addColorStop(.55, '#' + sky.getHexString()); gr.addColorStop(1, '#' + c1.getHexString()); sx.fillStyle = gr; sx.fillRect(0, 0, 4, 128); sc.background = new T.CanvasTexture(sg); } catch (e) { }
     var cam = new T.PerspectiveCamera(62, 1, .1, 300);
-    sc.add(new T.HemisphereLight(0xffffff, 0x445566, .85)); var sun = new T.DirectionalLight(0xffffff, .65); sun.position.set(8, 20, 6); sc.add(sun);
+    sc.add(new T.HemisphereLight(0xdff1ff, 0x55506a, .8)); var sun = new T.DirectionalLight(0xfff4dc, .8); sun.position.set(8, 20, 6); sc.add(sun); var sun2 = new T.DirectionalLight(0x9cc7ff, .22); sun2.position.set(-10, 6, -8); sc.add(sun2);
     function resize() { W = wrap.clientWidth || innerWidth; H = wrap.clientHeight || innerHeight; ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowEnd ? 1 : 1.5, Math.sqrt(2.1e6 / Math.max(1, W * H)))); ren.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }
     resize(); window.addEventListener('resize', resize);
     var MC = {}; function mat(c) { return MC[c] || (MC[c] = new T.MeshLambertMaterial({ color: c })); }
+    var TOPT = null; try { var tc = document.createElement('canvas'); tc.width = tc.height = 64; var tg = tc.getContext('2d'); tg.fillStyle = '#e9e9e9'; tg.fillRect(0, 0, 64, 64); tg.fillStyle = '#ffffff'; tg.fillRect(3, 3, 58, 58); tg.fillStyle = 'rgba(0,0,0,.07)'; tg.fillRect(3, 3, 29, 29); tg.fillRect(32, 32, 29, 29); TOPT = new T.CanvasTexture(tc); if (T.sRGBEncoding) TOPT.encoding = T.sRGBEncoding; } catch (e) { }
+    var MB = {}; function matBox(c) { if (MB[c]) return MB[c]; var side = new T.MeshLambertMaterial({ color: new T.Color(c).multiplyScalar(.7) }), top = new T.MeshLambertMaterial({ color: c, map: TOPT }); return MB[c] = [side, side, top, side, side, side]; }
     var BOX = new T.BoxGeometry(1, 1, 1);
     /* nuvens e ilhas decorativas */
     var deco = new T.Group(); sc.add(deco);
@@ -361,17 +365,19 @@
     sc.add(pg);
     var blob = new T.Mesh(new T.CircleGeometry(.55, 16), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .3, depthWrite: false })); blob.rotation.x = -Math.PI / 2; sc.add(blob);
     var P = { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, chao: null, yaw: 0, coyote: 0, jb: 0 };
+    var dust = []; (function () { var dm = new T.BoxGeometry(1, 1, 1); for (var i = 0; i < 16; i++) { var m = new T.Mesh(dm, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })); m.visible = false; sc.add(m); dust.push({ m: m, v: 0, vx: 0, vy: 0, vz: 0 }); } })();
+    var dustI = 0; function poeira(x, y, z, n) { for (var i = 0; i < n; i++) { var d = dust[dustI++ % dust.length], a = Math.random() * 6.28; d.v = 1; d.vx = Math.cos(a) * 1.4; d.vz = Math.sin(a) * 1.4; d.vy = .6 + Math.random() * .8; d.m.position.set(x + Math.cos(a) * .3, y + .1, z + Math.sin(a) * .3); d.m.visible = true; } }
     var plats = [], coins = [], trig = [], ghosts = {}, pausado = false, keys = {}, joy = { x: 0, y: 0 }, jumpQ = false, mortos = false;
     var O = { P: P, scene: sc, cam: cam, plats: plats, onCair: null, onMoeda: null, velocidade: o.velocidade || 7.5, semHiper: !!o.semHiper };
     var MCo = window.RBXM ? RBXM.campo(T, function (m) { sc.add(m); }, function (m) { sc.remove(m); }) : null;   /* 🪙 moedas de R$ 1 */
     O.plat = function (q) {
-      var c = q.cor != null ? q.cor : 0x22c55e, m = new T.Mesh(BOX, mat(c));
+      var c = q.cor != null ? q.cor : 0x22c55e, m = new T.Mesh(BOX, (q.tipo === 'some') ? mat(c) : matBox(c));
       var p = { x: q.x || 0, y: q.y || 0, z: q.z || 0, w: q.w || 4, d: q.d || 4, h: q.h || .8, tipo: q.tipo || 'fixa', amp: q.amp || 0, vel: q.vel || 1, fase: q.fase || 0, eixo: q.eixo || 'x', mesh: m, vivo: true, t: 0 };
       p.x0 = p.x; p.y0 = p.y; p.z0 = p.z;
       m.scale.set(p.w, p.h, p.d); m.position.set(p.x, p.y - p.h / 2, p.z); sc.add(m);
       var ed = new T.Mesh(BOX, mat(0xffffff)); ed.scale.set(1.02, .12, 1.02); ed.position.y = .5; m.add(ed); ed.material = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .28 });
       if (p.tipo === 'gira') { var bar = new T.Mesh(BOX, mat(0xef4444)); bar.scale.set(p.w * .95, .3, .3); bar.position.set(p.x, p.y + .55, p.z); sc.add(bar); p.bar = bar; }
-      if (p.tipo === 'some') m.material = new T.MeshLambertMaterial({ color: c, transparent: true, opacity: 1 });
+      if (p.tipo === 'some') m.material = new T.MeshLambertMaterial({ color: c, map: TOPT, transparent: true, opacity: 1 });
       plats.push(p); if (MCo && !O.semHiper && plats.length > 1 && (Math.random() < .03 || (MCo.k = (MCo.k || 0) + 1) % 20 === 0) && p.w < 9 && p.d < 9) MCo.por(p.x, p.y + 1.1, p.z, p); return p;
     };
     O.remover = function (p) { sc.remove(p.mesh); if (p.bar) sc.remove(p.bar); var i = plats.indexOf(p); if (i >= 0) plats.splice(i, 1); };
@@ -486,15 +492,16 @@
       var rawZ = iz, rawM = Math.hypot(ix, iz);
       if (camYaw) { var cyw = Math.cos(camYaw), syw = Math.sin(camYaw), rx = ix * cyw + iz * syw, rz = -ix * syw + iz * cyw; ix = rx; iz = rz; }
       if (!cdrag && !camLivre && (isTouchQ || window.RBX_PAD) && rawM > .15 && rawZ < -.2 && performance.now() - camT > 1500) { var cAlvo = Math.atan2(-ix, -iz), cDd = cAlvo - camYaw; cDd = Math.atan2(Math.sin(cDd), Math.cos(cDd)); camYaw += cDd * Math.min(1, dt * 1.2); }   /* no celular/controle a câmera acompanha devagar; no PC não gira sozinha */
-      var v = O.velocidade * sp, ac = P.chao ? 14 : 10;
+      var v = O.velocidade * sp, ac = P.chao ? (ix || iz ? 18 : 24) : 11;
       P.vx += (ix * v - P.vx) * Math.min(1, ac * dt); P.vz += (iz * v - P.vz) * Math.min(1, ac * dt);
       if (P.chao) { P.coyote = .13; var cg = P.chao; if (dt > 0) { P.pvx = Math.max(-14, Math.min(14, (cg.dx || 0) / dt)); P.pvz = Math.max(-14, Math.min(14, (cg.dz || 0) / dt)); } } else P.coyote -= dt;
       if (P.chao) P.lg = P.chao;
+      P.jq = jumpQ ? .12 : (P.jq || 0) - dt; if (P.jq > 0 && P.coyote > 0) { jumpQ = true; P.jq = 0; } else jumpQ = false;
       if (jumpQ && P.coyote > 0) {   /* pulo turbo igual ao obby principal: 3º pulo seguido na mesma plataforma = alto, 6º = mais alto, 7º = bem mais alto */
         if (P.lg !== P.jplat) { P.jn = 0; P.jplat = P.lg; }
         P.jn = ((P.jn || 0) % 7) + 1; var jbm = P.jn === 3 ? Math.SQRT2 : P.jn === 6 ? Math.sqrt(3) : P.jn === 7 ? 2.05 : 1; P.hc = (P.hc || 0) + 1; var hyp = !O.semHiper && (!!keys.h || !!keys.gph || P.hc % 10 === 0); if (!hyp && !O.semHiper && window.RBXM && RBXM.consumir()) hyp = true; if (hyp) jbm = Math.sqrt(20); if (keys.gpm && !O.semHiper) jbm = Math.sqrt(200);   /* MEGA PULO: LT+RT juntos */   /* HIPER PULO 20x: 10º pulo sem soltar ou Espaço + H */
         P.vx += P.pvx || 0; P.vz += P.pvz || 0; P.pvx = P.pvz = 0; P.jcut = jbm === 1 && !hyp;   /* herda a velocidade da plataforma; pulo normal de altura variável */
-        P.vy = 9.6 * jbm; P.coyote = 0; P.chao = null; K.beep(jbm > 1 ? (P.jn === 7 ? 820 : 660) : 520, .07, 'square', .025);
+        P.vy = 9.6 * jbm; P.coyote = 0; P.chao = null; P.esq = .75; poeira(P.x, P.y, P.z, 4); K.beep(jbm > 1 ? (P.jn === 7 ? 820 : 660) : 520, .07, 'square', .025);
         if (jbm > 1) { try { (O.turboMsg = O.turboMsg || K.msg(wrap))(hyp ? (keys.gpm ? '🌋 MEGA PULO!' : '⚡ HIPER PULO!') : P.jn === 7 ? '🚀 SUPER PULO!' : '🚀 Pulo turbo!', 900); } catch (e) {} }
       }
       jumpQ = false;
@@ -506,7 +513,7 @@
       for (var i = 0; i < plats.length; i++) {
         var p = plats[i]; if (!p.vivo) continue;
         if (Math.abs(P.x - p.x) <= p.w / 2 + .25 && Math.abs(P.z - p.z) <= p.d / 2 + .25) {
-          if (P.vy <= 0 && py >= p.y - .35 && P.y <= p.y) { P.y = p.y; P.vy = 0; P.chao = p; }
+          if (P.vy <= 0 && py >= p.y - .35 && P.y <= p.y) { if (!P.pchao && P.vy < -6) { P.esq = 1.3 + Math.min(.5, -P.vy / 40); poeira(P.x, p.y, P.z, 7); K.beep(140, .05, 'triangle', .02); } P.y = p.y; P.vy = 0; P.chao = p; }
           else if (P.y < p.y - .1 && P.y > p.y - p.h - 1.8) { /* lateral: empurra para fora */
             var ox2 = (p.w / 2 + .26) - Math.abs(P.x - p.x), oz2 = (p.d / 2 + .26) - Math.abs(P.z - p.z);
             if (ox2 < oz2) P.x += (P.x > p.x ? 1 : -1) * ox2; else P.z += (P.z > p.z ? 1 : -1) * oz2;
@@ -517,12 +524,15 @@
           }
         }
       }
+      P.pchao = P.chao;
       /* moedas e gatilhos */
       coins.forEach(function (c) { if (c.ok) return; c.m.rotation.z += dt * 3; if (Math.abs(P.x - c.x) < 1 && Math.abs(P.z - c.z) < 1 && Math.abs(P.y + 1 - c.y) < 1.6) { c.ok = true; sc.remove(c.m); K.beep(1320, .08, 'triangle', .04); if (O.onMoeda) O.onMoeda(); } });
       trig.forEach(function (g) { if (g.on && Math.hypot(P.x - g.x, P.z - g.z) < g.r && P.y > g.y) { g.on = false; g.fn(); } });
       if (P.y < -14 && !mortos) { mortos = true; if (O.onCair) O.onCair(); }
       /* avatar */
       var mv = Math.hypot(P.vx, P.vz); if (mv > .5) P.yaw = Math.atan2(-P.vx, -P.vz); anim += dt * mv * 1.3;
+      P.esq = P.esq == null ? 1 : P.esq; var ek = P.chao ? 1 : 1 + cl2(P.vy / 60, -.12, .18); P.esq += (ek - P.esq) * Math.min(1, dt * 10); pg.scale.set(1 / Math.sqrt(P.esq), P.esq, 1 / Math.sqrt(P.esq));
+      dust.forEach(function (d) { if (d.v <= 0) return; d.v -= dt * 2.2; d.m.position.x += d.vx * dt; d.m.position.y += d.vy * dt; d.m.position.z += d.vz * dt; d.m.material.opacity = Math.max(0, d.v) * .6; var q = .22 * (1 + (1 - d.v)); d.m.scale.set(q, q, q); if (d.v <= 0) d.m.visible = false; });
       pg.position.set(P.x, P.y, P.z); pg.rotation.y += ((P.yaw - pg.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 12);
       la.rotation.x = Math.sin(anim) * .7 * Math.min(1, mv / 4); ra.rotation.x = -la.rotation.x;
       if (pernaL) { var passo = Math.sin(anim) * .75 * Math.min(1, mv / 4); pernaL.rotation.x = passo; pernaR.rotation.x = -passo; pg.position.y += Math.abs(Math.sin(anim * 2)) * .05 * Math.min(1, mv / 4); }   /* o.pernas: passada e leve quique */
