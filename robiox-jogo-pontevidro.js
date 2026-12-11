@@ -166,7 +166,7 @@
       var ANO = K.ano(api);
       var QZm = window.RBX_QZ, MATANO = (!FRASE && QZm && QZm.porMateria && api.ANO >= 6 && api.ANO <= 9) ? api.ANO : 0, MODO = window.RBX_PV_MIX ? 'mat' : 'en';   /* 🔢 se o aluno escolheu Matemática antes, dá para jogar a ponte com contas */
       var PG = K.prog(api, FRASE ? 'pontefrases' : 'pontevidro');   /* 💾 progresso salvo (no último checkpoint) */
-      var ROWS =FRASE ? 24 : 30, SEC = FRASE ? 4 : 5, GAP = 3.2, PX = FRASE ? 4.7 : 2.3, PW = FRASE ? 9.2 : 4.4, PD = FRASE ? 4.4 : 3.6, BW = PX + PW / 2 + .2;
+      var ROWS =FRASE ? 24 : 30, SEC = FRASE ? 4 : 5, GAP = 3.2, PW = FRASE ? 9.2 : 4.4, PX = PW / 2 + 1, PD = FRASE ? 4.4 : 3.6, BW = PX + PW / 2 + .2;
       var NOME = FRASE ? 'Ponte de Vidro: Frases' : 'Ponte de Vidro: Spelling';
 
       /* estilo próprio */
@@ -460,6 +460,10 @@
           if (c.ok) return; c.m.rotation.z += dt * 3.2;
           if (!G.fim && Math.abs(O.P.x - c.x) < 1.1 && Math.abs(O.P.z - c.z) < 1.1 && Math.abs(O.P.y + 1 - c.y) < 1.6) { c.ok = true; O.scene.remove(c.m); K.beep(1320, .07, 'triangle', .04); setTimeout(function () { K.beep(1760, .07, 'triangle', .04); }, 60); if (O.onMoeda) O.onMoeda(); }
         });
+        if (!G.fim && G.cur < ROWS) {   /* 🚫 anti-pulo: passou do degrau que ainda não respondeu (pulando por cima ou pelo meio) → cai */
+          var Lc = linhas[G.cur];
+          if (Lc && O.P.z < Lc.z - PD / 2 - .6) { G.erroTxt = '🚫 Você pulou um degrau! Escolha a placa certa de cada degrau para passar.'; cair(); return; }
+        }
         var ch = O.P.chao;
         if (ch !== G.ultimo) { G.ultimo = ch; if (ch && ch.row) pisou(ch); }
         if (ch && ch === fimP && G.cur >= ROWS && !G.fim) vitoria();
