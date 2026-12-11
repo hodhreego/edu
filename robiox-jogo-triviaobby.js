@@ -173,7 +173,7 @@ function OBBY(api, o) {
   var PR = .36, PH = 1.85, G = 32, JV = 11.5, SPD = o.speed || 6.8;
   E.JV = JV;
   var pl = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, gr: false, gnd: null, coy: 0, jb: 0, face: 0, inv: 0 }; E.pl = pl;
-  var av = mkAvatar(api.avatarColors || {}); sc.add(av);
+  var av = mkAvatar(api.avatarColors || {}); sc.add(av); E.av = av;
   var blobT = cvTex('blob', 64, 64, function (g) { var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
   var blobG = new T.PlaneGeometry(1.3, 1.3); blobG.rotateX(-Math.PI / 2);
   var blobM = new T.MeshBasicMaterial({ map: blobT, transparent: true, depthWrite: false }); DSP.push(blobG, blobM);
@@ -945,7 +945,7 @@ var TQB = [
 ];
 
 /* ===================== TRIVIA OBBY ===================== */
-var TCAT = { C: '🔬 Ciências', G: '🌍 Geografia', H: '📜 História', K: '💡 Conhecimentos gerais' };
+var TCAT = { L: '🌈 Papo leve', C: '🔬 Ciências', G: '🌍 Geografia', H: '📜 História', K: '💡 Conhecimentos gerais' };
 var TTH = [
   { n: 'Manhã', t: 0x5fb4ff, b: 0xcfeaff, s: 0x60a5fa, p: [0x60a5fa, 0x34d399, 0xfbbf24, 0xf472b6] },
   { n: 'Meio-dia', t: 0x3d8bff, b: 0xbfe3ff, s: 0x22c55e, p: [0x22d3ee, 0x4ade80, 0xfacc15, 0xfb7185] },
@@ -958,8 +958,57 @@ var TTH = [
   { n: 'Espaço', t: 0x05010f, b: 0x2a1450, st: 1, s: 0x7c3aed, p: [0xa78bfa, 0x22d3ee, 0xf472b6, 0xfacc15] },
   { n: 'Céu dourado', t: 0x4fa8ff, b: 0xfff2b0, s: 0xeab308, p: [0xfacc15, 0x60a5fa, 0x4ade80, 0xfb923c] }
 ];
-function triviaStart(api) {
-  var login = String(window.RBX_LOGIN || ''), SK = 'rbx_triviaobby' + (login ? '_' + login : ''), UK = 'rbx_triviaobby_q' + (login ? '_' + login : '');
+
+/* ============ 🌀 VERSÃO PSICODÉLICA: temas leves, céu que muda de cor e um portal verde no fim que leva a uma dimensão especial ============ */
+var PSQ = [
+['L',1,'Qual animal faz "miau"?','Gato','Cachorro|Pato|Vaca','O gato mia para pedir comida e carinho.'],
+['L',1,'Qual fruta amarela os macacos adoram?','Banana','Maçã|Uva|Melancia','Banana é a fruta preferida dos macacos nos desenhos!'],
+['L',1,'Quantas patas tem uma aranha?','8','6|4|10','Aranhas têm oito patas; os insetos têm seis.'],
+['L',1,'Qual é o maior animal do mundo?','Baleia-azul','Elefante|Girafa|Tubarão-branco','A baleia-azul é o maior animal que já existiu.'],
+['L',1,'Qual doce é feito de cacau?','Chocolate','Pirulito|Algodão-doce|Bala de goma','O chocolate vem das sementes do cacau.'],
+['L',1,'Qual esporte usa uma cesta e uma bola laranja?','Basquete','Futebol|Vôlei|Tênis','No basquete, a bola precisa passar pela cesta.'],
+['L',1,'Qual bicho lento carrega uma concha em espiral nas costas?','Caracol','Sapo|Tatu|Cobra','O caracol leva a casinha com ele.'],
+['L',1,'Qual instrumento tem teclas pretas e brancas?','Piano','Violão|Flauta|Tambor','O piano tem 88 teclas.'],
+['L',1,'Misturando azul com amarelo, que cor aparece?','Verde','Roxo|Laranja|Marrom','Azul + amarelo = verde.'],
+['L',1,'O que as abelhas produzem?','Mel','Leite|Seda|Açúcar','As abelhas fazem mel com o néctar das flores.'],
+['L',1,'Qual animal tem listras pretas e brancas?','Zebra','Onça|Girafa|Hipopótamo','Cada zebra tem listras únicas, como a nossa digital.'],
+['L',1,'Qual doce brasileiro é feito de leite condensado e chocolate?','Brigadeiro','Pudim|Quindim|Cocada','O brigadeiro é a estrela das festas de aniversário.'],
+['L',1,'Qual animal ajuda o Papai Noel a puxar o trenó?','Rena','Cavalo|Burro|Camelo','As renas voadoras são as ajudantes do Papai Noel.'],
+['L',1,'Qual cor resulta de vermelho com branco?','Rosa','Laranja|Roxo|Marrom','Vermelho + branco = rosa.'],
+['L',2,'Qual planeta é conhecido como "planeta vermelho"?','Marte','Vênus|Júpiter|Mercúrio','Marte parece vermelho por causa do óxido de ferro no solo.'],
+['L',2,'Quantas cores tem o arco-íris (tradicionalmente)?','7','5|6|8','Vermelho, laranja, amarelo, verde, azul, anil e violeta.'],
+['L',2,'Qual animal dorme pendurado de cabeça para baixo?','Morcego','Coruja|Pinguim|Coelho','Morcegos descansam pendurados pelos pés.'],
+['L',2,'Qual é o único mamífero que voa de verdade?','Morcego','Esquilo-voador|Gambá|Pinguim','O esquilo-voador só plana; o morcego bate as asas.'],
+['L',2,'Em qual país fica a Torre Eiffel?','França','Itália|Japão|Egito','A Torre Eiffel fica em Paris, na França.'],
+['L',2,'De qual animal vem a lã de um cobertor quentinho?','Ovelha','Vaca|Porco|Galinha','A lã é tirada do pelo das ovelhas.'],
+['L',2,'Qual prato japonês leva arroz e peixe?','Sushi','Pizza|Taco|Feijoada','O sushi é típico do Japão.'],
+['L',2,'Quantos jogadores de cada time ficam em campo no futebol?','11','9|10|12','São onze, contando o goleiro.'],
+['L',2,'Qual inseto acende luzinhas na noite?','Vaga-lume','Mosquito|Formiga|Joaninha','O vaga-lume produz luz no próprio corpo.'],
+['L',2,'Qual destes animais é um mamífero?','Golfinho','Tubarão|Atum|Polvo','O golfinho respira ar e amamenta os filhotes.'],
+['L',2,'Qual é o animal terrestre mais rápido?','Guepardo','Leão|Cavalo|Avestruz','O guepardo passa dos 100 km/h em arrancadas curtas.'],
+['L',2,'Qual planeta é famoso pelos anéis?','Saturno','Marte|Terra|Mercúrio','Os anéis de Saturno são de gelo e pedaços de rocha.'],
+['L',2,'Quantos lados tem um hexágono?','6','5|8|7','Hexa = seis. As abelhas usam hexágonos nos favos.'],
+['L',2,'Qual bicho muda de cor para se camuflar?','Camaleão','Jacaré|Sapo|Tartaruga','O camaleão muda de cor para se esconder e mostrar o humor.'],
+['L',3,'Quantos corações tem um polvo?','3','1|2|8','Um polvo tem três corações e sangue azul.'],
+['L',3,'Qual é a cor do sangue do polvo?','Azul','Vermelho|Verde|Roxo','O sangue dele tem cobre, e por isso é azul.'],
+['L',3,'O que o camelo guarda na corcova?','Gordura','Água|Areia|Ar','Não é água! A gordura vira energia no deserto.'],
+['L',3,'Qual é a cor de uma "caixa-preta" de avião?','Laranja','Preta|Branca|Azul','É laranja para ser fácil de achar.'],
+['L',3,'Qual é o menor osso do corpo humano?','O estribo, no ouvido','O fêmur|A costela|A rótula','O estribo mede cerca de 3 milímetros.'],
+['L',3,'Qual fruta tem as sementes do lado de fora?','Morango','Maçã|Laranja|Uva','Os pontinhos do morango são os frutos de verdade.'],
+['L',3,'O que acontece com o mel bem fechado por muitos anos?','Continua bom para comer','Vira vinagre|Fica venenoso|Vira leite','O mel quase não estraga: tem pouca água e muito açúcar.']
+];
+var PTH = [
+  { n: 'Gelatina neon', t: 0xff00cc, b: 0x00fff0, s: 0xa3ff00, p: [0xff2bd6, 0x00f5ff, 0xb6ff00, 0xffe600] },
+  { n: 'Suco de uva radioativo', t: 0x5a00ff, b: 0xff5ec8, s: 0x39ff14, p: [0x39ff14, 0xff5ec8, 0x00e5ff, 0xffd400] },
+  { n: 'Pôr do sol de plástico', t: 0xff6a00, b: 0x8a2be2, s: 0x00ffa6, p: [0x00ffa6, 0xff2d95, 0xffea00, 0x4d7cff] },
+  { n: 'Chiclete cósmico', t: 0x00c2ff, b: 0xff00aa, s: 0xffe600, p: [0xffe600, 0x7c4dff, 0x00ff88, 0xff4d4d] },
+  { n: 'Espiral de limão', t: 0x9dff00, b: 0x7a00ff, s: 0xff2bd6, p: [0xff2bd6, 0x00f0ff, 0xffb000, 0x8aff00] },
+  { n: 'Aquário psicodélico', t: 0x00ffd5, b: 0xff3d00, s: 0x6a00ff, p: [0x6a00ff, 0xff00c8, 0xfff200, 0x00e0ff] }
+];
+var DIMN = ['Dimensão Gelatina', 'Dimensão dos Pepinos Gigantes', 'Dimensão Pizza Infinita', 'Dimensão do Espelho Mole', 'Dimensão Planeta Mochi', 'Dimensão Nuvem de Algodão', 'Dimensão dos Gatos Voadores', 'Dimensão Sorvete Quântico', 'Dimensão Meia Sumida', 'Dimensão Festa de Robôs'];
+function triviaStart(api, psi) {
+  var STK = psi ? 'tobpsi' : 'tob', login = String(window.RBX_LOGIN || ''), SK = (psi ? 'rbx_triviapsi' : 'rbx_triviaobby') + (login ? '_' + login : ''), UK = (psi ? 'rbx_triviapsi_q' : 'rbx_triviaobby_q') + (login ? '_' + login : '');
+  var hue = Math.random(), hueT = 0, dim = null, snap = null;   /* psi: matiz do céu; dim = dimensão especial em andamento */
   var PG = load(), phase = PG.f, playing = false, tm = 0, coins0 = 0, deaths0 = 0, hudT = 0, multi = false, liveT = 0, fin = null, ann = {}, nPl = 0;
   var L = LIVE('trivia');
   var E = OBBY(api, {
@@ -972,10 +1021,18 @@ function triviaStart(api) {
   E.sea(-30);
 
   /* progresso: localStorage por login + ST do RobIox quando o api expõe ST/sv (salva na nuvem junto com o resto) */
-  function load() { var s = null, l = LS(SK); try { if (api.ST && api.ST.tob) s = api.ST.tob; } catch (e) { } if (!s || (l && (l.mx || 1) > (s.mx || 1))) s = l; s = s || {}; if (/[?&]testeobby/.test(location.search)) s = { f: 35, mx: 100, bt: {} }; return { f: cl((s.f | 0) || 1, 1, 100), mx: cl((s.mx | 0) || 1, 1, 100), done: !!s.done, bt: s.bt || {} }; }
-  function save() { LS(SK, PG); try { if (api.ST) { api.ST.tob = PG; if (api.sv) api.sv(); } } catch (e) { } }
+  function load() { var s = null, l = LS(SK); try { if (api.ST && api.ST[STK]) s = api.ST[STK]; } catch (e) { } if (!s || (l && (l.mx || 1) > (s.mx || 1))) s = l; s = s || {}; if (/[?&]testeobby/.test(location.search)) s = { f: 35, mx: 100, bt: {} }; return { f: cl((s.f | 0) || 1, 1, 100), mx: cl((s.mx | 0) || 1, 1, 100), done: !!s.done, bt: s.bt || {} }; }
+  function save() { LS(SK, PG); try { if (api.ST) { api.ST[STK] = PG; if (api.sv) api.sv(); } } catch (e) { } }
 
+  function nextQpsi(p) {   /* 🌈 só perguntas leves, do mais fácil ao mais difícil conforme a fase */
+    var tier = p <= 33 ? 1 : p <= 66 ? 2 : 3, used = LS(UK) || [], cand = [], cand2 = [], i;
+    for (i = 0; i < PSQ.length; i++) { if (used.indexOf(i) >= 0) continue; cand2.push(i); if (PSQ[i][1] === tier) cand.push(i); }
+    if (!cand2.length) { used = []; for (i = 0; i < PSQ.length; i++) { cand2.push(i); if (PSQ[i][1] === tier) cand.push(i); } }
+    var pool = cand.length ? cand : cand2, ix = pool[Math.floor(Math.random() * pool.length)]; used.push(ix); LS(UK, used);
+    var e = PSQ[ix]; return { q: e[2], a: e[3], d: e[4].split('|'), e: e[5], topic: TCAT.L, tier: e[1], _chip: TCAT.L };
+  }
   function nextQ(p) {
+    if (psi) return nextQpsi(p);
     var cats = ['C', 'G', 'H', 'K'], cat = cats[(p - 1) % 4], tier = p <= 33 ? 1 : p <= 66 ? 2 : 3, i;
     try {
       /* disciplina escolhida no RobIox (ex.: Inglês) manda nas perguntas: 3 de cada 4 vêm do conteúdo dela */
@@ -1018,7 +1075,7 @@ function triviaStart(api) {
   };
   function build(p) {
     E.clear(); PATH = []; PATHT = ['start'];
-    var th = TTH[Math.min(9, Math.floor((p - 1) / 10))]; E.setSky(th.t, th.b, th.b, .0075); E.stars(!!th.st); if (E.seaMesh) E.seaMesh.material.color.copy(E.col(th.b)).lerp(E.col(0xffffff), .5);
+    var th = psi ? PTH[(p - 1) % PTH.length] : TTH[Math.min(9, Math.floor((p - 1) / 10))]; E.setSky(th.t, th.b, th.b, .0075); E.stars(psi ? true : !!th.st); if (E.seaMesh) E.seaMesh.material.color.copy(E.col(th.b)).lerp(E.col(0xffffff), .5);
     var r = rng(p * 7919 + 101), d = (p - 1) / 99, n = Math.min(17, 4 + Math.floor(p * .13)), x = 0, y = 0, z = 0, h = Math.PI, prevHalf = 2.5, prevT = 'start', minY = 0, cpAt = p >= 30 ? Math.floor(n / 2) : -1, i;
     E.plat({ x: 0, y: 0, z: 0, w: 5, d: 5, h: 1.2, col: th.s }); E.label('FASE ' + p, 0, 3.3, -2.3, 1.5); PATH.push([0, 0, 0]);
     for (i = 0; i < n; i++) {
@@ -1043,10 +1100,14 @@ function triviaStart(api) {
       PATH.push([x, y, z]); PATHT.push(t); minY = Math.min(minY, y); prevHalf = half; prevT = t;
     }
     var dist2 = prevHalf + 1.8 + 3; x += Math.sin(h) * dist2; z += Math.cos(h) * dist2; y += prevT === 'jump' ? 2.8 : .3;
-    var fp = E.plat({ x: x, y: y, z: z, w: 6, d: 6, h: 1, yaw: h, col: 0xfacc15 }); fp.land = phaseDone; PATH.push([x, y, z]);
-    var tor = new T.Mesh(E.geo('portal', function () { return new T.TorusGeometry(2.2, .28, 10, 28); }), E.lam(0xa855f7, { em: 0x4c1d95, nm: 1 })); tor.position.set(x, y + 2.6, z); tor.rotation.y = h; E.add(tor);
-    var disc = new T.Mesh(E.geo('disc', function () { return new T.CircleGeometry(2, 24); }), E.basic(0xc4b5fd, .45, true, true)); disc.position.copy(tor.position); disc.rotation.y = h; E.add(disc); fin = { tor: tor, disc: disc };
-    E.label('🏁', x, y + 5.5, z, 1.4, 'rgba(161,98,7,.9)');
+    var fp = E.plat({ x: x, y: y, z: z, w: 6, d: 6, h: 1, yaw: h, col: 0xfacc15 }); fp.land = psi ? portalEnter : phaseDone; PATH.push([x, y, z]);
+    var tor = new T.Mesh(E.geo('portal', function () { return new T.TorusGeometry(2.2, .28, 10, 28); }), psi ? E.lam(0x39ff14, { em: 0x14b800, nm: 1 }) : E.lam(0xa855f7, { em: 0x4c1d95, nm: 1 })); tor.position.set(x, y + 2.6, z); tor.rotation.y = h; E.add(tor);
+    var disc = new T.Mesh(E.geo('disc', function () { return new T.CircleGeometry(2, 24); }), E.basic(psi ? 0x7dff4a : 0xc4b5fd, .45, true, true)); disc.position.copy(tor.position); disc.rotation.y = h; E.add(disc); fin = { tor: tor, disc: disc };
+    if (psi) {   /* 🌀 portal verde em espiral (estilo "outra dimensão"): anéis girando em sentidos opostos */
+      var t2 = new T.Mesh(E.geo('portal2', function () { return new T.TorusGeometry(1.45, .2, 8, 24); }), E.lam(0xff2bd6, { em: 0x9d0080, nm: 1 })), t3 = new T.Mesh(E.geo('portal3', function () { return new T.TorusGeometry(.85, .14, 8, 20); }), E.lam(0x00f5ff, { em: 0x0090a0, nm: 1 }));
+      t2.position.copy(tor.position); t3.position.copy(tor.position); t2.rotation.y = h; t3.rotation.y = h; E.add(t2); E.add(t3); fin.t2 = t2; fin.t3 = t3;
+    }
+    E.label(psi ? '🌀 PORTAL' : '🏁', x, y + 5.5, z, 1.4, psi ? 'rgba(20,120,0,.9)' : 'rgba(161,98,7,.9)');
     for (i = 0; i < 14; i++) { var pp = PATH[Math.floor(r() * PATH.length)], sd = r() < .5 ? -1 : 1; E.cloud(pp[0] + sd * (14 + r() * 30), pp[1] - 6 + r() * 16, pp[2] + (r() - .5) * 20, 6 + r() * 9, .85, null, true); }
     E.killY = minY - 10; E.setSpawn(0, 0, 1.2, 0); E.respawn();
   }
@@ -1056,8 +1117,8 @@ function triviaStart(api) {
   function menu() {
     try { L.stop(); } catch (e) { } multi = false; playing = false; E.sb.style.display = 'none';
     build(PG.f); phase = PG.f;
-    var c = E.card(); E.el('h2', null, 'Trivia Obby 🧠', c);
-    E.el('p', null, '100 fases de parkour nas nuvens. Antes de cada fase vem uma pergunta de Ciências, Geografia, História ou Conhecimentos gerais: acerte para liberar a fase!', c);
+    var c = E.card(); E.el('h2', null, psi ? 'Trivia Obby Psicodélico 🌀' : 'Trivia Obby 🧠', c);
+    E.el('p', null, psi ? '100 fases de parkour num céu que muda de cor, com perguntas leves e divertidas. No fim de cada fase, o portal verde 🌀 te leva a uma dimensão especial cheia de moedas!' : '100 fases de parkour nas nuvens. Antes de cada fase vem uma pergunta de Ciências, Geografia, História ou Conhecimentos gerais: acerte para liberar a fase!', c);
     var bar = E.el('div', 'bar', null, c), bi = E.el('i', null, null, bar); bi.style.width = Math.round((PG.mx - 1) / 100 * 100) + '%';
     E.el('p', null, PG.done ? '👑 Você completou as 100 fases! Jogue qualquer fase de novo.' : 'Progresso: fase ' + PG.f + ' de 100 (maior liberada: ' + PG.mx + ')', c);
     E.btn(c, '▶ Jogar fase ' + PG.f, '', function () { startPhase(PG.f); });
@@ -1094,6 +1155,72 @@ function triviaStart(api) {
     }, tries >= 2 ? 1 : undefined);
   }
   function go() { E.respawn(); E.frozen = false; playing = true; tm = 0; coins0 = E.coins; deaths0 = E.deaths; E.toast('Fase ' + phase + ' — vai! 🏁', 1300); E.snd(880, .2, 'square', .05); }
+
+  /* ---------- 🌀 portal → dimensão especial (psicodélico) ---------- */
+  var warp = null, popT = -1;
+  function portalEnter() {
+    if (!playing) return; playing = false; E.frozen = true;
+    snap = { tm: tm, d: E.deaths }; var nome = DIMN[(phase - 1) % DIMN.length];
+    E.flash('#7dff4a', .8); E.burst(E.pl.x, E.pl.y + 1.5, E.pl.z, [0x39ff14, 0xff2bd6, 0x00f5ff, 0xffe600], 40);
+    [392, 523, 659, 988].forEach(function (f, i) { setTimeout(function () { E.snd(f, .2, 'sine', .06, f * 2); }, i * 110); });
+    if (!fin) { enterDim(nome); return; }
+    warp = { t: 0, nome: nome, x0: E.pl.x, y0: E.pl.y, z0: E.pl.z, f0: E.pl.face, cx: fin.tor.position.x, cy: fin.tor.position.y - 1.2, cz: fin.tor.position.z, done: false };
+    E.pl.vx = E.pl.vy = E.pl.vz = 0;
+  }
+  /* animação: o bonequinho gira em espiral, encolhe e some dentro do portal; depois reaparece na outra dimensão */
+  function warpStep(dt) {
+    var w = warp, av = E.av; if (!w) return; w.t += dt;
+    var D = 1.5, u = Math.min(1, w.t / D), e = u * u * (3 - 2 * u), ang = u * Math.PI * 6, rad = (1 - e) * 1.1, pl = E.pl;
+    if (!w.done) {
+      pl.x = w.x0 + (w.cx - w.x0) * e + Math.cos(ang) * rad * (1 - e) * .0 + Math.sin(ang) * rad * .35;
+      pl.z = w.z0 + (w.cz - w.z0) * e + Math.cos(ang) * rad * .35;
+      pl.y = w.y0 + (w.cy - w.y0) * e + Math.sin(u * Math.PI) * 1.1;
+      pl.face = w.f0 + ang * 1.3; av.scale.setScalar(Math.max(.02, 1 - e * .98)); av.rotation.z = Math.sin(ang) * .35 * (1 - e);
+      if (Math.random() < .5) E.burst(pl.x, pl.y + .8, pl.z, [0x39ff14, 0xff2bd6, 0x00f5ff], 2);
+      if (fin) { fin.tor.rotation.z += dt * 6; if (fin.t2) fin.t2.rotation.z -= dt * 8; }
+      if (u >= 1) { w.done = true; w.t = 0; av.visible = false; E.flash('#ffffff', .9); E.snd(1320, .3, 'sine', .07, 330); E.burst(w.cx, w.cy + 1, w.cz, [0xffffff, 0xff2bd6, 0x39ff14, 0x00f5ff, 0xffe600], 60); }
+    } else if (w.t > .45) {
+      var nome = w.nome; warp = null; av.scale.setScalar(.05); av.visible = true; av.rotation.z = 0; popT = 0;
+      enterDim(nome); E.frozen = true;
+    }
+  }
+  function popStep(dt) { var av = E.av;
+    if (popT < 0) return; popT += dt; var u = Math.min(1, popT / .7), k = u < 1 ? 1 + Math.sin(u * Math.PI) * .25 : 1; av.scale.setScalar(Math.max(.05, Math.min(1.25, u * 1.0 * k + (u < 1 ? 0 : 0)) )); E.pl.face += dt * (1 - u) * 14;
+    if (u >= 1) { popT = -1; av.scale.setScalar(1); E.frozen = false; playing = true; }
+  }
+  function enterDim(nome) {
+    dim = { nome: nome, c0: E.coins };
+    E.clear(); PATH = []; PATHT = ['start']; fin = null;
+    var k = (phase - 1) % PTH.length, th = PTH[(k + 3) % PTH.length], r = rng(phase * 131 + 7), x = 0, y = 0, z = 0, h = Math.PI, prevHalf = 2.5, i, n = 9;
+    E.setSky(th.t, th.b, th.b, .006); E.stars(true); try { if (E.seaMesh) E.seaMesh.material.color.copy(E.col(th.b)).lerp(E.col(0xffffff), .35); } catch (e) { }
+    E.plat({ x: 0, y: 0, z: 0, w: 5, d: 5, h: 1.2, col: th.s }); E.label(nome.toUpperCase(), 0, 3.6, -2.3, .85, 'rgba(90,0,160,.9)'); PATH.push([0, 0, 0]);
+    for (i = 0; i < n; i++) {
+      var t = i % 3 === 1 ? 'mov' : 'n', s = 3.4 + r() * .6, half = 2.2, gap = 1.0 + r() * .8, rise = (r() - .4) * .6;
+      h += (r() - .5) * .6; h = cl(h, Math.PI - .7, Math.PI + .7); var dist = prevHalf + gap + half;
+      x += Math.sin(h) * dist; z += Math.cos(h) * dist; y += rise;
+      var op = { col: th.p[i % th.p.length], ph: r() * 6, r: r, w: 1, per: 3.4 };
+      if (t === 'mov') { var amp = 1.4 + r() * .6; op.ax = Math.cos(h) * amp; op.az = -Math.sin(h) * amp; }
+      E.obs(t, x, y, z, h, s, op); E.coin(x, y + 1.3, z); E.coin(x + Math.sin(h) * 1.2, y + 1.9, z + Math.cos(h) * 1.2);
+      PATH.push([x, y, z]); PATHT.push(t); prevHalf = half;
+    }
+    x += Math.sin(h) * (prevHalf + 3.2 + 3); z += Math.cos(h) * (prevHalf + 3.2 + 3); y += .3;
+    var fp2 = E.plat({ x: x, y: y, z: z, w: 6, d: 6, h: 1, yaw: h, col: 0x39ff14 }); fp2.land = dimDone; PATH.push([x, y, z]);
+    var tor = new T.Mesh(E.geo('portal', function () { return new T.TorusGeometry(2.2, .28, 10, 28); }), E.lam(0xff2bd6, { em: 0x9d0080, nm: 1 })); tor.position.set(x, y + 2.6, z); tor.rotation.y = h; E.add(tor);
+    var disc = new T.Mesh(E.geo('disc', function () { return new T.CircleGeometry(2, 24); }), E.basic(0xffd6f7, .45, true, true)); disc.position.copy(tor.position); disc.rotation.y = h; E.add(disc); fin = { tor: tor, disc: disc };
+    E.label('🌀 VOLTAR', x, y + 5.5, z, 1.3, 'rgba(120,0,100,.9)');
+    for (i = 0; i < 16; i++) { var pp = PATH[Math.floor(r() * PATH.length)], sd = r() < .5 ? -1 : 1; E.cloud(pp[0] + sd * (10 + r() * 26), pp[1] - 4 + r() * 18, pp[2] + (r() - .5) * 20, 6 + r() * 9, .8, th.p[i % th.p.length], true); }
+    E.killY = Math.min(0, y) - 18; E.setSpawn(0, 0, 1.2, 0); E.respawn();
+    E.flash('#ffffff', .9); E.toast('🌀 ' + nome + '!', 1800); E.snd(660, .25, 'triangle', .06, 1320);
+    E.burst(E.pl.x, E.pl.y + 1.5, E.pl.z, [0xffffff, 0xff2bd6, 0x39ff14, 0x00f5ff], 40);
+  }
+  function dimDone() {
+    if (!playing || !dim) return; playing = false; E.frozen = true;
+    var got = E.coins - dim.c0; tm = snap ? snap.tm : tm; if (snap) deaths0 += E.deaths - snap.d; snap = null;
+    try { api.gain(12, 2); } catch (e) { }
+    E.burst(E.pl.x, E.pl.y + 1.5, E.pl.z, [0xff2bd6, 0x39ff14, 0x00f5ff, 0xffe600], 40); E.flash('#ff9df0', .7);
+    var nome = dim.nome; dim = null;
+    setTimeout(function () { E.toast('🌀 Voltando da ' + nome + '! 🪙 +' + got + ' moedas', 2200); playing = true; phaseDone(); }, 500);
+  }
   function phaseDone() {
     if (!playing) return; playing = false; E.frozen = true;
     var p = phase, cc = E.coins - coins0, dd = E.deaths - deaths0, xp = 10 + Math.floor(p / 4) + Math.min(10, cc * 2);
@@ -1117,8 +1244,10 @@ function triviaStart(api) {
 
   function onFrame(dt, paused) {
     if (playing && !paused) tm += dt * 1000;
-    if (fin) { fin.tor.rotation.z += dt * .8; fin.disc.material.opacity = .35 + .15 * Math.sin(Date.now() / 300); }
-    hudT -= dt; if (hudT <= 0) { hudT = .2; E.setHud('🧠 TRIVIA OBBY\n🏁 Fase ' + phase + '/100\n⏱ ' + fmtT(tm) + '\n🪙 ' + (E.coins - coins0) + ' · 💨 ' + (E.deaths - deaths0)); }
+    if (warp) warpStep(dt); if (popT >= 0) popStep(dt);
+    if (fin) { fin.tor.rotation.z += dt * .8; fin.disc.material.opacity = .35 + .15 * Math.sin(Date.now() / 300); if (fin.t2) { fin.t2.rotation.z -= dt * 1.6; fin.t3.rotation.z += dt * 2.6; var sc2 = 1 + .08 * Math.sin(Date.now() / 220); fin.t2.scale.set(sc2, sc2, 1); } }
+    if (psi) { hueT -= dt; if (hueT <= 0) { hueT = .3; hue = (hue + .012) % 1; var cA = new T.Color(), cB = new T.Color(), cC = new T.Color(); cA.setHSL(hue, .95, .5); cB.setHSL((hue + .45) % 1, .95, .65); cC.setHSL((hue + .2) % 1, .9, .8); E.setSky(cA.getHex(), cB.getHex(), cC.getHex(), .0075); } }
+    hudT -= dt; if (hudT <= 0) { hudT = .2; E.setHud((psi ? '🌀 TRIVIA PSICODÉLICO\n' + (dim ? '✨ ' + dim.nome + '\n' : '') : '🧠 TRIVIA OBBY\n') + '🏁 Fase ' + phase + '/100\n⏱ ' + fmtT(tm) + '\n🪙 ' + (E.coins - coins0) + ' · 💨 ' + (E.deaths - deaths0)); }
     if (multi && L.on) live(dt);
   }
   /* ---------- ao vivo: fantasmas só da mesma fase; outras fases aparecem no placar ---------- */
@@ -1149,5 +1278,10 @@ window.RBX_JOGOS.triviaobby = {
   nome: 'Trivia Obby 🧠', icone: '🧠', destaque: true, servidor: true,
   desc: '100 fases de parkour: acerte a pergunta de conhecimentos gerais para liberar cada fase. Jogue com a turma!',
   start: function (api) { try { triviaStart(api); } catch (e) { try { console.error(e); } catch (x) { } var b = document.querySelector('.obx'); if (b && b.parentNode) b.parentNode.removeChild(b); if (api && api.onClose) api.onClose(); } }
+};
+window.RBX_JOGOS.triviaobbypsi = {
+  nome: 'Trivia Obby Psicodélico 🌀', icone: '🌀', destaque: true, servidor: true,
+  desc: '100 fases num céu que muda de cor, perguntas leves e um portal verde no fim que leva a uma dimensão especial cheia de moedas.',
+  start: function (api) { try { triviaStart(api, true); } catch (e) { try { console.error(e); } catch (x) { } var b = document.querySelector('.obx'); if (b && b.parentNode) b.parentNode.removeChild(b); if (api && api.onClose) api.onClose(); } }
 };
 })();
