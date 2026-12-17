@@ -331,8 +331,18 @@ var MC=[['#fff3b0','#f5b50a','#a16207'],['#ffffff','#b8c2d4','#5b6578'],['#ffd9b
 function medal(i,s){var c=MC[i];s=s||28;if(!c)return'<span>'+(i+1)+'º</span>';var id='mdl'+i;return'<svg width="'+s+'" height="'+s+'" viewBox="0 0 28 28" aria-label="'+(i+1)+'º lugar"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c[0]+'"/><stop offset=".55" stop-color="'+c[1]+'"/><stop offset="1" stop-color="'+c[2]+'"/></linearGradient></defs><path d="M7 1h5l2 6-4 1.5zM21 1h-5l-2 6 4 1.5z" fill="'+(i===0?'#3355e8':i===1?'#7c3aed':'#0891b2')+'"/><circle cx="14" cy="17" r="9.5" fill="url(#'+id+')" stroke="'+c[2]+'" stroke-width="1"/><text x="14" y="21" text-anchor="middle" font-size="11" font-weight="900" fill="'+c[2]+'" font-family="Arial">'+(i+1)+'</text><ellipse cx="10.5" cy="13.2" rx="3.4" ry="1.8" fill="#fff" opacity=".6" transform="rotate(-25 10.5 13.2)"/></svg>'}
 /* ---------- servidor ---------- */
 async function sha(s){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[].map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('')}
-function api(b){if(DEMO){var r=demoApi(b);regJ(r);return Promise.resolve(r)}
+function apiRaw(b){if(DEMO){var r=demoApi(b);regJ(r);return Promise.resolve(r)}
  b.hp=HP;var ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},25000):0;return fetch(EP,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b),signal:ac?ac.signal:undefined}).then(function(r){return r.json()}).then(function(j){clearTimeout(tm);if(j&&!j.ok&&/Senha do professor incorreta|Defina a senha|Informe a senha|Bloqueado|Muitas tentativas/.test(j.erro||''))sair(j.erro);regJ(j);return j}).catch(function(){clearTimeout(tm);return{ok:0,erro:'Erro de conexão.',rede:1}})}
+/* envios de R$ são idempotentes (mesmo id): se o Apps Script estiver ocupado ou a rede falhar, espera e tenta de novo */
+function esperaMs(ms){return new Promise(function(r){setTimeout(r,ms)})}
+async function api(b){
+ if(DEMO||(b.acao!=='profenviar'&&b.acao!=='profenviarturma'))return apiRaw(b);
+ var j;for(var i=0;i<6;i++){
+  j=await apiRaw(b);
+  if(j&&(j.ok||!(j.rede||/ocupado|tente de novo|tentar/i.test(j.erro||''))))return j;
+  if(!HP)return j;
+  await esperaMs(3000*(i+1))}
+ return j}
 var CK='edu_prof_hp';
 function hpSalva(h){if(DEMO)return;try{sessionStorage.setItem(CK,h)}catch(e){}try{document.cookie=CK+'='+h+'; path=/edu/; SameSite=Strict; Secure'}catch(e){}}
 function hpApaga(){try{sessionStorage.removeItem(CK)}catch(e){}try{document.cookie=CK+'=; path=/edu/; SameSite=Strict; Secure; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT'}catch(e){}}
@@ -795,7 +805,7 @@ async function msRun(){if(MS.busy)return;MS.busy=true;MS.fase='run';var D=msDest
   var b=d.tipo==='turma'?{acao:'profenviarturma',turma:d.alvo}:{acao:'profenviar',login:d.alvo};b.centavos=MS.cent;b.nota=MS.nota;b.id=MS.ids[d.alvo];
   var j;try{j=await api(b)}catch(e){j={ok:0,erro:'Sem conexão'}}
   MS.res[d.alvo]={ok:!!(j&&j.ok),msg:j&&j.ok?(j.dup?'já enviado antes':'enviado'):((j&&j.erro)||'falhou')};
-  hist(d.tipo==='turma'?'Envio em massa (turma)':'Envio em massa',d.tipo==='turma'?d.lb:d.alvo,brl(MS.cent/100)+(MS.nota?' · '+MS.nota:'')+(j&&!j.ok?' · '+(j.erro||''):''),j&&j.ok);msDraw()}
+  hist(d.tipo==='turma'?'Envio em massa (turma)':'Envio em massa',d.tipo==='turma'?d.lb:d.alvo,brl(MS.cent/100)+(MS.nota?' · '+MS.nota:'')+(j&&!j.ok?' · '+(j.erro||''):''),j&&j.ok);msDraw();await esperaMs(1500)}
  MS.busy=false;MS.fase='fim';msDraw()}
 function msQuick(k){var L=DD.alunos;MS.s={};if(k==='all')L.forEach(function(x){MS.s[x.login]=1});else if(k==='ge8')L.forEach(function(x){if(x.media!=null&&x.media>=8)MS.s[x.login]=1});else if(k==='top10')rkList('media','').slice(0,10).forEach(function(o){MS.s[o.x.login]=1});else if(k==='risco')riscoList().forEach(function(o){MS.s[o.x.login]=1});else if(k==='conc')L.forEach(function(x){if(x.conc>=5)MS.s[x.login]=1});msDraw()}
 /* ======================= AÇÕES DO PROFESSOR + HISTÓRICO ======================= */
