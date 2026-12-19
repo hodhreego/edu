@@ -1357,7 +1357,7 @@ function eb_transferir_(p, de) {
   var v = eb_int_(p.v, 1, eb_maxV_(moeda));
   if (isNaN(v)) return eb_erro_('Valor inválido.');
   if (!/^[A-Za-z0-9]{1,40}$/.test(id)) return eb_erro_('Identificador inválido.');
-  if (nota.length > 40 || /[<>]/.test(nota)) return eb_erro_('Mensagem inválida (até 40 caracteres, sem < ou >).');
+  if (nota.length > 5 || /[<>]/.test(nota)) return eb_erro_('Mensagem inválida (até 5 caracteres, sem < ou >).');
   var hb = eb_bHex_(p.hb);
   return eb_lock_(function () {
     var cs = eb_aba_('Contas'), crow = eb_find_(cs, 1, de), cr = crow ? cs.getRange(crow, 1, 1, 11).getValues()[0] : null;

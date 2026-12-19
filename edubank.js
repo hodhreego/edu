@@ -531,7 +531,7 @@ function formTransferir(c,pre){
     '<label for="eb-pa">Chave Pix do colega</label><input id="eb-pa" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ex.: 7'+esc(turma(LOGIN))+'">'+
     '<label for="eb-mo">Moeda</label><select id="eb-mo">'+opcoes(sel,true)+'</select><div class="eb-muted" id="eb-sd"></div>'+
     '<label for="eb-v">Valor</label><input id="eb-v" inputmode="decimal" autocomplete="off" placeholder="0,00"><div class="eb-muted" id="eb-rs" style="margin-top:6px"></div>'+
-    '<label for="eb-n">Mensagem (opcional)</label><input id="eb-n" maxlength="40" autocomplete="off">'+
+    '<label for="eb-n">Mensagem (opcional, até 5 caracteres)</label><input id="eb-n" maxlength="5" autocomplete="off">'+
     '<button class="eb-btn" id="eb-rev">'+I('send',20)+'Revisar transferência</button></div>';
     var box=c.firstChild;
     function sd(){var m=MAP[$('#eb-mo').value];$('#eb-sd').innerHTML='<span class="eb-disp">'+flag(m.c,20)+'Disponível: '+qtd(m,saldoDe(m.c))+'</span>'}
@@ -545,7 +545,7 @@ function formTransferir(c,pre){
     }
     vin.oninput=rsPrev;
     $('#eb-rev').onclick=function(){
-      var para=$('#eb-pa').value.trim().toLowerCase().replace(/\s+/g,''),m=MAP[$('#eb-mo').value],v=parseQ(m,$('#eb-v').value),nota=$('#eb-n').value.replace(/[<>]/g,'').slice(0,40);
+      var para=$('#eb-pa').value.trim().toLowerCase().replace(/\s+/g,''),m=MAP[$('#eb-mo').value],v=parseQ(m,$('#eb-v').value),nota=$('#eb-n').value.replace(/[<>]/g,'').slice(0,5);
       if(!RE.test(para))return setErr(box,'Chave inválida. Use o login do colega, ex.: 7'+turma(LOGIN)+'.');
       if(para===LOGIN)return setErr(box,'Você não pode transferir para você mesmo.');
       if(turma(para)!==turma(LOGIN))return setErr(box,'Só é possível transferir para alunos da sua turma ('+turma(LOGIN)+').');
