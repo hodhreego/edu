@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Cartão de comandos</title><script src="config.js"></script><script src="edu-auth.js?v=5"></script><style>
+*{box-sizing:border-box}body{margin:0;background:#e5e7eb;font-family:Segoe UI,Arial,sans-serif;color:#111}
+:root{--fs:12;--m:6;--c:#0f766e}
+.folha{width:210mm;min-height:297mm;margin:8px auto;background:#fff;padding:calc(var(--m)*1mm) calc(var(--m)*1mm) calc(var(--m)*1mm + 7mm);display:flex;flex-direction:column;font-size:calc(var(--fs)*1pt);line-height:1.35;position:relative;border-top:6px solid var(--c);page-break-after:always;overflow:hidden}
+.folha:last-of-type{page-break-after:auto}
+.cab{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--c);padding-bottom:3px;margin-bottom:6px}
+.cab h1{margin:0;font-size:1.55em;color:var(--c);line-height:1.1}.cab small{color:#555}
+.id{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;margin:4px 0 6px}.id div{border-bottom:1px solid #333;padding-top:8px;font-size:.85em}
+h2{font-size:1.15em;margin:8px 0 3px;color:#fff;background:var(--c);padding:1px 8px;border-radius:4px}
+h3{font-size:1.02em;margin:5px 0 2px;color:var(--c)}
+p{margin:2px 0}ul,ol{margin:2px 0;padding-left:1.25em}li{margin:1px 0}
+.col2{columns:2;column-gap:12px}.col2>*{break-inside:avoid}
+.box{border:1.5px solid var(--c);border-radius:6px;padding:3px 7px;margin:3px 0;break-inside:avoid}
+.pr{border:1.5px dashed #444;border-radius:6px;padding:3px 7px;margin:3px 0;font-family:Consolas,monospace;font-size:.86em;white-space:pre-wrap;break-inside:avoid;background:#f8fafc}
+.pr b{font-family:Segoe UI,Arial,sans-serif;color:var(--c)}
+table{border-collapse:collapse;width:100%;font-size:.93em}td,th{border:1px solid #444;padding:2px 5px;text-align:left;vertical-align:top}th{background:#eef2ff;width:28%}
+.fill{flex:1;min-height:2.2em;margin-top:3px;border-radius:4px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 1.55em,#c7cdd8 1.55em,#c7cdd8 calc(1.55em + 1px))}
+.lin{border-bottom:1px solid #999;height:1.5em}
+.rod{position:absolute;left:calc(var(--m)*1mm);right:calc(var(--m)*1mm);bottom:3mm;font-size:7.5pt;color:#666;display:flex;justify-content:space-between}
+.painel{position:fixed;right:10px;top:10px;z-index:9;font:13px Segoe UI,Arial,sans-serif}
+.painel>button{background:#111827;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:700}
+.painel .pp{display:none;margin-top:6px;background:#fff;border:2px solid #111827;border-radius:10px;padding:10px;width:230px;box-shadow:0 6px 18px #0004}
+.painel.on .pp{display:block}.painel label{display:block;margin:6px 0 2px;font-weight:700}.painel input{width:100%}
+.painel .im{margin-top:8px;width:100%;background:var(--c);color:#fff;border:0;border-radius:8px;padding:8px;font-weight:700;cursor:pointer}
+@page{size:A4;margin:0}
+@media print{body{background:#fff}.painel{display:none}.folha{margin:0;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body><div class="painel" id="pn"><button onclick="document.getElementById('pn').classList.toggle('on')">⚙ Ajustes</button><div class="pp">
+<label>Tamanho da letra: <span id="vf"></span> pt</label><input type="range" id="sf" min="9" max="16" step="0.5">
+<label>Margem: <span id="vm"></span> mm</label><input type="range" id="sm" min="3" max="20" step="1">
+<button class="im" onclick="window.print()">🖨️ Imprimir / salvar PDF</button></div></div>
+<script>(function(){var r=document.documentElement,sf=document.getElementById('sf'),sm=document.getElementById('sm');
+function ap(){r.style.setProperty('--fs',sf.value);r.style.setProperty('--m',sm.value);document.getElementById('vf').textContent=sf.value;document.getElementById('vm').textContent=sm.value}
+var K='ia_print_cfg2';try{var c=JSON.parse(localStorage.getItem(K)||'{}');sf.value=c.f||12;sm.value=c.m||6}catch(e){sf.value=12;sm.value=6}
+ap();sf.oninput=sm.oninput=function(){ap();try{localStorage.setItem(K,JSON.stringify({f:sf.value,m:sm.value}))}catch(e){}}})();</script><div class="folha"><div class="cab"><h1>🧭 Cartão de comandos do Claude Code</h1><small>Programando com IA</small></div><h2>Comandos e teclas</h2><table><tr><th style="width:34%"><code>claude</code></th><td>Abre o Claude Code na pasta atual</td></tr><tr><th style="width:34%"><code>claude -c</code></th><td>Continua a última conversa</td></tr><tr><th style="width:34%"><code>claude -p &quot;pedido&quot;</code></th><td>Faz uma tarefa e sai, sem abrir conversa</td></tr><tr><th style="width:34%"><code>/help</code></th><td>Lista todos os comandos</td></tr><tr><th style="width:34%"><code>/init</code></th><td>Cria o CLAUDE.md do projeto</td></tr><tr><th style="width:34%"><code>/memory</code></th><td>Edita o CLAUDE.md</td></tr><tr><th style="width:34%"><code>/clear</code></th><td>Apaga a conversa e recomeça</td></tr><tr><th style="width:34%"><code>/compact</code></th><td>Resume a conversa longa</td></tr><tr><th style="width:34%"><code>/agents</code></th><td>Cria e lista subagentes</td></tr><tr><th style="width:34%"><code>/exit</code></th><td>Sai do Claude Code</td></tr><tr><th style="width:34%"><code>Esc</code></th><td>Interrompe o que a IA está fazendo</td></tr><tr><th style="width:34%"><code>Shift+Tab</code></th><td>Troca o modo (normal, edição automática, planejamento)</td></tr><tr><th style="width:34%"><code>@arquivo</code></th><td>Aponta um arquivo da pasta no pedido</td></tr><tr><th style="width:34%"><code>!comando</code></th><td>Roda um comando do terminal direto</td></tr></table><h2>Receita do prompt</h2><ol><li><b>Objetivo:</b> o que deve existir no final.</li><li><b>Contexto:</b> para quem é (série, tema, tempo).</li><li><b>Formato:</b> como deve vir (A4, tabela, 10 questões).</li><li><b>Restrições:</b> o que evitar.</li><li><b>Critério de pronto:</b> como você vai conferir.</li></ol><h2>Instalação rápida</h2><div class="pr"><b>Windows (PowerShell)</b>
+irm https://claude.ai/install.ps1 | iex
+<b>Mac / Linux</b>
+curl -fsSL https://claude.ai/install.sh | bash
+<b>Conferir</b>
+claude --version</div><h2>Onde ficam as coisas</h2><table><tr><th>Regras do projeto</th><td>CLAUDE.md (na pasta do projeto)</td></tr><tr><th>Skills do projeto</th><td>.claude/skills/nome/SKILL.md</td></tr><tr><th>Subagentes do projeto</th><td>.claude/agents/nome.md</td></tr><tr><th>Tudo isso, para todos os projetos</th><td>pasta .claude dentro da sua pasta de usuário (~/.claude)</td></tr></table><h2>Regras de ouro</h2><ul><li>Nunca envie nomes de alunos, documentos, senhas ou chaves.</li><li>Leia antes de aceitar uma permissão.</li><li>Peça pequeno, teste, corrija.</li><li>Confira contas, datas e fatos: quem assina é você.</li><li>Faça commit antes de mudanças grandes.</li></ul><div class="rod"><span>© Prof. Rodrigo G. Pereira · Reprodução e revenda proibidas sem autorização</span><span>Aula 0 · pág. 1</span></div></div></body></html>
