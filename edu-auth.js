@@ -18,7 +18,7 @@ if(!NOUI){
  if(/^professor/i.test(file)||/gabaritos-professor/i.test(file))return;
  if(window.EDU_AUTH_OFF||profOk())return;
 }
-var RE=/^\d{1,3}[a-z]{3}\d[a-z]$/,RESP=/^(\d{1,3}[a-z]{3}\d[a-z]|mestre|teste|mainara)$/,MESTRA='45999699444';
+var RE=/^\d{1,3}[a-z]{3}\d[a-z]$/,RESP=/^(\d{1,3}[a-z]{3}\d[a-z]|mestre|teste|mainara|prof\d{1,3})$/,MESTRA='45999699444';
 var ESCOLAS={cla:'Jardim Clarito — Cascavel - PR',xus:'Marcos Claudio Schuster — Cascavel - PR'};
 var SESS_MIN=100,SESS_MS=SESS_MIN*6e4,AVISO_MS=5*6e4,MESTRE_MS=12*36e5;
 var MSG_FIM='Sua sessão de 1h40 terminou. Entre de novo (seu progresso e saldo estão salvos).';
@@ -81,6 +81,8 @@ function hash(login,senha){
 function entrar(u,p,prog){
  u=norm(u);p=String(p||'');
  if((u==='teste'&&p==='teste')||(u==='mainara'&&p==='mainara')){wr({login:u,t:'',local:1,exp:Date.now()+SESS_MS,ini:Date.now(),turma:'',trocar:0});return Promise.resolve({ok:1,local:1,trocar:0})}
+ /* professores adultos (curso de IA): login prof01, prof02... + senha da turma; sessão local de 6 h, sem poderes de mestre */
+ if(/^prof\d{1,3}$/.test(u)){if(p!==SENHA_FIXA)return Promise.resolve({ok:0,erro:'Senha incorreta.'});wr({login:u,t:'',local:1,exp:Date.now()+6*36e5,ini:Date.now(),turma:'',trocar:0});return Promise.resolve({ok:1,local:1,trocar:0})}
  if(u===MESTRA||p===MESTRA){var l=RE.test(u)?u:'mestre';wr({login:l,t:'',local:1,mestre:1,exp:Date.now()+MESTRE_MS,turma:turmaDe(l),trocar:0});return Promise.resolve({ok:1,local:1,mestre:1,trocar:0})}
  if(!RE.test(u))return Promise.resolve({ok:0,erro:'Login inválido. Use o formato do RCO, ex.: 7cla6b.'});
  if(!p)return Promise.resolve({ok:0,erro:'Digite a senha.'});
