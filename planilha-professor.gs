@@ -1104,8 +1104,8 @@ function eb_profAluno_(p) {
   EB_MOEDAS.forEach(function (m) { if (sc[m]) cart[m] = sc[m] / eb_escala_(m); });
   var ex = [], sx = eb_aba_('Extratos'), n = sx.getLastRow();
   if (n >= 2) {
-    var ini = Math.max(2, n - 2999), v = sx.getRange(ini, 1, n - ini + 1, 10).getValues();
-    for (var i = v.length - 1; i >= 0 && ex.length < 30; i--) {
+    var ini = Math.max(2, n - 19999), v = sx.getRange(ini, 1, n - ini + 1, 10).getValues();   // extrato completo (até 1000 lançamentos recentes do aluno)
+    for (var i = v.length - 1; i >= 0 && ex.length < 1000; i--) {
       var r = v[i]; if (String(r[1]) !== login) continue;
       ex.push({ ts: new Date(r[0]).getTime(), tipo: String(r[2]), moeda: String(r[3]), v: Number(r[4]) / eb_escala_(String(r[3])), brl: r[5] === '' ? null : Number(r[5]) / 100, outro: String(r[6]), nota: String(r[7]) });
     }
