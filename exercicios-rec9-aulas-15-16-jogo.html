@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aulas 15–16 · Porcentagem — 9º ano - Jogo</title>
+<script src="edu-aviso-ia.js?v=1"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;min-height:100vh}
+#av{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.cab{background:#0e7490;background:linear-gradient(135deg,#0e7490,#1b2440);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.cab h1{margin:0;font-size:clamp(17px,3.2vw,23px)}
+.cab p{margin:4px 0 0;font-size:13px;opacity:.92}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;font-weight:700;font-size:14px}
+.prog{flex:1;height:10px;background:#d6dde8;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:#0e7490;width:0;transition:width .3s}
+.coin{font-weight:800;color:#0b6e3d;white-space:nowrap}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:16px}
+#pergunta{font-size:clamp(15px,2.4vw,18px);line-height:1.45;margin:0 0 12px}
+#pergunta img,.alt img,.fb img{max-width:100%;height:auto;display:block;margin:6px auto;border-radius:6px}
+.tb{border-collapse:collapse;margin:8px auto;font-size:.95em}.tb td{border:1px solid #c9d3e3;padding:4px 9px;text-align:center}
+.alts{display:grid;grid-template-columns:1fr;gap:8px}
+.alt{display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;border:2px solid #c9d3e3;background:#fff;border-radius:11px;padding:10px 11px;font-size:clamp(14px,2.2vw,16px);line-height:1.35;cursor:pointer;color:#1b2440;font-family:inherit}
+.alt:hover:not(:disabled){border-color:#0e7490;background:#f5f8ff}
+.alt>b{flex:none;width:28px;height:28px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:14px}
+.alt>span{flex:1;min-width:0}
+.alt:disabled{cursor:default}
+.alt.ok{border-color:#0f9d58;background:#e3f5ec}.alt.ok>b{background:#0f9d58;color:#fff}
+.alt.no{border-color:#d93025;background:#fdecea}.alt.no>b{background:#d93025;color:#fff}
+.fb{display:none;margin-top:12px;border-radius:11px;padding:11px 13px;font-size:15px;line-height:1.45}
+.fb.on{display:block}.fb.c{background:#e3f5ec;border:1.5px solid #0f9d58}.fb.e{background:#fff4e5;border:1.5px solid #f4a100}
+.fb h3{margin:0 0 4px;font-size:16px}
+.nav{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:800;font-size:15px;cursor:pointer;background:#0e7490;color:#fff;font-family:inherit}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sec{background:#e3e8f0;color:#1b2440}
+#jg-fim{display:none;text-align:center}#jg-fim.on{display:block}
+.nota{font-size:clamp(34px,8vw,54px);font-weight:900;color:#0b6e3d;margin:6px 0}
+.fonte{font-size:12px;color:#5b6585;text-align:center;margin-top:14px}
+</style></head>
+<body>
+<div id="av">
+ <div class="cab"><h1>Aulas 15–16 · Porcentagem</h1><p>Recomposição da Aprendizagem · Matemática · 9º ano · 1º trimestre · Exercícios da aula</p></div>
+ <div id="jogo">
+  <div class="barra"><span id="cont"></span><div class="prog"><i id="pg"></i></div><span class="coin" id="coin">0 pontos</span></div>
+  <div class="card">
+   <div id="pergunta"></div>
+   <div class="alts" id="alts"></div>
+   <div class="fb" id="fb"></div>
+   <div class="nav"><button class="btn" id="prox" disabled>Próxima ▶</button></div>
+  </div>
+ </div>
+ <div id="jg-fim" class="card">
+  <h2 style="margin:0">Exercícios concluídos!</h2>
+  <div class="nota" id="nota"></div>
+  <p id="nota2" style="margin:0 0 14px"></p>
+  <button class="btn" id="denovo">↻ Fazer de novo</button>
+ </div>
+ <p class="fonte">Questões das listas de exercícios da SEED-PR para esta aula.</p>
+</div>
+<script>
+(function(){
+ /* t = enunciado, a = alternativas (na ordem da lista), c = índice da correta, f = explicação */
+ var Q=[{"t": "O total de calças produzidas por uma indústria de confecção passou de 375 mil peças no 1º trimestre de 2024 para 435 mil no trimestre seguinte devido à ampliação do quadro de funcionários.  Qual a porcentagem de aumento da produção de calças no 2º trimestre de 2024?", "a": ["50%", "38%", "16%", "12%"], "c": 2, "f": "Para calcular o aumento percentual, basta dividir a diferença pelo valor inicial. Como o total de calças passou de 375 para 435, então a diferença é de: 435 – 375 = 60. O aumento percentual será: (60)/( 375 )=0,16=(16)/( 100 )=16%", "au": "15"}, {"t": "Sabe-se que 55% dos empregados de uma empresa são do sexo masculino e 45% são do sexo feminino. Verificou-se que 71% do total dos empregados são a favor da implantação de um projeto e que 40% dos empregados do sexo feminino são contra. A porcentagem dos empregados do sexo masculino que são a favor do projeto é igual a", "a": ["88%", "80%", "60%", "44%"], "c": 1, "f": "Vamos supor que são 100 pessoas. Assim, são 55 homens e 45 mulheres. Do total, 71 empregados são a favor. Das mulheres, 40% são contra, então: 40% de 45 = (40)/( 100 ) ∙ 45=0,4 ∙ 45= 18 mulheres são contra Consequentemente, 45 – 18 = 27 mulheres são a favor. Como são 71 pessoas a favor, das quais 27 são mulheres, o total de homens a favor é 71 – 27 = 44. Como são 55 homens no total, a porcentagem de homens a favor é: 440/550 = 0,80 = 80% (44)/( 55 ) =0,8=80% Portanto, a porcentagem dos empregados do sexo masculino que são a favor do projeto é de 80%.", "au": "15"}, {"t": "(ENEM-2013) Para aumentar as vendas no início do ano, uma loja de departamentos remarcou os preços de seus produtos 20% abaixo do preço original. Quando chegam ao caixa, os clientes que possuem o cartão fidelidade da loja têm direito a um desconto adicional de 10% sobre o valor total de suas compras.<br>Um cliente deseja comprar um produto que custava R$ 50,00 antes da remarcação de preços. Ele não possui o cartão fidelidade da loja. Caso esse cliente possuísse o cartão fidelidade da loja, a economia adicional que obteria ao efetuar a compra, em reais, seria de:", "a": ["15", "14", "10", "5", "4"], "c": 4, "f": "Valor original do produto: R $50,00.<br>Os preços possuem 20% de desconto. Logo: 20%=(20)/( 100 )=0,2 Aplicando o desconto no preço, temos:<br>50 . 0,2 = 10<br>O desconto inicial será de R$ 10,00. Calculando sobre o valor original do produto: R$ 50,00 – R$ 10,00 = R$ 40,00.<br>Se a pessoa tiver o cartão fidelidade, o desconto será ainda maior, ou seja, o cliente vai pagar R$ 40,00 com mais 10% de desconto. Assim, 10%=(10)/( 100 )=0,1<br><br>Aplicando o novo desconto:<br>40 . 0,1 = 4 Logo, o desconto da economia adicional para quem possui o cartão fidelidade será de mais R$ 4,00.", "au": "16"}, {"t": "Na promoção de uma loja de eletrodomésticos, um aparelho de som que custava R$ 400,00 teve um desconto de 12%. Quanto o cliente que decidir comprar o equipamento pagará?", "a": ["R$ 372,00", "R$ 362,00", "R$ 352,00", "R$ 342,00"], "c": 3, "f": "Para descobrir o desconto concedido, devemos calcular quanto é 12% de 400,00 realizando a seguinte operação: 12% de 400 = (12)/( 100 ) ∙ 400=0,12 ∙ 400= 48 Subtraindo o desconto calculado do valor total do aparelho de som, temos o valor final pago pelo cliente. R$ 400,00 - R$ 48,00 = R$ 352,00", "au": "16"}];
+ var L='ABCDE',N=Q.length,PT=10,KEY='ex_rec9_15_16',st=null;
+ try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!st||st.n!==N)st={n:N,i:0,resp:{},fim:false};
+ function salva(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+ var $=function(id){return document.getElementById(id)};
+ function certas(){var c=0;for(var k in st.resp)if(st.resp[k]===Q[k].c)c++;return c}
+ function feitas(){return Object.keys(st.resp).length}
+ window.EDU_EXTRA=function(){var c=certas(),r=feitas();return{certas:c,erradas:r-c,progresso:Math.round(100*r/N),concluido:!!st.fim}};
+ function pontos(){$('coin').textContent=(certas()*PT)+' pontos'}
+ function mostra(){
+  var k=st.i,q=Q[k],r=st.resp[k];
+  $('cont').textContent='Questão '+(k+1)+' de '+N+(q.au?' · '+(/^N/.test(q.au)?'Nivelamento ':'Aula ')+q.au:'');$('pg').style.width=(100*feitas()/N)+'%';
+  $('pergunta').innerHTML=q.t;
+  var box=$('alts');box.innerHTML='';
+  q.a.forEach(function(txt,p){var b=document.createElement('button');b.type='button';b.className='alt';
+   b.innerHTML='<b>'+L[p]+'</b><span>'+txt+'</span>';
+   if(r!=null){b.disabled=true;if(p===q.c)b.className+=' ok';else if(p===r)b.className+=' no'}
+   b.onclick=function(){if(st.resp[k]!=null)return;st.resp[k]=p;salva();pontos();mostra()};box.appendChild(b)});
+  var fb=$('fb');
+  if(r!=null){var ok=r===q.c;fb.className='fb on '+(ok?'c':'e');
+   fb.innerHTML='<h3>'+(ok?'✔ Acertou! +'+PT+' pontos':'✘ Ainda não. A resposta certa é a letra '+L[q.c]+'.')+'</h3>'+(q.f?'<div>'+q.f+'</div>':'')}
+  else{fb.className='fb';fb.innerHTML=''}
+  $('prox').disabled=r==null;$('prox').textContent=k===N-1?'Terminar ✔':'Próxima ▶';
+  window.scrollTo(0,0);
+ }
+ function fim(){
+  var c=certas();pontos();$('jogo').style.display='none';$('jg-fim').classList.add('on');
+  $('nota').textContent=c+' / '+N;$('nota2').textContent=(c*PT)+' pontos · '+Math.round(100*c/N)+'% de acerto';
+ }
+ $('prox').onclick=function(){if(st.resp[st.i]==null)return;if(st.i<N-1){st.i++;salva();mostra();return}st.fim=true;salva();fim()};
+ $('denovo').onclick=function(){st={n:N,i:0,resp:{},fim:false};salva();$('jg-fim').classList.remove('on');$('jogo').style.display='';pontos();mostra()};
+ pontos();if(st.fim)fim();else mostra();
+})();
+</script>
+<script src="ident.js?v=6"></script><script src="config.js?v=7"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
+</body></html>

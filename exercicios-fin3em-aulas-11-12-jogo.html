@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aulas 11–12 · Estrutura e organização de associações e cooperativas / O que é o mercado de trabalho hoje — 3ª série EM - Jogo</title>
+<script src="edu-aviso-ia.js?v=1"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;min-height:100vh}
+#av{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.cab{background:#4338ca;background:linear-gradient(135deg,#4338ca,#1b2440);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.cab h1{margin:0;font-size:clamp(17px,3.2vw,23px)}
+.cab p{margin:4px 0 0;font-size:13px;opacity:.92}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;font-weight:700;font-size:14px}
+.prog{flex:1;height:10px;background:#d6dde8;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:#4338ca;width:0;transition:width .3s}
+.coin{font-weight:800;color:#0b6e3d;white-space:nowrap}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:16px}
+#pergunta{font-size:clamp(15px,2.4vw,18px);line-height:1.45;margin:0 0 12px}
+#pergunta img,.alt img,.fb img{max-width:100%;height:auto;display:block;margin:6px auto;border-radius:6px}
+.tb{border-collapse:collapse;margin:8px auto;font-size:.95em}.tb td{border:1px solid #c9d3e3;padding:4px 9px;text-align:center}
+.alts{display:grid;grid-template-columns:1fr;gap:8px}
+.alt{display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;border:2px solid #c9d3e3;background:#fff;border-radius:11px;padding:10px 11px;font-size:clamp(14px,2.2vw,16px);line-height:1.35;cursor:pointer;color:#1b2440;font-family:inherit}
+.alt:hover:not(:disabled){border-color:#4338ca;background:#f5f8ff}
+.alt>b{flex:none;width:28px;height:28px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:14px}
+.alt>span{flex:1;min-width:0}
+.alt:disabled{cursor:default}
+.alt.ok{border-color:#0f9d58;background:#e3f5ec}.alt.ok>b{background:#0f9d58;color:#fff}
+.alt.no{border-color:#d93025;background:#fdecea}.alt.no>b{background:#d93025;color:#fff}
+.fb{display:none;margin-top:12px;border-radius:11px;padding:11px 13px;font-size:15px;line-height:1.45}
+.fb.on{display:block}.fb.c{background:#e3f5ec;border:1.5px solid #0f9d58}.fb.e{background:#fff4e5;border:1.5px solid #f4a100}
+.fb h3{margin:0 0 4px;font-size:16px}
+.nav{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:800;font-size:15px;cursor:pointer;background:#4338ca;color:#fff;font-family:inherit}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sec{background:#e3e8f0;color:#1b2440}
+#jg-fim{display:none;text-align:center}#jg-fim.on{display:block}
+.nota{font-size:clamp(34px,8vw,54px);font-weight:900;color:#0b6e3d;margin:6px 0}
+.fonte{font-size:12px;color:#5b6585;text-align:center;margin-top:14px}
+</style></head>
+<body>
+<div id="av">
+ <div class="cab"><h1>Aulas 11–12 · Estrutura e organização de associações e cooperativas / O que é o mercado de trabalho hoje</h1><p>Educação Financeira · 3ª série EM · 1º trimestre · Exercícios da aula</p></div>
+ <div id="jogo">
+  <div class="barra"><span id="cont"></span><div class="prog"><i id="pg"></i></div><span class="coin" id="coin">0 pontos</span></div>
+  <div class="card">
+   <div id="pergunta"></div>
+   <div class="alts" id="alts"></div>
+   <div class="fb" id="fb"></div>
+   <div class="nav"><button class="btn" id="prox" disabled>Próxima ▶</button></div>
+  </div>
+ </div>
+ <div id="jg-fim" class="card">
+  <h2 style="margin:0">Exercícios concluídos!</h2>
+  <div class="nota" id="nota"></div>
+  <p id="nota2" style="margin:0 0 14px"></p>
+  <button class="btn" id="denovo">↻ Fazer de novo</button>
+ </div>
+ <p class="fonte">Questões das listas de exercícios da SEED-PR para esta aula.</p>
+</div>
+<script>
+(function(){
+ /* t = enunciado, a = alternativas (na ordem da lista), c = índice da correta, f = explicação */
+ var Q=[{"t": "<b>11<\/b><br><b>Qual das seguintes alternativas descreve corretamente uma diferença entre uma associação e uma cooperativa?<\/b>", "a": ["As associações são obrigadas por lei a distribuir lucros entre seus membros, enquanto as cooperativas não podem distribuir lucros.", "As associações têm foco exclusivamente na angariação de lucro para os participantes, enquanto as cooperativas são organizações sem fins lucrativos voltadas para o bem-estar de seus membros.", "As associações são formadas para a realização de atividades culturais, sociais e esportivas, enquanto as cooperativas são formadas para a promoção de atividades econômicas de interesse comum de seus membros.", "As associações têm fins lucrativos e são voltadas para o mercado, enquanto as cooperativas são organizações sem fins lucrativos voltadas para o bem-estar de seus membros.", "As associações têm estrutura hierárquica rígida com poder concentrado no presidente, enquanto as cooperativas adotam uma estrutura de gestão democrática com cada membro tendo direito a um voto."], "c": 2, "f": "Uma diferença fundamental entre uma associação e uma cooperativa está nos objetivos de sua formação e nas atividades que realizam. <b>Associações<\/b> são formadas para a realização de atividades culturais, sociais, esportivas, entre outras, e têm como objetivo o bem comum de seus associados sem fins lucrativos. Por outro lado, <b>cooperativas<\/b> são formadas para a promoção de atividades econômicas de interesse comum de seus membros, buscando o bem-estar econômico de seus associados, muitas vezes com fins lucrativos, mas com a distribuição dos resultados conforme a participação de cada membro. <b><\/b>", "au": "11"}, {"t": "<b>Uma associação de trabalhadores do setor de tecnologia foi formada há dois anos com o objetivo de defender os direitos dos profissionais da área, melhorar as condições de trabalho e negociar melhores salários. Recentemente, a associação conseguiu negociar com várias empresas para implementar um acordo coletivo que inclui aumento salarial, melhorias nos benefícios e políticas de trabalho remoto. Qual das seguintes alternativas melhor descreve a importância do trabalho realizado por essa associação na representação dos interesses dos trabalhadores?<\/b>", "a": ["A associação conseguiu aumentar os lucros das empresas do setor de tecnologia ao reduzir os custos operacionais.", "A associação promoveu a melhoria das condições de trabalho e garantiu benefícios significativos para os trabalhadores por meio de negociações coletivas.", "A associação foi fundamental para a criação de novas oportunidades de investimento para os trabalhadores no mercado de ações.", "A associação ajudou a reduzir a carga horária dos trabalhadores sem impactar suas remunerações, focando na redução de horas extras.", "A associação ajudou os trabalhadores e obter lucros mediante a implementação de trabalho remoto."], "c": 1, "f": "O trabalho de uma associação de trabalhadores é fundamental para a defesa e promoção dos direitos e interesses dos seus associados. No caso descrito, a associação conseguiu negociar com as empresas para implementar um acordo coletivo que inclui aumentos salariais, melhorias nos benefícios e políticas de trabalho remoto. Isso demonstra a eficácia da associação em promover a melhoria das condições de trabalho e garantir benefícios significativos para os trabalhadores.", "au": "11"}, {"t": "<b>12<\/b><br>Historicamente, o mercado de trabalho valoriza competências técnicas específicas (hard skills) de acordo com a tecnologia disponível em cada época. Antes da popularização dos computadores, o profissional de datilografia era altamente requisitado. Qual era o principal critério de desempenho avaliado nos testes seletivos das empresas para esse profissional naquele contexto?", "a": ["A capacidade de criar conteúdos criativos para as redes sociais da empresa.", "O domínio de linguagens de programação para automação de máquinas.", "A realização da tarefa no menor tempo possível e com o mínimo de erros.", "A habilidade de gerenciar equipes de forma remota e descentralizada.", "O conhecimento profundo sobre economia criativa e inovação tecnológica."], "c": 2, "f": "Na era das máquinas de escrever, a eficiência técnica era medida pela precisão e celeridade (velocidade). Diferente de hoje, onde a criatividade é o foco, naquela época a acurácia manual era o diferencial competitivo do datilógrafo.", "au": "12"}, {"t": "A ascensão da \"Economia Criativa\" e a expansão do trabalho remoto redefiniram as relações profissionais contemporâneas. Com base no conteúdo da aula, assinale a alternativa que descreve corretamente uma característica fundamental desse novo cenário:", "a": ["A necessidade obrigatória de um espaço físico fixo para a realização de qualquer atividade laboral.", "A substituição completa do conhecimento técnico por tarefas puramente manuais e repetitivas.", "A limitação geográfica, impedindo que profissionais programem máquinas de locais distantes.", "A extinção das leis e normas que regem as relações entre empregadores e empregados.", "A valorização do capital intelectual, onde o trabalho baseia-se na produção de ideias, inovação e tecnologia."], "c": 4, "f": "O pilar da Economia Criativa é o deslocamento do esforço puramente físico para o esforço intelectual. Atualmente, o conhecimento, a inovação e a capacidade de gerar conteúdo são os principais motores de geração de renda e valor no mercado.", "au": "12"}];
+ var L='ABCDE',N=Q.length,PT=10,KEY='ex_fin3em_11_12',st=null;
+ try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!st||st.n!==N)st={n:N,i:0,resp:{},fim:false};
+ function salva(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+ var $=function(id){return document.getElementById(id)};
+ function certas(){var c=0;for(var k in st.resp)if(st.resp[k]===Q[k].c)c++;return c}
+ function feitas(){return Object.keys(st.resp).length}
+ window.EDU_EXTRA=function(){var c=certas(),r=feitas();return{certas:c,erradas:r-c,progresso:Math.round(100*r/N),concluido:!!st.fim}};
+ function pontos(){$('coin').textContent=(certas()*PT)+' pontos'}
+ function mostra(){
+  var k=st.i,q=Q[k],r=st.resp[k];
+  $('cont').textContent='Questão '+(k+1)+' de '+N+(q.au?' · '+(/^N/.test(q.au)?'Nivelamento ':'Aula ')+q.au:'');$('pg').style.width=(100*feitas()/N)+'%';
+  $('pergunta').innerHTML=q.t;
+  var box=$('alts');box.innerHTML='';
+  q.a.forEach(function(txt,p){var b=document.createElement('button');b.type='button';b.className='alt';
+   b.innerHTML='<b>'+L[p]+'</b><span>'+txt+'</span>';
+   if(r!=null){b.disabled=true;if(p===q.c)b.className+=' ok';else if(p===r)b.className+=' no'}
+   b.onclick=function(){if(st.resp[k]!=null)return;st.resp[k]=p;salva();pontos();mostra()};box.appendChild(b)});
+  var fb=$('fb');
+  if(r!=null){var ok=r===q.c;fb.className='fb on '+(ok?'c':'e');
+   fb.innerHTML='<h3>'+(ok?'✔ Acertou! +'+PT+' pontos':'✘ Ainda não. A resposta certa é a letra '+L[q.c]+'.')+'</h3>'+(q.f?'<div>'+q.f+'</div>':'')}
+  else{fb.className='fb';fb.innerHTML=''}
+  $('prox').disabled=r==null;$('prox').textContent=k===N-1?'Terminar ✔':'Próxima ▶';
+  window.scrollTo(0,0);
+ }
+ function fim(){
+  var c=certas();pontos();$('jogo').style.display='none';$('jg-fim').classList.add('on');
+  $('nota').textContent=c+' / '+N;$('nota2').textContent=(c*PT)+' pontos · '+Math.round(100*c/N)+'% de acerto';
+ }
+ $('prox').onclick=function(){if(st.resp[st.i]==null)return;if(st.i<N-1){st.i++;salva();mostra();return}st.fim=true;salva();fim()};
+ $('denovo').onclick=function(){st={n:N,i:0,resp:{},fim:false};salva();$('jg-fim').classList.remove('on');$('jogo').style.display='';pontos();mostra()};
+ pontos();if(st.fim)fim();else mostra();
+})();
+</script>
+<script src="ident.js?v=6"></script><script src="config.js?v=7"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
+</body></html>

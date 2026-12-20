@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aulas 57–58 · Unidades de medida de volume / Unidades de medida de capacidade — 6º ano - Jogo</title>
+<script src="edu-aviso-ia.js?v=1"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;min-height:100vh}
+#av{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.cab{background:#0e7490;background:linear-gradient(135deg,#0e7490,#1b2440);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.cab h1{margin:0;font-size:clamp(17px,3.2vw,23px)}
+.cab p{margin:4px 0 0;font-size:13px;opacity:.92}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;font-weight:700;font-size:14px}
+.prog{flex:1;height:10px;background:#d6dde8;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:#0e7490;width:0;transition:width .3s}
+.coin{font-weight:800;color:#0b6e3d;white-space:nowrap}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:16px}
+#pergunta{font-size:clamp(15px,2.4vw,18px);line-height:1.45;margin:0 0 12px}
+#pergunta img,.alt img,.fb img{max-width:100%;height:auto;display:block;margin:6px auto;border-radius:6px}
+.tb{border-collapse:collapse;margin:8px auto;font-size:.95em}.tb td{border:1px solid #c9d3e3;padding:4px 9px;text-align:center}
+.alts{display:grid;grid-template-columns:1fr;gap:8px}
+.alt{display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;border:2px solid #c9d3e3;background:#fff;border-radius:11px;padding:10px 11px;font-size:clamp(14px,2.2vw,16px);line-height:1.35;cursor:pointer;color:#1b2440;font-family:inherit}
+.alt:hover:not(:disabled){border-color:#0e7490;background:#f5f8ff}
+.alt>b{flex:none;width:28px;height:28px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:14px}
+.alt>span{flex:1;min-width:0}
+.alt:disabled{cursor:default}
+.alt.ok{border-color:#0f9d58;background:#e3f5ec}.alt.ok>b{background:#0f9d58;color:#fff}
+.alt.no{border-color:#d93025;background:#fdecea}.alt.no>b{background:#d93025;color:#fff}
+.fb{display:none;margin-top:12px;border-radius:11px;padding:11px 13px;font-size:15px;line-height:1.45}
+.fb.on{display:block}.fb.c{background:#e3f5ec;border:1.5px solid #0f9d58}.fb.e{background:#fff4e5;border:1.5px solid #f4a100}
+.fb h3{margin:0 0 4px;font-size:16px}
+.nav{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:800;font-size:15px;cursor:pointer;background:#0e7490;color:#fff;font-family:inherit}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sec{background:#e3e8f0;color:#1b2440}
+#jg-fim{display:none;text-align:center}#jg-fim.on{display:block}
+.nota{font-size:clamp(34px,8vw,54px);font-weight:900;color:#0b6e3d;margin:6px 0}
+.fonte{font-size:12px;color:#5b6585;text-align:center;margin-top:14px}
+</style></head>
+<body>
+<div id="av">
+ <div class="cab"><h1>Aulas 57–58 · Unidades de medida de volume / Unidades de medida de capacidade</h1><p>Recomposição da Aprendizagem · Matemática · 6º ano · 3º trimestre · Exercícios da aula</p></div>
+ <div id="jogo">
+  <div class="barra"><span id="cont"></span><div class="prog"><i id="pg"></i></div><span class="coin" id="coin">0 pontos</span></div>
+  <div class="card">
+   <div id="pergunta"></div>
+   <div class="alts" id="alts"></div>
+   <div class="fb" id="fb"></div>
+   <div class="nav"><button class="btn" id="prox" disabled>Próxima ▶</button></div>
+  </div>
+ </div>
+ <div id="jg-fim" class="card">
+  <h2 style="margin:0">Exercícios concluídos!</h2>
+  <div class="nota" id="nota"></div>
+  <p id="nota2" style="margin:0 0 14px"></p>
+  <button class="btn" id="denovo">↻ Fazer de novo</button>
+ </div>
+ <p class="fonte">Questões das listas de exercícios da SEED-PR para esta aula.</p>
+</div>
+<script>
+(function(){
+ /* t = enunciado, a = alternativas (na ordem da lista), c = índice da correta, f = explicação */
+ var Q=[{"t": "As dimensões de um tijolo são 0,20 m de comprimento, 0,10 m de largura e 0,05 m de altura. Qual o volume de argila usado para fabricar esse tijolo?", "a": ["0,001 m³", "0,01 m³", "0,1 m³", "1 m³"], "c": 0, "f": "As dimensões do tijolo são: comprimento = 0,20 m largura = 0,10 m altura = 0,05 m Logo seu volume será a multiplicação dessas dimensões: volume = 0,20 x 0,10 x 0,05 = 0,001 m³.", "au": "57"}, {"t": "Qual é o volume do contêiner abaixo:<br><img src=\"data:image/webp;base64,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\" alt=\"figura\">", "a": ["10 m³.", "20 m³.", "30 m³.", "40 m³."], "c": 3, "f": "As dimensões do contêiner são: comprimento = 6,4 m largura = 2,5 m altura = 2,5 m Logo seu volume será a multiplicação dessas dimensões: volume = 6,4 x 2,5 x 2,5 = 40 m³.", "au": "57"}, {"t": "Uma garrafa de suco de uva tem 1,2 L. Esse conteúdo corresponde a quantos copos de 200 mL?", "a": ["5 copos", "6 copos", "10 copos", "14 copos"], "c": 1, "f": "Se 1 L = 1000 ml, então podemos transformar 1,2 L em mililitros: 1,2 × 1000 = 1200 mL Dividindo o suco da garrafa em copos de 200 mL, temos que: 1200 ÷ 200 = 6 copos Logo, o conteúdo da garrafa corresponde a 6 copos de 200 mL.", "au": "58"}, {"t": "Uma piscina tem formato de um paralelepípedo com volume igual a 67,5 m³.<br>Quantos litros de água são necessários para encher essa piscina?", "a": ["67,5 litros.", "675 litros.", "6 750 litros.", "67 500 litros."], "c": 3, "f": "Se 1 m³ corresponde a 1000 L, então podemos multiplicar o volume de 67,5 m³ por 1000 L: 67,5 × 1 000 = 67 500 L Portanto, são necessários 67 500 litros de água para encher essa piscina.", "au": "58"}];
+ var L='ABCDE',N=Q.length,PT=10,KEY='ex_rec6_57_58',st=null;
+ try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!st||st.n!==N)st={n:N,i:0,resp:{},fim:false};
+ function salva(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+ var $=function(id){return document.getElementById(id)};
+ function certas(){var c=0;for(var k in st.resp)if(st.resp[k]===Q[k].c)c++;return c}
+ function feitas(){return Object.keys(st.resp).length}
+ window.EDU_EXTRA=function(){var c=certas(),r=feitas();return{certas:c,erradas:r-c,progresso:Math.round(100*r/N),concluido:!!st.fim}};
+ function pontos(){$('coin').textContent=(certas()*PT)+' pontos'}
+ function mostra(){
+  var k=st.i,q=Q[k],r=st.resp[k];
+  $('cont').textContent='Questão '+(k+1)+' de '+N+(q.au?' · '+(/^N/.test(q.au)?'Nivelamento ':'Aula ')+q.au:'');$('pg').style.width=(100*feitas()/N)+'%';
+  $('pergunta').innerHTML=q.t;
+  var box=$('alts');box.innerHTML='';
+  q.a.forEach(function(txt,p){var b=document.createElement('button');b.type='button';b.className='alt';
+   b.innerHTML='<b>'+L[p]+'</b><span>'+txt+'</span>';
+   if(r!=null){b.disabled=true;if(p===q.c)b.className+=' ok';else if(p===r)b.className+=' no'}
+   b.onclick=function(){if(st.resp[k]!=null)return;st.resp[k]=p;salva();pontos();mostra()};box.appendChild(b)});
+  var fb=$('fb');
+  if(r!=null){var ok=r===q.c;fb.className='fb on '+(ok?'c':'e');
+   fb.innerHTML='<h3>'+(ok?'✔ Acertou! +'+PT+' pontos':'✘ Ainda não. A resposta certa é a letra '+L[q.c]+'.')+'</h3>'+(q.f?'<div>'+q.f+'</div>':'')}
+  else{fb.className='fb';fb.innerHTML=''}
+  $('prox').disabled=r==null;$('prox').textContent=k===N-1?'Terminar ✔':'Próxima ▶';
+  window.scrollTo(0,0);
+ }
+ function fim(){
+  var c=certas();pontos();$('jogo').style.display='none';$('jg-fim').classList.add('on');
+  $('nota').textContent=c+' / '+N;$('nota2').textContent=(c*PT)+' pontos · '+Math.round(100*c/N)+'% de acerto';
+ }
+ $('prox').onclick=function(){if(st.resp[st.i]==null)return;if(st.i<N-1){st.i++;salva();mostra();return}st.fim=true;salva();fim()};
+ $('denovo').onclick=function(){st={n:N,i:0,resp:{},fim:false};salva();$('jg-fim').classList.remove('on');$('jogo').style.display='';pontos();mostra()};
+ pontos();if(st.fim)fim();else mostra();
+})();
+</script>
+<script src="ident.js?v=6"></script><script src="config.js?v=7"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
+</body></html>

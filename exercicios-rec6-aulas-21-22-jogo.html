@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aulas 21–22 · O que é uma grandeza? / Unidade de medida de comprimento — 6º ano - Jogo</title>
+<script src="edu-aviso-ia.js?v=1"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;min-height:100vh}
+#av{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.cab{background:#0e7490;background:linear-gradient(135deg,#0e7490,#1b2440);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.cab h1{margin:0;font-size:clamp(17px,3.2vw,23px)}
+.cab p{margin:4px 0 0;font-size:13px;opacity:.92}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;font-weight:700;font-size:14px}
+.prog{flex:1;height:10px;background:#d6dde8;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:#0e7490;width:0;transition:width .3s}
+.coin{font-weight:800;color:#0b6e3d;white-space:nowrap}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:16px}
+#pergunta{font-size:clamp(15px,2.4vw,18px);line-height:1.45;margin:0 0 12px}
+#pergunta img,.alt img,.fb img{max-width:100%;height:auto;display:block;margin:6px auto;border-radius:6px}
+.tb{border-collapse:collapse;margin:8px auto;font-size:.95em}.tb td{border:1px solid #c9d3e3;padding:4px 9px;text-align:center}
+.alts{display:grid;grid-template-columns:1fr;gap:8px}
+.alt{display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;border:2px solid #c9d3e3;background:#fff;border-radius:11px;padding:10px 11px;font-size:clamp(14px,2.2vw,16px);line-height:1.35;cursor:pointer;color:#1b2440;font-family:inherit}
+.alt:hover:not(:disabled){border-color:#0e7490;background:#f5f8ff}
+.alt>b{flex:none;width:28px;height:28px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:14px}
+.alt>span{flex:1;min-width:0}
+.alt:disabled{cursor:default}
+.alt.ok{border-color:#0f9d58;background:#e3f5ec}.alt.ok>b{background:#0f9d58;color:#fff}
+.alt.no{border-color:#d93025;background:#fdecea}.alt.no>b{background:#d93025;color:#fff}
+.fb{display:none;margin-top:12px;border-radius:11px;padding:11px 13px;font-size:15px;line-height:1.45}
+.fb.on{display:block}.fb.c{background:#e3f5ec;border:1.5px solid #0f9d58}.fb.e{background:#fff4e5;border:1.5px solid #f4a100}
+.fb h3{margin:0 0 4px;font-size:16px}
+.nav{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:800;font-size:15px;cursor:pointer;background:#0e7490;color:#fff;font-family:inherit}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sec{background:#e3e8f0;color:#1b2440}
+#jg-fim{display:none;text-align:center}#jg-fim.on{display:block}
+.nota{font-size:clamp(34px,8vw,54px);font-weight:900;color:#0b6e3d;margin:6px 0}
+.fonte{font-size:12px;color:#5b6585;text-align:center;margin-top:14px}
+</style></head>
+<body>
+<div id="av">
+ <div class="cab"><h1>Aulas 21–22 · O que é uma grandeza? / Unidade de medida de comprimento</h1><p>Recomposição da Aprendizagem · Matemática · 6º ano · 2º trimestre · Exercícios da aula</p></div>
+ <div id="jogo">
+  <div class="barra"><span id="cont"></span><div class="prog"><i id="pg"></i></div><span class="coin" id="coin">0 pontos</span></div>
+  <div class="card">
+   <div id="pergunta"></div>
+   <div class="alts" id="alts"></div>
+   <div class="fb" id="fb"></div>
+   <div class="nav"><button class="btn" id="prox" disabled>Próxima ▶</button></div>
+  </div>
+ </div>
+ <div id="jg-fim" class="card">
+  <h2 style="margin:0">Exercícios concluídos!</h2>
+  <div class="nota" id="nota"></div>
+  <p id="nota2" style="margin:0 0 14px"></p>
+  <button class="btn" id="denovo">↻ Fazer de novo</button>
+ </div>
+ <p class="fonte">Questões das listas de exercícios da SEED-PR para esta aula.</p>
+</div>
+<script>
+(function(){
+ /* t = enunciado, a = alternativas (na ordem da lista), c = índice da correta, f = explicação */
+ var Q=[{"t": "Um marceneiro precisa construir uma prateleira que se encaixe exatamente em um vão de parede. Se ele decidir medir o espaço usando a largura do seu próprio celular e pedir para o seu ajudante cortar a madeira usando a largura do celular do ajudante (que é de outro modelo), o que provavelmente acontecerá?", "a": ["A prateleira ficará perfeita, pois o celular é um objeto sólido e retangular.", "A prateleira poderá ficar curta ou larga demais, porque celulares diferentes possuem larguras diferentes, não servindo como medida padrão.", "O resultado será exato, desde que os dois celulares estejam com a bateria carregada.", "A medição será mais precisa do que se tivessem usado uma trena metálica de pedreiro.", "O erro só aconteceria se eles medissem a altura em vez da largura."], "c": 1, "f": "Este item reforça o conceito de \"unidade de medida arbitrária\" versus \"unidade padronizada\". Ele demonstra que, mesmo usando objetos modernos, a falta de um padrão universal (como o centímetro) inviabiliza a comunicação técnica e a precisão em trabalhos manuais.", "au": "21"}, {"t": "No corredor de limpeza, um cliente observa dois pacotes: um saco de sabão em pó de 1 kg (que é pequeno e pesado) e um pacote de pipoca doce de 1 kg (que é muito grande e leve visualmente). Ao comparar os dois produtos, podemos afirmar corretamente que:", "a": ["O pacote de pipoca tem mais massa, pois ocupa muito mais espaço no carrinho.", "O sabão em pó tem mais massa, pois o pó é mais denso que a pipoca.", "Ambos possuem a mesma massa, pois a balança indicaria 1.000 g para qualquer um deles.", "A capacidade do pacote de pipoca é menor, já que ele é preenchido com ar.", "É impossível que ambos tenham 1 kg, pois objetos grandes sempre pesam mais que objetos pequenos."], "c": 2, "f": "A questão foca na superação do erro intuitivo de associar \"tamanho\" diretamente a \"peso\". Ao utilizar produtos comuns de supermercado com densidades muito diferentes (sabão vs. pipoca), o aluno é levado a focar no valor numérico da massa (1 kg) em vez do volume visual ocupado.", "au": "21"}, {"t": "Imagine que você está organizando uma viagem de férias com seus amigos e precisa anotar algumas informações no seu diário de bordo. Qual das situações abaixo seria medida corretamente utilizando o quilômetro (km)?", "a": ["A espessura do seu passaporte para ver se ele cabe na gaveta.", "O comprimento da mesa onde vocês vão lanchar antes de sair.", "A distância total que o carro vai percorrer entre uma cidade e outra.", "O tamanho da formiga que você viu passando no pneu do carro."], "c": 2, "f": "O quilômetro é o \"gigante\" das medidas. Usamos ele para distâncias que levaríamos muito tempo para percorrer a pé ou que fazemos de carro/ônibus. As outras opções (passaporte, mesa e formiga) são objetos pequenos que conseguimos medir com réguas ou fitas métricas comuns (centímetros e milímetros).", "au": "22"}, {"t": "Imagine que você está no laboratório de ciências ajudando o professor a organizar uma coleção de objetos. Ele te entrega uma pequena semente de uva e uma caneta esferográfica. Se você tiver que escolher a unidade de medida mais adequada para ser preciso na medição de cada um, qual seria a melhor escolha?", "a": ["Usar o quilômetro (km) para a semente e o metro (m) para a caneta.", "Usar o milímetro (mm) para a semente e o centímetro (cm) para a caneta.", "Usar o metro (m) para a semente e o milímetro (mm) para a caneta.", "Usar o quilômetro (km) para ambos, pois são objetos sólidos."], "c": 1, "f": "A semente de uva é muito pequena; se usarmos o centímetro, a medida pode não ser exata, então o milímetro (mm) — aquelas marquinhas bem juntinhas da régua — é ideal. Já a caneta tem um tamanho que cabe facilmente na palma da mão e pode ser medida com os números principais da régua, que são os centímetros (cm). O quilômetro e o metro seriam grandes demais para esses objetos!", "au": "22"}];
+ var L='ABCDE',N=Q.length,PT=10,KEY='ex_rec6_21_22',st=null;
+ try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!st||st.n!==N)st={n:N,i:0,resp:{},fim:false};
+ function salva(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+ var $=function(id){return document.getElementById(id)};
+ function certas(){var c=0;for(var k in st.resp)if(st.resp[k]===Q[k].c)c++;return c}
+ function feitas(){return Object.keys(st.resp).length}
+ window.EDU_EXTRA=function(){var c=certas(),r=feitas();return{certas:c,erradas:r-c,progresso:Math.round(100*r/N),concluido:!!st.fim}};
+ function pontos(){$('coin').textContent=(certas()*PT)+' pontos'}
+ function mostra(){
+  var k=st.i,q=Q[k],r=st.resp[k];
+  $('cont').textContent='Questão '+(k+1)+' de '+N+(q.au?' · '+(/^N/.test(q.au)?'Nivelamento ':'Aula ')+q.au:'');$('pg').style.width=(100*feitas()/N)+'%';
+  $('pergunta').innerHTML=q.t;
+  var box=$('alts');box.innerHTML='';
+  q.a.forEach(function(txt,p){var b=document.createElement('button');b.type='button';b.className='alt';
+   b.innerHTML='<b>'+L[p]+'</b><span>'+txt+'</span>';
+   if(r!=null){b.disabled=true;if(p===q.c)b.className+=' ok';else if(p===r)b.className+=' no'}
+   b.onclick=function(){if(st.resp[k]!=null)return;st.resp[k]=p;salva();pontos();mostra()};box.appendChild(b)});
+  var fb=$('fb');
+  if(r!=null){var ok=r===q.c;fb.className='fb on '+(ok?'c':'e');
+   fb.innerHTML='<h3>'+(ok?'✔ Acertou! +'+PT+' pontos':'✘ Ainda não. A resposta certa é a letra '+L[q.c]+'.')+'</h3>'+(q.f?'<div>'+q.f+'</div>':'')}
+  else{fb.className='fb';fb.innerHTML=''}
+  $('prox').disabled=r==null;$('prox').textContent=k===N-1?'Terminar ✔':'Próxima ▶';
+  window.scrollTo(0,0);
+ }
+ function fim(){
+  var c=certas();pontos();$('jogo').style.display='none';$('jg-fim').classList.add('on');
+  $('nota').textContent=c+' / '+N;$('nota2').textContent=(c*PT)+' pontos · '+Math.round(100*c/N)+'% de acerto';
+ }
+ $('prox').onclick=function(){if(st.resp[st.i]==null)return;if(st.i<N-1){st.i++;salva();mostra();return}st.fim=true;salva();fim()};
+ $('denovo').onclick=function(){st={n:N,i:0,resp:{},fim:false};salva();$('jg-fim').classList.remove('on');$('jogo').style.display='';pontos();mostra()};
+ pontos();if(st.fim)fim();else mostra();
+})();
+</script>
+<script src="ident.js?v=6"></script><script src="config.js?v=7"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
+</body></html>

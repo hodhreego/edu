@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aulas 33–34 · Triângulos em foco: propriedades dos polígonos na resolução de problemas — 9º ano - Jogo</title>
+<script src="edu-aviso-ia.js?v=1"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;min-height:100vh}
+#av{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.cab{background:#0e7490;background:linear-gradient(135deg,#0e7490,#1b2440);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.cab h1{margin:0;font-size:clamp(17px,3.2vw,23px)}
+.cab p{margin:4px 0 0;font-size:13px;opacity:.92}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;font-weight:700;font-size:14px}
+.prog{flex:1;height:10px;background:#d6dde8;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:#0e7490;width:0;transition:width .3s}
+.coin{font-weight:800;color:#0b6e3d;white-space:nowrap}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:16px}
+#pergunta{font-size:clamp(15px,2.4vw,18px);line-height:1.45;margin:0 0 12px}
+#pergunta img,.alt img,.fb img{max-width:100%;height:auto;display:block;margin:6px auto;border-radius:6px}
+.tb{border-collapse:collapse;margin:8px auto;font-size:.95em}.tb td{border:1px solid #c9d3e3;padding:4px 9px;text-align:center}
+.alts{display:grid;grid-template-columns:1fr;gap:8px}
+.alt{display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;border:2px solid #c9d3e3;background:#fff;border-radius:11px;padding:10px 11px;font-size:clamp(14px,2.2vw,16px);line-height:1.35;cursor:pointer;color:#1b2440;font-family:inherit}
+.alt:hover:not(:disabled){border-color:#0e7490;background:#f5f8ff}
+.alt>b{flex:none;width:28px;height:28px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:14px}
+.alt>span{flex:1;min-width:0}
+.alt:disabled{cursor:default}
+.alt.ok{border-color:#0f9d58;background:#e3f5ec}.alt.ok>b{background:#0f9d58;color:#fff}
+.alt.no{border-color:#d93025;background:#fdecea}.alt.no>b{background:#d93025;color:#fff}
+.fb{display:none;margin-top:12px;border-radius:11px;padding:11px 13px;font-size:15px;line-height:1.45}
+.fb.on{display:block}.fb.c{background:#e3f5ec;border:1.5px solid #0f9d58}.fb.e{background:#fff4e5;border:1.5px solid #f4a100}
+.fb h3{margin:0 0 4px;font-size:16px}
+.nav{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:800;font-size:15px;cursor:pointer;background:#0e7490;color:#fff;font-family:inherit}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sec{background:#e3e8f0;color:#1b2440}
+#jg-fim{display:none;text-align:center}#jg-fim.on{display:block}
+.nota{font-size:clamp(34px,8vw,54px);font-weight:900;color:#0b6e3d;margin:6px 0}
+.fonte{font-size:12px;color:#5b6585;text-align:center;margin-top:14px}
+</style></head>
+<body>
+<div id="av">
+ <div class="cab"><h1>Aulas 33–34 · Triângulos em foco: propriedades dos polígonos na resolução de problemas</h1><p>Recomposição da Aprendizagem · Matemática · 9º ano · 2º trimestre · Exercícios da aula</p></div>
+ <div id="jogo">
+  <div class="barra"><span id="cont"></span><div class="prog"><i id="pg"></i></div><span class="coin" id="coin">0 pontos</span></div>
+  <div class="card">
+   <div id="pergunta"></div>
+   <div class="alts" id="alts"></div>
+   <div class="fb" id="fb"></div>
+   <div class="nav"><button class="btn" id="prox" disabled>Próxima ▶</button></div>
+  </div>
+ </div>
+ <div id="jg-fim" class="card">
+  <h2 style="margin:0">Exercícios concluídos!</h2>
+  <div class="nota" id="nota"></div>
+  <p id="nota2" style="margin:0 0 14px"></p>
+  <button class="btn" id="denovo">↻ Fazer de novo</button>
+ </div>
+ <p class="fonte">Questões das listas de exercícios da SEED-PR para esta aula.</p>
+</div>
+<script>
+(function(){
+ /* t = enunciado, a = alternativas (na ordem da lista), c = índice da correta, f = explicação */
+ var Q=[{"t": "Para confeccionar os crachás dos expositores de uma feira de automóveis, foi utilizada a composição de dois polígonos regulares. Veja o modelo.<br><img src=\"data:image/webp;base64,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\" alt=\"figura\"><br>O ângulo destacado em azul no crachá mede ?", "a": ["120°", "135°", "150°", "165°"], "c": 2, "f": "Os dois polígonos que formam o crachá são regulares. Então, observando a figura, temos que: A) A parte superior é um <b>triângulo equilátero<\/b>. B) A parte inferior é um <b>quadrado<\/b>. Como os dois compartilham um lado, o ângulo azul é composto por um ângulo interno do quadrado e um ângulo interno do triângulo equilátero. Ou seja, 90° + 60° = 150°", "au": "33"}, {"t": "A logomarca de uma empresa é formada por um hexágono regular, um trapézio retângulo e um quadrado, como mostra a figura abaixo.<br><img src=\"data:image/webp;base64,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\" alt=\"figura\"><br>Quanto mede o ângulo α, indicado nessa figura?", "a": ["30°", "45°", "60°", "90°"], "c": 0, "f": "", "au": "33"}, {"t": "Um artista pretende construir uma base para sua escultura usando um polígono regular que possui ângulo externo de 20°. Dessa forma, quantas são as diagonais desse polígono?", "a": ["270", "210", "180", "135"], "c": 3, "f": "Se o polígono é regular e possui ângulo externo medindo 20°, temos: n=(360°)/(a<sub>externo<\/sub>) n=(360°)/(20°) n = 18 lados Como temos um octadecágono, então o número de diagonais será: D =(n(n - 3))/(2) Substituindo n = 18, teremos: D =(18 ⋅ (18 - 3))/(2) D =(18 × 15)/(2) D =(270)/(2) D =135 Portanto, o octadecágono tem 135 diagonais.", "au": "34"}, {"t": "Um polígono convexo regular é tal que a soma de seus ângulos internos vale 3600°. Determine o número de diagonais desse polígono.", "a": ["187", "198", "209", "220"], "c": 3, "f": "Sabemos que a soma dos ângulos internos de um polígono vale: S=(n-2)⋅180° 3600°=(n-2)⋅180° 3600°÷180°=(n-2) 20=n-2 n=20+2 n = 22 lados Então o número de diagonais será: D =(n(n - 3))/(2) Substituindo n = 22, teremos: D =(22 ⋅ (22 - 3))/(2) D =(22 × 19)/(2) D =(418)/(2) D =209 Portanto, o polígono tem 209 diagonais.", "au": "34"}];
+ var L='ABCDE',N=Q.length,PT=10,KEY='ex_rec9_33_34',st=null;
+ try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!st||st.n!==N)st={n:N,i:0,resp:{},fim:false};
+ function salva(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+ var $=function(id){return document.getElementById(id)};
+ function certas(){var c=0;for(var k in st.resp)if(st.resp[k]===Q[k].c)c++;return c}
+ function feitas(){return Object.keys(st.resp).length}
+ window.EDU_EXTRA=function(){var c=certas(),r=feitas();return{certas:c,erradas:r-c,progresso:Math.round(100*r/N),concluido:!!st.fim}};
+ function pontos(){$('coin').textContent=(certas()*PT)+' pontos'}
+ function mostra(){
+  var k=st.i,q=Q[k],r=st.resp[k];
+  $('cont').textContent='Questão '+(k+1)+' de '+N+(q.au?' · '+(/^N/.test(q.au)?'Nivelamento ':'Aula ')+q.au:'');$('pg').style.width=(100*feitas()/N)+'%';
+  $('pergunta').innerHTML=q.t;
+  var box=$('alts');box.innerHTML='';
+  q.a.forEach(function(txt,p){var b=document.createElement('button');b.type='button';b.className='alt';
+   b.innerHTML='<b>'+L[p]+'</b><span>'+txt+'</span>';
+   if(r!=null){b.disabled=true;if(p===q.c)b.className+=' ok';else if(p===r)b.className+=' no'}
+   b.onclick=function(){if(st.resp[k]!=null)return;st.resp[k]=p;salva();pontos();mostra()};box.appendChild(b)});
+  var fb=$('fb');
+  if(r!=null){var ok=r===q.c;fb.className='fb on '+(ok?'c':'e');
+   fb.innerHTML='<h3>'+(ok?'✔ Acertou! +'+PT+' pontos':'✘ Ainda não. A resposta certa é a letra '+L[q.c]+'.')+'</h3>'+(q.f?'<div>'+q.f+'</div>':'')}
+  else{fb.className='fb';fb.innerHTML=''}
+  $('prox').disabled=r==null;$('prox').textContent=k===N-1?'Terminar ✔':'Próxima ▶';
+  window.scrollTo(0,0);
+ }
+ function fim(){
+  var c=certas();pontos();$('jogo').style.display='none';$('jg-fim').classList.add('on');
+  $('nota').textContent=c+' / '+N;$('nota2').textContent=(c*PT)+' pontos · '+Math.round(100*c/N)+'% de acerto';
+ }
+ $('prox').onclick=function(){if(st.resp[st.i]==null)return;if(st.i<N-1){st.i++;salva();mostra();return}st.fim=true;salva();fim()};
+ $('denovo').onclick=function(){st={n:N,i:0,resp:{},fim:false};salva();$('jg-fim').classList.remove('on');$('jogo').style.display='';pontos();mostra()};
+ pontos();if(st.fim)fim();else mostra();
+})();
+</script>
+<script src="ident.js?v=6"></script><script src="config.js?v=7"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
+</body></html>

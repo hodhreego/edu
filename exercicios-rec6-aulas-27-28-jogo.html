@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aulas 27–28 · Perímetro de figuras planas — 6º ano - Jogo</title>
+<script src="edu-aviso-ia.js?v=1"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;min-height:100vh}
+#av{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.cab{background:#0e7490;background:linear-gradient(135deg,#0e7490,#1b2440);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.cab h1{margin:0;font-size:clamp(17px,3.2vw,23px)}
+.cab p{margin:4px 0 0;font-size:13px;opacity:.92}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;font-weight:700;font-size:14px}
+.prog{flex:1;height:10px;background:#d6dde8;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:#0e7490;width:0;transition:width .3s}
+.coin{font-weight:800;color:#0b6e3d;white-space:nowrap}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:16px}
+#pergunta{font-size:clamp(15px,2.4vw,18px);line-height:1.45;margin:0 0 12px}
+#pergunta img,.alt img,.fb img{max-width:100%;height:auto;display:block;margin:6px auto;border-radius:6px}
+.tb{border-collapse:collapse;margin:8px auto;font-size:.95em}.tb td{border:1px solid #c9d3e3;padding:4px 9px;text-align:center}
+.alts{display:grid;grid-template-columns:1fr;gap:8px}
+.alt{display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;border:2px solid #c9d3e3;background:#fff;border-radius:11px;padding:10px 11px;font-size:clamp(14px,2.2vw,16px);line-height:1.35;cursor:pointer;color:#1b2440;font-family:inherit}
+.alt:hover:not(:disabled){border-color:#0e7490;background:#f5f8ff}
+.alt>b{flex:none;width:28px;height:28px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:14px}
+.alt>span{flex:1;min-width:0}
+.alt:disabled{cursor:default}
+.alt.ok{border-color:#0f9d58;background:#e3f5ec}.alt.ok>b{background:#0f9d58;color:#fff}
+.alt.no{border-color:#d93025;background:#fdecea}.alt.no>b{background:#d93025;color:#fff}
+.fb{display:none;margin-top:12px;border-radius:11px;padding:11px 13px;font-size:15px;line-height:1.45}
+.fb.on{display:block}.fb.c{background:#e3f5ec;border:1.5px solid #0f9d58}.fb.e{background:#fff4e5;border:1.5px solid #f4a100}
+.fb h3{margin:0 0 4px;font-size:16px}
+.nav{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:800;font-size:15px;cursor:pointer;background:#0e7490;color:#fff;font-family:inherit}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sec{background:#e3e8f0;color:#1b2440}
+#jg-fim{display:none;text-align:center}#jg-fim.on{display:block}
+.nota{font-size:clamp(34px,8vw,54px);font-weight:900;color:#0b6e3d;margin:6px 0}
+.fonte{font-size:12px;color:#5b6585;text-align:center;margin-top:14px}
+</style></head>
+<body>
+<div id="av">
+ <div class="cab"><h1>Aulas 27–28 · Perímetro de figuras planas</h1><p>Recomposição da Aprendizagem · Matemática · 6º ano · 2º trimestre · Exercícios da aula</p></div>
+ <div id="jogo">
+  <div class="barra"><span id="cont"></span><div class="prog"><i id="pg"></i></div><span class="coin" id="coin">0 pontos</span></div>
+  <div class="card">
+   <div id="pergunta"></div>
+   <div class="alts" id="alts"></div>
+   <div class="fb" id="fb"></div>
+   <div class="nav"><button class="btn" id="prox" disabled>Próxima ▶</button></div>
+  </div>
+ </div>
+ <div id="jg-fim" class="card">
+  <h2 style="margin:0">Exercícios concluídos!</h2>
+  <div class="nota" id="nota"></div>
+  <p id="nota2" style="margin:0 0 14px"></p>
+  <button class="btn" id="denovo">↻ Fazer de novo</button>
+ </div>
+ <p class="fonte">Questões das listas de exercícios da SEED-PR para esta aula.</p>
+</div>
+<script>
+(function(){
+ /* t = enunciado, a = alternativas (na ordem da lista), c = índice da correta, f = explicação */
+ var Q=[{"t": "A seguir está uma representação do terreno de Jorge, com as medidas de cada um dos lados.<br><img src=\"data:image/webp;base64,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\" alt=\"figura\"><br>Analisando esse terreno, podemos afirmar que o seu perímetro é de", "a": ["16 metros", "20 metros", "24 metros", "26 metros"], "c": 3, "f": "Sabemos que o perímetro é a soma dos lados do polígono. Calculando a soma: 4 + 4 + 3 + 2 + 8 + 5 = 26 metros", "au": "27"}, {"t": "José resolveu contornar com uma tela de proteção a horta comunitária que ele cuida. Veja esse espaço representado na malha quadriculada abaixo. Nessa malha quadriculada, o lado de cada quadradinho corresponde a 5 m. Quantos metros de tela, aproximadamente, José deverá comprar?<br><img src=\"data:image/webp;base64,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\" alt=\"figura\">", "a": ["1 100 m", "140 m", "130 m", "120 m"], "c": 1, "f": "Para isso, basta somar o número de lados de quadradinhos que contornam a figura, encontrando 28. Em seguida, como cada lado do quadradinho da malha corresponde a 5 m, fazemos: 28 × 5 = 140 Assim, a quantidade de tela que José deve comprar é de 140 m.", "au": "27"}, {"t": "A quadra de vôlei da minha escola tem o formato retangular e mede 9 metros de largura e 18 metros de comprimento. Maurício deu uma volta completa contornando perfeitamente essa quadra. Quantos metros ele percorreu para fazer esse contorno?", "a": ["27 m", "36 m", "45 m", "54 m"], "c": 3, "f": "Para resolver, somamos as medidas dos lados dessa figura, que no caso é um retângulo, 18 + 9 + 18 + 9 = 54. Ou ainda, (18 × 2) + ( 9 × 2) = 36 + 18 = 54.", "au": "28"}, {"t": "João começou a criar gado leiteiro e cercou uma área com formato retangular medindo 50 m de comprimento por 15 m de largura. Essa cerca tem 5 fios de arame, para que seu gado não saia facilmente. Quantos metros desse fio de arame, aproximadamente, João precisou comprar para dar essas 5 voltas completas no seu terreno?", "a": ["750 m", "650 m", "640 m", "130 m"], "c": 1, "f": "Basta somar as medidas do contorno através da adição das medidas dos lados que compõem esse retângulo, isto é, 2 × 15 + 2 × 50 = 130. Finalmente, como serão usados 5 fios de arame, o aluno precisa multiplicar por 5 o perímetro dessa figura, ou seja, 5 × 130 = 650, que corresponde à quantidade, aproximada, de fios necessários para construir a cerca.", "au": "28"}];
+ var L='ABCDE',N=Q.length,PT=10,KEY='ex_rec6_27_28',st=null;
+ try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!st||st.n!==N)st={n:N,i:0,resp:{},fim:false};
+ function salva(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+ var $=function(id){return document.getElementById(id)};
+ function certas(){var c=0;for(var k in st.resp)if(st.resp[k]===Q[k].c)c++;return c}
+ function feitas(){return Object.keys(st.resp).length}
+ window.EDU_EXTRA=function(){var c=certas(),r=feitas();return{certas:c,erradas:r-c,progresso:Math.round(100*r/N),concluido:!!st.fim}};
+ function pontos(){$('coin').textContent=(certas()*PT)+' pontos'}
+ function mostra(){
+  var k=st.i,q=Q[k],r=st.resp[k];
+  $('cont').textContent='Questão '+(k+1)+' de '+N+(q.au?' · '+(/^N/.test(q.au)?'Nivelamento ':'Aula ')+q.au:'');$('pg').style.width=(100*feitas()/N)+'%';
+  $('pergunta').innerHTML=q.t;
+  var box=$('alts');box.innerHTML='';
+  q.a.forEach(function(txt,p){var b=document.createElement('button');b.type='button';b.className='alt';
+   b.innerHTML='<b>'+L[p]+'</b><span>'+txt+'</span>';
+   if(r!=null){b.disabled=true;if(p===q.c)b.className+=' ok';else if(p===r)b.className+=' no'}
+   b.onclick=function(){if(st.resp[k]!=null)return;st.resp[k]=p;salva();pontos();mostra()};box.appendChild(b)});
+  var fb=$('fb');
+  if(r!=null){var ok=r===q.c;fb.className='fb on '+(ok?'c':'e');
+   fb.innerHTML='<h3>'+(ok?'✔ Acertou! +'+PT+' pontos':'✘ Ainda não. A resposta certa é a letra '+L[q.c]+'.')+'</h3>'+(q.f?'<div>'+q.f+'</div>':'')}
+  else{fb.className='fb';fb.innerHTML=''}
+  $('prox').disabled=r==null;$('prox').textContent=k===N-1?'Terminar ✔':'Próxima ▶';
+  window.scrollTo(0,0);
+ }
+ function fim(){
+  var c=certas();pontos();$('jogo').style.display='none';$('jg-fim').classList.add('on');
+  $('nota').textContent=c+' / '+N;$('nota2').textContent=(c*PT)+' pontos · '+Math.round(100*c/N)+'% de acerto';
+ }
+ $('prox').onclick=function(){if(st.resp[st.i]==null)return;if(st.i<N-1){st.i++;salva();mostra();return}st.fim=true;salva();fim()};
+ $('denovo').onclick=function(){st={n:N,i:0,resp:{},fim:false};salva();$('jg-fim').classList.remove('on');$('jogo').style.display='';pontos();mostra()};
+ pontos();if(st.fim)fim();else mostra();
+})();
+</script>
+<script src="ident.js?v=6"></script><script src="config.js?v=7"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
+</body></html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aulas 43–44 · Unidade de medida de comprimento / Perímetro de figuras planas — 9º ano - Jogo</title>
+<script src="edu-aviso-ia.js?v=1"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;min-height:100vh}
+#av{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.cab{background:#0e7490;background:linear-gradient(135deg,#0e7490,#1b2440);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.cab h1{margin:0;font-size:clamp(17px,3.2vw,23px)}
+.cab p{margin:4px 0 0;font-size:13px;opacity:.92}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;font-weight:700;font-size:14px}
+.prog{flex:1;height:10px;background:#d6dde8;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:#0e7490;width:0;transition:width .3s}
+.coin{font-weight:800;color:#0b6e3d;white-space:nowrap}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:16px}
+#pergunta{font-size:clamp(15px,2.4vw,18px);line-height:1.45;margin:0 0 12px}
+#pergunta img,.alt img,.fb img{max-width:100%;height:auto;display:block;margin:6px auto;border-radius:6px}
+.tb{border-collapse:collapse;margin:8px auto;font-size:.95em}.tb td{border:1px solid #c9d3e3;padding:4px 9px;text-align:center}
+.alts{display:grid;grid-template-columns:1fr;gap:8px}
+.alt{display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;border:2px solid #c9d3e3;background:#fff;border-radius:11px;padding:10px 11px;font-size:clamp(14px,2.2vw,16px);line-height:1.35;cursor:pointer;color:#1b2440;font-family:inherit}
+.alt:hover:not(:disabled){border-color:#0e7490;background:#f5f8ff}
+.alt>b{flex:none;width:28px;height:28px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:14px}
+.alt>span{flex:1;min-width:0}
+.alt:disabled{cursor:default}
+.alt.ok{border-color:#0f9d58;background:#e3f5ec}.alt.ok>b{background:#0f9d58;color:#fff}
+.alt.no{border-color:#d93025;background:#fdecea}.alt.no>b{background:#d93025;color:#fff}
+.fb{display:none;margin-top:12px;border-radius:11px;padding:11px 13px;font-size:15px;line-height:1.45}
+.fb.on{display:block}.fb.c{background:#e3f5ec;border:1.5px solid #0f9d58}.fb.e{background:#fff4e5;border:1.5px solid #f4a100}
+.fb h3{margin:0 0 4px;font-size:16px}
+.nav{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:800;font-size:15px;cursor:pointer;background:#0e7490;color:#fff;font-family:inherit}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sec{background:#e3e8f0;color:#1b2440}
+#jg-fim{display:none;text-align:center}#jg-fim.on{display:block}
+.nota{font-size:clamp(34px,8vw,54px);font-weight:900;color:#0b6e3d;margin:6px 0}
+.fonte{font-size:12px;color:#5b6585;text-align:center;margin-top:14px}
+</style></head>
+<body>
+<div id="av">
+ <div class="cab"><h1>Aulas 43–44 · Unidade de medida de comprimento / Perímetro de figuras planas</h1><p>Recomposição da Aprendizagem · Matemática · 9º ano · 3º trimestre · Exercícios da aula</p></div>
+ <div id="jogo">
+  <div class="barra"><span id="cont"></span><div class="prog"><i id="pg"></i></div><span class="coin" id="coin">0 pontos</span></div>
+  <div class="card">
+   <div id="pergunta"></div>
+   <div class="alts" id="alts"></div>
+   <div class="fb" id="fb"></div>
+   <div class="nav"><button class="btn" id="prox" disabled>Próxima ▶</button></div>
+  </div>
+ </div>
+ <div id="jg-fim" class="card">
+  <h2 style="margin:0">Exercícios concluídos!</h2>
+  <div class="nota" id="nota"></div>
+  <p id="nota2" style="margin:0 0 14px"></p>
+  <button class="btn" id="denovo">↻ Fazer de novo</button>
+ </div>
+ <p class="fonte">Questões das listas de exercícios da SEED-PR para esta aula.</p>
+</div>
+<script>
+(function(){
+ /* t = enunciado, a = alternativas (na ordem da lista), c = índice da correta, f = explicação */
+ var Q=[{"t": "A distância em linha reta entre as cidades de São Paulo e Rio de Janeiro é de, aproximadamente, 357,37 km  (quilômetros). Esta mesma distância em metros é igual a:", "a": ["357 370 metros.", "35,7370 metros.", "357,370 metros.", "3573,70 metros."], "c": 0, "f": "Sabemos que o km (quilômetros) é um múltiplo do metro: 1 km = 1 000 m Assim, para transformar a distância entre as duas cidades de quilômetros para metros, multiplicamos por 1 000. 357,37 km x 1 000 = 357 370 m Resposta correta, letra A.", "au": "43"}, {"t": "Um pedreiro precisa medir o comprimento de uma tábua para cortar na medida correta. Ele encontra 0,42 metros utilizando uma trena.<br>Qual dos valores abaixo é, em milímetros, equivalente à medida que ele encontrou?", "a": ["4200 milímetros", "420 milímetros", "42 milímetros", "4,2 milímetros"], "c": 1, "f": "O pedreiro mediu uma tábua e encontrou 0,42 metros. Queremos saber qual o valor equivalente em milímetros. Relação entre metros e milímetros: 1 metro equivale a 1000 milímetros. Para converter metros em milímetros, multiplicamos pelo fator de conversão 1000. 0,42 metros × 1000 = 420 milímetros A medida equivalente em milímetros é 420 milímetros. Portanto,", "au": "43"}, {"t": "Analisando o paralelogramo a seguir, sabendo que a medida de seus lados está dada em centímetros, podemos afirmar que o valor do seu perímetro é de<br><img src=\"data:image/webp;base64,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\" alt=\"figura\">", "a": ["34 cm", "35 cm", "37 cm", "38 cm"], "c": 3, "f": "Sabe-se que os lados opostos são congruentes. Portanto, para encontrar o valor de y, calcula-se: 4y = 3y + 2 4y – 3y = 2 y = 2 Agora, para encontrar o valor de x: 3x – 4 = 2x + 1 3x – 2x = 1 + 4 x = 5 Logo, os lados medem: 4y = 4 ⸳ 2 = 8 3x – 4 = 3 · 5 – 4 = 15 – 4 = 11 Sendo assim, o perímetro é igual a: P = 2 (8 + 11) P = 2 · 19 = 38 cm.", "au": "44"}, {"t": "A imagem a seguir representa o terreno para o plantio na fazenda do Seu Joaquim.<br><img src=\"data:image/webp;base64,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\" alt=\"figura\"><br>Analisando esse terreno, sendo a medida dos lados dada em metros, e todos os ângulos internos com medida de 90°, calcula-se o perímetro, que é igual a", "a": ["61 m", "49 m", "24,5m", "9,5 m"], "c": 1, "f": "Em um retângulo, os lados opostos são congruentes. Portanto, igualaremos as equações que estão em lados opostos. Analisando os lados horizontais, tem-se o seguinte: 3x – 1 = 2x + 4 3x – 2x = 4 + 1 x = 5 Agora, pelos lados verticais, temos que: 3y – 3 = y + 6 3y – y = 6 + 3 2y = 9 y = 9/2 y = 4,5 Para encontrar a medida dos lados do retângulo, substituiremos os valores encontrados: 3x – 1 com x = 5<br>3 ⸳ 5 – 1 = 15 – 1 = 14 y + 6 com y = 4,5<br>4,5 + 6 = 10,5 Para encontrar o perímetro, basta somar as medidas dos lados: A = 10,5 + 10,5 + 14 + 14 = 49 m", "au": "44"}];
+ var L='ABCDE',N=Q.length,PT=10,KEY='ex_rec9_43_44',st=null;
+ try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!st||st.n!==N)st={n:N,i:0,resp:{},fim:false};
+ function salva(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+ var $=function(id){return document.getElementById(id)};
+ function certas(){var c=0;for(var k in st.resp)if(st.resp[k]===Q[k].c)c++;return c}
+ function feitas(){return Object.keys(st.resp).length}
+ window.EDU_EXTRA=function(){var c=certas(),r=feitas();return{certas:c,erradas:r-c,progresso:Math.round(100*r/N),concluido:!!st.fim}};
+ function pontos(){$('coin').textContent=(certas()*PT)+' pontos'}
+ function mostra(){
+  var k=st.i,q=Q[k],r=st.resp[k];
+  $('cont').textContent='Questão '+(k+1)+' de '+N+(q.au?' · '+(/^N/.test(q.au)?'Nivelamento ':'Aula ')+q.au:'');$('pg').style.width=(100*feitas()/N)+'%';
+  $('pergunta').innerHTML=q.t;
+  var box=$('alts');box.innerHTML='';
+  q.a.forEach(function(txt,p){var b=document.createElement('button');b.type='button';b.className='alt';
+   b.innerHTML='<b>'+L[p]+'</b><span>'+txt+'</span>';
+   if(r!=null){b.disabled=true;if(p===q.c)b.className+=' ok';else if(p===r)b.className+=' no'}
+   b.onclick=function(){if(st.resp[k]!=null)return;st.resp[k]=p;salva();pontos();mostra()};box.appendChild(b)});
+  var fb=$('fb');
+  if(r!=null){var ok=r===q.c;fb.className='fb on '+(ok?'c':'e');
+   fb.innerHTML='<h3>'+(ok?'✔ Acertou! +'+PT+' pontos':'✘ Ainda não. A resposta certa é a letra '+L[q.c]+'.')+'</h3>'+(q.f?'<div>'+q.f+'</div>':'')}
+  else{fb.className='fb';fb.innerHTML=''}
+  $('prox').disabled=r==null;$('prox').textContent=k===N-1?'Terminar ✔':'Próxima ▶';
+  window.scrollTo(0,0);
+ }
+ function fim(){
+  var c=certas();pontos();$('jogo').style.display='none';$('jg-fim').classList.add('on');
+  $('nota').textContent=c+' / '+N;$('nota2').textContent=(c*PT)+' pontos · '+Math.round(100*c/N)+'% de acerto';
+ }
+ $('prox').onclick=function(){if(st.resp[st.i]==null)return;if(st.i<N-1){st.i++;salva();mostra();return}st.fim=true;salva();fim()};
+ $('denovo').onclick=function(){st={n:N,i:0,resp:{},fim:false};salva();$('jg-fim').classList.remove('on');$('jogo').style.display='';pontos();mostra()};
+ pontos();if(st.fim)fim();else mostra();
+})();
+</script>
+<script src="ident.js?v=6"></script><script src="config.js?v=7"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
+</body></html>

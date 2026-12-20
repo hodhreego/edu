@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aulas 41–42 · Problemas que envolvam círculo e circunferência — 9º ano - Jogo</title>
+<script src="edu-aviso-ia.js?v=1"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;min-height:100vh}
+#av{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.cab{background:#0e7490;background:linear-gradient(135deg,#0e7490,#1b2440);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.cab h1{margin:0;font-size:clamp(17px,3.2vw,23px)}
+.cab p{margin:4px 0 0;font-size:13px;opacity:.92}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;font-weight:700;font-size:14px}
+.prog{flex:1;height:10px;background:#d6dde8;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:#0e7490;width:0;transition:width .3s}
+.coin{font-weight:800;color:#0b6e3d;white-space:nowrap}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:16px}
+#pergunta{font-size:clamp(15px,2.4vw,18px);line-height:1.45;margin:0 0 12px}
+#pergunta img,.alt img,.fb img{max-width:100%;height:auto;display:block;margin:6px auto;border-radius:6px}
+.tb{border-collapse:collapse;margin:8px auto;font-size:.95em}.tb td{border:1px solid #c9d3e3;padding:4px 9px;text-align:center}
+.alts{display:grid;grid-template-columns:1fr;gap:8px}
+.alt{display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;border:2px solid #c9d3e3;background:#fff;border-radius:11px;padding:10px 11px;font-size:clamp(14px,2.2vw,16px);line-height:1.35;cursor:pointer;color:#1b2440;font-family:inherit}
+.alt:hover:not(:disabled){border-color:#0e7490;background:#f5f8ff}
+.alt>b{flex:none;width:28px;height:28px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:14px}
+.alt>span{flex:1;min-width:0}
+.alt:disabled{cursor:default}
+.alt.ok{border-color:#0f9d58;background:#e3f5ec}.alt.ok>b{background:#0f9d58;color:#fff}
+.alt.no{border-color:#d93025;background:#fdecea}.alt.no>b{background:#d93025;color:#fff}
+.fb{display:none;margin-top:12px;border-radius:11px;padding:11px 13px;font-size:15px;line-height:1.45}
+.fb.on{display:block}.fb.c{background:#e3f5ec;border:1.5px solid #0f9d58}.fb.e{background:#fff4e5;border:1.5px solid #f4a100}
+.fb h3{margin:0 0 4px;font-size:16px}
+.nav{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:800;font-size:15px;cursor:pointer;background:#0e7490;color:#fff;font-family:inherit}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sec{background:#e3e8f0;color:#1b2440}
+#jg-fim{display:none;text-align:center}#jg-fim.on{display:block}
+.nota{font-size:clamp(34px,8vw,54px);font-weight:900;color:#0b6e3d;margin:6px 0}
+.fonte{font-size:12px;color:#5b6585;text-align:center;margin-top:14px}
+</style></head>
+<body>
+<div id="av">
+ <div class="cab"><h1>Aulas 41–42 · Problemas que envolvam círculo e circunferência</h1><p>Recomposição da Aprendizagem · Matemática · 9º ano · 2º trimestre · Exercícios da aula</p></div>
+ <div id="jogo">
+  <div class="barra"><span id="cont"></span><div class="prog"><i id="pg"></i></div><span class="coin" id="coin">0 pontos</span></div>
+  <div class="card">
+   <div id="pergunta"></div>
+   <div class="alts" id="alts"></div>
+   <div class="fb" id="fb"></div>
+   <div class="nav"><button class="btn" id="prox" disabled>Próxima ▶</button></div>
+  </div>
+ </div>
+ <div id="jg-fim" class="card">
+  <h2 style="margin:0">Exercícios concluídos!</h2>
+  <div class="nota" id="nota"></div>
+  <p id="nota2" style="margin:0 0 14px"></p>
+  <button class="btn" id="denovo">↻ Fazer de novo</button>
+ </div>
+ <p class="fonte">Questões das listas de exercícios da SEED-PR para esta aula.</p>
+</div>
+<script>
+(function(){
+ /* t = enunciado, a = alternativas (na ordem da lista), c = índice da correta, f = explicação */
+ var Q=[{"t": "Uma pista de caminhada circular foi construída em uma praça e possui um diâmetro de 20 metros. A prefeitura deseja instalar balizadores em todo o contorno da pista. Qual é o comprimento total desse contorno? (Considere π = 3,14).", "a": ["15,7 m", "31,4 m", "157  m", "314 m"], "c": 1, "f": "Para calcular o comprimento da circunferência (C), utilizamos a fórmula que envolve: C=2⋅π⋅r C=2⋅3,14⋅25 C=157 m Portanto, o comprimento da pista circular é de 157 m.", "au": "41"}, {"t": "Em um parque de diversões, duas torres de iluminação (pontos A e B) estão posicionadas na borda de uma área circular. O ângulo central formado entre as torres e o centro da área (ponto O) mede <b>84°<\/b>. Se um visitante estiver parado em um ponto C, localizado na borda oposta da circunferência, qual será a medida do ângulo inscrito (β) formado pela sua visão das torres A e B?", "a": ["168°", "84°", "42°", "21°"], "c": 2, "f": "De acordo com a propriedade dos ângulos na circunferência, o ângulo inscrito (β) é sempre a metade da medida do ângulo central (α) que subentende o mesmo arco: β=(α)/(2) β=(84°)/(2) β=42° Portanto, o ângulo inscrito mede 42°.", "au": "41"}, {"t": "Em uma competição de atletismo, a pista de corrida é circular, com raio de 80 m. Um atleta que deu 5 voltas nesta pista, percorreu quantos quilômetros aproximadamente?", "a": ["1,5 Km", "2,5 km", "3,5 km", "4,5 km"], "c": 1, "f": "Sabemos que a pista circular tem r = 80 m, e que uma volta completa equivale ao comprimento da circunferência, que pode ser calculado por: 𝐶 = 2 ⋅ 𝜋 ⋅ r 𝐶 = 2 ⋅ 3,14 ⋅ 80 𝐶 = 6,28 ⋅ 80 𝐶 = 𝟓𝟎𝟐,𝟒𝒎 (1 volta completa) Assim, para calcular as 5 voltas completas, devemos multiplicar: 5 ⋅ 502,4 = 2512 m Para transformar metros em quilômetros, dividimos por 1000: 2512 ÷ 1000 = 2,512 km Logo, esse atleta percorreu aproximadamente 2,5 km.", "au": "42"}, {"t": "O ponteiro das horas do relógio da igreja matriz de uma cidade percorre 30𝜋 cm a cada duas horas. Qual o comprimento desse ponteiro?", "a": ["60 cm", "70 cm", "80 cm", "90 cm"], "c": 3, "f": "Em 12 horas, o ponteiro das horas dá uma volta completa, ou seja, um arco de 360°. Em duas horas, a ponta do ponteiro percorre 30𝜋 cm. (2)/(12)=(1)/(6) (1)/(6)×360° = 60° Isso significa que o ponteiro percorreu 60°, o que corresponde 30𝜋 𝑐𝑚. Se o ponteiro das horas tivesse dado uma volta completa, teria percorrido 360° = 6 × 60°. Então, para percorrer toda a circunferência, seria 6 x 30𝜋 𝑐𝑚 = 180𝜋 𝑐𝑚 Desta forma, o comprimento do ponteiro é a medida do raio = r. 𝐶 = 2 ⋅ 𝜋 ⋅ r 180𝜋 = 2 ⋅ 𝜋 ⋅ r (180π)/(2π)=r r=90 cm Portanto, o comprimento do ponteiro 90 cm.", "au": "42"}];
+ var L='ABCDE',N=Q.length,PT=10,KEY='ex_rec9_41_42',st=null;
+ try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!st||st.n!==N)st={n:N,i:0,resp:{},fim:false};
+ function salva(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+ var $=function(id){return document.getElementById(id)};
+ function certas(){var c=0;for(var k in st.resp)if(st.resp[k]===Q[k].c)c++;return c}
+ function feitas(){return Object.keys(st.resp).length}
+ window.EDU_EXTRA=function(){var c=certas(),r=feitas();return{certas:c,erradas:r-c,progresso:Math.round(100*r/N),concluido:!!st.fim}};
+ function pontos(){$('coin').textContent=(certas()*PT)+' pontos'}
+ function mostra(){
+  var k=st.i,q=Q[k],r=st.resp[k];
+  $('cont').textContent='Questão '+(k+1)+' de '+N+(q.au?' · '+(/^N/.test(q.au)?'Nivelamento ':'Aula ')+q.au:'');$('pg').style.width=(100*feitas()/N)+'%';
+  $('pergunta').innerHTML=q.t;
+  var box=$('alts');box.innerHTML='';
+  q.a.forEach(function(txt,p){var b=document.createElement('button');b.type='button';b.className='alt';
+   b.innerHTML='<b>'+L[p]+'</b><span>'+txt+'</span>';
+   if(r!=null){b.disabled=true;if(p===q.c)b.className+=' ok';else if(p===r)b.className+=' no'}
+   b.onclick=function(){if(st.resp[k]!=null)return;st.resp[k]=p;salva();pontos();mostra()};box.appendChild(b)});
+  var fb=$('fb');
+  if(r!=null){var ok=r===q.c;fb.className='fb on '+(ok?'c':'e');
+   fb.innerHTML='<h3>'+(ok?'✔ Acertou! +'+PT+' pontos':'✘ Ainda não. A resposta certa é a letra '+L[q.c]+'.')+'</h3>'+(q.f?'<div>'+q.f+'</div>':'')}
+  else{fb.className='fb';fb.innerHTML=''}
+  $('prox').disabled=r==null;$('prox').textContent=k===N-1?'Terminar ✔':'Próxima ▶';
+  window.scrollTo(0,0);
+ }
+ function fim(){
+  var c=certas();pontos();$('jogo').style.display='none';$('jg-fim').classList.add('on');
+  $('nota').textContent=c+' / '+N;$('nota2').textContent=(c*PT)+' pontos · '+Math.round(100*c/N)+'% de acerto';
+ }
+ $('prox').onclick=function(){if(st.resp[st.i]==null)return;if(st.i<N-1){st.i++;salva();mostra();return}st.fim=true;salva();fim()};
+ $('denovo').onclick=function(){st={n:N,i:0,resp:{},fim:false};salva();$('jg-fim').classList.remove('on');$('jogo').style.display='';pontos();mostra()};
+ pontos();if(st.fim)fim();else mostra();
+})();
+</script>
+<script src="ident.js?v=6"></script><script src="config.js?v=7"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
+</body></html>
