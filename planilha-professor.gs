@@ -1104,8 +1104,8 @@ function eb_profAluno_(p) {
   EB_MOEDAS.forEach(function (m) { if (sc[m]) cart[m] = sc[m] / eb_escala_(m); });
   var ex = [], sx = eb_aba_('Extratos'), n = sx.getLastRow();
   if (n >= 2) {
-    var ini = Math.max(2, n - 2999), v = sx.getRange(ini, 1, n - ini + 1, 10).getValues();
-    for (var i = v.length - 1; i >= 0 && ex.length < 30; i--) {
+    var ini = Math.max(2, n - 19999), v = sx.getRange(ini, 1, n - ini + 1, 10).getValues();   // extrato completo (até 1000 lançamentos recentes do aluno)
+    for (var i = v.length - 1; i >= 0 && ex.length < 1000; i--) {
       var r = v[i]; if (String(r[1]) !== login) continue;
       ex.push({ ts: new Date(r[0]).getTime(), tipo: String(r[2]), moeda: String(r[3]), v: Number(r[4]) / eb_escala_(String(r[3])), brl: r[5] === '' ? null : Number(r[5]) / 100, outro: String(r[6]), nota: String(r[7]) });
     }
@@ -1357,7 +1357,7 @@ function eb_transferir_(p, de) {
   var v = eb_int_(p.v, 1, eb_maxV_(moeda));
   if (isNaN(v)) return eb_erro_('Valor inválido.');
   if (!/^[A-Za-z0-9]{1,40}$/.test(id)) return eb_erro_('Identificador inválido.');
-  if (nota.length > 40 || /[<>]/.test(nota)) return eb_erro_('Mensagem inválida (até 40 caracteres, sem < ou >).');
+  if (nota.length > 5 || /[<>]/.test(nota)) return eb_erro_('Mensagem inválida (até 5 caracteres, sem < ou >).');
   var hb = eb_bHex_(p.hb);
   return eb_lock_(function () {
     var cs = eb_aba_('Contas'), crow = eb_find_(cs, 1, de), cr = crow ? cs.getRange(crow, 1, 1, 11).getValues()[0] : null;
