@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aulas 53–54 · Volume de prismas / Volume do cilindro — 9º ano - Jogo</title>
+<script src="edu-aviso-ia.js?v=1"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;min-height:100vh}
+#av{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.cab{background:#0e7490;background:linear-gradient(135deg,#0e7490,#1b2440);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.cab h1{margin:0;font-size:clamp(17px,3.2vw,23px)}
+.cab p{margin:4px 0 0;font-size:13px;opacity:.92}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;font-weight:700;font-size:14px}
+.prog{flex:1;height:10px;background:#d6dde8;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:#0e7490;width:0;transition:width .3s}
+.coin{font-weight:800;color:#0b6e3d;white-space:nowrap}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:16px}
+#pergunta{font-size:clamp(15px,2.4vw,18px);line-height:1.45;margin:0 0 12px}
+#pergunta img,.alt img,.fb img{max-width:100%;height:auto;display:block;margin:6px auto;border-radius:6px}
+.tb{border-collapse:collapse;margin:8px auto;font-size:.95em}.tb td{border:1px solid #c9d3e3;padding:4px 9px;text-align:center}
+.alts{display:grid;grid-template-columns:1fr;gap:8px}
+.alt{display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;border:2px solid #c9d3e3;background:#fff;border-radius:11px;padding:10px 11px;font-size:clamp(14px,2.2vw,16px);line-height:1.35;cursor:pointer;color:#1b2440;font-family:inherit}
+.alt:hover:not(:disabled){border-color:#0e7490;background:#f5f8ff}
+.alt>b{flex:none;width:28px;height:28px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:14px}
+.alt>span{flex:1;min-width:0}
+.alt:disabled{cursor:default}
+.alt.ok{border-color:#0f9d58;background:#e3f5ec}.alt.ok>b{background:#0f9d58;color:#fff}
+.alt.no{border-color:#d93025;background:#fdecea}.alt.no>b{background:#d93025;color:#fff}
+.fb{display:none;margin-top:12px;border-radius:11px;padding:11px 13px;font-size:15px;line-height:1.45}
+.fb.on{display:block}.fb.c{background:#e3f5ec;border:1.5px solid #0f9d58}.fb.e{background:#fff4e5;border:1.5px solid #f4a100}
+.fb h3{margin:0 0 4px;font-size:16px}
+.nav{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:800;font-size:15px;cursor:pointer;background:#0e7490;color:#fff;font-family:inherit}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sec{background:#e3e8f0;color:#1b2440}
+#jg-fim{display:none;text-align:center}#jg-fim.on{display:block}
+.nota{font-size:clamp(34px,8vw,54px);font-weight:900;color:#0b6e3d;margin:6px 0}
+.fonte{font-size:12px;color:#5b6585;text-align:center;margin-top:14px}
+</style></head>
+<body>
+<div id="av">
+ <div class="cab"><h1>Aulas 53–54 · Volume de prismas / Volume do cilindro</h1><p>Recomposição da Aprendizagem · Matemática · 9º ano · 3º trimestre · Exercícios da aula</p></div>
+ <div id="jogo">
+  <div class="barra"><span id="cont"></span><div class="prog"><i id="pg"></i></div><span class="coin" id="coin">0 pontos</span></div>
+  <div class="card">
+   <div id="pergunta"></div>
+   <div class="alts" id="alts"></div>
+   <div class="fb" id="fb"></div>
+   <div class="nav"><button class="btn" id="prox" disabled>Próxima ▶</button></div>
+  </div>
+ </div>
+ <div id="jg-fim" class="card">
+  <h2 style="margin:0">Exercícios concluídos!</h2>
+  <div class="nota" id="nota"></div>
+  <p id="nota2" style="margin:0 0 14px"></p>
+  <button class="btn" id="denovo">↻ Fazer de novo</button>
+ </div>
+ <p class="fonte">Questões das listas de exercícios da SEED-PR para esta aula.</p>
+</div>
+<script>
+(function(){
+ /* t = enunciado, a = alternativas (na ordem da lista), c = índice da correta, f = explicação */
+ var Q=[{"t": "Uma empresa fabrica embalagens em formato de prisma triangular para organizar pequenos produtos. Cada embalagem possui uma área de base de 13 cm² e comprimento de 15 cm.<br>Qual é o volume de cada embalagem?", "a": ["195 cm³.", "112,5 cm³.", "56 cm³.", "28 cm³."], "c": 0, "f": "Considerando as informações, temos: A) Área da base: Ab = 13 cm² B) Altura do prisma: h = 15 cm O volume de um prisma é calculado multiplicando a área da base pela altura: V = Ab ⋅ h Substituindo os valores: V = 13 ⋅ 15 V = 195 cm³ Portanto, o volume do prisma triangular é 195 cm³.", "au": "53"}, {"t": "Uma caixa em formato de prisma triangular é representada na figura a seguir.<br><img src=\"data:image/webp;base64,UklGRhgXAABXRUJQVlA4IAwXAACwZgCdASrXAe4APnk6mUokoyIhotIaOJAPCWlu/HyZVOsyg2uyA6j/5/1/J+Rv7p2lf4H+2/sv6E+BDy9+vftR+Snwz5Q+xXUX+Ofdf9P/cv2Z9Wf9H4C/KbUC/GP5J/gvy6/sfqM7FfZvMC9ofqX+a/OD/Qc4niAfrF/ufXP/reAp6X7AH9C/x3qq/1H/t/1fm4/Qv8h/7P9n8BH8t/t//Q9cr//+4X96PZi/eIfHQWMEy1zVDMr9SVM+uUHLhQ1BYwUeug23DBar951KGyvBC89EPLCrC06bkKfXKDlwoagsVQeVA+LJoW+Bfw6kOrBwA5pWZ50bR2MFHroNt2Om5CnxGU7xqatQbv0Xt2+QRRRhaNZYjOCnQcuFDUFjBR65vCH1viIyXTIL0vsJbvuqc56xYKdMXDhjhT65QcuFBYI0svHv6pn9Gkjry2Af+teSg94CTMC6Lkc+uUHLhQ07J6oAfPDR77EXh27vqScRiIxaekJP40pslThVMBYwUeug1fyUaWYKhmCnB+o/axtYyVMes/cFAn+xDKef1i6l/YhQzZo0svNW8qQ09m/ey8oZGvRguBCQ89Yy+nUM3KVFgwOSFPrk6J2zMYfGWXQvD+OzflAZpzP64o79h4lMl1Hp5uSTfWhhOI+9LN4yaWZiUxrnZlE14tXWNyH1a/LhQzarWBtDNSbc5afwty8v6KpddRavU4bzxzFECalwhEzorxY9/VqmMgKekSpZV+xOXChqCxToW2ikai2S207mZBYHJVIAxVUoNzY4iq/GQvhbkZhqOJUtAM2CZRuxOrziztIo4RCRH/wJYwUeug2ys5DqCXoQ8poZIADFhBhWUOlBWk14lXWNdRc76z0gilZgEIdW3KEqBPSrCnpoueeWLkdiktx4KTO4qkq3Q6bkKfXKDidMRuhJi/6OongJqT35+2Z9T9EICKpuGqWerCeW1NU6kelW0AtjNdlPpWncpYqwvOGYuUua0Oqap3PchT65QcuFDO6dSGQznZ5/YXm3IfXsZp3pceLadzzMEebWa+euiRK4JdQ5nFFzZDvEdTZP+Soo9dBtux03IU+uUHDJqwOF5mSyJzMAMTg5cKGnIAD+/40Ktwl9GO8V60gsnvPb08ec3PsRm5ugLCaly5vXKskrIUBbnoZs91zWwBAThRjvRD6AxJHxKu8iA3rzneDPv4FI4a3sthoSibkqRXK+e+cBDAt3SZW6XwytHoXqkPH1bD4gqELEgAaC8OkhBLYExqBgus+Xheddtf9tdM34FIdDex5inL2n6y6sp+GU5dTIZZDnu6a2B3HdT+13IOIEx3MZLOGcqLO4XbhEfs8ZIf1VrZ0xT8hisqJ8QKiwUgwt1b0YjaGNq+DZ4ti8qPkj7uDOKhhHOJzOtlTBS+B607oiIQZFNXDDzAddF7LYOuxZWmiuulhBkACtFC1MX2kYYfN9lRmYK2igW1/+/cPeiL5jB6gPjGYHpoGELTbUq7jwbMCQdhTWn6fsmQOUwLEIlhjQAAqlP5a3T6D4un5CyE+x8RcV8s/u9gUoeY2WQ9szwZLhCnrqzlIFFjYpA/yN6L76EMnRNzRwliQJceR75uFv7N9p2xaOxGLWJqlBrRPLVbISSHzODJ8/1GyKVITMuR53AVJYQ8I9SOqJnSXe+75irIhCbiK25PTim8cZFuOk6s3gmiCHEl9yzCLr6XmDPEdsoOZ53YmGK0RGmo0HzuI0yV2wLQFA4H5N3wvl4lMyq1uya0Wj1mo0lf6igBs+XR1o3x8H29IAAAcyrM2swzjx2Amqzp74jc0TGDrZFaJhyAvOuz6dtMlDwG0QchtvTzqEQvpaGB3hs2YtAPyDMaED2Hn1CYXi3gsNsGMofQdx0iFAz8IKeJugc7XRzBTqFYFfa9Cenp+07zgM5GoV7YLdWIwJiKwmIQqOMey9PGp2mSWdX0XOVg4FVJ6pyCaP2PFg5lfBl8DnB1QI4PUnoBdGbeMBM+4RUWs2cE1HQ2b8T72xEBGxyPzI7YYd/fa86DLU4mo0JY7ZZPrcWc9dn5fBuffKryFHtJOTq4MHDOaP2svXRpVV6bxKEQsAn2WnLNq8sLKGbt3wTPNdA8Qz+ojZQmmI8vkV0CwtCfqDokeoX7ebuAGRa67r0U1lr9bD71APK2iDwADbyJtwn+F/ujALuUaGyOlgWDMn+fB/KqjgUweA22d17dz1yGsUt7lA3K5ZAIT5m+XY7nRhTz0v2AAzt8GCYbCtk1X9t770Pxuy0oLIYcOBcNuxt46mWbBTGn6DYMcgInUJ3Td+LM27UkRAFU3gE8vajcmDu3UezO7/Km7u8fX7U7/K/ENWcDO1MDw7d0R+lMxZ0GMd8iymxzpdyE+Ds9aWHz1FM7NVEbWGYCwWjcvsoah3sn4AE98wiA+KlSVB0rGqtsqOyRMWUVYhIzulR/wCRK1sXH9s0Jcoz1CU44t2db7kWgMsqzw4LF6vBQAExImqWGqFPib+DQo63dSXP5rI+acrXZTNMCH8K/l3oHU9j6bfY1eStKorglctvA/e+anonj4XiArISjd8WxQyYPLQ1sK91lWt44gow4DpJJ/BtN96DkqS7u5TVlFsCgB0oADbFiU4AC56BSGyfY4OnpJwBGiRTIlhQvba1+yhUHgWOA0dlP7nwQVwTd72BIjhYoU79KAR3GxpaDI0/S1uoGKFJTUQixsSowASG3hJcaY19VNZONgUyW0I1YwEeUGAMyMUdNpR54HjScOXnvsrwCi03s5ctEGDqVBYaFc4wqcPYdUNVyMVlSQkYDzbT1CJiXk+nXInBG9ge5aMIsBDyg3eHKJcpFLnzD/qUKZiott5iWrWp+9kFszfmnLeV9VAhinALMDD6YddiDg9k0Ng8GX9mkRhUTw7woAkGMWXVmT59AkJOlFdRQEYGFzoX+7XiW2sc0YODfnWPDlyFk04agusu2OfyiC6lYYuE43bOJytbhQLld8lH1fB5h4bbMn071aJuBffvHnPiyMAA8dAStTs16GPn3NDfNCg8XgQ1T+1sQgWhYqPIaPV6BwVKfm3mhuRyVZS/FyhvYQbWoDsHULtalO70LWySzYCgWLNZmeUdmBhC4ctnzooC0Hnqpe2DLAbCrRaUbz1Luz6SVmrGZ3qMqQ6y6IWKeakef8jgUTBy/2T6xD7ZPYK9ccUnLvN9Y9mPR6+Y4gMevDJZw4zRoP0E1CLNCeUszm6F9DcFO4A33NwGXQQa076QkJqu9h/FIzsH+UpWHrp3YJ7c/BinlIvDub/ZE/ro4gN36TCOYkZ1wxob6QxIkxtg9ovWwgMite9dip25DIUxT1n3U/yrHe8jRfXbL7FfiReo+uwW3IcNPbkzgMZNN0YeXbwjFlM5BMnBO0VwMld7yQqlLmAUwBDAdZJfrkTgq0OpaN9MHW0HkB3c5/hQpfYwinuRqQp3WlWvUEO/DteLzxuRUcOd1xo8x1zBHOPxdfXbRJiM3Y+5PDuLzzOMt/sFhyU4su2qgrkQYvhnY3+rhxne2HV2CvPjukbtmMEwZwfbIULc0NBKwr/w1FGtUCeaV2oiUAwGTV2Hl/HTGZLUE81+qFyvBjxmab3HzdSmOu5xuwdvhTq03LEDYS9eV+gnesy92YQqkozyvkAvdKn2qfjGkmWCAaIwD8F5OI8+N2kKusEXyPIWvovu3mjp+ABoPO2IMQf4CYdrpXXc/tPpXk11D0dxaga4YP+LR+n3K6+B7IUyUT6gM05ysQpXvzabxeW86329sMg9v32H3Lp25U7WK+KDdkHUBmyRh6/n2vt25HwWBAuQOOaFKUUhO0c+dEYazQ+hg/BC/MpbVL85yE+p6FZcHM9wHGQADWv2n1dnljfHarMlr07K3eM5oTYsacazUCMDf6EJvyE2TkeNbmn5LarRGntEpepU2OV1aDZsotb6s8yjFsNFZsCScxzIykhsvd9ai3I33YhuNjzwAZypa6OQc4BbyTGvLWQA+IUNAxEyXQ+PHAzgA3sFobRpf2JoYL2TP6OwsIIVmywyiRoyAZGTRPXV6asVkcsLcAsIRbGgteDtWqS3nh+KGdu/No0Yx0tVKUM/8xOtd2BrX3eVmgaWEJdDYPO21CFQIxZnDMKvdiwNj/QGqoB9LyhNKdGmCxH5p8cYPYK9NrU6DjAEsV6aLvQBkSt+GIJeQ9mKlCVpJ6CsWohoYCYndBWMABNZnY9jwyRgGan+PoDYOUO9WD+8WSfArfrFuazQ0+aiiMQrBlfOclK0vGo5n1A0JO/5bMifj2yjWB/oAAT6l4EQZQrZXG1WdlJ4BPicX+qvp4Qus7C4iIaxFp3TgFdjDgrIwv7J3kcaONBOjZ1TJmrGiECHtdBwe7PSpkygZFYgQ+jF5k3GpBkuMGtqDyfH9Uq3moI6x8Io4bcZCzdLmdwFLA6+BANZGH2QAuO/eiOMr9gI0n8CICAQa70qAnu1KpUboynDmdaqpzerOu3MPd+PyyDHI2YgDNQWQbnQEqZW9xnbSDTArH1NXk+xJYB1ZhwGAKzOHdKWe/ke1We2IW80zF2Hd503zR0VtTHZp0H2TWpcBO5uWzoaMbrimn+P+Fv5kjN6IyzoMisEER1etSoJcSWQ3zzvNLp0E0UMz1upQR4Rng4s1gq7aDu9Pce3+51nfAulO+XBzJ1WJiNzOl2Z46GgMvloeZKGCMocc1v8us5JCsx1RXYOCGTWQPsEfhb36mzenR0rgwFq4bAndg65keIlC6S5bG2xeVbFYjgJace9aYlzO1SyPSBDtpBN50kfDaNFGTqz1fIJqWDcXwpvhXC4cCq2YoHcYcq1Fz7CnpQwUt1j7p8bwnN392G9ubmi9tFB3q8y3SpFIo7kWHzp2h4RjDZDQbIvAdFDBtDuxPjrqhYdET6cC/ukLwtqCV0ERyA8kpjCpIhpcyA/VKgEiFanRBqL8nxWylsyL/YRpOUHpQ8bdLhpPPTZihG2Ck/msF9j2JsOAX8EI30zCSIJZ1QiNNuvFdtT6jGQme2T8SmIdELmSr4EWaKi8C01t9tdOqVhaOyzWDcWpG3gVfghwgdykRswQN/h+rfKtEBcaRt9ZJD/5/WAXoyOhNgTIk2uBeC0p+iybTqnA+JHLm/Ce+DIuIgX/uuseJnQ7egJkNBUXWZOC3uMLkj3gC2FvhCc/BATaHaUcF0dFC/EskcKJYyQ9fsrCRuOpOSlc/dndP3EJS13UW4y+MpEsTkt9XWOWIz7PhlteKUvG2KEMRWvkX5Wor2JGNaUymyt+ekw/qQeHyhOcZj2DsCvOU67rriYCtBkpBn+Tn2iKKsOc1LsrZrtGvMmMGSqGmmfp6DeIE/aqQHDupoh0ywFOP3VDSu2dEeovSmoAwNqOTbAiWBfLWSyBPa9fXae8jbykCKqe3krQdvZ+LghVdXG4sjirkDzco0u7bEZE0loIUJidp1T/y2hWutuPfi4Xz6RQ3XebpfcJk7nPOJw1U44OjVTCD25KjNnYpsF5iYKifQmQwfL6Fwj2acsGfKf8BpnEgPrccgzwntpAcIOmX4vu6hrGCxP+Cxhq5hOQsyxrMrQ04RfRW7/Bv1XzeuqkbscUJsGQjPgduq2xfHQY9bSSXYpScP3xwATLDcaItSFoVXPN8mjqR8GXDelwpijPUehemQKPVADljg1g+FHcL652CrtVMeB3ZNCMWpD1339DtGSIdF3YxWth27Osf8e+eUy0hBpQiOAC71dLUgBagFCBt2CeHiK5s/fDvid8X04fdO0dLfHz1DT2+7XflQc4pbXBkLbWPF5qJKHmT/dc85BHqKaJVzM5xbGerQV/MlDGL3hQ7BRzg9Demx69RBMs5jOJlhktHWE/r0nwQoTAstMlLh/Nnsa66c+tQSxab1xgqDuD6WrNU77QMJH9EF7Nr3vddTv67VKFaigTOg2WVmUeZkHlw7Tcf2FQ2X4QsXTlWech3uo+Aqvf6xV89icTYumT6f1HjwN4DIMWvbsl9irbkjWfoWKV0BQenqV8wgHLMPtBRj5Z/9MBUR8hsNI1m+dZT4i/GwnTge2wZDm+nwuTX4L85qX9Qdtg6yw3gJcZhbj2BqnjrqqZF9C3j0IX4A0yaUzsrqjrmQVQa6nPOhzlNsPXWUu2CVE6aiSMQrqvThumzLUfDbgN5nzczQ4YvuAkI9BsF6rUMnSoDQT75C3GRzFnY6zSuZ5ez67/DE2eBstXsFpeZl5/S1mEoBYjQqpAUZ0jYHBrPF/kc5+8QPFfgK3/xNz3/BcqDbjryOUxdLEkDpsXKsiomMkl8zCKkVamp3Ksyouz42K6oNMsppz5AEEXMnK9MzCOu9NvpF6mGJc5SBxpXQ/CujhXRo/NGVuxjBifvV/LiKfKtWX8Kp9Lm44vzDkRRtIMFPPDuyj4G9dmMK/MH8d6YDFUECwG+/dN9MKCPBjPHQw9rdEWB7kCr3+7n3r/k67ZfhT7+8DqDXI6a7wWMCc5xCeGIIXDoEGDT45VL8znXmbHIqsFsf0wprDRO4MAAa3fmeQs8M1QbqWa/r3JcmBtftTraWPxfSM+mSv+lXOQeweCWp7BvRsnVdeQcWhUE1kr0v/EaguLvteRn4HpBxD878eaM2GVVVh0fm8F+0oGtTFgJiheEJ6gbc6RekKI5nXU3hPrx0Aowt76aKO6CwHY6TMqgH6wIKD/hV5se3A+QCVpX6jbaxv/XAI7bXXOg8Ls1VW0MkdmDk5brqzpbD91KZcfA/yG63g18Djrz+UqVW8F101uRuqcaUbUrD9flrYpqrFzWh0HDHACYoAQKJLWlL4g5qDjgfNm+SygFnblnm3goTyAT2HoY9IVAjXN1z05GuQqRvBWXOxGlfk6enibOoazV1CsCgZGUI15y9EhrwMWYQjlacbDGPX32gCoJl8D6nmYeyZU7R6E/ogfrz+sugfJXPUswn8483T/GNF7r/4rdns2Flpk6lqA4UIBSHO6jCVMRStzBF9GnMXVtZwxCKzYSVV9sg36jcfTvY99pslKHiVtrtxyhV5TTiAjqBnJj/32QW5x012pCs+R/QCXpn8uX+Xz/IMTYABFDuChyADVp+gG6nvmQ2H8C11yJb4no97cZ5nf7cGhDnVyvpP9Mdevh9yUX7+m6NDjtQwEpCVWLTmB7/2rW2RFf06dI8paLF27j0udrN53xtU3+yuOyP+Yf+k7+rom+ssXUTQuoOUxfUpTsh5SDOaLufJBIEN2/xr4Nvo/5ZQDmxeRHDeb+pPShkmj7E8iePWKqPpycjhk1OWyDTgBfAll4E92lZbujDCrByn6UOOP/RHYznXNEvI7Ik/9aJgEj9q973KQAmlgOam0zebi2LkZn8qfwzdVaO563LvMc5dg3b9NsGTd9fL43Zj/VQd8XTxiZ2DUaV2KGZdlIqpWatxop8/8Z93TLYtzgl64b95lmZIi4oQfD5vIcLOjDHxrGY7zPhJWyhdIRvlAvgDdykYiH0uTeGNHjFOqqwYoKXTmZpM4pEMJbmoWVqw4XZciD8W/6QGohY6EDY7NuNpi7GI6kDwf6VX+GVURfxqE/DRYkZF2SKI9XLpQanNtnanDW+rXWATdEU8DGLjkKHWMrW32vtZ2od30oszIOf0g2JlOn2cEMHnjW5OTtGRvdivjTIfLgU42lMYOl8gxSO/Yw0odq5JdM2t2B2LuRfOYZXYbKkD2RHr5PE82MCkXavnQt9y8nkjBg+WdfovQyd4CWZv0Fhrf8AL6ImJgKnrkwxS5is/qzLcKmewRBhHWpYTj2SjbpX0NfGY1CgIUTCP1kYO6/JIY4/SvxGDPbBJ6YhvbsXctYGij2V3uFk2lgD6C1oi2Jipbm1viGWTAsZOG7h8IHdVEk+ZhoRYAAAAA==\" alt=\"figura\"><br>Considerando as dimensões da caixa, qual o volume desse prisma?", "a": ["100 cm³.", "120 cm³.", "180 cm³.", "240 cm³."], "c": 1, "f": "Para calcular o volume do prisma triangular, utilizaremos a fórmula: V = Ab ⋅ h Como a base é um triângulo de base 4 cm e altura 6 cm, sua área será: A<sub>b<\/sub>=(b ⋅ h)/(2) Substituindo: A<sub>b<\/sub>=(4⋅ 6)/(2) A<sub>b<\/sub>=(24)/(2)=12 cm<sup>2<\/sup> A altura do prisma é 10 cm, assim o volume pode ser calculado por: V = 12 ⋅ 10 V = 120 cm³ Portanto, o volume da caixa no formato de prisma triangular é 120 cm³.", "au": "53"}, {"t": "Qual deve ser a altura de um cilindro para que ele tenha volume igual a 7850 cm³ e raio igual a 5 cm?<br>(Use π = 3,14)", "a": ["100 cm", "120 cm", "140 cm", "150 cm"], "c": 0, "f": "A partir da informação do volume total desse cilindro, podemos chegar à medida de sua altura. Temos que: V = πr²h 7850 = 3,14 ⋅ 5²⋅h 7850 = 3,14 ⋅ 25h 7850 = 78,5h h = 7850/78,5 h = 100 cm", "au": "54"}, {"t": "Uma cisterna possui formato de um cilindro, com raio medindo 3 metros e altura igual a 5 metros. Sabendo que 2/5 dessa cisterna estão ocupados, a quantidade restante do volume, que não está ocupada, mede:<br>(Use π = 3)", "a": ["54 m³", "63 m³", "76 m³", "81 m³"], "c": 3, "f": "Calculando o volume da cisterna, temos que: V = πr²h V = 3 ⋅ 3²⋅5 V = 3 ⋅ 9 ⋅ 5 V = 27 ⋅ 5 V = 135 m³ Sabendo que a capacidade é de 135 m³, calculando 2/5, temos que: 135⋅2/5 = 270/5 = 54 Se 54 m³ estão preenchidos, restará então um total de: 135 – 54 = 81 m³", "au": "54"}];
+ var L='ABCDE',N=Q.length,PT=10,KEY='ex_rec9_53_54',st=null;
+ try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!st||st.n!==N)st={n:N,i:0,resp:{},fim:false};
+ function salva(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+ var $=function(id){return document.getElementById(id)};
+ function certas(){var c=0;for(var k in st.resp)if(st.resp[k]===Q[k].c)c++;return c}
+ function feitas(){return Object.keys(st.resp).length}
+ window.EDU_EXTRA=function(){var c=certas(),r=feitas();return{certas:c,erradas:r-c,progresso:Math.round(100*r/N),concluido:!!st.fim}};
+ function pontos(){$('coin').textContent=(certas()*PT)+' pontos'}
+ function mostra(){
+  var k=st.i,q=Q[k],r=st.resp[k];
+  $('cont').textContent='Questão '+(k+1)+' de '+N+(q.au?' · '+(/^N/.test(q.au)?'Nivelamento ':'Aula ')+q.au:'');$('pg').style.width=(100*feitas()/N)+'%';
+  $('pergunta').innerHTML=q.t;
+  var box=$('alts');box.innerHTML='';
+  q.a.forEach(function(txt,p){var b=document.createElement('button');b.type='button';b.className='alt';
+   b.innerHTML='<b>'+L[p]+'</b><span>'+txt+'</span>';
+   if(r!=null){b.disabled=true;if(p===q.c)b.className+=' ok';else if(p===r)b.className+=' no'}
+   b.onclick=function(){if(st.resp[k]!=null)return;st.resp[k]=p;salva();pontos();mostra()};box.appendChild(b)});
+  var fb=$('fb');
+  if(r!=null){var ok=r===q.c;fb.className='fb on '+(ok?'c':'e');
+   fb.innerHTML='<h3>'+(ok?'✔ Acertou! +'+PT+' pontos':'✘ Ainda não. A resposta certa é a letra '+L[q.c]+'.')+'</h3>'+(q.f?'<div>'+q.f+'</div>':'')}
+  else{fb.className='fb';fb.innerHTML=''}
+  $('prox').disabled=r==null;$('prox').textContent=k===N-1?'Terminar ✔':'Próxima ▶';
+  window.scrollTo(0,0);
+ }
+ function fim(){
+  var c=certas();pontos();$('jogo').style.display='none';$('jg-fim').classList.add('on');
+  $('nota').textContent=c+' / '+N;$('nota2').textContent=(c*PT)+' pontos · '+Math.round(100*c/N)+'% de acerto';
+ }
+ $('prox').onclick=function(){if(st.resp[st.i]==null)return;if(st.i<N-1){st.i++;salva();mostra();return}st.fim=true;salva();fim()};
+ $('denovo').onclick=function(){st={n:N,i:0,resp:{},fim:false};salva();$('jg-fim').classList.remove('on');$('jogo').style.display='';pontos();mostra()};
+ pontos();if(st.fim)fim();else mostra();
+})();
+</script>
+<script src="ident.js?v=6"></script><script src="config.js?v=7"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
+</body></html>

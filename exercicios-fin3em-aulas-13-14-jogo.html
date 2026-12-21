@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aulas 13–14 · O valor do trabalho e o papel do dinheiro / Custo de vida e estilo de vida — 3ª série EM - Jogo</title>
+<script src="edu-aviso-ia.js?v=1"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;min-height:100vh}
+#av{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.cab{background:#4338ca;background:linear-gradient(135deg,#4338ca,#1b2440);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.cab h1{margin:0;font-size:clamp(17px,3.2vw,23px)}
+.cab p{margin:4px 0 0;font-size:13px;opacity:.92}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;font-weight:700;font-size:14px}
+.prog{flex:1;height:10px;background:#d6dde8;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:#4338ca;width:0;transition:width .3s}
+.coin{font-weight:800;color:#0b6e3d;white-space:nowrap}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:16px}
+#pergunta{font-size:clamp(15px,2.4vw,18px);line-height:1.45;margin:0 0 12px}
+#pergunta img,.alt img,.fb img{max-width:100%;height:auto;display:block;margin:6px auto;border-radius:6px}
+.tb{border-collapse:collapse;margin:8px auto;font-size:.95em}.tb td{border:1px solid #c9d3e3;padding:4px 9px;text-align:center}
+.alts{display:grid;grid-template-columns:1fr;gap:8px}
+.alt{display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;border:2px solid #c9d3e3;background:#fff;border-radius:11px;padding:10px 11px;font-size:clamp(14px,2.2vw,16px);line-height:1.35;cursor:pointer;color:#1b2440;font-family:inherit}
+.alt:hover:not(:disabled){border-color:#4338ca;background:#f5f8ff}
+.alt>b{flex:none;width:28px;height:28px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:14px}
+.alt>span{flex:1;min-width:0}
+.alt:disabled{cursor:default}
+.alt.ok{border-color:#0f9d58;background:#e3f5ec}.alt.ok>b{background:#0f9d58;color:#fff}
+.alt.no{border-color:#d93025;background:#fdecea}.alt.no>b{background:#d93025;color:#fff}
+.fb{display:none;margin-top:12px;border-radius:11px;padding:11px 13px;font-size:15px;line-height:1.45}
+.fb.on{display:block}.fb.c{background:#e3f5ec;border:1.5px solid #0f9d58}.fb.e{background:#fff4e5;border:1.5px solid #f4a100}
+.fb h3{margin:0 0 4px;font-size:16px}
+.nav{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:800;font-size:15px;cursor:pointer;background:#4338ca;color:#fff;font-family:inherit}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sec{background:#e3e8f0;color:#1b2440}
+#jg-fim{display:none;text-align:center}#jg-fim.on{display:block}
+.nota{font-size:clamp(34px,8vw,54px);font-weight:900;color:#0b6e3d;margin:6px 0}
+.fonte{font-size:12px;color:#5b6585;text-align:center;margin-top:14px}
+</style></head>
+<body>
+<div id="av">
+ <div class="cab"><h1>Aulas 13–14 · O valor do trabalho e o papel do dinheiro / Custo de vida e estilo de vida</h1><p>Educação Financeira · 3ª série EM · 1º trimestre · Exercícios da aula</p></div>
+ <div id="jogo">
+  <div class="barra"><span id="cont"></span><div class="prog"><i id="pg"></i></div><span class="coin" id="coin">0 pontos</span></div>
+  <div class="card">
+   <div id="pergunta"></div>
+   <div class="alts" id="alts"></div>
+   <div class="fb" id="fb"></div>
+   <div class="nav"><button class="btn" id="prox" disabled>Próxima ▶</button></div>
+  </div>
+ </div>
+ <div id="jg-fim" class="card">
+  <h2 style="margin:0">Exercícios concluídos!</h2>
+  <div class="nota" id="nota"></div>
+  <p id="nota2" style="margin:0 0 14px"></p>
+  <button class="btn" id="denovo">↻ Fazer de novo</button>
+ </div>
+ <p class="fonte">Questões das listas de exercícios da SEED-PR para esta aula.</p>
+</div>
+<script>
+(function(){
+ /* t = enunciado, a = alternativas (na ordem da lista), c = índice da correta, f = explicação */
+ var Q=[{"t": "<b>13<\/b><br>Durante a aula, analisamos o caso de um motorista de aplicativo que recebe, em média, R$ 30,00 por hora trabalhada. No entanto, aprendemos que esse valor não representa o ganho real (lucro) do profissional. Para calcular a renda líquida correta, o que o motorista deve considerar?", "a": ["Somar o valor recebido por hora ao bônus oferecido pelo aplicativo no final do mês.", "Ignorar os custos de combustível, uma vez que o carro é um bem pessoal e não da empresa.", "Subtrair da receita bruta todos os custos operacionais, como combustível, manutenção, seguro e depreciação do veículo.", "Considerar apenas o valor total que entra na conta bancária, sem se preocupar com despesas futuras.", "Dividir o valor total recebido pelo número de passageiros atendidos, sem descontar taxas."], "c": 2, "f": "lternativa C): Um conceito fundamental da Educação Financeira: a diferença entre Faturamento (Receita Bruta) e Lucro (Renda Líquida). No empreendedorismo e no trabalho autônomo, o que realmente conta para o orçamento pessoal é o que sobra após o pagamento de todas as despesas necessárias para a execução do trabalho.", "au": "13"}, {"t": "Ao realizarmos o \"choque de realidade\" comparando o salário mínimo vigente (R$ 1.621,00) com os custos de uma cesta básica e aluguel, observamos que o valor muitas vezes é insuficiente para cobrir todas as necessidades básicas (higiene, saúde, lazer, etc.). Qual é a principal conclusão que essa análise nos traz sobre o projeto de vida e o mercado de trabalho?", "a": ["Que o planejamento financeiro é inútil para quem ganha pouco, pois o dinheiro acabará de qualquer forma.", "Que a qualificação profissional e o desenvolvimento de novas competências são caminhos essenciais para buscar rendas que permitam maior qualidade de vida.", "Que itens de higiene pessoal e limpeza não devem ser incluídos no orçamento familiar, por serem considerados supérfluos.", "Que o valor do salário mínimo é definido apenas pela vontade do trabalhador, sem relação com a economia nacional.", "Que a única forma de sobreviver com um salário mínimo é eliminando completamente os gastos com alimentação."], "c": 1, "f": "lternativa B): Esta análise crítica serve para despertar o protagonismo. Ao perceber que o salário mínimo tem um poder de compra limitado frente às necessidades humanas dignas, entendemos a importância de investir em nosso Capital Humano (estudos e habilidades) para acessar oportunidades que ofereçam melhores remunerações e realização pessoal.", "au": "13"}, {"t": "<b>14<\/b><br>Durante a aula, discutimos que o Custo de Vida é o montante necessário para manter um padrão básico em certa localidade, enquanto o Padrão de Vida está ligado às nossas escolhas e renda disponível. Ao comparar duas cidades no site Expatistan, um estudante percebe que o aluguel em uma metrópole é 80% mais caro que em sua cidade atual. Do ponto de vista do planejamento de carreira, essa informação indica que:", "a": ["O salário nominal mais alto sempre garantirá uma vida melhor, independentemente do custo local.", "O \"salário real\" (poder de compra) pode ser menor em uma grande metrópole, mesmo que o valor depositado na conta seja maior.", "A localidade geográfica não influencia o bem-estar financeiro, apenas a vontade de economizar.", "Cidades com custo de vida elevado são impossíveis de se viver, devendo ser descartadas do projeto de vida.", "O padrão de vida é uma variável fixa que não se altera com a mudança de cidade."], "c": 1, "f": "dlternativa B)<\/b>: O o que importa não é apenas o \"número\" que você ganha (salário nominal), mas o quanto esse dinheiro consegue comprar naquele contexto específico (salário real). Entender essa relação é vital para tomar decisões de carreira inteligentes.", "au": "14"}, {"t": "O conceito de <b>\"Lifestyle Creep\"<\/b> (ou inflação do estilo de vida), embora não nomeado diretamente, foi discutido ao falarmos sobre como nossas escolhas impactam o bem-estar. Se um profissional recebe um aumento salarial, mas passa a gastar imediatamente todo esse excedente com itens de luxo e status, qual é a consequência para sua trajetória profissional?", "a": ["Ele alcançará a liberdade financeira mais rápido, pois está consumindo mais.", "Ele se torna mais produtivo, pois o consumo é o único motor do trabalho.", "Ele aumenta sua dependência do trabalho atual, reduzindo sua margem de segurança e liberdade para futuras transições de carreira.", "O aumento do consumo garante automaticamente um padrão de vida sustentável a longo prazo.", "Não há impacto, pois o estilo de vida deve sempre acompanhar o limite máximo da renda."], "c": 2, "f": "dlternativa C): Correto!<\/b> Quando elevamos nosso padrão de vida no limite máximo da nossa renda, perdemos a capacidade de poupar e ficamos \"presos\" ao emprego atual para sustentar esses gastos. Manter um padrão abaixo da renda é o que gera a verdadeira liberdade de escolha.", "au": "14"}];
+ var L='ABCDE',N=Q.length,PT=10,KEY='ex_fin3em_13_14',st=null;
+ try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!st||st.n!==N)st={n:N,i:0,resp:{},fim:false};
+ function salva(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+ var $=function(id){return document.getElementById(id)};
+ function certas(){var c=0;for(var k in st.resp)if(st.resp[k]===Q[k].c)c++;return c}
+ function feitas(){return Object.keys(st.resp).length}
+ window.EDU_EXTRA=function(){var c=certas(),r=feitas();return{certas:c,erradas:r-c,progresso:Math.round(100*r/N),concluido:!!st.fim}};
+ function pontos(){$('coin').textContent=(certas()*PT)+' pontos'}
+ function mostra(){
+  var k=st.i,q=Q[k],r=st.resp[k];
+  $('cont').textContent='Questão '+(k+1)+' de '+N+(q.au?' · '+(/^N/.test(q.au)?'Nivelamento ':'Aula ')+q.au:'');$('pg').style.width=(100*feitas()/N)+'%';
+  $('pergunta').innerHTML=q.t;
+  var box=$('alts');box.innerHTML='';
+  q.a.forEach(function(txt,p){var b=document.createElement('button');b.type='button';b.className='alt';
+   b.innerHTML='<b>'+L[p]+'</b><span>'+txt+'</span>';
+   if(r!=null){b.disabled=true;if(p===q.c)b.className+=' ok';else if(p===r)b.className+=' no'}
+   b.onclick=function(){if(st.resp[k]!=null)return;st.resp[k]=p;salva();pontos();mostra()};box.appendChild(b)});
+  var fb=$('fb');
+  if(r!=null){var ok=r===q.c;fb.className='fb on '+(ok?'c':'e');
+   fb.innerHTML='<h3>'+(ok?'✔ Acertou! +'+PT+' pontos':'✘ Ainda não. A resposta certa é a letra '+L[q.c]+'.')+'</h3>'+(q.f?'<div>'+q.f+'</div>':'')}
+  else{fb.className='fb';fb.innerHTML=''}
+  $('prox').disabled=r==null;$('prox').textContent=k===N-1?'Terminar ✔':'Próxima ▶';
+  window.scrollTo(0,0);
+ }
+ function fim(){
+  var c=certas();pontos();$('jogo').style.display='none';$('jg-fim').classList.add('on');
+  $('nota').textContent=c+' / '+N;$('nota2').textContent=(c*PT)+' pontos · '+Math.round(100*c/N)+'% de acerto';
+ }
+ $('prox').onclick=function(){if(st.resp[st.i]==null)return;if(st.i<N-1){st.i++;salva();mostra();return}st.fim=true;salva();fim()};
+ $('denovo').onclick=function(){st={n:N,i:0,resp:{},fim:false};salva();$('jg-fim').classList.remove('on');$('jogo').style.display='';pontos();mostra()};
+ pontos();if(st.fim)fim();else mostra();
+})();
+</script>
+<script src="ident.js?v=6"></script><script src="config.js?v=7"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
+</body></html>

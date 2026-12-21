@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aulas 30–31 · Previdência Privada e comparação de modelos / Planejamento para aposentadoria e consciência de longo prazo — 3ª série EM - Jogo</title>
+<script src="edu-aviso-ia.js?v=1"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;min-height:100vh}
+#av{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.cab{background:#4338ca;background:linear-gradient(135deg,#4338ca,#1b2440);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.cab h1{margin:0;font-size:clamp(17px,3.2vw,23px)}
+.cab p{margin:4px 0 0;font-size:13px;opacity:.92}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;font-weight:700;font-size:14px}
+.prog{flex:1;height:10px;background:#d6dde8;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:#4338ca;width:0;transition:width .3s}
+.coin{font-weight:800;color:#0b6e3d;white-space:nowrap}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:16px}
+#pergunta{font-size:clamp(15px,2.4vw,18px);line-height:1.45;margin:0 0 12px}
+#pergunta img,.alt img,.fb img{max-width:100%;height:auto;display:block;margin:6px auto;border-radius:6px}
+.tb{border-collapse:collapse;margin:8px auto;font-size:.95em}.tb td{border:1px solid #c9d3e3;padding:4px 9px;text-align:center}
+.alts{display:grid;grid-template-columns:1fr;gap:8px}
+.alt{display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;border:2px solid #c9d3e3;background:#fff;border-radius:11px;padding:10px 11px;font-size:clamp(14px,2.2vw,16px);line-height:1.35;cursor:pointer;color:#1b2440;font-family:inherit}
+.alt:hover:not(:disabled){border-color:#4338ca;background:#f5f8ff}
+.alt>b{flex:none;width:28px;height:28px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:14px}
+.alt>span{flex:1;min-width:0}
+.alt:disabled{cursor:default}
+.alt.ok{border-color:#0f9d58;background:#e3f5ec}.alt.ok>b{background:#0f9d58;color:#fff}
+.alt.no{border-color:#d93025;background:#fdecea}.alt.no>b{background:#d93025;color:#fff}
+.fb{display:none;margin-top:12px;border-radius:11px;padding:11px 13px;font-size:15px;line-height:1.45}
+.fb.on{display:block}.fb.c{background:#e3f5ec;border:1.5px solid #0f9d58}.fb.e{background:#fff4e5;border:1.5px solid #f4a100}
+.fb h3{margin:0 0 4px;font-size:16px}
+.nav{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:800;font-size:15px;cursor:pointer;background:#4338ca;color:#fff;font-family:inherit}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sec{background:#e3e8f0;color:#1b2440}
+#jg-fim{display:none;text-align:center}#jg-fim.on{display:block}
+.nota{font-size:clamp(34px,8vw,54px);font-weight:900;color:#0b6e3d;margin:6px 0}
+.fonte{font-size:12px;color:#5b6585;text-align:center;margin-top:14px}
+</style></head>
+<body>
+<div id="av">
+ <div class="cab"><h1>Aulas 30–31 · Previdência Privada e comparação de modelos / Planejamento para aposentadoria e consciência de longo prazo</h1><p>Educação Financeira · 3ª série EM · 2º trimestre · Exercícios da aula</p></div>
+ <div id="jogo">
+  <div class="barra"><span id="cont"></span><div class="prog"><i id="pg"></i></div><span class="coin" id="coin">0 pontos</span></div>
+  <div class="card">
+   <div id="pergunta"></div>
+   <div class="alts" id="alts"></div>
+   <div class="fb" id="fb"></div>
+   <div class="nav"><button class="btn" id="prox" disabled>Próxima ▶</button></div>
+  </div>
+ </div>
+ <div id="jg-fim" class="card">
+  <h2 style="margin:0">Exercícios concluídos!</h2>
+  <div class="nota" id="nota"></div>
+  <p id="nota2" style="margin:0 0 14px"></p>
+  <button class="btn" id="denovo">↻ Fazer de novo</button>
+ </div>
+ <p class="fonte">Questões das listas de exercícios da SEED-PR para esta aula.</p>
+</div>
+<script>
+(function(){
+ /* t = enunciado, a = alternativas (na ordem da lista), c = índice da correta, f = explicação */
+ var Q=[{"t": "<b>30<\/b><br>Quais são os benefícios comuns oferecidos pela previdência privada?", "a": ["Acesso a serviços de saúde gratuitos.", "É um investimento opcional voltado ao longo prazo, com o objetivo de complementar a renda da previdência pública.", "Pagamento de despesas médicas imediatas.", "Isenção de impostos sobre o salário.", "Empréstimos com juros baixos."], "c": 1, "f": "Alternativa correta, letra B:<\/b> É um investimento opcional voltado ao longo prazo, com o objetivo de complementar a renda da previdência pública. <b><\/b> A previdência privada não é obrigatória, ou seja, a adesão depende da decisão individual do investidor. Além disso, ela é planejada para o longo prazo, já que envolve contribuições ao longo dos anos para formação de uma reserva financeira. Seu principal objetivo é complementar a renda da previdência pública, permitindo manter ou melhorar o padrão de vida no futuro.", "au": "30"}, {"t": "Como os planos de previdência privada geralmente diferem dos planos de previdência social oferecidos pelo governo?", "a": ["Planos de previdência privada são sempre obrigatórios, enquanto os planos de previdência social são voluntários.", "Planos de previdência privada são financiados exclusivamente pelo governo.", "Planos de previdência privada são administrados por empresas privadas e podem oferecer opções mais personalizadas.", "Planos de previdência privada não oferecem benefícios fiscais.", "Planos de previdência privada não permitem a retirada dos fundos acumulados."], "c": 2, "f": "Alternativa correta, letra C:<\/b> Planos de previdência privada são administrados por empresas privadas e podem oferecer opções mais personalizadas. <b><\/b> Os planos de previdência privada são administrados por empresas privadas e geralmente oferecem opções mais personalizadas em comparação com os planos de previdência social oferecidos pelo governo. Isso permite aos participantes escolherem entre diferentes tipos de investimentos e estratégias, de acordo com suas necessidades e metas financeiras específicas. <img src=\"data:image/webp;base64,UklGRlYEAABXRUJQVlA4IEoEAAAQFwCdASqaADAAPnk8lUiko6GhJ5SbeJAPCWUA0Y95nJOcikYr/dPCfxOepvZLQD+gj6ryE729rf/I7wRyT+w/5vv79QLtx6G/6h/veMG7k9gD+Y/4nzyv+H+5+db8v/x/sDfrd6XfsA9Hc6VV0Eq8dTWkY6o7c/FgrccBobdpaI9Tm+U7fdWLFR3Afrqc9FMJKmUPKmGs0bP4xynBPvcQHb1fC9KQSMOrNdes/rpEaZ7bSZXLMBFa887oTthr5d0AAP78Y+dRa53jov8wifTffCPULtadMK++cyl0wlgz87EMsatPSbA6pF0h3ha3Zs8dyf8oGDoPHQQUgrE9zDSc988qjUWNda7hoJBtAcVKtUkZ+GfvLSte1ipfo1U2zPzctEdDKaq+9MQd8MAoDnqz7qkr/Gx1Kjtk1uukw2ezYZy6ZOWODU08AINBQAE/BpxqxYT1F43f48in42fD/+ZP4uD6pC98HjEHSNfNI53r5m/jCcRquGnJwKn1KSjtsnI/dvmrNHI7JKHH/e52A7g/EYcksdtmwv5c4k3H5FPXTZ56+Hyzsb6QhCX8wYT0lLBbHqDvSHVmCgj9+wOzyfOTZJlyB3epm4YHtmWzw8xhQiv/1XZG+kN6Y/gVA3LL4NOvvvW/XmRvjrl8JCQnJDVDsJVHj6iu2OozOX71ulotEmsqWzqulpq5XOez+J8ODnvpevw8nmHKTPnO/vLPTeIUKQE3fDun6MP+BYTfy22qicC61Vplt3jd8VDJAiIRSJTVVp2LcuKPancX2JAfcj5+MXE1ADtsCqSmvX9OdTm3RV/eZyB/qXBJxie7ETtxCfujRot7tqmsRA3fwmYq54KQelAiT7SekLSH9Fo86JWwtQJ9LxDsSqCaLaBXsWs+KGnsQdqqIxvqmHSX8F6eWJxgaZwrJdKEkK7/KV5z/BKkiVo38koGU41sD5hkNIeXKq4Mo3PuFXP9qsOQ3Xw9U2gs5JvwpvqAdDyb4XRYh9RveLBXOG64eX5ZSqkBY8tCi50xpOuehIll3N3kb6XpXf5InjZ0ElCCqIGHrlQ4K9bLOhyIlRkuh1mmMrUiE+cW7DCdbhXJuP54Ula0rVNMj5TQvQWOuNrl96wc53aVBnnN/mrEbDAKvzri9vr4PeKYkvF5xKmf7XFjPIh+k5/XE25tpQtNEdnb4RS6WIQP8dwzoxr2ZB7lAuu7kJONVQfeVJQjAc8/Mc6grUX3J5O7sOC//GP4sVA4IRq8a1hCE0rdS3/9ru5eTmy61159u9rSMfi/F/euOqVvPqw5ZcZh9xQlGienGCKBuPUKsxorHWoiZAfQ+tNJWyLduBV7cf0fBeG2bkV3dus3mABCXmxHOMcjQ5X6toM7xmansOc9nR929zU5IaWVXvBrpsKcl7lnY2xx60bhHJVHgGFs4hjSQMfO1/RNzW9x4m/qQrkfI5VNIpmu8ABt0on44gA=\" alt=\"figura\">", "au": "30"}, {"t": "Arthur, de 65 anos, contribuiu com o INSS durante 20 anos. Após o cálculo da média salarial de todo o seu período contributivo, a Previdência Social apurou um valor médio de R$ 4.000,00. Sabendo que pelas regras gerais ele atingiu o tempo mínimo de contribuição de 20 anos para homens e que precisará complementar sua renda para custear despesas de saúde na terceira idade, o valor do seu benefício pelo INSS e o diagnóstico do seu planejamento financeiro são:", "a": ["R$ 4.000,00; recebendo 100% da média salarial pois cumpriu o tempo máximo exigido para a sua faixa etária.", "R$ 2.400,00; recebendo 60% da média salarial, o que demonstra a necessidade de ter uma reserva de investimento complementar para cobrir o custo de vida.", "R$ 1.621,00; recebendo apenas o piso do salário mínimo por ter trabalhado apenas 20 anos em vez de 35 anos.", "R$ 3.200,00; recebendo 80% da média salarial por conta de um acréscimo automático concedido pela idade.", "R$ 0,00; pois homens com 65 anos precisam comprovar no mínimo 35 anos de contribuição para receber qualquer valor do INSS."], "c": 1, "f": "Ao atingir os requisitos mínimos de idade (65 anos) e tempo de contribuição (20 anos para homens), o trabalhador recebe 60% da média de seus salários. Como 60% de R$ 4.000,00 resulta em R$ 2.400,00, fica evidente a importância do planejamento financeiro privado para complementar a renda.", "au": "31"}, {"t": "Renata tem 22 anos e começou a montar uma estratégia de investimentos focada em viver de renda passiva na aposentadoria. Seu objetivo é obter uma renda complementar de R$ 3.000,00 mensais apenas com dividendos/rendimentos, mantendo o patrimônio total intacto. Ela está em dúvida se aplica seu dinheiro em um fundo de investimento que rende 0,6% ao mês ou se utiliza a tradicional caderneta de poupança. Sobre o cálculo do patrimônio necessário e a análise dos investimentos para o longo prazo, assinale a alternativa correta:", "a": ["Renata precisará acumular R$ 500.000,00 no fundo a 0,6% ao mês; e a poupança não é recomendada para a aposentadoria pois seu baixo rendimento costuma perder para a inflação no longo prazo.", "Renata precisará acumular R$ 300.000,00 no fundo a 0,6% ao mês; e a poupança é a melhor opção por render mais de 2% ao mês garantidos pelo Governo Federal.", "Renata precisará acumular R$ 180.000,00 no fundo a 0,6% ao mês; e qualquer aplicação de longo prazo garante isenção total contra a inflação.", "Renata precisará acumular R$ 1.500.000,00 no fundo a 0,6% ao mês; sendo desnecessário acompanhar o mercado pois fundos de renda passiva não possuem riscos.", "Renata precisará acumular R$ 250.000,00 no fundo a 0,6% ao mês; e a poupança é indicada apenas para quem deseja resgatar o valor em mais de 40 anos."], "c": 0, "f": "Para calcular o montante necessário para gerar R$ 3.000,00 mensais a uma taxa de 0,6% (0,006), divide-se o valor desejado pela taxa decimal: 3.000 / 0,006 = R$  500.000,00. A poupança não é a melhor escolha para prazos longos devido à sua baixa rentabilidade frente à inflação.", "au": "31"}];
+ var L='ABCDE',N=Q.length,PT=10,KEY='ex_fin3em_30_31',st=null;
+ try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!st||st.n!==N)st={n:N,i:0,resp:{},fim:false};
+ function salva(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+ var $=function(id){return document.getElementById(id)};
+ function certas(){var c=0;for(var k in st.resp)if(st.resp[k]===Q[k].c)c++;return c}
+ function feitas(){return Object.keys(st.resp).length}
+ window.EDU_EXTRA=function(){var c=certas(),r=feitas();return{certas:c,erradas:r-c,progresso:Math.round(100*r/N),concluido:!!st.fim}};
+ function pontos(){$('coin').textContent=(certas()*PT)+' pontos'}
+ function mostra(){
+  var k=st.i,q=Q[k],r=st.resp[k];
+  $('cont').textContent='Questão '+(k+1)+' de '+N+(q.au?' · '+(/^N/.test(q.au)?'Nivelamento ':'Aula ')+q.au:'');$('pg').style.width=(100*feitas()/N)+'%';
+  $('pergunta').innerHTML=q.t;
+  var box=$('alts');box.innerHTML='';
+  q.a.forEach(function(txt,p){var b=document.createElement('button');b.type='button';b.className='alt';
+   b.innerHTML='<b>'+L[p]+'</b><span>'+txt+'</span>';
+   if(r!=null){b.disabled=true;if(p===q.c)b.className+=' ok';else if(p===r)b.className+=' no'}
+   b.onclick=function(){if(st.resp[k]!=null)return;st.resp[k]=p;salva();pontos();mostra()};box.appendChild(b)});
+  var fb=$('fb');
+  if(r!=null){var ok=r===q.c;fb.className='fb on '+(ok?'c':'e');
+   fb.innerHTML='<h3>'+(ok?'✔ Acertou! +'+PT+' pontos':'✘ Ainda não. A resposta certa é a letra '+L[q.c]+'.')+'</h3>'+(q.f?'<div>'+q.f+'</div>':'')}
+  else{fb.className='fb';fb.innerHTML=''}
+  $('prox').disabled=r==null;$('prox').textContent=k===N-1?'Terminar ✔':'Próxima ▶';
+  window.scrollTo(0,0);
+ }
+ function fim(){
+  var c=certas();pontos();$('jogo').style.display='none';$('jg-fim').classList.add('on');
+  $('nota').textContent=c+' / '+N;$('nota2').textContent=(c*PT)+' pontos · '+Math.round(100*c/N)+'% de acerto';
+ }
+ $('prox').onclick=function(){if(st.resp[st.i]==null)return;if(st.i<N-1){st.i++;salva();mostra();return}st.fim=true;salva();fim()};
+ $('denovo').onclick=function(){st={n:N,i:0,resp:{},fim:false};salva();$('jg-fim').classList.remove('on');$('jogo').style.display='';pontos();mostra()};
+ pontos();if(st.fim)fim();else mostra();
+})();
+</script>
+<script src="ident.js?v=6"></script><script src="config.js?v=7"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
+</body></html>

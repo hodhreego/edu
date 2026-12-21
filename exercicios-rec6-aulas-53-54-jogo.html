@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aulas 53–54 · Números decimais na reta numérica — 6º ano - Jogo</title>
+<script src="edu-aviso-ia.js?v=1"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;min-height:100vh}
+#av{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.cab{background:#0e7490;background:linear-gradient(135deg,#0e7490,#1b2440);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.cab h1{margin:0;font-size:clamp(17px,3.2vw,23px)}
+.cab p{margin:4px 0 0;font-size:13px;opacity:.92}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;font-weight:700;font-size:14px}
+.prog{flex:1;height:10px;background:#d6dde8;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:#0e7490;width:0;transition:width .3s}
+.coin{font-weight:800;color:#0b6e3d;white-space:nowrap}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:16px}
+#pergunta{font-size:clamp(15px,2.4vw,18px);line-height:1.45;margin:0 0 12px}
+#pergunta img,.alt img,.fb img{max-width:100%;height:auto;display:block;margin:6px auto;border-radius:6px}
+.tb{border-collapse:collapse;margin:8px auto;font-size:.95em}.tb td{border:1px solid #c9d3e3;padding:4px 9px;text-align:center}
+.alts{display:grid;grid-template-columns:1fr;gap:8px}
+.alt{display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;border:2px solid #c9d3e3;background:#fff;border-radius:11px;padding:10px 11px;font-size:clamp(14px,2.2vw,16px);line-height:1.35;cursor:pointer;color:#1b2440;font-family:inherit}
+.alt:hover:not(:disabled){border-color:#0e7490;background:#f5f8ff}
+.alt>b{flex:none;width:28px;height:28px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:14px}
+.alt>span{flex:1;min-width:0}
+.alt:disabled{cursor:default}
+.alt.ok{border-color:#0f9d58;background:#e3f5ec}.alt.ok>b{background:#0f9d58;color:#fff}
+.alt.no{border-color:#d93025;background:#fdecea}.alt.no>b{background:#d93025;color:#fff}
+.fb{display:none;margin-top:12px;border-radius:11px;padding:11px 13px;font-size:15px;line-height:1.45}
+.fb.on{display:block}.fb.c{background:#e3f5ec;border:1.5px solid #0f9d58}.fb.e{background:#fff4e5;border:1.5px solid #f4a100}
+.fb h3{margin:0 0 4px;font-size:16px}
+.nav{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:800;font-size:15px;cursor:pointer;background:#0e7490;color:#fff;font-family:inherit}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sec{background:#e3e8f0;color:#1b2440}
+#jg-fim{display:none;text-align:center}#jg-fim.on{display:block}
+.nota{font-size:clamp(34px,8vw,54px);font-weight:900;color:#0b6e3d;margin:6px 0}
+.fonte{font-size:12px;color:#5b6585;text-align:center;margin-top:14px}
+</style></head>
+<body>
+<div id="av">
+ <div class="cab"><h1>Aulas 53–54 · Números decimais na reta numérica</h1><p>Recomposição da Aprendizagem · Matemática · 6º ano · 3º trimestre · Exercícios da aula</p></div>
+ <div id="jogo">
+  <div class="barra"><span id="cont"></span><div class="prog"><i id="pg"></i></div><span class="coin" id="coin">0 pontos</span></div>
+  <div class="card">
+   <div id="pergunta"></div>
+   <div class="alts" id="alts"></div>
+   <div class="fb" id="fb"></div>
+   <div class="nav"><button class="btn" id="prox" disabled>Próxima ▶</button></div>
+  </div>
+ </div>
+ <div id="jg-fim" class="card">
+  <h2 style="margin:0">Exercícios concluídos!</h2>
+  <div class="nota" id="nota"></div>
+  <p id="nota2" style="margin:0 0 14px"></p>
+  <button class="btn" id="denovo">↻ Fazer de novo</button>
+ </div>
+ <p class="fonte">Questões das listas de exercícios da SEED-PR para esta aula.</p>
+</div>
+<script>
+(function(){
+ /* t = enunciado, a = alternativas (na ordem da lista), c = índice da correta, f = explicação */
+ var Q=[{"t": "Vendo que sua filha estava febril, dona Lúcia aferiu sua temperatura com o termômetro e o resultado ela representou na reta pelo ponto <b>A<\/b>.<br><img src=\"data:image/webp;base64,UklGRmgGAABXRUJQVlA4IFwGAADQJACdASpJATQAPnk2l0kkoqKhIrJM+JAPCWknY6QKdv4xWjNwzHNwGcvea/6P2y/33oF/Lfs3lCXuP5a/KD9V/s3gj3VfcO/jf9C/J/gmOOfyr/Ofbdzldx3/pvVbwa/B/YE/I3/Z9lT+b/7X26e2X8n/v//c9wb+T/0n/k/nN3fvRj/ZAsX8CeYvZ+mC+NTbakpAP+93zFFaVSiNHnqJmLMwlczXMDXJe7ZoAmn+Be6JtFt3P7fWKTO2HKH1Smh5e8nYK+QrYz4bsC/sE8xQYAQalaGsuh29WnAr2fQT3iHuQLyrccqO/765m0ai0hkl15CyPQhZm2fktUECD35d5UPxVD82EG1xLCvKLKeWo5bh6xH1H/DAKhav1Xi/uacN1z+i1lfqr6CpwKhIwxAA/u8x5w42G8qjqkZHL/byqpbijzeHS1lPdzI2XuH7Ai9RU7p+3dIDuvqAVH8V3+QnqwD6rDK6rJu3HQqHjXvCGJyY6YwYxSrgRjaf/0Lcm69T8cBsagW7hsUMcZYPc6j8pKY6RjuTVNeJThj4MdcCwaHZkByffTTNt2jDhMqGzDQU/wardh4lsu/5/EBBqorDLNJVGqCErpP6KU9Rs4ZYUKPofmLPel7U3VVLSroPL+vXP/7ecmhLKFQMoz4/xNtpeqJ1MUNabKkDzhAgXrFI9xowMTIHkThkgCGwOOjD+GFVCqhqLLAz0nRqA2jC3Ote2zqDvx5TD8Trnw/iaNVeo1jF46W5GWgYMOPHMBTl1RClW98CRat2InyvPX63dO7FShYXj+TXE6+EQyNI5soZYVJpbzMqTsjqpDSpHWy2u9N7eMNcy1nIWYTXgoyr1+2j6+zswdS400fkacBz2/GGY5x4DjuXiMt/1tWI/HdVC2UAUdkAw6ZP7u1JFukaMcR6qIzduz+3j3c/Ih+S9D0mQfkmWPcxyCwWX3ONt6t4QRXZXF6nrDfnY4/+a9C8coWf2Y+xE+szmXRQfNAuqdNwbWW1YxpptkbkpxPXUz2EHKyTaYQ8NfADtxQCL/B13i2+yeworaiR3gsWOxZEkOsNLio8Aytgw4CDsyrZ1RC+dryUESMRvTKEc997UKf7rb9k6X6w9//wef9J1/7wH36ADBOUCOM25JL6p3QtMqjfwbQBEoUXs2Liawt+OWHMqbj75BQ/W4E1qOt1Rr37kzCFdDW9SEx9lG0ytoEw2exE0Fwgy9WlflSeEIexb/68WSaRvInlFUUUVMGZeIElnPnicZH/V9Xcz/ItFzUvT3V0PNylO7D5mKGbcjP4K6jgraHiwaKT9JaoEkHUEe9s6A/SYdgLHIwSQ9oVJoLuVQswKvYvKOTgLiiGKdisd77zadhJa0+luIB9+qjCg9Y0oTcT3++HvAs4eeebEK9+pl8z6NCtxPE1CoJP4qiCcVyuVCj7O/6xC2YqKWaNY97qw9Ep5xiBNnXmOwnwvXS62pfYBSO74iASrhY5dg1yE4nwB2FP4sUWiO3Dv5mNkwXSzy3/eb83BRf8H9migqIktEHiNzQI9Bqn/JyL8HbbRDGQtx/MRB7fVs9Jh/UysXQy6ejoTjIUnZAVCu+JMLquqEOhn+kq0aLGhdP1LC+a/DNpTLDr9f3AcEv+Jya2BcWnBMrGpiUUfwFzeTWCL0/rMRToPhS1chMxbxdjomfoFAf/yHWOx/iFiktcAYnC9f2F2OiUK+Lr/KfafC47X09MV+X1+OKX7RYnkfxKCnhdkI7vKbYOwhXILloGcR4Mb06Zv7xj++ldIzl/M23wkF8UouEsCDxpyP939C+cCigf7tSsfVghK/qPtPG5bhAwYu3lf8nhacsCAWfC7OHws6hKA0AfFn0eFx2X+kYCudVbuK801YcaTNzl21gnu1f10G/XNrxsro7g775GAMxaBVV9/n/1KvwZRxBl9u9qbJ6LMxjIfQjO7NUjkgy4GVv/Dynsb38jFjtF4EYeMyL8j001JcfeEQnvTbg1X0hHkg//4vTxYF8PMJUxN5F/bg1cdL80MioFzweloe/XoDHjjc87JN3pyUCzD2xeoPtZQvH5pUnLCX7gwQZfCbY02BVqe09qV4z1ijmWB0W4uv7D/kEFoYFbjnSBfOTACtI4wv/6H/AV5MSPRc6oaChanlkp2aqwe67eJVSRlGYVWcKX+XyAAA==\" alt=\"figura\"><br>Qual a temperatura de Júlia?", "a": ["40 graus.", "39,5 graus.", "39,2 graus.", "39 graus."], "c": 2, "f": "Podemos observar que o ponto A está entre 39 e 40, mas não está na metade desse intervalo. A) O ponto do meio do intervalo entre 39 e 40 seria 39,5. B) O ponto A está antes de 39,5, portanto, está mais próximo de 39 do que de 40. C) Como o intervalo entre 39 e 40 representa 1 unidade, podemos dividi-lo em 10 partes iguais. Cada parte corresponde a 0,1. D) O ponto A está na segunda divisão após o 39:<br> 39 → 39,1 → 39,2. Por isso, a posição marcada é 39,2 °C.", "au": "53"}, {"t": "O número 0,4 está localizado em uma reta numérica entre quais números inteiros?", "a": ["0 e 1", "0 e 4", "1 e 2", "1 e 4"], "c": 0, "f": "O número 0,4 é maior que 0 e menor que 1: 0 &lt; 0,4 &lt; 1 Portanto, ele está localizado na reta numérica entre os números inteiros 0 e 1.", "au": "53"}, {"t": "O número decimal correspondente ao ponto assinalado na reta numérica é<br><img src=\"data:image/webp;base64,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\" alt=\"figura\">", "a": ["0,3.", "0,13.", "1,3.", "1,03."], "c": 2, "f": "Entre os números inteiros 1 e 2, a reta numérica está dividida em 10 partes iguais. Portanto, cada marca representa 0,1. O ponto indicado pela seta está na terceira marca após o 1: A) 1ª marca → 1,1 B) 2ª marca → 1,2 C) 3ª marca → 1,3 Assim: 1 + 0,3 = 1,3", "au": "54"}];
+ var L='ABCDE',N=Q.length,PT=10,KEY='ex_rec6_53_54',st=null;
+ try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!st||st.n!==N)st={n:N,i:0,resp:{},fim:false};
+ function salva(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+ var $=function(id){return document.getElementById(id)};
+ function certas(){var c=0;for(var k in st.resp)if(st.resp[k]===Q[k].c)c++;return c}
+ function feitas(){return Object.keys(st.resp).length}
+ window.EDU_EXTRA=function(){var c=certas(),r=feitas();return{certas:c,erradas:r-c,progresso:Math.round(100*r/N),concluido:!!st.fim}};
+ function pontos(){$('coin').textContent=(certas()*PT)+' pontos'}
+ function mostra(){
+  var k=st.i,q=Q[k],r=st.resp[k];
+  $('cont').textContent='Questão '+(k+1)+' de '+N+(q.au?' · '+(/^N/.test(q.au)?'Nivelamento ':'Aula ')+q.au:'');$('pg').style.width=(100*feitas()/N)+'%';
+  $('pergunta').innerHTML=q.t;
+  var box=$('alts');box.innerHTML='';
+  q.a.forEach(function(txt,p){var b=document.createElement('button');b.type='button';b.className='alt';
+   b.innerHTML='<b>'+L[p]+'</b><span>'+txt+'</span>';
+   if(r!=null){b.disabled=true;if(p===q.c)b.className+=' ok';else if(p===r)b.className+=' no'}
+   b.onclick=function(){if(st.resp[k]!=null)return;st.resp[k]=p;salva();pontos();mostra()};box.appendChild(b)});
+  var fb=$('fb');
+  if(r!=null){var ok=r===q.c;fb.className='fb on '+(ok?'c':'e');
+   fb.innerHTML='<h3>'+(ok?'✔ Acertou! +'+PT+' pontos':'✘ Ainda não. A resposta certa é a letra '+L[q.c]+'.')+'</h3>'+(q.f?'<div>'+q.f+'</div>':'')}
+  else{fb.className='fb';fb.innerHTML=''}
+  $('prox').disabled=r==null;$('prox').textContent=k===N-1?'Terminar ✔':'Próxima ▶';
+  window.scrollTo(0,0);
+ }
+ function fim(){
+  var c=certas();pontos();$('jogo').style.display='none';$('jg-fim').classList.add('on');
+  $('nota').textContent=c+' / '+N;$('nota2').textContent=(c*PT)+' pontos · '+Math.round(100*c/N)+'% de acerto';
+ }
+ $('prox').onclick=function(){if(st.resp[st.i]==null)return;if(st.i<N-1){st.i++;salva();mostra();return}st.fim=true;salva();fim()};
+ $('denovo').onclick=function(){st={n:N,i:0,resp:{},fim:false};salva();$('jg-fim').classList.remove('on');$('jogo').style.display='';pontos();mostra()};
+ pontos();if(st.fim)fim();else mostra();
+})();
+</script>
+<script src="ident.js?v=6"></script><script src="config.js?v=7"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
+</body></html>

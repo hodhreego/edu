@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aulas 19–20 · Grandezas inversamente proporcionais — 9º ano - Jogo</title>
+<script src="edu-aviso-ia.js?v=1"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;min-height:100vh}
+#av{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.cab{background:#0e7490;background:linear-gradient(135deg,#0e7490,#1b2440);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.cab h1{margin:0;font-size:clamp(17px,3.2vw,23px)}
+.cab p{margin:4px 0 0;font-size:13px;opacity:.92}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;font-weight:700;font-size:14px}
+.prog{flex:1;height:10px;background:#d6dde8;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:#0e7490;width:0;transition:width .3s}
+.coin{font-weight:800;color:#0b6e3d;white-space:nowrap}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:16px}
+#pergunta{font-size:clamp(15px,2.4vw,18px);line-height:1.45;margin:0 0 12px}
+#pergunta img,.alt img,.fb img{max-width:100%;height:auto;display:block;margin:6px auto;border-radius:6px}
+.tb{border-collapse:collapse;margin:8px auto;font-size:.95em}.tb td{border:1px solid #c9d3e3;padding:4px 9px;text-align:center}
+.alts{display:grid;grid-template-columns:1fr;gap:8px}
+.alt{display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;border:2px solid #c9d3e3;background:#fff;border-radius:11px;padding:10px 11px;font-size:clamp(14px,2.2vw,16px);line-height:1.35;cursor:pointer;color:#1b2440;font-family:inherit}
+.alt:hover:not(:disabled){border-color:#0e7490;background:#f5f8ff}
+.alt>b{flex:none;width:28px;height:28px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:14px}
+.alt>span{flex:1;min-width:0}
+.alt:disabled{cursor:default}
+.alt.ok{border-color:#0f9d58;background:#e3f5ec}.alt.ok>b{background:#0f9d58;color:#fff}
+.alt.no{border-color:#d93025;background:#fdecea}.alt.no>b{background:#d93025;color:#fff}
+.fb{display:none;margin-top:12px;border-radius:11px;padding:11px 13px;font-size:15px;line-height:1.45}
+.fb.on{display:block}.fb.c{background:#e3f5ec;border:1.5px solid #0f9d58}.fb.e{background:#fff4e5;border:1.5px solid #f4a100}
+.fb h3{margin:0 0 4px;font-size:16px}
+.nav{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:800;font-size:15px;cursor:pointer;background:#0e7490;color:#fff;font-family:inherit}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sec{background:#e3e8f0;color:#1b2440}
+#jg-fim{display:none;text-align:center}#jg-fim.on{display:block}
+.nota{font-size:clamp(34px,8vw,54px);font-weight:900;color:#0b6e3d;margin:6px 0}
+.fonte{font-size:12px;color:#5b6585;text-align:center;margin-top:14px}
+</style></head>
+<body>
+<div id="av">
+ <div class="cab"><h1>Aulas 19–20 · Grandezas inversamente proporcionais</h1><p>Recomposição da Aprendizagem · Matemática · 9º ano · 1º trimestre · Exercícios da aula</p></div>
+ <div id="jogo">
+  <div class="barra"><span id="cont"></span><div class="prog"><i id="pg"></i></div><span class="coin" id="coin">0 pontos</span></div>
+  <div class="card">
+   <div id="pergunta"></div>
+   <div class="alts" id="alts"></div>
+   <div class="fb" id="fb"></div>
+   <div class="nav"><button class="btn" id="prox" disabled>Próxima ▶</button></div>
+  </div>
+ </div>
+ <div id="jg-fim" class="card">
+  <h2 style="margin:0">Exercícios concluídos!</h2>
+  <div class="nota" id="nota"></div>
+  <p id="nota2" style="margin:0 0 14px"></p>
+  <button class="btn" id="denovo">↻ Fazer de novo</button>
+ </div>
+ <p class="fonte">Questões das listas de exercícios da SEED-PR para esta aula.</p>
+</div>
+<script>
+(function(){
+ /* t = enunciado, a = alternativas (na ordem da lista), c = índice da correta, f = explicação */
+ var Q=[{"t": "(Prova Brasil). Dois pedreiros constroem um muro em 15 dias.<br>Três pedreiros constroem o mesmo muro em quantos dias?", "a": ["5 dias.", "10 dias.", "15 dias.", "22,5 dias."], "c": 1, "f": "Embora não esteja escrito no texto que os pedreiros tenham a mesma performance, é possível verificar que se tivermos um AUMENTO de mão de obra, logo DIMINUIRÁ o tempo gasto. As grandezas quantidade de pedreiros e tempo de construção são inversamente proporcionais. tempo pedreiros 15 2 x 3 Precisamos inverter uma das colunas (inversamente), assim (x)/(15)=(2)/(3) -&gt; 3x = 30 -&gt; x = 30/3 = 10.", "au": "19"}, {"t": "Com velocidade média de 600 km/h, um avião faz um percurso em 1h30min. Se esse mesmo percurso foi<br>feito em 2 h, qual foi a velocidade média desse avião?", "a": ["800 km/h", "688 km/h", "400 km/h", "450 km/h"], "c": 3, "f": "Primeiramente vamos converter as unidades. 1h30min é o mesmo que 60 + 30 = 90 minutos, enquanto que 2h = 2. 60 minutos = 120 minutos. Agora vamos analisar as nossas grandezas: velocidade e tempo de percurso. É claro que se formos mais devagar (DIMINUIR a velocidade), o tempo AUMENTARÁ. Logo nossas grandezas são inversamente proporcionais. Assim, em tempo percurso 90 600 km/h 120 x Como são inversamente proporcionais, invertemos uma das grandezas antes de igualá-las. (90)/(120)=(x)/(600) -&gt; 120 x = 600.90 -&gt; 120x = 54 000 -&gt; x = 5400/120 = 450.", "au": "19"}, {"t": "Para terminar uma obra, 15 operários gastam 30 dias. Quantos dias 9 operários gastaram para terminar essa mesma obra?", "a": ["60", "50", "40", "30"], "c": 1, "f": "Resolução comentada:<\/b> Com base no enunciado temos a proporção: <img src=\"data:image/webp;base64,UklGRjgDAABXRUJQVlA4ICwDAAAwEgCdASo3ACMAPnkylUekoqIhJXgPMJAPCWIAvvRMhyCJOBHAPwA+AG2A53f0AbwB+zvsAeWz7Hn+Sr6r7JXI/27wM+or8iP93x0v930Z7kJYxP9v6G/+Z5Zfl3/ae4N/I/6D/qewt6G37EAoc7r/zrvv6oFRzroBn3sSPKVvnB67VNQ+1MOT2GOXSiv8QMcynJnOhWx9IsIAAP79fBed+fAEDSxNP2f/KTN6P8lLoGJ2MC1NR55LHjD59MCevV2Gz/6kt/QAR6YZRdMO/uqZHnsnMkU4XwWhf3Kvge5TCaTatMYPnybfKK9nU2qjV6SHwe7VFfYmryqVwyu8uoBgb8P/62SVq4Zon7xyZ/Q7ud/scye2H+YPH6yds4Oi07nirlaqKUG8+XrO3uiGDlUf/6HKjnACmALMUZdK06P6WPH5dX/v+i40MdROExNAGpznkYOD8FiybuSCYXXdL+sn9Nh/+va+lG9tdHW2OwlLdSFMj584prvyLhpQVANG3Bc6QcQgcaTMU01h/wbLtWu6shcfD4CoPWKnqAjRfcOf5YPoZUj2XW//16btsZYVj41j6v/EZp61TsT3gNLWiXgZFfamxo9wWaIPaOqLykiZ7a7yPIbrX1KDrhKOjL4cmAe3P8Mkcu7aaida6e6lf+lh7hrfLuU0WD8R//bFux0x63xMfEsEMZJGIHQzLZ/+x+y8frP1CRkc8/12CI5xhHCCO6tcABrP9b6tRY8MXB6Fo3IuEnni78Abx9m77rRXhs29aPc3UbndaXYWXdyU+e6CusmUz5Vr38kDeh6NHL+bVpefyrr+dgC/T4lzCE+TX/PcWC9WDC0E6u2/JsWqBa+df16RM+X+rl7DyFbC4vnYOdP2BpB4gaAXBuKkxlQtuUm+0m96vRrS1of7ZhbAVfBOaBcp6Vg8GxtTekkoZLyjn0U8apyUHXTXp/T/xoSvO+e2I0pCZmBH41YrZeDxq6KzKkg9+MEmIlAVQQLsdnvyQyKxEfjGUEsKcSh8ZgeMi1NwcNssMYCwLIYrHXwEGA0mcLyBDCRc5MgVXm46Mx1N7mpZRSKsKBPFtcAAAA==\" alt=\"figura\"> Observe que, quando o número de operários diminui, o número de dias para terminar a obra deve aumentar. Assim, as razões são inversamente proporcionais e devemos multiplicar em linha as razões, iniciando pela linha onde se encontra o x: <img src=\"data:image/webp;base64,UklGRm4CAABXRUJQVlA4IGICAADQDgCdASpQABMAPnk4mEgko6KhJmsAkA8JQBkAlzEA2wHO8+gD//74BvFX+Pr4P6rfgV90wA/rm6V+gb/mdSz/tPRY/zPJl8k/7f+pfAH/Jv5b/ouub+t3snfsAF/n5z51WTA3RH80kIfh3JhH1Ndk86skTYQggBNYjTmugju+AP79u827KGtPCIBGGia0DIJnswZepPAMYgemPYQoms+g4y1x4ghLSoEt+8Ig1DU4aMuqqT0t1LMlafhsTmzyKTaAN27BYGNgyadIMve1macLajBmy8AopBG/UxqL/quko7Y08zdcS79C4zNh5L1FgZgDNzbEfPaRM633Og8S6SOvoIVNz1QLem1jb3z30umzt/0A+roaNjvbYC3U7fQ4W8ODffYJCwlw5B4+ZbrV0Kv7d9/FrTV0+LoGLkNtDzBs/20PY0Rf+9vwAqT7NDj1L7Pntpm45cLNv5DITB5kGUL3fX2nsTIfwhWWnC6r/4zpe8My/BkkvGRw0mNn/EwWlHBd71fgA4eHXeOqiVCt/dF+GecLAHugI7//nmFsYPDUbC4Bj+j0+XF3r1gfOt39cvxlv2AU+L9Vcbx5K8xEPZqnhjUJ40P1NKbBaLKTgCSqifhnl/mJNQqfhSXoSNv6pIyiJ8+jjxBYb6MZTzcoBTBzjgB/Ug+mjxiSvySOWrx1FP7L7hYEQYRf93Uyk+o4c87z5iTZE5pnAk9AapwiNEuQgyFHvdlVuW9fHuaC4ZfuQCt/4iUYfGonI3HW+eURy3Ckt8/WPbYqaUGzruXgT7zYw3stoXOh4ViKaNn9RQAAAAAA\" alt=\"figura\"> <img src=\"data:image/webp;base64,UklGRlQDAABXRUJQVlA4IEgDAABwEgCdASqlABMAPnk6mkiko6KhJ1ZpaJAPCWNEdyCntsR9eBwANsvzzemAc+b7F3+jr2L7Fz4fmQ+w/LTg7+Vf2v7WroF7y813+99Gr5z84nzX7Af8m/mX+u9Wb1l/sr7FH7AAqxjlVIzzbLCx5QnbJ5A6VESgyB9oA50Wehqh4Au2YC57Y2XAaJJ78bqmDITyO67EmOIBTQl2RwAA/v27zbsXNsyW5m/aE5xZhLPv98cMNN5Hh3ibrfnZpk+M4M98e40unNvLWJD7ZzfY1uB5Gyb2xmNG4Tvav83RUBW5oUF7uSMJCTky+qVHyOrrPWMjj8mJcRe7T0K/FCY0cgS7V7NTeLxlRtOhKWHdzEVmbJ347ui8+oeR2rjaTwZUpxjYq6vQaKdqUc4i94P80vPdsucCpcGfwe+wob8CYN0jXwiPSQkHuXduI/F87MjHj8t/zsxyLVvBX288fpxXKN2wsjTeuX8zs0eN+h0tIatf8xi91qpyocX+pLf2GGbK2t/5Xo8wZThDnoAWVv2z0XPikCdkZRjUK4dU+K1zabsk5IO+61Hrq90oUxzhJVv9E6daoajdz2XJU/dVn3fNBjPrdwX8JKsPwNbNV3O/+gXQdemJSQyLvFf0JRn9DLznWOohltw2fN+pBgQWqkNZpRQ6hEItlQjjPevYCbyS9PF2+zQI/O7dVeOivz2nl1ixd8cmO1djWjsvxdDr617wbeZ2Hi0MtjIY02pWjLECSf1P5eKlu49/f7UFmULVysUHtuS/pPmSRixzQNhVzvCT6Tr7CpzUs1O4LE270Nk9eb77Zp3x6eAsdwhYH++Qa8sG2wGTgD7s18iLgS8DRFMaSI5NIM3svD+tuh1OyhwOp/R08AMkk5mZFBafy3pWzkuwFRVbo+faqGkPJGg1lAn23W3+vT8LwBKgTuRcv++HdGeC1OjGV8r1HGO7+urTzRP62Z2b+HHUWsHcw7oK1YPaaslvxC24D0zjBEqME6q4eFKRe5wBQv2OQeMZLOzxxfZ+Qx9joOQrxicW+pVOokugQ+L/svYTEvg61wzeEa55DMjt9U298ygUDL58jvwCORDMB/HeJR9EuPB3qDXFu2JXiVbZMzbgAAAAAAA=\" alt=\"figura\"> Assim, nove operários gastaram 50 dias para.", "au": "20"}, {"t": "Marta adora pedalar. Ela sabe que a distância entre sua casa e a escola é sempre a mesma. Quando ela pedala a uma velocidade de 10 km/h, leva 60 minutos para chegar à escola. Quanto tempo levaria para ela chegar à escola se pedalasse a uma velocidade de 15 km/h?", "a": ["40 minutos.", "50 minutos.", "70 minutos.", "80 minutos."], "c": 0, "f": "Resolução comentada:<\/b> Ao aumentar a velocidade, diminui-se o tempo, portanto as grandezas são inversamente proporcionais. Velocidade (km/h) Tempo (min) 10 60 15 x (15)/(10)= (60)/(x) 15 ∙ x = 10 ∙ 60 x = (600)/(15) x=40 Portanto, Marta levaria 40 minutos para chegar à escola.", "au": "20"}];
+ var L='ABCDE',N=Q.length,PT=10,KEY='ex_rec9_19_20',st=null;
+ try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!st||st.n!==N)st={n:N,i:0,resp:{},fim:false};
+ function salva(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+ var $=function(id){return document.getElementById(id)};
+ function certas(){var c=0;for(var k in st.resp)if(st.resp[k]===Q[k].c)c++;return c}
+ function feitas(){return Object.keys(st.resp).length}
+ window.EDU_EXTRA=function(){var c=certas(),r=feitas();return{certas:c,erradas:r-c,progresso:Math.round(100*r/N),concluido:!!st.fim}};
+ function pontos(){$('coin').textContent=(certas()*PT)+' pontos'}
+ function mostra(){
+  var k=st.i,q=Q[k],r=st.resp[k];
+  $('cont').textContent='Questão '+(k+1)+' de '+N+(q.au?' · '+(/^N/.test(q.au)?'Nivelamento ':'Aula ')+q.au:'');$('pg').style.width=(100*feitas()/N)+'%';
+  $('pergunta').innerHTML=q.t;
+  var box=$('alts');box.innerHTML='';
+  q.a.forEach(function(txt,p){var b=document.createElement('button');b.type='button';b.className='alt';
+   b.innerHTML='<b>'+L[p]+'</b><span>'+txt+'</span>';
+   if(r!=null){b.disabled=true;if(p===q.c)b.className+=' ok';else if(p===r)b.className+=' no'}
+   b.onclick=function(){if(st.resp[k]!=null)return;st.resp[k]=p;salva();pontos();mostra()};box.appendChild(b)});
+  var fb=$('fb');
+  if(r!=null){var ok=r===q.c;fb.className='fb on '+(ok?'c':'e');
+   fb.innerHTML='<h3>'+(ok?'✔ Acertou! +'+PT+' pontos':'✘ Ainda não. A resposta certa é a letra '+L[q.c]+'.')+'</h3>'+(q.f?'<div>'+q.f+'</div>':'')}
+  else{fb.className='fb';fb.innerHTML=''}
+  $('prox').disabled=r==null;$('prox').textContent=k===N-1?'Terminar ✔':'Próxima ▶';
+  window.scrollTo(0,0);
+ }
+ function fim(){
+  var c=certas();pontos();$('jogo').style.display='none';$('jg-fim').classList.add('on');
+  $('nota').textContent=c+' / '+N;$('nota2').textContent=(c*PT)+' pontos · '+Math.round(100*c/N)+'% de acerto';
+ }
+ $('prox').onclick=function(){if(st.resp[st.i]==null)return;if(st.i<N-1){st.i++;salva();mostra();return}st.fim=true;salva();fim()};
+ $('denovo').onclick=function(){st={n:N,i:0,resp:{},fim:false};salva();$('jg-fim').classList.remove('on');$('jogo').style.display='';pontos();mostra()};
+ pontos();if(st.fim)fim();else mostra();
+})();
+</script>
+<script src="ident.js?v=6"></script><script src="config.js?v=7"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
+</body></html>

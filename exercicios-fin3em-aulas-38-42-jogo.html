@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aulas 38–42 · Pesquisa de Mercado / Aperfeiçoamento para o empreendedor (SEBRAE) — 3ª série EM - Jogo</title>
+<script src="edu-aviso-ia.js?v=1"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;min-height:100vh}
+#av{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.cab{background:#4338ca;background:linear-gradient(135deg,#4338ca,#1b2440);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.cab h1{margin:0;font-size:clamp(17px,3.2vw,23px)}
+.cab p{margin:4px 0 0;font-size:13px;opacity:.92}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;font-weight:700;font-size:14px}
+.prog{flex:1;height:10px;background:#d6dde8;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:#4338ca;width:0;transition:width .3s}
+.coin{font-weight:800;color:#0b6e3d;white-space:nowrap}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:16px}
+#pergunta{font-size:clamp(15px,2.4vw,18px);line-height:1.45;margin:0 0 12px}
+#pergunta img,.alt img,.fb img{max-width:100%;height:auto;display:block;margin:6px auto;border-radius:6px}
+.tb{border-collapse:collapse;margin:8px auto;font-size:.95em}.tb td{border:1px solid #c9d3e3;padding:4px 9px;text-align:center}
+.alts{display:grid;grid-template-columns:1fr;gap:8px}
+.alt{display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;border:2px solid #c9d3e3;background:#fff;border-radius:11px;padding:10px 11px;font-size:clamp(14px,2.2vw,16px);line-height:1.35;cursor:pointer;color:#1b2440;font-family:inherit}
+.alt:hover:not(:disabled){border-color:#4338ca;background:#f5f8ff}
+.alt>b{flex:none;width:28px;height:28px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:14px}
+.alt>span{flex:1;min-width:0}
+.alt:disabled{cursor:default}
+.alt.ok{border-color:#0f9d58;background:#e3f5ec}.alt.ok>b{background:#0f9d58;color:#fff}
+.alt.no{border-color:#d93025;background:#fdecea}.alt.no>b{background:#d93025;color:#fff}
+.fb{display:none;margin-top:12px;border-radius:11px;padding:11px 13px;font-size:15px;line-height:1.45}
+.fb.on{display:block}.fb.c{background:#e3f5ec;border:1.5px solid #0f9d58}.fb.e{background:#fff4e5;border:1.5px solid #f4a100}
+.fb h3{margin:0 0 4px;font-size:16px}
+.nav{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:800;font-size:15px;cursor:pointer;background:#4338ca;color:#fff;font-family:inherit}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sec{background:#e3e8f0;color:#1b2440}
+#jg-fim{display:none;text-align:center}#jg-fim.on{display:block}
+.nota{font-size:clamp(34px,8vw,54px);font-weight:900;color:#0b6e3d;margin:6px 0}
+.fonte{font-size:12px;color:#5b6585;text-align:center;margin-top:14px}
+</style></head>
+<body>
+<div id="av">
+ <div class="cab"><h1>Aulas 38–42 · Pesquisa de Mercado / Aperfeiçoamento para o empreendedor (SEBRAE)</h1><p>Educação Financeira · 3ª série EM · 3º trimestre · Exercícios da aula</p></div>
+ <div id="jogo">
+  <div class="barra"><span id="cont"></span><div class="prog"><i id="pg"></i></div><span class="coin" id="coin">0 pontos</span></div>
+  <div class="card">
+   <div id="pergunta"></div>
+   <div class="alts" id="alts"></div>
+   <div class="fb" id="fb"></div>
+   <div class="nav"><button class="btn" id="prox" disabled>Próxima ▶</button></div>
+  </div>
+ </div>
+ <div id="jg-fim" class="card">
+  <h2 style="margin:0">Exercícios concluídos!</h2>
+  <div class="nota" id="nota"></div>
+  <p id="nota2" style="margin:0 0 14px"></p>
+  <button class="btn" id="denovo">↻ Fazer de novo</button>
+ </div>
+ <p class="fonte">Questões das listas de exercícios da SEED-PR para esta aula.</p>
+</div>
+<script>
+(function(){
+ /* t = enunciado, a = alternativas (na ordem da lista), c = índice da correta, f = explicação */
+ var Q=[{"t": "<b>38<\/b><br>Miriam abriu uma cafeteria que está indo muito bem, ela têm clientes fiéis e a cada dia está vendo sua clientela aumentar. Ela sente que ainda há espaço para crescer e decidiu que vai oferecer o serviço de encomendas de doces, bolos e salgados para festas. Para saber se este novo serviço seria bem aceito pelo público, e em quais aspectos ela poderia melhorar seu produto, ela criou uma pesquisa online e disponibilizou o QR code no cupom fiscal para que o cliente responda no momento em que achar oportuno.<br>Qual processo de amostragem ela utilizou para realizar esta pesquisa:", "a": ["Amostragem estratificada", "Amostragem sistemática", "Amostragem aleatória", "Amostragem estatística Resposta comentada:"], "c": 2, "f": "Alternativa correta, letra c. <b>Questão 2.<\/b> Se a intenção dela é oferecer um serviço de doces, salgados e bolos para festa, descreva qual tipo de pergunta ela deve fazer e dê exemplos. Resposta comentada: Ela deve pensar antes em quais tipos de produto ela vai oferecer e descobrir se seus clientes seriam consumidores destes produtos. Ela deveria evitar perguntas abertas e focar nos itens que ela normalmente já faz e que são sucesso de vendas. Por exemplo: Se você pudesse oferecer um destes doces para seus convidados em um evento, qual seria: (a) brigadeiro, (b) cajuzinho (c) camafeu.", "au": "38"}, {"t": "Qual a finalidade do Serviço Brasileiro de Apoio às Micro e Pequenas Empresas (SEBRAE)?", "a": ["É um serviço para supervisionar as micro e pequenas empresas.", "É um sistema de coleta de impostos das micro e pequenas empresas.", "É um sistema que visa promover a competitividade e o desenvolvimento dos empreendimentos de micro e pequenas empresas.", "É um serviço do Governo Federal para auxiliar as empresas."], "c": 2, "f": "Alternativa correta, letra c)É um sistema que visa promover a competitividade e o desenvolvimento dos empreendimentos de micro e pequenas empresas.<\/b> O Serviço Brasileiro de Apoio às Micro e Pequenas Empresas (SEBRAE) é uma entidade privada que promove a competitividade e o desenvolvimento sustentável dos empreendimentos de micro e pequenas empresas, que têm faturamento bruto anual de até 4,8 milhões de reais.", "au": "42"}, {"t": "Lucas, percebendo o retorno da moda das barbas, decidiu investir no ramo e abriu uma barbearia. Ele escolheu um ponto em um pequeno shopping center do bairro, mas logo notou um problema: o movimento de clientes é consistentemente fraco, independentemente do dia da semana ou do horário. Diante dessa situação, o que Lucas pode fazer para atrair mais clientes e reverter esse cenário?", "a": ["Procurar um shopping center maior.", "Investir em propaganda na TV.", "Investir mais na própria barbearia.", "Procurar o SEBRAE para obter orientações sobre seu negócio."], "c": 3, "f": "Alternativa correta, letra D.<\/b> <b>Procurar o SEBRAE para obter orientação sobre seu negócio <\/b>é a melhor coisa que se tem a fazer, afinal não há receita pronta para o sucesso, mas, os profissionais do SEBRAE podem avaliar a realidade e objetivos de Lucas para auxiliá-lo no marketing mais assertivo para melhorar sua situação.", "au": "42"}];
+ var L='ABCDE',N=Q.length,PT=10,KEY='ex_fin3em_38_42',st=null;
+ try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!st||st.n!==N)st={n:N,i:0,resp:{},fim:false};
+ function salva(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+ var $=function(id){return document.getElementById(id)};
+ function certas(){var c=0;for(var k in st.resp)if(st.resp[k]===Q[k].c)c++;return c}
+ function feitas(){return Object.keys(st.resp).length}
+ window.EDU_EXTRA=function(){var c=certas(),r=feitas();return{certas:c,erradas:r-c,progresso:Math.round(100*r/N),concluido:!!st.fim}};
+ function pontos(){$('coin').textContent=(certas()*PT)+' pontos'}
+ function mostra(){
+  var k=st.i,q=Q[k],r=st.resp[k];
+  $('cont').textContent='Questão '+(k+1)+' de '+N+(q.au?' · '+(/^N/.test(q.au)?'Nivelamento ':'Aula ')+q.au:'');$('pg').style.width=(100*feitas()/N)+'%';
+  $('pergunta').innerHTML=q.t;
+  var box=$('alts');box.innerHTML='';
+  q.a.forEach(function(txt,p){var b=document.createElement('button');b.type='button';b.className='alt';
+   b.innerHTML='<b>'+L[p]+'</b><span>'+txt+'</span>';
+   if(r!=null){b.disabled=true;if(p===q.c)b.className+=' ok';else if(p===r)b.className+=' no'}
+   b.onclick=function(){if(st.resp[k]!=null)return;st.resp[k]=p;salva();pontos();mostra()};box.appendChild(b)});
+  var fb=$('fb');
+  if(r!=null){var ok=r===q.c;fb.className='fb on '+(ok?'c':'e');
+   fb.innerHTML='<h3>'+(ok?'✔ Acertou! +'+PT+' pontos':'✘ Ainda não. A resposta certa é a letra '+L[q.c]+'.')+'</h3>'+(q.f?'<div>'+q.f+'</div>':'')}
+  else{fb.className='fb';fb.innerHTML=''}
+  $('prox').disabled=r==null;$('prox').textContent=k===N-1?'Terminar ✔':'Próxima ▶';
+  window.scrollTo(0,0);
+ }
+ function fim(){
+  var c=certas();pontos();$('jogo').style.display='none';$('jg-fim').classList.add('on');
+  $('nota').textContent=c+' / '+N;$('nota2').textContent=(c*PT)+' pontos · '+Math.round(100*c/N)+'% de acerto';
+ }
+ $('prox').onclick=function(){if(st.resp[st.i]==null)return;if(st.i<N-1){st.i++;salva();mostra();return}st.fim=true;salva();fim()};
+ $('denovo').onclick=function(){st={n:N,i:0,resp:{},fim:false};salva();$('jg-fim').classList.remove('on');$('jogo').style.display='';pontos();mostra()};
+ pontos();if(st.fim)fim();else mostra();
+})();
+</script>
+<script src="ident.js?v=6"></script><script src="config.js?v=7"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
+</body></html>

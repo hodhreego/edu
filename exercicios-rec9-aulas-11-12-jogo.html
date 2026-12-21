@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aulas 11–12 · Operações com números racionais / Resolução de problemas com números racionais — 9º ano - Jogo</title>
+<script src="edu-aviso-ia.js?v=1"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;min-height:100vh}
+#av{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.cab{background:#0e7490;background:linear-gradient(135deg,#0e7490,#1b2440);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.cab h1{margin:0;font-size:clamp(17px,3.2vw,23px)}
+.cab p{margin:4px 0 0;font-size:13px;opacity:.92}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;font-weight:700;font-size:14px}
+.prog{flex:1;height:10px;background:#d6dde8;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:#0e7490;width:0;transition:width .3s}
+.coin{font-weight:800;color:#0b6e3d;white-space:nowrap}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:16px}
+#pergunta{font-size:clamp(15px,2.4vw,18px);line-height:1.45;margin:0 0 12px}
+#pergunta img,.alt img,.fb img{max-width:100%;height:auto;display:block;margin:6px auto;border-radius:6px}
+.tb{border-collapse:collapse;margin:8px auto;font-size:.95em}.tb td{border:1px solid #c9d3e3;padding:4px 9px;text-align:center}
+.alts{display:grid;grid-template-columns:1fr;gap:8px}
+.alt{display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;border:2px solid #c9d3e3;background:#fff;border-radius:11px;padding:10px 11px;font-size:clamp(14px,2.2vw,16px);line-height:1.35;cursor:pointer;color:#1b2440;font-family:inherit}
+.alt:hover:not(:disabled){border-color:#0e7490;background:#f5f8ff}
+.alt>b{flex:none;width:28px;height:28px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:14px}
+.alt>span{flex:1;min-width:0}
+.alt:disabled{cursor:default}
+.alt.ok{border-color:#0f9d58;background:#e3f5ec}.alt.ok>b{background:#0f9d58;color:#fff}
+.alt.no{border-color:#d93025;background:#fdecea}.alt.no>b{background:#d93025;color:#fff}
+.fb{display:none;margin-top:12px;border-radius:11px;padding:11px 13px;font-size:15px;line-height:1.45}
+.fb.on{display:block}.fb.c{background:#e3f5ec;border:1.5px solid #0f9d58}.fb.e{background:#fff4e5;border:1.5px solid #f4a100}
+.fb h3{margin:0 0 4px;font-size:16px}
+.nav{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:800;font-size:15px;cursor:pointer;background:#0e7490;color:#fff;font-family:inherit}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sec{background:#e3e8f0;color:#1b2440}
+#jg-fim{display:none;text-align:center}#jg-fim.on{display:block}
+.nota{font-size:clamp(34px,8vw,54px);font-weight:900;color:#0b6e3d;margin:6px 0}
+.fonte{font-size:12px;color:#5b6585;text-align:center;margin-top:14px}
+</style></head>
+<body>
+<div id="av">
+ <div class="cab"><h1>Aulas 11–12 · Operações com números racionais / Resolução de problemas com números racionais</h1><p>Recomposição da Aprendizagem · Matemática · 9º ano · 1º trimestre · Exercícios da aula</p></div>
+ <div id="jogo">
+  <div class="barra"><span id="cont"></span><div class="prog"><i id="pg"></i></div><span class="coin" id="coin">0 pontos</span></div>
+  <div class="card">
+   <div id="pergunta"></div>
+   <div class="alts" id="alts"></div>
+   <div class="fb" id="fb"></div>
+   <div class="nav"><button class="btn" id="prox" disabled>Próxima ▶</button></div>
+  </div>
+ </div>
+ <div id="jg-fim" class="card">
+  <h2 style="margin:0">Exercícios concluídos!</h2>
+  <div class="nota" id="nota"></div>
+  <p id="nota2" style="margin:0 0 14px"></p>
+  <button class="btn" id="denovo">↻ Fazer de novo</button>
+ </div>
+ <p class="fonte">Questões das listas de exercícios da SEED-PR para esta aula.</p>
+</div>
+<script>
+(function(){
+ /* t = enunciado, a = alternativas (na ordem da lista), c = índice da correta, f = explicação */
+ var Q=[{"t": "(SAEPE). Observe a expressão numérica abaixo.<br>-(1)/(2)<sup>3<\/sup><sup><\/sup>+(2)/(3)⋅5<br>O valor dessa expressão numérica é:", "a": ["(83)/(24)", "(57)/(18)", "(77)/(24)", "(51)/(18)"], "c": 2, "f": "Na expressão -(1)/(2)<sup>3<\/sup><sup><\/sup>+(2)/(3)⋅5 devemos começar resolvendo a potência. Assim, -(1)/(2)<sup>3<\/sup><sup><\/sup>=-(1)/(2)⋅-(1)/(2)⋅-(1)/(2)=-(1)/(8) Temos agora uma nova expressão -(1)/(8)+(2)/(3)⋅(5)/(1) onde resolveremos agora a multiplicação. Chegamos a -(1)/(8)+(10)/(3). Vamos ao MMC. Como 8 e 3 são primos entre si MMC(3,8) = 3.8 = 24. (-3+80)/(24)=(77)/(24)", "au": "11"}, {"t": "(SEDUC-GO) O resultado final da expressão (2-(1)/(2))<sup>2<\/sup>:  (2+(1)/(2))<sup>2<\/sup> corresponde a fração", "a": ["(1)/(9)", "(1)/(4)", "(3)/(8)", "(9)/(25)"], "c": 3, "f": "Para facilitar o cálculo, vamos resolver os parênteses separadamente. Assim, 2 - (1)/(2)=(4 -1)/(2)=(3)/(2) enquanto que 2 +(1)/(2)=(4 +1)/(2)=(5)/(2). <b>A nossa expressão <\/b>(2-(1)/(2))<sup>2<\/sup>: (2+(1)/(2))<sup>2<\/sup> pode ser agora escrita como ((3)/(2))<sup>2<\/sup>: ((5)/(2))<sup>2<\/sup>. Devemos agora calcular as potências ficando com (9)/(4) : (25)/(4). Mantemos a primeira fração e multiplicamos pelo segunda invertida (9)/(4) . (4)/(25)=(9)/(25)", "au": "11"}, {"t": "Bianca, André e Carlos resolveram almoçar na pizzaria. Solicitaram pizza mussarela e resolveram dividir as fatias da seguinte maneira: Bianca ficou com 1/5 da pizza, André com 1/3 e a fatia restante ficou com Carlos.<br><img src=\"data:image/webp;base64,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\" alt=\"figura\"><br>A fração da fatia que coube a Carlos foi de", "a": ["6/8.", "7/8.", "7/15.", "8/15."], "c": 2, "f": "A parte X que coube a Carlos é a diferença entre a pizza inteira e os pedaços destinados a Bianca e André. Assim, a parte que coube aos dois é (1)/(5)+(1)/(3)=(3+5)/(15)=(8)/(15). O total da pizza pode ser escrita com o mesmo como (15)/(15). Daí, o pedaço que cabe a Carlos (15)/(15)-(8)/(15)=(7)/(15).", "au": "12"}, {"t": "(Saresp). Numa prova de matemática com dez questões valendo 1 ponto cada, Sandra obteve 7,5<br>pontos, Marcela acertou 75% da prova e Rafaela ⅘. Pode-se afirmar que", "a": ["Sandra teve a menor pontuação.", "Marcela foi melhor que a Rafaela.", "Rafaela obteve a maior nota.", "Sandra e Marcela não tiraram a mesma nota."], "c": 2, "f": "Sandra obteve 7,5. Rafaela acertou 75% da prova, ou seja, 75% de 10. Calculamos (75)/(100)⋅10=(750)/(100)=7,5. Rafaela acertou ⅘ , assim sua nota será (4)/(5).10=(40)/(5)=8. Logo a maior nota foi de Rafaela.", "au": "12"}];
+ var L='ABCDE',N=Q.length,PT=10,KEY='ex_rec9_11_12',st=null;
+ try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!st||st.n!==N)st={n:N,i:0,resp:{},fim:false};
+ function salva(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+ var $=function(id){return document.getElementById(id)};
+ function certas(){var c=0;for(var k in st.resp)if(st.resp[k]===Q[k].c)c++;return c}
+ function feitas(){return Object.keys(st.resp).length}
+ window.EDU_EXTRA=function(){var c=certas(),r=feitas();return{certas:c,erradas:r-c,progresso:Math.round(100*r/N),concluido:!!st.fim}};
+ function pontos(){$('coin').textContent=(certas()*PT)+' pontos'}
+ function mostra(){
+  var k=st.i,q=Q[k],r=st.resp[k];
+  $('cont').textContent='Questão '+(k+1)+' de '+N+(q.au?' · '+(/^N/.test(q.au)?'Nivelamento ':'Aula ')+q.au:'');$('pg').style.width=(100*feitas()/N)+'%';
+  $('pergunta').innerHTML=q.t;
+  var box=$('alts');box.innerHTML='';
+  q.a.forEach(function(txt,p){var b=document.createElement('button');b.type='button';b.className='alt';
+   b.innerHTML='<b>'+L[p]+'</b><span>'+txt+'</span>';
+   if(r!=null){b.disabled=true;if(p===q.c)b.className+=' ok';else if(p===r)b.className+=' no'}
+   b.onclick=function(){if(st.resp[k]!=null)return;st.resp[k]=p;salva();pontos();mostra()};box.appendChild(b)});
+  var fb=$('fb');
+  if(r!=null){var ok=r===q.c;fb.className='fb on '+(ok?'c':'e');
+   fb.innerHTML='<h3>'+(ok?'✔ Acertou! +'+PT+' pontos':'✘ Ainda não. A resposta certa é a letra '+L[q.c]+'.')+'</h3>'+(q.f?'<div>'+q.f+'</div>':'')}
+  else{fb.className='fb';fb.innerHTML=''}
+  $('prox').disabled=r==null;$('prox').textContent=k===N-1?'Terminar ✔':'Próxima ▶';
+  window.scrollTo(0,0);
+ }
+ function fim(){
+  var c=certas();pontos();$('jogo').style.display='none';$('jg-fim').classList.add('on');
+  $('nota').textContent=c+' / '+N;$('nota2').textContent=(c*PT)+' pontos · '+Math.round(100*c/N)+'% de acerto';
+ }
+ $('prox').onclick=function(){if(st.resp[st.i]==null)return;if(st.i<N-1){st.i++;salva();mostra();return}st.fim=true;salva();fim()};
+ $('denovo').onclick=function(){st={n:N,i:0,resp:{},fim:false};salva();$('jg-fim').classList.remove('on');$('jogo').style.display='';pontos();mostra()};
+ pontos();if(st.fim)fim();else mostra();
+})();
+</script>
+<script src="ident.js?v=6"></script><script src="config.js?v=7"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
+</body></html>

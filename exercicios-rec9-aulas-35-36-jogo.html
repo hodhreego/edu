@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aulas 35–36 · Círculo e circunferência / Elementos da circunferência — 9º ano - Jogo</title>
+<script src="edu-aviso-ia.js?v=1"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;min-height:100vh}
+#av{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.cab{background:#0e7490;background:linear-gradient(135deg,#0e7490,#1b2440);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.cab h1{margin:0;font-size:clamp(17px,3.2vw,23px)}
+.cab p{margin:4px 0 0;font-size:13px;opacity:.92}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;font-weight:700;font-size:14px}
+.prog{flex:1;height:10px;background:#d6dde8;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:#0e7490;width:0;transition:width .3s}
+.coin{font-weight:800;color:#0b6e3d;white-space:nowrap}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:16px}
+#pergunta{font-size:clamp(15px,2.4vw,18px);line-height:1.45;margin:0 0 12px}
+#pergunta img,.alt img,.fb img{max-width:100%;height:auto;display:block;margin:6px auto;border-radius:6px}
+.tb{border-collapse:collapse;margin:8px auto;font-size:.95em}.tb td{border:1px solid #c9d3e3;padding:4px 9px;text-align:center}
+.alts{display:grid;grid-template-columns:1fr;gap:8px}
+.alt{display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;border:2px solid #c9d3e3;background:#fff;border-radius:11px;padding:10px 11px;font-size:clamp(14px,2.2vw,16px);line-height:1.35;cursor:pointer;color:#1b2440;font-family:inherit}
+.alt:hover:not(:disabled){border-color:#0e7490;background:#f5f8ff}
+.alt>b{flex:none;width:28px;height:28px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:14px}
+.alt>span{flex:1;min-width:0}
+.alt:disabled{cursor:default}
+.alt.ok{border-color:#0f9d58;background:#e3f5ec}.alt.ok>b{background:#0f9d58;color:#fff}
+.alt.no{border-color:#d93025;background:#fdecea}.alt.no>b{background:#d93025;color:#fff}
+.fb{display:none;margin-top:12px;border-radius:11px;padding:11px 13px;font-size:15px;line-height:1.45}
+.fb.on{display:block}.fb.c{background:#e3f5ec;border:1.5px solid #0f9d58}.fb.e{background:#fff4e5;border:1.5px solid #f4a100}
+.fb h3{margin:0 0 4px;font-size:16px}
+.nav{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:800;font-size:15px;cursor:pointer;background:#0e7490;color:#fff;font-family:inherit}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sec{background:#e3e8f0;color:#1b2440}
+#jg-fim{display:none;text-align:center}#jg-fim.on{display:block}
+.nota{font-size:clamp(34px,8vw,54px);font-weight:900;color:#0b6e3d;margin:6px 0}
+.fonte{font-size:12px;color:#5b6585;text-align:center;margin-top:14px}
+</style></head>
+<body>
+<div id="av">
+ <div class="cab"><h1>Aulas 35–36 · Círculo e circunferência / Elementos da circunferência</h1><p>Recomposição da Aprendizagem · Matemática · 9º ano · 2º trimestre · Exercícios da aula</p></div>
+ <div id="jogo">
+  <div class="barra"><span id="cont"></span><div class="prog"><i id="pg"></i></div><span class="coin" id="coin">0 pontos</span></div>
+  <div class="card">
+   <div id="pergunta"></div>
+   <div class="alts" id="alts"></div>
+   <div class="fb" id="fb"></div>
+   <div class="nav"><button class="btn" id="prox" disabled>Próxima ▶</button></div>
+  </div>
+ </div>
+ <div id="jg-fim" class="card">
+  <h2 style="margin:0">Exercícios concluídos!</h2>
+  <div class="nota" id="nota"></div>
+  <p id="nota2" style="margin:0 0 14px"></p>
+  <button class="btn" id="denovo">↻ Fazer de novo</button>
+ </div>
+ <p class="fonte">Questões das listas de exercícios da SEED-PR para esta aula.</p>
+</div>
+<script>
+(function(){
+ /* t = enunciado, a = alternativas (na ordem da lista), c = índice da correta, f = explicação */
+ var Q=[{"t": "Sobre a circunferência, julgue as afirmativas a seguir:<br>I → A circunferência de centro O e raio r é um conjunto de todos os pontos cuja distância até O é igual a r.<br>II → A medida do diâmetro é sempre igual à metade do comprimento do raio.<br>III → A circunferência é uma área plana limitada por um círculo.<br>Marque a alternativa correta:", "a": ["Somente a afirmativa I é verdadeira.", "Somente a afirmativa II é verdadeira.", "Somente a afirmativa III é verdadeira.", "Todas as afirmativas são falsas."], "c": 0, "f": "Vamos analisar cada uma das afirmativas: I → Verdadeira A circunferência de centro O e raio r é o conjunto de todos os pontos cuja distância até O é igual a r. Essa é a definição de circunferência. II → Falsa A medida do diâmetro é o dobro do comprimento do raio. III → Falsa O círculo é a área plana limitada pela circunferência, e não o contrário.", "au": "35"}, {"t": "Sobre a circunferência, julgue as afirmativas a seguir.<br>I → O diâmetro é um segmento de reta que liga uma extremidade a outra da circunferência, passando pelo centro.<br>II → A corda é um segmento de reta que liga um ponto da circunferência ao seu centro.<br>III → A medida do raio da circunferência é sempre igual à metade da medida do seu diâmetro.<br>Marque a alternativa correta:", "a": ["Somente a afirmativa I é falsa.", "Somente a afirmativa II é falsa.", "Somente a afirmativa III é falsa.", "Todas as afirmativas são verdadeiras."], "c": 1, "f": "Vamos analisar cada uma das afirmativas: I → Verdadeira A definição de diâmetro está correta. II → Falsa O segmento que liga um ponto da circunferência ao centro é o raio, e não a corda. III → Verdadeira Para encontrar o comprimento do raio, basta dividir o diâmetro por dois.", "au": "35"}, {"t": "Considere a circunferência abaixo e seus elementos.<br><img src=\"data:image/webp;base64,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\" alt=\"figura\"><br>É correto afirmar que os segmentos de reta que representam o diâmetro, raio e uma corda da circunferência são, respectivamente", "a": ["BC, EF e AB.", "AC, BD e EF.", "EF, BC e AE.", "DC, AB e CD."], "c": 1, "f": "Analisando os segmentos que representam o diâmetro, raio e corda, temos que: AC→ o diâmetro é a maior corda e passa pelo centro B. BD → o raio é a metade do diâmetro. EF→ é o segmento que representa uma corda da circunferência, que não é o diâmetro.", "au": "36"}, {"t": "Qual é o diâmetro de uma circunferência com raio de 3,5 metros?", "a": ["5 metros", "6 metros", "7 metros", "8 metros"], "c": 2, "f": "O diâmetro de uma circunferência é sempre o dobro da medida do raio. Então, podemos afirmar que: D= 2⋅r D= 2⋅3,5 D= 7 m Portanto, o diâmetro da circunferência mede 7 metros.", "au": "36"}];
+ var L='ABCDE',N=Q.length,PT=10,KEY='ex_rec9_35_36',st=null;
+ try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!st||st.n!==N)st={n:N,i:0,resp:{},fim:false};
+ function salva(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+ var $=function(id){return document.getElementById(id)};
+ function certas(){var c=0;for(var k in st.resp)if(st.resp[k]===Q[k].c)c++;return c}
+ function feitas(){return Object.keys(st.resp).length}
+ window.EDU_EXTRA=function(){var c=certas(),r=feitas();return{certas:c,erradas:r-c,progresso:Math.round(100*r/N),concluido:!!st.fim}};
+ function pontos(){$('coin').textContent=(certas()*PT)+' pontos'}
+ function mostra(){
+  var k=st.i,q=Q[k],r=st.resp[k];
+  $('cont').textContent='Questão '+(k+1)+' de '+N+(q.au?' · '+(/^N/.test(q.au)?'Nivelamento ':'Aula ')+q.au:'');$('pg').style.width=(100*feitas()/N)+'%';
+  $('pergunta').innerHTML=q.t;
+  var box=$('alts');box.innerHTML='';
+  q.a.forEach(function(txt,p){var b=document.createElement('button');b.type='button';b.className='alt';
+   b.innerHTML='<b>'+L[p]+'</b><span>'+txt+'</span>';
+   if(r!=null){b.disabled=true;if(p===q.c)b.className+=' ok';else if(p===r)b.className+=' no'}
+   b.onclick=function(){if(st.resp[k]!=null)return;st.resp[k]=p;salva();pontos();mostra()};box.appendChild(b)});
+  var fb=$('fb');
+  if(r!=null){var ok=r===q.c;fb.className='fb on '+(ok?'c':'e');
+   fb.innerHTML='<h3>'+(ok?'✔ Acertou! +'+PT+' pontos':'✘ Ainda não. A resposta certa é a letra '+L[q.c]+'.')+'</h3>'+(q.f?'<div>'+q.f+'</div>':'')}
+  else{fb.className='fb';fb.innerHTML=''}
+  $('prox').disabled=r==null;$('prox').textContent=k===N-1?'Terminar ✔':'Próxima ▶';
+  window.scrollTo(0,0);
+ }
+ function fim(){
+  var c=certas();pontos();$('jogo').style.display='none';$('jg-fim').classList.add('on');
+  $('nota').textContent=c+' / '+N;$('nota2').textContent=(c*PT)+' pontos · '+Math.round(100*c/N)+'% de acerto';
+ }
+ $('prox').onclick=function(){if(st.resp[st.i]==null)return;if(st.i<N-1){st.i++;salva();mostra();return}st.fim=true;salva();fim()};
+ $('denovo').onclick=function(){st={n:N,i:0,resp:{},fim:false};salva();$('jg-fim').classList.remove('on');$('jogo').style.display='';pontos();mostra()};
+ pontos();if(st.fim)fim();else mostra();
+})();
+</script>
+<script src="ident.js?v=6"></script><script src="config.js?v=7"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
+</body></html>

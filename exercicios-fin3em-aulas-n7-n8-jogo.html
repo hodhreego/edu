@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nivelamento N7 e N8 · RETOMADA — 3ª série EM - Jogo</title>
+<script src="edu-aviso-ia.js?v=1"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;min-height:100vh}
+#av{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.cab{background:#4338ca;background:linear-gradient(135deg,#4338ca,#1b2440);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.cab h1{margin:0;font-size:clamp(17px,3.2vw,23px)}
+.cab p{margin:4px 0 0;font-size:13px;opacity:.92}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;font-weight:700;font-size:14px}
+.prog{flex:1;height:10px;background:#d6dde8;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:#4338ca;width:0;transition:width .3s}
+.coin{font-weight:800;color:#0b6e3d;white-space:nowrap}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:16px}
+#pergunta{font-size:clamp(15px,2.4vw,18px);line-height:1.45;margin:0 0 12px}
+#pergunta img,.alt img,.fb img{max-width:100%;height:auto;display:block;margin:6px auto;border-radius:6px}
+.tb{border-collapse:collapse;margin:8px auto;font-size:.95em}.tb td{border:1px solid #c9d3e3;padding:4px 9px;text-align:center}
+.alts{display:grid;grid-template-columns:1fr;gap:8px}
+.alt{display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;border:2px solid #c9d3e3;background:#fff;border-radius:11px;padding:10px 11px;font-size:clamp(14px,2.2vw,16px);line-height:1.35;cursor:pointer;color:#1b2440;font-family:inherit}
+.alt:hover:not(:disabled){border-color:#4338ca;background:#f5f8ff}
+.alt>b{flex:none;width:28px;height:28px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:14px}
+.alt>span{flex:1;min-width:0}
+.alt:disabled{cursor:default}
+.alt.ok{border-color:#0f9d58;background:#e3f5ec}.alt.ok>b{background:#0f9d58;color:#fff}
+.alt.no{border-color:#d93025;background:#fdecea}.alt.no>b{background:#d93025;color:#fff}
+.fb{display:none;margin-top:12px;border-radius:11px;padding:11px 13px;font-size:15px;line-height:1.45}
+.fb.on{display:block}.fb.c{background:#e3f5ec;border:1.5px solid #0f9d58}.fb.e{background:#fff4e5;border:1.5px solid #f4a100}
+.fb h3{margin:0 0 4px;font-size:16px}
+.nav{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:800;font-size:15px;cursor:pointer;background:#4338ca;color:#fff;font-family:inherit}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sec{background:#e3e8f0;color:#1b2440}
+#jg-fim{display:none;text-align:center}#jg-fim.on{display:block}
+.nota{font-size:clamp(34px,8vw,54px);font-weight:900;color:#0b6e3d;margin:6px 0}
+.fonte{font-size:12px;color:#5b6585;text-align:center;margin-top:14px}
+</style></head>
+<body>
+<div id="av">
+ <div class="cab"><h1>Nivelamento N7 e N8 · RETOMADA</h1><p>Educação Financeira · 3ª série EM · 2º trimestre · Exercícios da aula</p></div>
+ <div id="jogo">
+  <div class="barra"><span id="cont"></span><div class="prog"><i id="pg"></i></div><span class="coin" id="coin">0 pontos</span></div>
+  <div class="card">
+   <div id="pergunta"></div>
+   <div class="alts" id="alts"></div>
+   <div class="fb" id="fb"></div>
+   <div class="nav"><button class="btn" id="prox" disabled>Próxima ▶</button></div>
+  </div>
+ </div>
+ <div id="jg-fim" class="card">
+  <h2 style="margin:0">Exercícios concluídos!</h2>
+  <div class="nota" id="nota"></div>
+  <p id="nota2" style="margin:0 0 14px"></p>
+  <button class="btn" id="denovo">↻ Fazer de novo</button>
+ </div>
+ <p class="fonte">Questões das listas de exercícios da SEED-PR para esta aula.</p>
+</div>
+<script>
+(function(){
+ /* t = enunciado, a = alternativas (na ordem da lista), c = índice da correta, f = explicação */
+ var Q=[{"t": "Nos últimos anos, o mercado de trabalho passou por profundas transformações impulsionadas pela tecnologia. Um exemplo disso é o avanço da chamada Gig Economy, modelo baseado em trabalhos sob demanda, como o de motoristas de aplicativo, entregadores e designers freelancers. Em contrapartida aos empregos tradicionais regulados pela Consolidação das Leis do Trabalho (CLT), a principal característica econômica da Gig Economy na geração de renda do trabalhador é a:", "a": ["garantia de estabilidade financeira por meio de salários fixos mensais com reajustes anuais obrigatórios.", "flexibilidade de horários aliada à ausência de vínculos empregatícios e de garantias trabalhistas tradicionais.", "obrigatoriedade de contratação exclusiva por grandes corporações industriais de centros urbanos.", "eliminação completa da necessidade de uso de smartphones, internet ou aplicativos digitais.", "cobertura automática de todos os benefícios previdenciários e assistenciais custeados pelo empregador."], "c": 1, "f": "A Gig Economy caracteriza-se por oferecer flexibilidade e autonomia para o trabalhador atuar sob demanda, porém, não oferece os vínculos formais e as garantias trabalhistas asseguradas pela CLT.<\/b> <b>Resolução <\/b> Passo 1: Identificar o conceito de Gig Economy apresentado na aula O material define a Gig Economy como o trabalho sob demanda realizado por meio de aplicativos (como motoristas e entregadores). Passo 2: Avaliar os impactos desse modelo na geração de renda A aula destaca que esse formato traz flexibilidade para o indivíduo trabalhar, mas tem como contrapartida a falta de garantias e direitos trabalhistas que existem na CLT. <b>flexibilidade de horários aliada à ausência de vínculos empregatícios e de garantias trabalhistas tradicionais.<\/b>", "au": "N7"}, {"t": "O desenvolvimento e a aplicação da Automação e da Inteligência Artificial (IA) nas empresas estão reconfigurando as forças do mercado de trabalho atual. De acordo com a relação entre qualificação profissional e potencial de remuneração abordada nessa dinâmica, o processo de automação gera um cenário de:", "a": ["redução drástica nos salários de cargos que exigem alta qualificação devido ao excesso de profissionais na área tecnológica.", "aumento na oferta de vagas com alta remuneração destinadas a profissionais sem nenhuma escolaridade ou treinamento técnico.", "substituição de tarefas repetitivas e mecânicas, elevando a demanda e o salário de profissionais altamente qualificados.", "dependência exclusiva da localização geográfica do trabalhador, tornando o estudo um fator irrelevante para a renda.", "crescimento generalizado de empregos industriais braçais que não utilizam computadores ou softwares de controle."], "c": 2, "f": "A automação assume tarefas mecânicas e repetitivas. Isso diminui as vagas de baixa qualificação e eleva a busca por profissionais qualificados (que operam e criam tecnologias), gerando maior escassez e salários mais altos.<\/b> <b>Resolução<\/b> Passo 1: Analisar o impacto da automação nas tarefas repetitivas Robôs e softwares assumem as funções manuais e repetitivas, reduzindo a necessidade de mão de obra de baixa qualificação. Passo 2: Relacionar a alta qualificação com a geração de renda Profissionais que sabem usar e comandar a tecnologia tornam-se escassos e altamente produtivos, o que eleva seu potencial de renda e salário. <b>substituição de tarefas repetitivas e mecânicas, elevando a demanda e o salário de profissionais altamente qualificados.<\/b>", "au": "N7"}, {"t": "Um grupo de pequenos artesãos de uma comunidade no Paraná deseja unir forças para expandir suas atividades. Eles possuem duas frentes de interesse: a primeira é organizar um clube recreativo e cultural para promover a história do artesanato regional à comunidade, sem intenções comerciais; a segunda é criar uma estrutura de negócios unificada para comprar matéria-prima em larga escala com desconto e vender as peças finais diretamente no mercado consumidor, distribuindo os lucros proporcionalmente entre os participantes. Para atender adequadamente à primeira e à segunda frente jurídica e economicamente, o grupo deve constituir, respectivamente:", "a": ["uma Cooperativa e uma Associação.", "uma Associação e uma Sociedade Anônima.", "uma Associação e uma Cooperativa.", "uma Cooperativa e uma Organização Religiosa.", "duas Cooperativas distintas."], "c": 2, "f": "A promoção de fins culturais e sociais sem fins lucrativos é a finalidade de uma Associação. Já a união com viés econômico e de mercado para realizar negócios e distribuir as sobras financeiras aos membros caracteriza uma Cooperativa. <b>Resolução<\/b> Passo 1: Avaliar o objetivo da primeira frente A criação de um clube recreativo e cultural para o bem comum, desprovido de fins lucrativos, enquadra-se na definição e natureza de uma <b>Associação<\/b>. Passo 2: Avaliar o objetivo da segunda frente A união voltada a transações de mercado (compras e vendas coletivas) com o objetivo de viabilizar negócios e gerar retorno financeiro direto aos participantes enquadra-se como uma <b>Cooperativa<\/b>. <b>uma Associação e uma Cooperativa. <\/b>", "au": "N8"}, {"t": "Tanto as associações quanto as cooperativas representam a união de pessoas em torno de um propósito coletivo, porém elas operam sob regras financeiras e patrimoniais muito distintas. De acordo com a legislação vigente e as diretrizes organizacionais dessas entidades, uma característica exclusiva das cooperativas que não ocorre nas associações é a:", "a": ["proibição total de realizar qualquer tipo de atividade produtiva ou prestação de serviços no mercado.", "retenção obrigatória de todos os excedentes financeiros no patrimônio da entidade para reinvestimento social compulsório.", "exigência de integralização de capital social inicial por meio da aquisição de quotas-partes pelos seus membros.", "isenção completa de registro legal e de fiscalização por parte de órgãos governamentais ou do Banco Central.", "destinação do patrimônio líquido restante aos centros urbanos metropolitanos em caso de encerramento das atividades."], "c": 2, "f": "Ao contrário das associações, que não possuem capital social e não exigem investimentos financeiros iniciais de seus membros para sua formação, as cooperativas exigem que cada cooperado compre quotas-partes para ingressar na sociedade de fins econômicos. <b>Resolução<\/b> Passo 1: Analisar as regras de captação de recursos iniciais de cada modelo O material de apoio indica que a cooperativa possui viés comercial e exige um capital social mínimo (quotas-partes) pago pelos membros para que possam entrar e operar. Passo 2: Contrastar com o modelo de associação A balança comparativa aponta que a associação não exige capital social dos seus membros para ser constituída, diferenciando-se essencialmente da cooperativa nesse aspecto de captação. <b>exigência de integralização de capital social inicial por meio da aquisição de quotas-partes pelos seus membros. <\/b>", "au": "N8"}];
+ var L='ABCDE',N=Q.length,PT=10,KEY='ex_fin3em_n7_n8',st=null;
+ try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!st||st.n!==N)st={n:N,i:0,resp:{},fim:false};
+ function salva(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+ var $=function(id){return document.getElementById(id)};
+ function certas(){var c=0;for(var k in st.resp)if(st.resp[k]===Q[k].c)c++;return c}
+ function feitas(){return Object.keys(st.resp).length}
+ window.EDU_EXTRA=function(){var c=certas(),r=feitas();return{certas:c,erradas:r-c,progresso:Math.round(100*r/N),concluido:!!st.fim}};
+ function pontos(){$('coin').textContent=(certas()*PT)+' pontos'}
+ function mostra(){
+  var k=st.i,q=Q[k],r=st.resp[k];
+  $('cont').textContent='Questão '+(k+1)+' de '+N+(q.au?' · '+(/^N/.test(q.au)?'Nivelamento ':'Aula ')+q.au:'');$('pg').style.width=(100*feitas()/N)+'%';
+  $('pergunta').innerHTML=q.t;
+  var box=$('alts');box.innerHTML='';
+  q.a.forEach(function(txt,p){var b=document.createElement('button');b.type='button';b.className='alt';
+   b.innerHTML='<b>'+L[p]+'</b><span>'+txt+'</span>';
+   if(r!=null){b.disabled=true;if(p===q.c)b.className+=' ok';else if(p===r)b.className+=' no'}
+   b.onclick=function(){if(st.resp[k]!=null)return;st.resp[k]=p;salva();pontos();mostra()};box.appendChild(b)});
+  var fb=$('fb');
+  if(r!=null){var ok=r===q.c;fb.className='fb on '+(ok?'c':'e');
+   fb.innerHTML='<h3>'+(ok?'✔ Acertou! +'+PT+' pontos':'✘ Ainda não. A resposta certa é a letra '+L[q.c]+'.')+'</h3>'+(q.f?'<div>'+q.f+'</div>':'')}
+  else{fb.className='fb';fb.innerHTML=''}
+  $('prox').disabled=r==null;$('prox').textContent=k===N-1?'Terminar ✔':'Próxima ▶';
+  window.scrollTo(0,0);
+ }
+ function fim(){
+  var c=certas();pontos();$('jogo').style.display='none';$('jg-fim').classList.add('on');
+  $('nota').textContent=c+' / '+N;$('nota2').textContent=(c*PT)+' pontos · '+Math.round(100*c/N)+'% de acerto';
+ }
+ $('prox').onclick=function(){if(st.resp[st.i]==null)return;if(st.i<N-1){st.i++;salva();mostra();return}st.fim=true;salva();fim()};
+ $('denovo').onclick=function(){st={n:N,i:0,resp:{},fim:false};salva();$('jg-fim').classList.remove('on');$('jogo').style.display='';pontos();mostra()};
+ pontos();if(st.fim)fim();else mostra();
+})();
+</script>
+<script src="ident.js?v=6"></script><script src="config.js?v=7"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
+</body></html>

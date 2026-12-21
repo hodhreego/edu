@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aulas 35–36 · Fração associada a partes do inteiro / Representação pictórica de frações menores que a unidade — 6º ano - Jogo</title>
+<script src="edu-aviso-ia.js?v=1"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;min-height:100vh}
+#av{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.cab{background:#0e7490;background:linear-gradient(135deg,#0e7490,#1b2440);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.cab h1{margin:0;font-size:clamp(17px,3.2vw,23px)}
+.cab p{margin:4px 0 0;font-size:13px;opacity:.92}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;font-weight:700;font-size:14px}
+.prog{flex:1;height:10px;background:#d6dde8;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:#0e7490;width:0;transition:width .3s}
+.coin{font-weight:800;color:#0b6e3d;white-space:nowrap}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:16px}
+#pergunta{font-size:clamp(15px,2.4vw,18px);line-height:1.45;margin:0 0 12px}
+#pergunta img,.alt img,.fb img{max-width:100%;height:auto;display:block;margin:6px auto;border-radius:6px}
+.tb{border-collapse:collapse;margin:8px auto;font-size:.95em}.tb td{border:1px solid #c9d3e3;padding:4px 9px;text-align:center}
+.alts{display:grid;grid-template-columns:1fr;gap:8px}
+.alt{display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;border:2px solid #c9d3e3;background:#fff;border-radius:11px;padding:10px 11px;font-size:clamp(14px,2.2vw,16px);line-height:1.35;cursor:pointer;color:#1b2440;font-family:inherit}
+.alt:hover:not(:disabled){border-color:#0e7490;background:#f5f8ff}
+.alt>b{flex:none;width:28px;height:28px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:14px}
+.alt>span{flex:1;min-width:0}
+.alt:disabled{cursor:default}
+.alt.ok{border-color:#0f9d58;background:#e3f5ec}.alt.ok>b{background:#0f9d58;color:#fff}
+.alt.no{border-color:#d93025;background:#fdecea}.alt.no>b{background:#d93025;color:#fff}
+.fb{display:none;margin-top:12px;border-radius:11px;padding:11px 13px;font-size:15px;line-height:1.45}
+.fb.on{display:block}.fb.c{background:#e3f5ec;border:1.5px solid #0f9d58}.fb.e{background:#fff4e5;border:1.5px solid #f4a100}
+.fb h3{margin:0 0 4px;font-size:16px}
+.nav{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:800;font-size:15px;cursor:pointer;background:#0e7490;color:#fff;font-family:inherit}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sec{background:#e3e8f0;color:#1b2440}
+#jg-fim{display:none;text-align:center}#jg-fim.on{display:block}
+.nota{font-size:clamp(34px,8vw,54px);font-weight:900;color:#0b6e3d;margin:6px 0}
+.fonte{font-size:12px;color:#5b6585;text-align:center;margin-top:14px}
+</style></head>
+<body>
+<div id="av">
+ <div class="cab"><h1>Aulas 35–36 · Fração associada a partes do inteiro / Representação pictórica de frações menores que a unidade</h1><p>Recomposição da Aprendizagem · Matemática · 6º ano · 2º trimestre · Exercícios da aula</p></div>
+ <div id="jogo">
+  <div class="barra"><span id="cont"></span><div class="prog"><i id="pg"></i></div><span class="coin" id="coin">0 pontos</span></div>
+  <div class="card">
+   <div id="pergunta"></div>
+   <div class="alts" id="alts"></div>
+   <div class="fb" id="fb"></div>
+   <div class="nav"><button class="btn" id="prox" disabled>Próxima ▶</button></div>
+  </div>
+ </div>
+ <div id="jg-fim" class="card">
+  <h2 style="margin:0">Exercícios concluídos!</h2>
+  <div class="nota" id="nota"></div>
+  <p id="nota2" style="margin:0 0 14px"></p>
+  <button class="btn" id="denovo">↻ Fazer de novo</button>
+ </div>
+ <p class="fonte">Questões das listas de exercícios da SEED-PR para esta aula.</p>
+</div>
+<script>
+(function(){
+ /* t = enunciado, a = alternativas (na ordem da lista), c = índice da correta, f = explicação */
+ var Q=[{"t": "Um grupo de esticadores de corda foi chamado para medir o comprimento de um muro que cercava uma plantação após a inundação do Rio Nilo. Para realizar a medição, eles utilizaram uma corda marcada com nós igualmente espaçados.<br>Ao esticarem a corda, eles perceberam que o muro media exatamente 5 nós inteiros mais um pedaço menor. Para medir esse pedaço menor com precisão, eles dividiram o espaço entre dois nós da corda em exatamente 3 partes de tamanhos idênticos e utilizaram apenas 1 dessas partes menores para chegar ao fim do muro.<br>Qual fração representa o pedaço menor da corda utilizado pelos esticadores para completar a medição do muro?", "a": ["(3)/(1)", "(1)/(3)", "(1)/(5)", "(5)/(3)"], "c": 1, "f": "O enunciado afirma que os esticadores dividiram o espaço entre dois nós em exatamente 3 partes de tamanhos idênticos (partes iguais). Portanto, o número que representa o total de divisões iguais do inteiro e que deve ficar embaixo é o 3. De acordo com o problema, os esticadores usaram apenas 1 dessas partes menores para terminar de medir o muro. Logo, o número que deve ficar em cima é o 1. Colocando o numerador (partes utilizadas) sobre o traço de fração e o denominador (total de partes iguais) abaixo do traço, nós obtemos a seguinte representação numérica: (1)/(3)", "au": "35"}, {"t": "Durante uma aula de Matemática sobre a história das frações, uma dupla de estudantes recebeu um barbante com nós para simular o trabalho dos matemáticos egípcios. Eles receberam a tarefa de medir a largura da porta da sala de aula.<br>A medição resultou em 2 nós inteiros de barbante e sobrou um espaço pequeno. Seguindo as orientações do professor, os estudantes particionaram o espaço entre dois nós do barbante em 4 pedaços perfeitamente iguais. Eles constataram que precisaram de exatamente 3 desses pedaços menores para cobrir perfeitamente o espaço que faltava até o fim da largura da porta.<br>Assinale a alternativa que indica a fração correta associada ao pedaço menor do barbante que foi necessário para finalizar a medição da porta.", "a": ["(4)/(3)", "(2)/(4)", "(3)/(4)", "(1)/(4)"], "c": 2, "f": "O enunciado destaca que os estudantes dividiram esse espaço em 4 pedaços perfeitamente iguais. Como o inteiro foi dividido em 4, o denominador da nossa fração será o número 4 e ficará na parte de baixo. O texto nos informa explicitamente que eles constataram que precisaram de exatamente 3 pedaços menores para encerrar a medição. Assim, o numerador, que representa as partes consideradas, será o número 3 e ficará na parte de cima. Ao posicionar os números em seus devidos lugares, respeitando a linha horizontal de divisão, estruturamos a fração correspondente: (3)/(4)", "au": "35"}, {"t": "Qual é a fração que representa a parte pintada de azul da imagem a seguir?<br><img src=\"data:image/webp;base64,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\" alt=\"figura\">", "a": ["(7)/(20)", "(20)/(7)", "(13)/(20)", "(7)/(13)"], "c": 0, "f": "A malha é formada por <b>4 linhas e 5 colunas<\/b>, totalizando: 4 × 5 = 20 quadradinhos", "au": "36"}];
+ var L='ABCDE',N=Q.length,PT=10,KEY='ex_rec6_35_36',st=null;
+ try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!st||st.n!==N)st={n:N,i:0,resp:{},fim:false};
+ function salva(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+ var $=function(id){return document.getElementById(id)};
+ function certas(){var c=0;for(var k in st.resp)if(st.resp[k]===Q[k].c)c++;return c}
+ function feitas(){return Object.keys(st.resp).length}
+ window.EDU_EXTRA=function(){var c=certas(),r=feitas();return{certas:c,erradas:r-c,progresso:Math.round(100*r/N),concluido:!!st.fim}};
+ function pontos(){$('coin').textContent=(certas()*PT)+' pontos'}
+ function mostra(){
+  var k=st.i,q=Q[k],r=st.resp[k];
+  $('cont').textContent='Questão '+(k+1)+' de '+N+(q.au?' · '+(/^N/.test(q.au)?'Nivelamento ':'Aula ')+q.au:'');$('pg').style.width=(100*feitas()/N)+'%';
+  $('pergunta').innerHTML=q.t;
+  var box=$('alts');box.innerHTML='';
+  q.a.forEach(function(txt,p){var b=document.createElement('button');b.type='button';b.className='alt';
+   b.innerHTML='<b>'+L[p]+'</b><span>'+txt+'</span>';
+   if(r!=null){b.disabled=true;if(p===q.c)b.className+=' ok';else if(p===r)b.className+=' no'}
+   b.onclick=function(){if(st.resp[k]!=null)return;st.resp[k]=p;salva();pontos();mostra()};box.appendChild(b)});
+  var fb=$('fb');
+  if(r!=null){var ok=r===q.c;fb.className='fb on '+(ok?'c':'e');
+   fb.innerHTML='<h3>'+(ok?'✔ Acertou! +'+PT+' pontos':'✘ Ainda não. A resposta certa é a letra '+L[q.c]+'.')+'</h3>'+(q.f?'<div>'+q.f+'</div>':'')}
+  else{fb.className='fb';fb.innerHTML=''}
+  $('prox').disabled=r==null;$('prox').textContent=k===N-1?'Terminar ✔':'Próxima ▶';
+  window.scrollTo(0,0);
+ }
+ function fim(){
+  var c=certas();pontos();$('jogo').style.display='none';$('jg-fim').classList.add('on');
+  $('nota').textContent=c+' / '+N;$('nota2').textContent=(c*PT)+' pontos · '+Math.round(100*c/N)+'% de acerto';
+ }
+ $('prox').onclick=function(){if(st.resp[st.i]==null)return;if(st.i<N-1){st.i++;salva();mostra();return}st.fim=true;salva();fim()};
+ $('denovo').onclick=function(){st={n:N,i:0,resp:{},fim:false};salva();$('jg-fim').classList.remove('on');$('jogo').style.display='';pontos();mostra()};
+ pontos();if(st.fim)fim();else mostra();
+})();
+</script>
+<script src="ident.js?v=6"></script><script src="config.js?v=7"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
+</body></html>

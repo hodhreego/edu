@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aulas 23–24 · Condição de existência de um triângulo / Classificação dos triângulos quanto a medida dos lados — 9º ano - Jogo</title>
+<script src="edu-aviso-ia.js?v=1"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;min-height:100vh}
+#av{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.cab{background:#0e7490;background:linear-gradient(135deg,#0e7490,#1b2440);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.cab h1{margin:0;font-size:clamp(17px,3.2vw,23px)}
+.cab p{margin:4px 0 0;font-size:13px;opacity:.92}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;font-weight:700;font-size:14px}
+.prog{flex:1;height:10px;background:#d6dde8;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:#0e7490;width:0;transition:width .3s}
+.coin{font-weight:800;color:#0b6e3d;white-space:nowrap}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:16px}
+#pergunta{font-size:clamp(15px,2.4vw,18px);line-height:1.45;margin:0 0 12px}
+#pergunta img,.alt img,.fb img{max-width:100%;height:auto;display:block;margin:6px auto;border-radius:6px}
+.tb{border-collapse:collapse;margin:8px auto;font-size:.95em}.tb td{border:1px solid #c9d3e3;padding:4px 9px;text-align:center}
+.alts{display:grid;grid-template-columns:1fr;gap:8px}
+.alt{display:flex;gap:9px;align-items:flex-start;text-align:left;width:100%;border:2px solid #c9d3e3;background:#fff;border-radius:11px;padding:10px 11px;font-size:clamp(14px,2.2vw,16px);line-height:1.35;cursor:pointer;color:#1b2440;font-family:inherit}
+.alt:hover:not(:disabled){border-color:#0e7490;background:#f5f8ff}
+.alt>b{flex:none;width:28px;height:28px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:14px}
+.alt>span{flex:1;min-width:0}
+.alt:disabled{cursor:default}
+.alt.ok{border-color:#0f9d58;background:#e3f5ec}.alt.ok>b{background:#0f9d58;color:#fff}
+.alt.no{border-color:#d93025;background:#fdecea}.alt.no>b{background:#d93025;color:#fff}
+.fb{display:none;margin-top:12px;border-radius:11px;padding:11px 13px;font-size:15px;line-height:1.45}
+.fb.on{display:block}.fb.c{background:#e3f5ec;border:1.5px solid #0f9d58}.fb.e{background:#fff4e5;border:1.5px solid #f4a100}
+.fb h3{margin:0 0 4px;font-size:16px}
+.nav{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:800;font-size:15px;cursor:pointer;background:#0e7490;color:#fff;font-family:inherit}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sec{background:#e3e8f0;color:#1b2440}
+#jg-fim{display:none;text-align:center}#jg-fim.on{display:block}
+.nota{font-size:clamp(34px,8vw,54px);font-weight:900;color:#0b6e3d;margin:6px 0}
+.fonte{font-size:12px;color:#5b6585;text-align:center;margin-top:14px}
+</style></head>
+<body>
+<div id="av">
+ <div class="cab"><h1>Aulas 23–24 · Condição de existência de um triângulo / Classificação dos triângulos quanto a medida dos lados</h1><p>Recomposição da Aprendizagem · Matemática · 9º ano · 2º trimestre · Exercícios da aula</p></div>
+ <div id="jogo">
+  <div class="barra"><span id="cont"></span><div class="prog"><i id="pg"></i></div><span class="coin" id="coin">0 pontos</span></div>
+  <div class="card">
+   <div id="pergunta"></div>
+   <div class="alts" id="alts"></div>
+   <div class="fb" id="fb"></div>
+   <div class="nav"><button class="btn" id="prox" disabled>Próxima ▶</button></div>
+  </div>
+ </div>
+ <div id="jg-fim" class="card">
+  <h2 style="margin:0">Exercícios concluídos!</h2>
+  <div class="nota" id="nota"></div>
+  <p id="nota2" style="margin:0 0 14px"></p>
+  <button class="btn" id="denovo">↻ Fazer de novo</button>
+ </div>
+ <p class="fonte">Questões das listas de exercícios da SEED-PR para esta aula.</p>
+</div>
+<script>
+(function(){
+ /* t = enunciado, a = alternativas (na ordem da lista), c = índice da correta, f = explicação */
+ var Q=[{"t": "Um triângulo tem o lado maior medindo 10 cm e outro lado com 8 cm. Qual a medida inteira mínima que o terceiro lado deve ter?", "a": ["1 cm", "2 cm", "3 cm", "4 cm"], "c": 2, "f": "Pela condição de existência de um triângulo, um triângulo só existe quando a medida do maior lado é menor que a soma das medidas dos outros dois lados. Conforme o enunciado, o maior lado mede 10 cm, então, temos que obter uma soma de números inteiros, em que 8 cm é uma das parcelas, cujo resultado seja maior que 10 cm. Logo, a medida inteira mínima deve ter 3 cm.", "au": "23"}, {"t": "Um triângulo tem os lados menores medindo 4 cm e 3 cm. Qual a medida inteira máxima que o maior lado deve ter?", "a": ["5 cm", "6 cm", "7 cm", "8 cm"], "c": 1, "f": "Pela condição de existência de um triângulo, um triângulo só existe quando a medida do maior lado é menor que a soma das medidas dos outros dois lados. Como, segundo o enunciado, a medida dos lados menores é 3 cm e 4 cm, logo a maior medida inteira que o lado maior pode ter é 6 cm, pois: 3 cm + 4 cm = 7 cm, e a medida do maior lado deve ser menor que a soma das medidas dos dois lados menores.", "au": "23"}, {"t": "A respeito da classificação dos triângulos quanto a medida de seus lados, julgue as afirmações a seguir:<br>I) Em um triângulo equilátero, as medidas dos três lados são iguais.<br>II) Em um triângulo escaleno, as medidas dos três lados são entre si.<br>III) Um triângulo isósceles possui ao menos duas medidas iguais.<br>IV) Um triângulo equilátero é também um triângulo isósceles.", "a": ["I e II são verdadeiras.", "I, II e III são verdadeiras.", "I, III e IV são verdadeiras.", "Todas são verdadeiras."], "c": 3, "f": "Vamos analisar as afirmações uma a uma: I - VERDADE. Em um triângulo equilátero, os lados possuem a mesma medida. II - VERDADE. As três medidas do triângulo escaleno são diferentes entre si. III - VERDADE. A definição de triângulo isósceles nos diz que, se ao menos dois lados possuem medidas iguais, então ele é isósceles. IV - VERDADE. Como um triângulo equilátero possui os três lados com medidas iguais, quaisquer dois desses lados têm medidas iguais, o que é suficiente para garantir que ele é isósceles.", "au": "24"}, {"t": "Uma artista idealizou a decoração mostrada na imagem, formada por triângulos com dois lados medindo 1 m e outro medindo 1,2 m.<br><img src=\"data:image/webp;base64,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\" alt=\"figura\"><br>Trata-se de triângulos:", "a": ["isósceles.", "escalenos.", "equiláteros.", "equiângulos."], "c": 0, "f": "Por definição, um triângulo isósceles é um polígono que apresenta três lados, sendo, pelo menos, dois deles congruentes (mesma medida). Na imagem mostrada, os dois triângulos têm dois lados medindo 1m; logo, os triângulos são isósceles.", "au": "24"}];
+ var L='ABCDE',N=Q.length,PT=10,KEY='ex_rec9_23_24',st=null;
+ try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!st||st.n!==N)st={n:N,i:0,resp:{},fim:false};
+ function salva(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+ var $=function(id){return document.getElementById(id)};
+ function certas(){var c=0;for(var k in st.resp)if(st.resp[k]===Q[k].c)c++;return c}
+ function feitas(){return Object.keys(st.resp).length}
+ window.EDU_EXTRA=function(){var c=certas(),r=feitas();return{certas:c,erradas:r-c,progresso:Math.round(100*r/N),concluido:!!st.fim}};
+ function pontos(){$('coin').textContent=(certas()*PT)+' pontos'}
+ function mostra(){
+  var k=st.i,q=Q[k],r=st.resp[k];
+  $('cont').textContent='Questão '+(k+1)+' de '+N+(q.au?' · '+(/^N/.test(q.au)?'Nivelamento ':'Aula ')+q.au:'');$('pg').style.width=(100*feitas()/N)+'%';
+  $('pergunta').innerHTML=q.t;
+  var box=$('alts');box.innerHTML='';
+  q.a.forEach(function(txt,p){var b=document.createElement('button');b.type='button';b.className='alt';
+   b.innerHTML='<b>'+L[p]+'</b><span>'+txt+'</span>';
+   if(r!=null){b.disabled=true;if(p===q.c)b.className+=' ok';else if(p===r)b.className+=' no'}
+   b.onclick=function(){if(st.resp[k]!=null)return;st.resp[k]=p;salva();pontos();mostra()};box.appendChild(b)});
+  var fb=$('fb');
+  if(r!=null){var ok=r===q.c;fb.className='fb on '+(ok?'c':'e');
+   fb.innerHTML='<h3>'+(ok?'✔ Acertou! +'+PT+' pontos':'✘ Ainda não. A resposta certa é a letra '+L[q.c]+'.')+'</h3>'+(q.f?'<div>'+q.f+'</div>':'')}
+  else{fb.className='fb';fb.innerHTML=''}
+  $('prox').disabled=r==null;$('prox').textContent=k===N-1?'Terminar ✔':'Próxima ▶';
+  window.scrollTo(0,0);
+ }
+ function fim(){
+  var c=certas();pontos();$('jogo').style.display='none';$('jg-fim').classList.add('on');
+  $('nota').textContent=c+' / '+N;$('nota2').textContent=(c*PT)+' pontos · '+Math.round(100*c/N)+'% de acerto';
+ }
+ $('prox').onclick=function(){if(st.resp[st.i]==null)return;if(st.i<N-1){st.i++;salva();mostra();return}st.fim=true;salva();fim()};
+ $('denovo').onclick=function(){st={n:N,i:0,resp:{},fim:false};salva();$('jg-fim').classList.remove('on');$('jogo').style.display='';pontos();mostra()};
+ pontos();if(st.fim)fim();else mostra();
+})();
+</script>
+<script src="ident.js?v=6"></script><script src="config.js?v=7"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
+</body></html>
