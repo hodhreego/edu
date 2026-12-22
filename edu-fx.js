@@ -1,3 +1,36 @@
+/* Guarda da demonstração + carimbo de configuração (instala uma vez, venha de menu.js, edu-login.js ou edu-fx.js):
+   - em demonstração (sessionStorage.edu_demo='1'), anota em edu_demo_orig o valor anterior de cada chave
+     da conta tocada; EDU_DEMO_RESTAURAR() devolve tudo — demo não contamina progresso/avatar/config;
+   - demo abandonada (aba fechada com anotação sobrando) é desfeita na próxima página que carregar isto;
+   - fora da demo, mudança de avatar/tema/config carimba edu_cfg_ts (o edu-auth usa para a config mais
+     recente vencer a foto antiga da nuvem). edu_demo_orig/edu_cfg_ts nunca sobem para a conta. */
+(function(){try{
+ if(window.__eduDemoGuard)return;window.__eduDemoGuard=1;
+ var PROT=/^(edu_|pc47_|at32_|pm37_|cr38_|apt_|colmeia|vocab_|robiox_v2_)/;
+ var EXC={edu_sess:1,edu_login:1,edu_nuvem_ts:1,edu_nuvem_login:1,edu_nome:1,edu_turma:1,edu_escola:1,edu_data:1,edu_rbx_ts:1,edu_auth_teste:1,edu_pendente:1,edu_demo_orig:1,edu_cfg_ts:1,edu_sync_fora:1};
+ var CFG={edu_avatar:1,edu_gfx:1,edu_tema:1,edu_qualidade:1,edu_ultimo:1,edu_mudo:1,edu_som:1,edu_kbig:1,edu_ez:1,edu_hc:1,edu_navoff:1,edu_appz:1};
+ var _s=Storage.prototype.setItem,_r=Storage.prototype.removeItem,restaurando=false;
+ function demo(){try{return sessionStorage.getItem('edu_demo')==='1'}catch(e){return false}}
+ function orig(){try{return JSON.parse(localStorage.getItem('edu_demo_orig')||'null')}catch(e){return null}}
+ function restaurar(){var o=orig();
+  try{sessionStorage.removeItem('edu_demo')}catch(e){}
+  if(!o||typeof o!=='object')return false;
+  restaurando=true;window.__eduMerging=true;
+  try{Object.keys(o).forEach(function(k){if(o[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,o[k])});
+   localStorage.removeItem('edu_demo_orig')}catch(e){}
+  restaurando=false;window.__eduMerging=false;return true}
+ window.EDU_DEMO_RESTAURAR=restaurar;window.EDU_DEMO_ATIVA=demo;
+ if(!demo()&&orig())restaurar();
+ function antes(k,novoValor,removendo){
+  if(restaurando||window.__eduMerging||typeof k!=='string'||EXC[k]||!PROT.test(k))return;
+  if(demo()){var o=orig()||{};if(!(k in o)){o[k]=localStorage.getItem(k);
+    try{_s.call(localStorage,'edu_demo_orig',JSON.stringify(o))}catch(e){}}}
+  else if(CFG[k]&&(removendo||localStorage.getItem(k)!==String(novoValor))){
+   var c={};try{c=JSON.parse(localStorage.getItem('edu_cfg_ts')||'{}')}catch(e){}
+   c[k]=Date.now();try{_s.call(localStorage,'edu_cfg_ts',JSON.stringify(c))}catch(e){}}}
+ Storage.prototype.setItem=function(k,v){try{if(this===localStorage)antes(k,v,false)}catch(e){}return _s.apply(this,arguments)};
+ Storage.prototype.removeItem=function(k){try{if(this===localStorage)antes(k,null,true)}catch(e){}return _r.apply(this,arguments)};
+}catch(e){}})();
 /* edu-fx.js — camada leve de gráficos, física e controles adaptáveis da Ludopédia.
    Canvas 2D, sem bibliotecas. API: EduFX.celebrate(x,y), EduFX.shake(el),
    EduFX.enhanceDrag(el,{targets,onDrop}), EduFX.sound('ok'|'err'|'coin'|'jump'),
@@ -501,7 +534,7 @@ function avatarSelector(host){
      return '<button type="button" data-edu-av="'+parte+':'+cor+'" aria-pressed="'+on+'" aria-label="'+rot[parte]+' '+cor+'" title="'+cor+'" style="width:44px;height:44px;border-radius:50%;background:'+cor+';cursor:pointer;border:3px solid '+(on?'#ffd24d':'var(--line)')+';box-shadow:'+(on?'0 0 0 3px var(--brand),':'')+'0 3px 8px rgba(0,0,0,.25);color:#fff;font-weight:900">'+(on?'✔':'')+'</button>'}).join('')
    +'<label title="Outra cor" style="display:inline-flex;align-items:center;gap:5px;font-weight:700;cursor:pointer">🎨<input type="color" data-edu-av-custom="'+parte+'" value="'+a[parte]+'" aria-label="Outra cor de '+rot[parte].toLowerCase()+'" style="width:44px;height:44px;border:2px solid var(--line);border-radius:12px;background:transparent;cursor:pointer;padding:2px"></label>'
    +'</div>'}).join('')
- +'<small style="color:var(--muted)">Fica salvo neste aparelho e aparece nos jogos.</small>'
+ +'<small style="color:var(--muted)">Fica salvo na sua conta e aparece nos jogos.</small>'
  +'</div></div></div>');
  host.querySelectorAll('[data-edu-av]').forEach(function(b){b.onclick=function(){
   var p=b.dataset.eduAv.split(':');setAvatar(p[0],p[1]);
@@ -539,6 +572,13 @@ function init(){
  refreshAvatarEls();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+/* nuvem chegou depois da pagina abrir (login pelo modal): avatar/tema/config novos aparecem sem recarregar */
+window.addEventListener('edu-sync-aplicado',function(){try{
+  try{if(window.EduFX)EduFX.config=JSON.parse(localStorage.getItem('edu_gfx')||'{}')}catch(e){}
+  var t=ls('edu_tema');if(t&&document.body&&document.body.dataset.eduTema!==t)applyTheme(t);
+  refreshAvatarEls();
+  var host=document.getElementById('edu-temas');if(host&&host.dataset.pronto)themeSelectorRefresh(host);
+ }catch(e){}});
 if(window.EduFX){
  EduFX.version=2;try{EduFX.config=JSON.parse(localStorage.getItem('edu_gfx')||'{}')}catch(e){EduFX.config={}}EduFX.quality=Q;EduFX.textura=textura;EduFX.icon=icon;EduFX.icones=ICONES;
  EduFX.consoleOf=consoleOf;EduFX.temas=TEMAS;EduFX.applyTheme=applyTheme;EduFX.themeSelector=themeSelector;
