@@ -2,9 +2,18 @@
 <title>Cobra das Contas — portátil verde (referência Game Boy)</title>
 <style>body{margin:0;background:#306230;font-family:"Courier New",monospace;color:#0f380f;display:flex;flex-direction:column;align-items:center;padding:12px}
 .console{background:#cfd2d6;border:4px solid #555;border-radius:18px 18px 44px 18px;padding:18px;box-shadow:0 14px 30px #0008;max-width:min(94vw,430px);width:100%;box-sizing:border-box}
-.tela{background:#9bbc0f;border:6px solid #0f380f;border-radius:6px;padding:8px}
-canvas{width:100%;height:auto;display:block;image-rendering:pixelated;background:#9bbc0f}
-h1{font-size:20px;margin:0 0 6px;text-align:center}.hud{display:flex;justify-content:space-between;font-weight:900;margin:6px 0}
+.tela{position:relative;background:#9bbc0f;border:6px solid #0f380f;border-radius:6px;padding:8px}
+canvas{width:100%;height:auto;display:block;image-rendering:pixelated;background:#9bbc0f;touch-action:none}
+h1{font-size:20px;margin:0 0 6px;text-align:center}
+.hud{font-weight:900;margin:6px 0;text-align:center}
+.hud .conta{font-size:22px}
+.hud .linha{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:15px}
+#msg{min-height:22px;text-align:center;font-weight:900;margin:6px 0 0}
+#jg-fim{display:none;position:absolute;inset:8px;background:rgba(15,56,15,.88);color:#9bbc0f;border-radius:4px;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;box-sizing:border-box}
+#jg-fim.on{display:flex}
+#jg-fim h2{margin:0 0 8px;font-size:28px}
+#jg-fim p{font-weight:700;margin:4px 0}
+#deNovo{margin-top:14px;background:#9bbc0f;color:#0f380f;border:3px solid #0f380f;border-radius:10px;font:900 18px "Courier New",monospace;padding:10px 18px;cursor:pointer}
 .controles{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
 .dpad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px)}
 .dpad button,.ab button{background:#333;color:#fff;border:3px solid #111;border-radius:10px;font-size:20px;cursor:pointer;touch-action:none}
@@ -12,43 +21,162 @@ h1{font-size:20px;margin:0 0 6px;text-align:center}.hud{display:flex;justify-con
 .ab{display:flex;gap:14px;transform:rotate(-18deg)}.ab button{width:58px;height:58px;border-radius:50%;background:#a4266b;font-weight:900}
 a.voltar{color:#fff;font-weight:900;margin:12px}button:focus-visible,a:focus-visible{outline:3px solid #ffd24d;outline-offset:2px}</style></head>
 <body><a class="voltar" href="index.html">← Voltar à Ludopédia</a>
-<div class="console"><h1>🐍 Cobra das Contas</h1><div class="hud"><span id="pergunta">Conta: ?</span><span>🪙 <b id="moedas">0</b> · Fase <b id="fase">1</b></span></div>
-<div class="tela"><canvas id="c" width="320" height="320" aria-label="Jogo da cobra das contas"></canvas></div>
-<p style="font-weight:700">Coma o número que é a resposta certa. Setas/WASD ou botões. A = acelerar, B = pausar.</p>
+<div class="console"><h1>🐍 Cobra das Contas</h1>
+<div class="hud"><div class="conta" id="pergunta">Conta: ?</div>
+<div class="linha"><span>Fase <b id="fase">1/5</b></span><span>Pergunta <b id="numPergunta">1/25</b></span><span>🐍 Tamanho <b id="tamanho">3</b></span><span>🪙 <b id="moedas">0</b></span></div></div>
+<div class="tela"><canvas id="c" width="320" height="320" aria-label="Jogo da cobra das contas"></canvas>
+<div id="jg-fim" role="dialog" aria-label="Você venceu"><h2>🏆 Você venceu!</h2>
+<p id="fimTexto">A cobra comeu as 25 respostas certas!</p>
+<button id="deNovo">▶ Jogar de novo</button></div></div>
+<p id="msg" aria-live="polite">Coma o número que é a resposta certa!</p>
+<p style="font-weight:700">Acertou: a cobra <b>cresce</b> e já vem a próxima conta, sem parar. Errou (ou bateu no próprio corpo): <b>volta do começo</b> — tamanho inicial, fase 1, pergunta 1. Complete as 5 fases (25 contas) para vencer. Setas/WASD, deslize na tela ou use os botões. A = acelerar, B = pausar.</p>
 <div class="controles"><div class="dpad"><span class="vazio"></span><button data-d="0,-1" aria-label="Para cima">▲</button><span class="vazio"></span><button data-d="-1,0" aria-label="Para esquerda">◀</button><span class="vazio"></span><button data-d="1,0" aria-label="Para direita">▶</button><span class="vazio"></span><button data-d="0,1" aria-label="Para baixo">▼</button><span class="vazio"></span></div>
 <div class="ab"><button id="bB" aria-label="Botão B pausar">B</button><button id="bA" aria-label="Botão A acelerar">A</button></div></div></div>
 <script src="config.js?v=7"></script><script src="catalogo.js?v=14"></script><script src="menu.js?v=2"></script><script src="edu-fx.js?v=2"></script>
 <script>
-(function(){'use strict';var cv=document.getElementById('c'),x=cv.getContext('2d'),N=16,S=20;
-var cobra,dir,prox,comidas,moedas=0,fase=1,resp,pausado=false,rapido=false,ultimo=0;
-function conta(){var a=2+Math.floor(Math.random()*(6+fase*2)),b=2+Math.floor(Math.random()*9),op=Math.random()<.5?'+':'×';resp=op==='+'?a+b:a*b;
- document.getElementById('pergunta').textContent='Conta: '+a+' '+op+' '+b+' = ?';
- var vals=[resp];while(vals.length<3){var v=resp+[-10,-5,-2,-1,1,2,5,10][Math.floor(Math.random()*8)];if(v>0&&vals.indexOf(v)<0)vals.push(v)}
- comidas=vals.map(function(v){var p;do{p={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}while(cobra.some(function(s){return s.x===p.x&&s.y===p.y}));p.v=v;return p})}
-function reset(){cobra=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dir={x:1,y:0};prox=dir;conta();desenha()}
-function desenha(){x.fillStyle='#9bbc0f';x.fillRect(0,0,320,320);x.strokeStyle='rgba(15,56,15,.18)';
- for(var i=0;i<=N;i++){x.beginPath();x.moveTo(i*S,0);x.lineTo(i*S,320);x.stroke();x.beginPath();x.moveTo(0,i*S);x.lineTo(320,i*S);x.stroke()}
- comidas.forEach(function(f){x.fillStyle='#0f380f';x.beginPath();x.arc(f.x*S+10,f.y*S+10,9,0,7);x.fill();x.fillStyle='#9bbc0f';x.font='900 11px Courier';x.textAlign='center';x.textBaseline='middle';x.fillText(f.v,f.x*S+10,f.y*S+10)});
- cobra.forEach(function(s,i){x.fillStyle=i?'#306230':'#0f380f';x.fillRect(s.x*S+1,s.y*S+1,S-2,S-2)});
- if(pausado){x.fillStyle='rgba(15,56,15,.75)';x.fillRect(0,140,320,40);x.fillStyle='#9bbc0f';x.font='900 22px Courier';x.textAlign='center';x.fillText('PAUSADO',160,162)}}
-function passo(t){requestAnimationFrame(passo);var intervalo=rapido?90:Math.max(120,210-fase*12);
- if(t-ultimo<intervalo||pausado)return;ultimo=t;dir=prox;
- var cab={x:(cobra[0].x+dir.x+N)%N,y:(cobra[0].y+dir.y+N)%N};
- if(cobra.some(function(s){return s.x===cab.x&&s.y===cab.y})){if(window.EduFX)EduFX.shake(cv);reset();return}
- cobra.unshift(cab);var comeu=-1;
- comidas.forEach(function(f,i){if(f.x===cab.x&&f.y===cab.y)comeu=i});
- if(comeu>=0){if(comidas[comeu].v===resp){moedas+=15;if(moedas%75===0)fase++;if(window.EduFX)EduFX.celebrateEl(cv);conta()}
-  else{moedas=Math.max(0,moedas-5);cobra.pop();cobra.pop();if(window.EduFX)EduFX.shake(cv);conta()}}
- else cobra.pop();
- document.getElementById('moedas').textContent=moedas;document.getElementById('fase').textContent=fase;desenha()}
-function muda(dx,dy){if(dir.x===-dx&&dir.y===-dy)return;prox={x:dx,y:dy}}
-document.querySelectorAll('[data-d]').forEach(function(b){b.addEventListener('pointerdown',function(e){e.preventDefault();var p=b.dataset.d.split(',');muda(+p[0],+p[1])})});
-document.getElementById('bA').addEventListener('pointerdown',function(){rapido=true});
-addEventListener('pointerup',function(){rapido=false});
-document.getElementById('bB').onclick=function(){pausado=!pausado;desenha()};
-addEventListener('keydown',function(e){var k=e.key.toLowerCase();
- if(k==='arrowup'||k==='w')muda(0,-1);else if(k==='arrowdown'||k==='s')muda(0,1);
- else if(k==='arrowleft'||k==='a')muda(-1,0);else if(k==='arrowright'||k==='d')muda(1,0);
- else if(k===' ')pausado=!pausado;else return;e.preventDefault()});
-reset();requestAnimationFrame(passo)})();
+'use strict';
+/* ===== Regras do jogo (parte pura, testável fora do navegador) =====
+   Acertou: a cobra cresce +1 e avança para a próxima pergunta, sem tela de
+   "ganhou". Errou: volta do começo (tamanho inicial, fase 1, pergunta 1),
+   mantendo as moedas já ganhas na conta. Só depois da última pergunta da
+   última fase é que o jogo termina (fim=true). */
+var CobraContas=(function(){
+ var TOTAL_FASES=5,PERGUNTAS_POR_FASE=5,TAMANHO_INICIAL=3,MOEDAS_POR_ACERTO=15;
+ function novoEstado(moedas){return{fase:1,pergunta:1,tamanho:TAMANHO_INICIAL,acertos:0,
+  moedas:Math.max(0,Math.floor(moedas)||0),fim:false}}
+ function registrarAcerto(e){if(e.fim)return e;
+  e.acertos++;e.tamanho++;e.moedas+=MOEDAS_POR_ACERTO;
+  if(e.pergunta<PERGUNTAS_POR_FASE)e.pergunta++;
+  else if(e.fase<TOTAL_FASES){e.fase++;e.pergunta=1}
+  else e.fim=true;
+  return e}
+ function registrarErro(e){var moedas=e.moedas;
+  e.fase=1;e.pergunta=1;e.tamanho=TAMANHO_INICIAL;e.acertos=0;e.fim=false;e.moedas=moedas;
+  return e}
+ function inteiro(min,max){return min+Math.floor(Math.random()*(max-min+1))}
+ function gerarConta(fase){var a,b,op;
+  if(fase<=1){op='+';a=inteiro(2,9);b=inteiro(2,9)}
+  else if(fase===2){if(Math.random()<.5){op='+';a=inteiro(10,29);b=inteiro(5,19)}
+   else{op='−';a=inteiro(11,30);b=inteiro(2,a-1)}}
+  else if(fase===3){op='×';a=inteiro(2,5);b=inteiro(2,9)}
+  else if(fase===4){op='×';a=inteiro(3,9);b=inteiro(3,9)}
+  else{var r=Math.random();
+   if(r<.4){op='×';a=inteiro(6,9);b=inteiro(4,9)}
+   else if(r<.7){op='+';a=inteiro(25,59);b=inteiro(17,49)}
+   else{op='−';a=inteiro(40,90);b=inteiro(11,a-1)}}
+  var resp=op==='+'?a+b:(op==='−'?a-b:a*b);
+  return{a:a,op:op,b:b,resp:resp,texto:a+' '+op+' '+b+' = ?'}}
+ return{TOTAL_FASES:TOTAL_FASES,PERGUNTAS_POR_FASE:PERGUNTAS_POR_FASE,
+  TAMANHO_INICIAL:TAMANHO_INICIAL,MOEDAS_POR_ACERTO:MOEDAS_POR_ACERTO,
+  TOTAL_PERGUNTAS:TOTAL_FASES*PERGUNTAS_POR_FASE,
+  novoEstado:novoEstado,registrarAcerto:registrarAcerto,
+  registrarErro:registrarErro,gerarConta:gerarConta};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=CobraContas;
+
+/* ===== Tela / controles (só no navegador) ===== */
+if(typeof document!=='undefined')(function(){
+ var cv=document.getElementById('c'),x=cv.getContext('2d'),N=16,S=20;
+ var CHAVE='edu_cobracontas'; /* prefixo edu_: entra no salvamento da conta */
+ var salvo={moedas:0,melhorFase:1,melhorTamanho:CobraContas.TAMANHO_INICIAL,vitorias:0,concluiu:false};
+ try{var lido=JSON.parse(localStorage.getItem(CHAVE)||'null');
+  if(lido&&typeof lido==='object')for(var k in salvo)if(lido[k]!=null)salvo[k]=lido[k]}catch(e){}
+ var estado=CobraContas.novoEstado(salvo.moedas);
+ var cobra,dir,prox,comidas,resp,pausado=false,rapido=false,ultimo=0,congeladoAte=0;
+ var certasNaSessao=0,errosNaSessao=0;
+ function el(id){return document.getElementById(id)}
+ function salvar(){salvo.moedas=estado.moedas;
+  salvo.melhorFase=Math.max(salvo.melhorFase||1,estado.fase);
+  salvo.melhorTamanho=Math.max(salvo.melhorTamanho||CobraContas.TAMANHO_INICIAL,estado.tamanho);
+  try{localStorage.setItem(CHAVE,JSON.stringify({moedas:salvo.moedas,melhorFase:salvo.melhorFase,
+   melhorTamanho:salvo.melhorTamanho,vitorias:salvo.vitorias||0,concluiu:!!salvo.concluiu,
+   _ts:Date.now()}))}catch(e){}}
+ function hud(){el('fase').textContent=estado.fase+'/'+CobraContas.TOTAL_FASES;
+  el('numPergunta').textContent=Math.min(estado.acertos+1,CobraContas.TOTAL_PERGUNTAS)+'/'+CobraContas.TOTAL_PERGUNTAS;
+  el('tamanho').textContent=estado.tamanho;
+  el('moedas').textContent=estado.moedas}
+ function mensagem(t){el('msg').textContent=t}
+ function novaConta(){var conta=CobraContas.gerarConta(estado.fase);resp=conta.resp;
+  el('pergunta').textContent='Conta: '+conta.texto;
+  var vals=[resp],desvios=[1,-1,2,-2,5,-5,10,-10,3,-3];
+  while(vals.length<3){var v=resp+desvios[Math.floor(Math.random()*desvios.length)];
+   if(v>0&&vals.indexOf(v)<0)vals.push(v)}
+  comidas=[];
+  vals.forEach(function(v){var p;
+   do{p={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}
+   while(cobra.some(function(s){return s.x===p.x&&s.y===p.y})||
+         comidas.some(function(f){return f.x===p.x&&f.y===p.y}));
+   p.v=v;comidas.push(p)})}
+ function cobraNoInicio(){cobra=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dir={x:1,y:0};prox=dir}
+ function desenha(){x.fillStyle='#9bbc0f';x.fillRect(0,0,320,320);x.strokeStyle='rgba(15,56,15,.18)';
+  for(var i=0;i<=N;i++){x.beginPath();x.moveTo(i*S,0);x.lineTo(i*S,320);x.stroke();
+   x.beginPath();x.moveTo(0,i*S);x.lineTo(320,i*S);x.stroke()}
+  comidas.forEach(function(f){x.fillStyle='#0f380f';x.beginPath();x.arc(f.x*S+10,f.y*S+10,9,0,7);x.fill();
+   x.fillStyle='#9bbc0f';x.font='900 11px Courier';x.textAlign='center';x.textBaseline='middle';
+   x.fillText(f.v,f.x*S+10,f.y*S+10)});
+  cobra.forEach(function(s,i){x.fillStyle=i?'#306230':'#0f380f';x.fillRect(s.x*S+1,s.y*S+1,S-2,S-2)});
+  if(pausado&&!estado.fim){x.fillStyle='rgba(15,56,15,.75)';x.fillRect(0,140,320,40);
+   x.fillStyle='#9bbc0f';x.font='900 22px Courier';x.textAlign='center';x.fillText('PAUSADO',160,162)}}
+ function recomecar(motivo){CobraContas.registrarErro(estado);errosNaSessao++;
+  cobraNoInicio();pausado=false;congeladoAte=performance.now()+1000;
+  novaConta();hud();salvar();desenha();
+  mensagem(motivo+' Volta do começo: tamanho '+estado.tamanho+', fase 1, pergunta 1. As 🪙 ficam na conta.')}
+ function venceu(){salvo.vitorias=(salvo.vitorias||0)+1;salvo.concluiu=true;salvar();
+  el('fimTexto').textContent='A cobra comeu as '+CobraContas.TOTAL_PERGUNTAS+
+   ' respostas certas e terminou com tamanho '+estado.tamanho+'! 🪙 '+estado.moedas+' na conta.';
+  el('jg-fim').classList.add('on');
+  mensagem('🏆 Você venceu as '+CobraContas.TOTAL_FASES+' fases!');
+  if(window.EduFX){EduFX.celebrateEl(cv);if(EduFX.sound)EduFX.sound('coin')}
+  el('deNovo').focus()}
+ function acertou(){var faseAntes=estado.fase;
+  CobraContas.registrarAcerto(estado);certasNaSessao++;salvar();hud();
+  if(window.EduFX&&EduFX.sound)EduFX.sound('coin');
+  if(estado.fim){desenha();venceu();return}
+  mensagem(estado.fase>faseAntes
+   ?'🎉 Fase '+estado.fase+'! A cobra cresceu: tamanho '+estado.tamanho+'. Próxima conta!'
+   :'✅ Acertou! +'+CobraContas.MOEDAS_POR_ACERTO+' 🪙 A cobra cresceu: tamanho '+estado.tamanho+'. Próxima conta!');
+  novaConta()}
+ function passo(t){requestAnimationFrame(passo);
+  var intervalo=rapido?90:Math.max(120,210-estado.fase*12);
+  if(t-ultimo<intervalo||pausado||estado.fim||t<congeladoAte)return;ultimo=t;dir=prox;
+  var cab={x:(cobra[0].x+dir.x+N)%N,y:(cobra[0].y+dir.y+N)%N};
+  var comeu=-1;comidas.forEach(function(f,i){if(f.x===cab.x&&f.y===cab.y)comeu=i});
+  var corpo=comeu>=0?cobra:cobra.slice(0,-1); /* a cauda sai do caminho */
+  if(corpo.some(function(s){return s.x===cab.x&&s.y===cab.y})){
+   if(window.EduFX)EduFX.shake(cv);recomecar('💥 Bateu no próprio corpo!');return}
+  cobra.unshift(cab);
+  if(comeu>=0&&comidas[comeu].v===resp)acertou(); /* sem tirar a cauda: cresceu +1 */
+  else if(comeu>=0){if(window.EduFX){EduFX.shake(cv);if(EduFX.sound)EduFX.sound('err')}
+   recomecar('❌ Ops, essa não era a resposta.');return}
+  else cobra.pop();
+  desenha()}
+ function muda(dx,dy){if(prox.x===-dx&&prox.y===-dy)return;prox={x:dx,y:dy}}
+ function jogarDeNovo(){estado=CobraContas.novoEstado(estado.moedas);
+  el('jg-fim').classList.remove('on');cobraNoInicio();pausado=false;congeladoAte=0;
+  novaConta();hud();desenha();
+  mensagem('Coma o número que é a resposta certa!')}
+ document.querySelectorAll('[data-d]').forEach(function(b){
+  b.addEventListener('pointerdown',function(e){e.preventDefault();
+   var p=b.dataset.d.split(',');muda(+p[0],+p[1])})});
+ var toque=null;
+ cv.addEventListener('pointerdown',function(e){toque={x:e.clientX,y:e.clientY}});
+ cv.addEventListener('pointerup',function(e){if(!toque)return;
+  var dx=e.clientX-toque.x,dy=e.clientY-toque.y;toque=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+  if(Math.abs(dx)>Math.abs(dy))muda(dx>0?1:-1,0);else muda(0,dy>0?1:-1)});
+ el('bA').addEventListener('pointerdown',function(){rapido=true});
+ addEventListener('pointerup',function(){rapido=false});
+ addEventListener('pointercancel',function(){rapido=false});
+ el('bB').onclick=function(){if(!estado.fim){pausado=!pausado;desenha()}};
+ el('deNovo').onclick=jogarDeNovo;
+ addEventListener('keydown',function(e){var k=e.key.toLowerCase();
+  if(estado.fim&&(k==='enter'||k===' ')){jogarDeNovo();e.preventDefault();return}
+  if(k==='arrowup'||k==='w')muda(0,-1);else if(k==='arrowdown'||k==='s')muda(0,1);
+  else if(k==='arrowleft'||k==='a')muda(-1,0);else if(k==='arrowright'||k==='d')muda(1,0);
+  else if(k===' '){pausado=!pausado;desenha()}else return;e.preventDefault()});
+ window.EDU_EXTRA=function(){return{certas:certasNaSessao,erradas:errosNaSessao,
+  fase:estado.fase,concluido:estado.fim,
+  progresso:Math.round(100*estado.acertos/CobraContas.TOTAL_PERGUNTAS)}};
+ cobraNoInicio();novaConta();hud();desenha();requestAnimationFrame(passo);
+})();
 </script></body></html>
