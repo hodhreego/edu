@@ -11,3 +11,6 @@
     return s + '</div>';
   };
 })();
+
+/* Ranking da turma: carrega o módulo do ranking dentro do RobIox */
+(function(){try{var s=document.createElement('script');s.src='robiox-ranking.js?v=1';document.head.appendChild(s);}catch(e){}})();
