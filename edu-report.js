@@ -1,5 +1,6 @@
 /* Registra a pontuação do aluno automaticamente: no aparelho (sempre) e na planilha do professor (se config.js tiver o endereço). */
 (function(){
+ function demo(){try{return sessionStorage.getItem('edu_demo')==='1'}catch(e){return false}}
  var file=decodeURIComponent(location.pathname.split('/').pop()),cur=null;
  if(typeof JOGOS!=='undefined')JOGOS.forEach(function(j){if(j.href===file)cur=j});
  var sid=Date.now().toString(36)+Math.random().toString(36).slice(2,6),last=-1,max=0,t=null,t0=Date.now();
@@ -30,7 +31,10 @@
   try{fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b),keepalive:true})}catch(e){}
   try{if(window.EDU_AUTH&&EDU_AUTH.salvarJa)EDU_AUTH.salvarJa()}catch(e){}}   /* resultado enviado: salva o progresso na nuvem já */
  function enviar(fim){
-  var p=pts();if(p>max)max=p;try{resultado(fim)}catch(e){}if(max<=0)return;var d=dados();guardar(d);
+  if(demo())return;   /* demonstracao: nao guarda no aparelho, nao envia nota, nao contamina a conta */
+  var p=pts();if(p>max)max=p;if(max<=0){try{resultado(fim)}catch(e){}return}
+  var d=dados();guardar(d);   /* guarda primeiro: o salvarJa do resultado ja leva o resumo p/ a nuvem */
+  try{resultado(fim)}catch(e){}
   var u=window.EDU_ENDPOINT;if(!u)return;var body=JSON.stringify(d);
   try{if(fim&&navigator.sendBeacon){navigator.sendBeacon(u,new Blob([body],{type:'text/plain'}));return}}catch(e){}
   try{fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:body,keepalive:true})}catch(e){}
