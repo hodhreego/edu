@@ -1,4 +1,4 @@
-/* RobIox — banco autoral de perguntas para Duelos de Quiz / Obby Trivia (6º–9º ano) + gerador de contas por ano + bandeiras em SVG.
+/* RobIox — banco autoral de perguntas para Duelos de Quiz / Obby Trivia (6º–9º ano e Ensino Médio, via robiox-banco-series.js) + gerador de contas por ano + bandeiras em SVG.
    Formato de cada linha: pergunta|certa|errada1|errada2|errada3|explicação|nível(1-3). Perguntas autorais, gabarito revisado.
    API: window.RBX_QZ = { DISC, total(), pergunta(disc,nivel,rng,ano), sequencia(disc,seed,ano), mat(ano,nivel,rng), rng(seed), flagSVG(c), flagURL(c), alts(q,n,rng) } */
 (function () {
@@ -531,7 +531,7 @@ Uma pizza foi cortada em 8 fatias e foram comidas 3. Que fração sobrou?|5/8|3/
   var NOMES = ['Ana', 'Leo', 'Bia', 'Davi', 'Malu', 'Caio', 'Lia', 'Theo', 'Nina', 'Rafa', 'Duda', 'Gui'];
   var COISAS = [['figurinhas', 'figurinha'], ['bolinhas de gude', 'bolinha'], ['adesivos', 'adesivo'], ['lápis de cor', 'lápis'], ['biscoitos', 'biscoito'], ['cartas', 'carta']];
   function mat(ano, nv, R) {
-    R = R || Math.random; ano = Math.max(6, Math.min(9, +ano || 7)); nv = Math.max(1, Math.min(5, +nv || 1));
+    R = R || Math.random; ano = Math.max(6, Math.min(12, +ano || 7)); nv = Math.max(1, Math.min(5, +nv || 1));
     function ri(a, b) { return a + Math.floor(R() * (b - a + 1)); }
     function pk(a) { return a[Math.floor(R() * a.length)]; }
     function Q(q, c, dist, e) {
@@ -568,6 +568,11 @@ Uma pizza foi cortada em 8 fatias e foram comidas 3. Que fração sobrou?|5/8|3/
       if (k) { x = ri(10, 40); b = ri(2, 15); return Q('A soma de dois números é ' + (2 * x + b) + ' e a diferença entre eles é ' + b + '. Qual é o maior número?', x + b, [x, 2 * x + b], 'Somando as equações: 2·maior = ' + (2 * x + 2 * b) + '; maior = ' + (x + b)); }
       b = pk([10, 20, 25, 50]); c = pk([40, 80, 120, 200, 400]); return Q('Um preço de R$ ' + c + ' aumentou ' + b + '%. Qual é o novo preço (em R$)?', c + c * b / 100, [c * b / 100, c - c * b / 100], b + '% de ' + c + ' = ' + fm(c * b / 100) + '; ' + c + ' + ' + fm(c * b / 100) + ' = ' + fm(c + c * b / 100));
     }
+    if (ano >= 10) { /* Ensino Médio: funções, PA/PG, log, trigonometria, probabilidade */
+      if (k === 0) { a = ri(2, 6); b = ri(1, 9); x = ri(2, 8); return Q('Se f(x) = ' + a + 'x + ' + b + ', quanto é f(' + x + ')?', a*x+b, [a*x-b, a+x+b], a + ' × ' + x + ' + ' + b + ' = ' + (a*x+b)); }
+      if (k === 1) { a = ri(2, 20); b = ri(2, 9); return Q('Numa PA de primeiro termo ' + a + ' e razão ' + b + ', qual é o 5º termo?', a+4*b, [a+5*b, a+4], a + ' + 4 × ' + b + ' = ' + (a+4*b)); }
+      a = pk([2,3,5]); b = ri(2,5); return Q('Quanto é log de ' + Math.pow(a,b) + ' na base ' + a + '?', b, [b+1, a], a + ' elevado a ' + b + ' = ' + Math.pow(a,b) + '.');
+    }
     /* 9º ano */
     if (nv === 1) { if (k) { a = ri(11, 25); return Q('Quanto é ' + a + '²?', a * a, [a * 2, a * a - a], a + ' × ' + a + ' = ' + a * a); } a = ri(6, 20); return Q('Quanto é √' + a * a + '?', a, [a + 2, a * a / 2 | 0], a + '² = ' + a * a); }
     if (nv === 2) { a = ri(2, 6); b = ri(-9, 9); x = ri(-5, 8); return Q('Se f(x) = ' + a + 'x ' + (b < 0 ? '− ' + (-b) : '+ ' + b) + ', quanto é f(' + fm(x) + ')?', a * x + b, [a * x - b, a + x + b], a + ' × ' + neg(x) + (b < 0 ? ' − ' + (-b) : ' + ' + b) + ' = ' + fm(a * x + b)); }
@@ -602,6 +607,8 @@ Uma pizza foi cortada em 8 fatias e foram comidas 3. Que fração sobrou?|5/8|3/
     var MX = window.RBX_MIX; if (MX && MX.niv && MX.niv.length) { var lv = MX.niv[Math.floor((R || Math.random)() * MX.niv.length)]; if (/^[6-9]$/.test(lv)) ano = +lv; else { ano = 9; nivel = (nivel || 1) + 1; } }   /* nível/série(s) escolhidos na janela de disciplinas */
     nivel = Math.max(1, Math.min(5, nivel || 1));
     if (disc === 'mix') { var ds = ['mat', 'cie', 'his', 'geo', 'por', 'ing', 'ban']; disc = ds[Math.floor((R || Math.random)() * ds.length)]; }
+    var _sb = window.RBX_SERIES && ano >= 6 && ano <= 12 && RBX_SERIES[disc] && RBX_SERIES[disc][ano];
+    if (_sb && _sb.length && (R || Math.random)() < 0.75) { var _l = _sb[Math.floor((R || Math.random)() * _sb.length)].split('|'); return { q: _l[0], a: _l[1], d: [_l[2], _l[3], _l[4]], e: _l[5] || '', disc: disc, topic: (DN[disc] || disc) + ' · ' + (ano >= 10 ? (ano - 9) + 'ª série EM' : ano + 'º ano'), tier: nivel, serie: ano }; }
     if (disc === 'mat' && (R || Math.random)() < 0.6) return mat(ano || 7, nivel, R);
     if (disc === 'ing') { var oi = doRobiox(10, Math.min(3, Math.ceil(nivel * 3 / 5)), R); if (oi) return oi; }
     var pool = POOL[disc] || POOL.cie, nv = Math.min(3, Math.ceil(nivel * 3 / 5));
