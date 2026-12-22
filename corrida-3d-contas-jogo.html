@@ -9,10 +9,20 @@
 #controles{position:fixed;bottom:16px;left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;z-index:5}
 #controles button{width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:#2e6bffcc;color:#fff;font-size:30px;font-weight:900;cursor:pointer;touch-action:none}
 #controles .pulo{background:#57d977cc;color:#063}
-button:focus-visible,a:focus-visible{outline:3px solid #ffd24d;outline-offset:2px}</style></head>
+button:focus-visible,a:focus-visible{outline:3px solid #ffd24d;outline-offset:2px}#modos{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(180deg,#7ec8ff,#dff3ff);padding:18px;text-align:center}
+#modos h1{margin:0;font-size:clamp(26px,6vw,44px);color:#16213a;text-shadow:0 2px 0 #fff}
+#modos p{margin:0;color:#334;font-weight:700}
+#modos button{width:min(92vw,460px);border:4px solid #16213a;border-radius:20px;padding:18px;font:900 clamp(18px,4vw,24px) Arial;cursor:pointer;box-shadow:0 10px 24px #0004}
+#modoParede{background:linear-gradient(180deg,#d97757,#a8431f);color:#fff}
+#modoPista{background:linear-gradient(180deg,#57d977,#1d9e4b);color:#063}
+#modos small{display:block;font:700 14px Arial;margin-top:6px;opacity:.92}
+</style></head>
 <body><canvas id="c" aria-label="Corrida 3D das contas"></canvas>
 <div id="hud"><a href="index.html">← Ludopédia</a><span>🪙 <b id="moedas">0</b></span><span>Fase <b id="fase">1</b></span><span id="vidas">❤️❤️❤️</span><span id="piscina">🌋 Piscina de lava</span><span id="qual">Qualidade: …</span></div>
 <div id="pergunta" role="status" aria-label="Pergunta">?</div>
+<div id="modos" role="dialog" aria-label="Escolher modo de jogo"><h1>🎮 Corrida 3D das Contas</h1><p>Escolha como quer jogar:</p>
+<button id="modoParede" type="button">🧱 Parede de Tijolos<small>A parede vem até você: atravesse quebrando a parte frágil da resposta certa!</small></button>
+<button id="modoPista" type="button">🏃 Pista de Corrida<small>Corra para frente, fuja da parede móvel e não caia na piscina!</small></button></div>
 <div id="controles"><button id="esq" aria-label="Faixa da esquerda">◀</button><button class="pulo" id="pulo" aria-label="Pular">▲</button><button id="dir" aria-label="Faixa da direita">▶</button></div>
 <script src="config.js?v=7"></script><script src="catalogo.js?v=15"></script><script src="menu.js?v=2"></script><script src="edu-fx.js?v=3"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -120,17 +130,28 @@ var bolhas=[];
 for(var bi=0;bi<(Q.nivel==='leve'?10:22);bi++){var bolha=new THREE.Mesh(new THREE.SphereGeometry(0.22+Math.random()*0.3,8,6),
  new THREE.MeshLambertMaterial({color:MATERIAIS[0].bolha,transparent:true,opacity:0.85}));
  bolha.position.set(-13+Math.random()*26,0.18,Math.random()*13);S.add(bolha);bolhas.push(bolha)}
-var paredeZ=17,vidas=3,acertos=0;
+var paredeZ=17,vidas=3;
 function aplicaMaterial(){var m=MATERIAIS[(fase-1)%MATERIAIS.length];
  piscina.material.color.setHex(m.cor);bolhas.forEach(function(b){b.material.color.setHex(m.bolha)});
  document.getElementById('piscina').textContent=m.nome}
 function mostraVidas(){document.getElementById('vidas').textContent='❤️'.repeat(Math.max(0,vidas))||'💔'}
 /* portões com respostas */
+function placaTijolo(txt,cor){var c=document.createElement('canvas');c.width=256;c.height=256;var x=c.getContext('2d');
+ x.fillStyle='#a8431f';x.fillRect(0,0,256,256);
+ for(var yy=0;yy<256;yy+=36){for(var xx=-40;xx<256;xx+=72){var ox=(yy/36%2)*36;
+  x.fillStyle=['#c2542e','#b44a26','#cd6238'][(xx+yy)%3===0?0:(xx+yy)%3===1?1:2];
+  x.fillRect(xx+ox+3,yy+3,66,30);x.fillStyle='rgba(255,255,255,.16)';x.fillRect(xx+ox+3,yy+3,66,6);
+  x.fillStyle='rgba(0,0,0,.22)';x.fillRect(xx+ox+3,yy+27,66,6)}}
+ x.strokeStyle='rgba(60,20,5,.55)';x.lineWidth=3;
+ for(var ly=0;ly<=256;ly+=36){x.beginPath();x.moveTo(0,ly);x.lineTo(256,ly);x.stroke()}
+ x.fillStyle=cor;x.beginPath();x.arc(128,128,62,0,7);x.fill();x.lineWidth=8;x.strokeStyle='#fff';x.stroke();
+ x.fillStyle='#fff';x.font='900 64px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,128,132);
+ return new THREE.CanvasTexture(c)}
 function placa(txt,cor){var c=document.createElement('canvas');c.width=256;c.height=160;var x=c.getContext('2d');
  x.fillStyle=cor;x.fillRect(0,0,256,160);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(0,0,256,26);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,134,256,26);x.strokeStyle='#fff';x.lineWidth=10;x.strokeRect(5,5,246,150);
  x.fillStyle='#fff';x.font='900 74px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,128,84);
  return new THREE.CanvasTexture(c)}
-var portoes=[],faixa=1,alvoFaixa=1,moedas=0,fase=1,resp,dist=0,puloY=0,puloV=0,tempo=0,ultimo=0;
+var portoes=[],faixa=1,alvoFaixa=1,moedas=0,fase=1,resp,dist=0,puloY=0,puloV=0,tempo=0,ultimo=0,modo='pista',jogando=false,acertos=0;
 function pergunta(){var a=3+Math.floor(Math.random()*(8+fase*3)),b=2+Math.floor(Math.random()*9),op=['+','−','×'][Math.floor(Math.random()*3)];
  if(op==='−'&&b>a){var t=a;a=b;b=t}resp=op==='+'?a+b:op==='−'?a-b:a*b;
  document.getElementById('pergunta').textContent=a+' '+op+' '+b+' = ?';
@@ -139,10 +160,11 @@ function pergunta(){var a=3+Math.floor(Math.random()*(8+fase*3)),b=2+Math.floor(
  portoes.forEach(function(p){S.remove(p.grupo)});portoes=[];
  vals.forEach(function(v,f){var grupo=new THREE.Group();
   var cor=['#2196f3','#ff9800','#4caf50'][f];
-  var painel=new THREE.Mesh(new THREE.BoxGeometry(3.1,2.5,0.22),
-   new THREE.MeshLambertMaterial({map:placa(String(v),cor)}));
-  painel.position.y=2.1;painel.castShadow=Q.sombras;grupo.add(painel);
-  [-1.7,1.7].forEach(function(px){var poste=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.13,3.6,7),mat(0x37474f,texMadeira));
+  var painel=modo==='parede'
+   ?new THREE.Mesh(new THREE.BoxGeometry(3.6,4.6,0.5),new THREE.MeshLambertMaterial({map:placaTijolo(String(v),cor)}))
+   :new THREE.Mesh(new THREE.BoxGeometry(3.1,2.5,0.22),new THREE.MeshLambertMaterial({map:placa(String(v),cor)}));
+  painel.position.y=modo==='parede'?2.3:2.1;painel.castShadow=Q.sombras;grupo.add(painel);
+  if(modo!=='parede')[-1.7,1.7].forEach(function(px){var poste=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.13,3.6,7),mat(0x37474f,texMadeira));
    poste.position.set(px,1.8,0);poste.castShadow=Q.sombras;grupo.add(poste)});
   grupo.position.set((f-1)*3.7,0,-52);S.add(grupo);portoes.push({grupo:grupo,v:v,faixa:f})});
  dist=0}
@@ -155,7 +177,7 @@ cv.addEventListener('pointerdown',function(e){move(e.clientX<innerWidth/2?-1:1)}
 addEventListener('keydown',function(e){var k=e.key.toLowerCase();
  if(k==='arrowleft'||k==='a')move(-1);else if(k==='arrowright'||k==='d')move(1);
  else if(k==='arrowup'||k==='w'||k===' ')pula();else return;e.preventDefault()});
-function loop(t){requestAnimationFrame(loop);var dt=Math.min(0.05,(t-(ultimo||t))/1000);ultimo=t;tempo+=dt;
+function loop(t){requestAnimationFrame(loop);if(!jogando){R.render(S,CAM);return}var dt=Math.min(0.05,(t-(ultimo||t))/1000);ultimo=t;tempo+=dt;
  faixa+=(alvoFaixa-faixa)*Math.min(1,dt*9);
  if(puloV||puloY){puloY+=puloV*dt;puloV-=24*dt;if(puloY<=0){puloY=0;puloV=0}}
  var bx=(faixa-1)*3.7;
@@ -166,19 +188,34 @@ function loop(t){requestAnimationFrame(loop);var dt=Math.min(0.05,(t-(ultimo||t)
  else{bracoE.rotation.x=bal;bracoD.rotation.x=-bal;pernaE.rotation.x=-bal;pernaD.rotation.x=bal}
  sombra.position.set(bx,0.04,4);var esc=1-Math.min(0.55,puloY*0.16);sombra.scale.set(esc,esc,1);
  texPista.offset.y-=dt*(0.55+fase*0.05);texGrama.offset.y-=dt*(0.55+fase*0.05);
- paredeZ-=dt*(0.5+fase*0.09);parede.position.z=paredeZ;piscina.position.z=paredeZ+8.5;
+ parede.visible=piscina.visible=(modo==='pista');bolhas.forEach(function(b){b.visible=(modo==='pista')});
+ if(modo==='pista')paredeZ-=dt*(0.5+fase*0.09);parede.position.z=paredeZ;piscina.position.z=paredeZ+8.5;
  bolhas.forEach(function(b,i){b.position.z=paredeZ+1.5+((i*2.7+tempo*1.4)%13);b.position.y=0.18+Math.abs(Math.sin(tempo*3+i))*0.22});
- if(paredeZ<=5.4){vidas--;mostraVidas();paredeZ=17;if(window.EduFX)EduFX.shake(cv);
+ if(modo==='pista'&&paredeZ<=5.4){vidas--;mostraVidas();paredeZ=17;if(window.EduFX)EduFX.shake(cv);
   if(vidas<=0){vidas=3;moedas=0;acertos=0;fase=1;aplicaMaterial();mostraVidas();
    document.getElementById('moedas').textContent=0;document.getElementById('fase').textContent=1}}
  dist+=dt*(13+fase*1.4);
  portoes.forEach(function(p){p.grupo.position.z=-52+dist});
  if(dist>=56){var escolhido=portoes[Math.round(alvoFaixa)];
   if(escolhido&&escolhido.v===resp){moedas+=15;acertos++;paredeZ=Math.min(19,paredeZ+4.5);
+   if(modo==='parede'&&escolhido.grupo){escolhido.grupo.children.forEach(function(o){o.visible=false});
+    for(var fi=0;fi<14;fi++){var frag=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.24,0.2),mat(0xb44a26,null));
+     frag.position.set((Math.round(alvoFaixa)-1)*3.7+(Math.random()-0.5)*2.4,0.4+Math.random()*3.4,3.2);
+     frag.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);S.add(frag);
+     (function(f){setTimeout(function(){S.remove(f)},900)})(frag)}}
    if(acertos%5===0){fase++;aplicaMaterial()}if(window.EduFX)EduFX.celebrate()}
-  else{moedas=Math.max(0,moedas-5);paredeZ-=3;if(window.EduFX)EduFX.shake(cv)}
-  document.getElementById('moedas').textContent=moedas;document.getElementById('fase').textContent=fase;pergunta()}
+  else{moedas=Math.max(0,moedas-5);
+   if(modo==='parede'){vidas--;mostraVidas();if(vidas<=0){vidas=3;moedas=0;acertos=0;fase=1;aplicaMaterial();mostraVidas()}}
+   else paredeZ-=3;
+   if(window.EduFX)EduFX.shake(cv)}
+  document.getElementById('moedas').textContent=moedas;document.getElementById('fase').textContent=fase;
+  try{localStorage.setItem('edu_corrida3d',JSON.stringify({moedas:moedas,fase:fase,acertos:acertos,modo:modo,_ts:Date.now()}))}catch(e){}
+  pergunta()}
  CAM.position.set(bx*0.55,5.4+puloY*0.35,13.5);CAM.lookAt(bx*0.8,1.6,-14);
  R.render(S,CAM)}
+function comeca(m){modo=m;jogando=true;document.getElementById('modos').style.display='none';
+ document.getElementById('piscina').style.display=(m==='pista')?'':'none';pergunta()}
+document.getElementById('modoParede').addEventListener('click',function(){comeca('parede')});
+document.getElementById('modoPista').addEventListener('click',function(){comeca('pista')});
 aplicaMaterial();mostraVidas();pergunta();requestAnimationFrame(loop)})();
 </script></body></html>
