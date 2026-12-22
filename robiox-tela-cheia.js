@@ -16,6 +16,8 @@
     'html,body{height:100dvh}',
     /* zoom de fonte guardado não encolhe o jogo */
     'body.rbx-jogando{zoom:1!important}',
+    /* zoom de fonte guardado (80%-220% em robiox-fonte.js) aplicado no body encolhia a camada fixa do jogo para ~80% da tela, com faixa do mundo principal a direita/embaixo (bug 2026-12-22, Ponte de Vidro): com jogo aberto, zoom do body volta a 1 */
+    'body:has(>.rbx-full){zoom:1!important}',
     /* consoles: sem teto de 520-640px, tela usa o aparelho todo */
     '#gw{width:min(100dvw,calc((100dvh - 200px)*1.5))!important}',
     '#gq{width:min(1100px,100dvw)!important;font-size:clamp(18px,4.8vw,28px)!important}',
@@ -110,8 +112,9 @@
   }
 
   function varrer() {
-    var c = document.body ? document.body.children : [];
-    for (var i = 0; i < c.length; i++) aplicar(c[i]);
+    var c = document.body ? document.body.children : [], jogando = false;
+    for (var i = 0; i < c.length; i++) { aplicar(c[i]); if (c[i].classList && c[i].classList.contains('rbx-full')) jogando = true; }
+    if (document.body) document.body.classList.toggle('rbx-jogando', jogando);
   }
 
   function iniciar() {
@@ -127,6 +130,7 @@
           }
         }
       }
+      varrer();
     }).observe(document.body, { childList: true });
     var t = null;
     function aoRedimensionar() {

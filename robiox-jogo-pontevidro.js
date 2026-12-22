@@ -311,8 +311,9 @@
         if (qpl) { O.scene.remove(qpl); try { qpl.material.map.dispose(); qpl.material.dispose(); } catch (e) {} qpl = null; }
         if (!G || G.fim) return; var L = linhas[G.cur]; if (!L) return;
         var alvo, W, H, x, z, y;
-        if (G.cur === 0) { alvo = start; W = Math.min(alvo.w - .6, 6); H = 2.4; x = alvo.x; z = alvo.z + 6.4; }   /* v16: texto atrás do boneco (lado da câmera), assim ele não fica na frente */
-        else if (G.cur % SEC === 0) { alvo = ckps[G.cur / SEC - 1]; W = Math.min(alvo.w - .6, 6); H = 2.2; x = alvo.x; z = alvo.z + .5; }
+        var retrato = window.innerWidth < window.innerHeight, WMAX = retrato ? 4.3 : 6;   /* celular em pé: placa de 6 unidades cortava a pergunta nas laterais; mais estreita e alta, a fonte encolhe e quebra em linhas cabendo inteira */
+        if (G.cur === 0) { alvo = start; W = Math.min(alvo.w - .6, WMAX); H = retrato ? 2.8 : 2.4; x = alvo.x; z = alvo.z + 6.4; }   /* v16: texto atrás do boneco (lado da câmera), assim ele não fica na frente */
+        else if (G.cur % SEC === 0) { alvo = ckps[G.cur / SEC - 1]; W = Math.min(alvo.w - .6, WMAX); H = retrato ? 2.6 : 2.2; x = alvo.x; z = alvo.z + .5; }
         else { var pr = linhas[G.cur - 1], pn = pr.pans[pr.lado]; alvo = pn; W = PW - .3; H = PD - .3; x = pn.x; z = pn.z; }
         y = alvo.y + (alvo.h || .3) * 0 + .24;
         qpl = pisoPergunta(FRASE ? 'Qual frase está CERTA?' : MODO === 'mat' ? L.it[0] : '“' + L.it[0] + '”', W, H);   /* v20: sem lacuna: o aluno responde entrando na placa certa */ qpl.position.set(x, y, z); O.scene.add(qpl);
