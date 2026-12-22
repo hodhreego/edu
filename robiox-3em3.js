@@ -40,9 +40,9 @@ function css(){
   s.textContent=
   '#rbx3{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:2147483600;'+
   'width:min(92vw,580px);text-align:center;color:#fff;font-family:Nunito,Arial,sans-serif;cursor:pointer;'+
-  'opacity:0;transform:translate(-50%,-46%) scale(.72);pointer-events:none;'+
-  'transition:opacity .35s ease,transform .55s cubic-bezier(.18,1.55,.35,1)}'+
-  '#rbx3.on{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}'+
+  'opacity:0;visibility:hidden;transform:translate(-50%,-46%) scale(.72);pointer-events:none;'+
+  'transition:opacity .35s ease,transform .55s cubic-bezier(.18,1.55,.35,1),visibility 0s linear .6s}'+
+  '#rbx3.on{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);pointer-events:auto;transition:opacity .35s ease,transform .55s cubic-bezier(.18,1.55,.35,1)}'+
   '#rbx3 .raios{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;'+
   'transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:0;'+
   'background:repeating-conic-gradient(from 0deg,rgba(250,204,21,.34) 0 7deg,transparent 7deg 16deg);'+

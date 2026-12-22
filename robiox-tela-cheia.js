@@ -26,7 +26,15 @@
     '#dqi button{min-height:60px!important;font-size:clamp(18px,4.8vw,28px)!important;padding:12px 18px!important}',
     '@media (orientation:landscape) and (max-height:560px){#gw{width:min(72dvw,calc((100dvh - 70px)*1.5))!important}div:has(>#dc){width:min(72dvw,calc((100dvh - 80px)*1.6))!important}}',
     /* camada do jogo: tela inteira do aparelho, respeitando safe-area */
-    '.rbx-full{position:fixed!important;inset:0!important;width:100dvw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border-radius:0!important}',
+    '.rbx-full{position:fixed!important;inset:0!important;width:100dvw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border-radius:0!important;transform:none!important}',
+    /* congratulações/confete NUNCA viram camada de jogo (bug 2026-12-22:
+       painel amarelo gigante cobrindo os jogos) */
+    '#rbx3{width:min(92vw,580px)!important;height:auto!important;inset:auto!important;left:50%!important;max-width:92vw!important}',
+    '#rbx3.pot{width:min(94vw,640px)!important;max-width:94vw!important}',
+    '.rbx3conf{inset:auto!important;max-width:24px!important;max-height:40px!important}',
+    /* jogo aberto por cima tem controles próprios: esconde joystick/PULAR
+       globais do mundo principal para não duplicar na tela */
+    'body:has(>.rbx-full)>#joy,body:has(>.rbx-full)>#jmp{display:none!important}',
     /* canvas preenche sem distorcer */
     '.rbx-full canvas{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain}',
     /* painéis internos largos, nunca a caixinha pequena no meio */
@@ -62,8 +70,15 @@
   function ehCamadaDeJogo(el) {
     if (!el || el.nodeType !== 1 || el === document.body) return false;
     if (el.id === 'lgn' || el.id === 'dscm' || el.id === 'hud' || el.id === 'joy' || el.id === 'jmp') return false;
+    /* avisos por cima do jogo (congratulações de 3 em 3, confete, toasts)
+       usam z-index acima dos jogos: nunca são camada de jogo. Sem isto,
+       cada confete virava um painel de tela inteira (bug 2026-12-22). */
+    if (el.id && /^rbx3/.test(el.id)) return false;
+    if (el.classList && el.classList.contains('rbx3conf')) return false;
     var z = parseInt((el.style && el.style.zIndex) || '', 10);
-    if (z >= 2147482000) return true;
+    /* jogos abrem em 2147483000 (quiz em 2147483590 via classe qzw);
+       qualquer z acima disso é aviso, não jogo */
+    if (z >= 2147482000 && z <= 2147483001) return true;
     if (el.classList && (el.classList.contains('qzw') || el.classList.contains('obx'))) return true;
     return false;
   }
@@ -76,7 +91,10 @@
   }
 
   function aplicar(el) {
-    if (!ehCamadaDeJogo(el)) return;
+    if (!ehCamadaDeJogo(el)) {
+      if (el && el.classList && el.classList.contains('rbx-full')) el.classList.remove('rbx-full');
+      return;
+    }
     el.classList.add('rbx-full');
     if (frases(el)) el.classList.add('rbx-frases');
     /* painéis com largura fixa pequena em style inline */
