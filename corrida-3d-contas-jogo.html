@@ -11,7 +11,7 @@
 #controles .pulo{background:#57d977cc;color:#063}
 button:focus-visible,a:focus-visible{outline:3px solid #ffd24d;outline-offset:2px}</style></head>
 <body><canvas id="c" aria-label="Corrida 3D das contas"></canvas>
-<div id="hud"><a href="index.html">← Ludopédia</a><span>🪙 <b id="moedas">0</b></span><span>Fase <b id="fase">1</b></span><span id="qual">Qualidade: …</span></div>
+<div id="hud"><a href="index.html">← Ludopédia</a><span>🪙 <b id="moedas">0</b></span><span>Fase <b id="fase">1</b></span><span id="vidas">❤️❤️❤️</span><span id="piscina">🌋 Piscina de lava</span><span id="qual">Qualidade: …</span></div>
 <div id="pergunta" role="status" aria-label="Pergunta">?</div>
 <div id="controles"><button id="esq" aria-label="Faixa da esquerda">◀</button><button class="pulo" id="pulo" aria-label="Pular">▲</button><button id="dir" aria-label="Faixa da direita">▶</button></div>
 <script src="config.js?v=7"></script><script src="catalogo.js?v=15"></script><script src="menu.js?v=2"></script><script src="edu-fx.js?v=3"></script>
@@ -88,6 +88,8 @@ caixa(0.09,0.09,0.03,0x222222,-0.15,1.82,-0.3);caixa(0.09,0.09,0.03,0x222222,0.1
 caixa(0.24,0.05,0.03,0x8a4b2a,0,1.62,-0.3);
 caixa(0.78,0.85,0.45,0xe63946,0,1.05,0);
 caixa(0.8,0.16,0.47,0xffd24d,0,0.72,0);
+/* mochila nas costas: camera ve as costas, boneco corre para frente (-z) */
+caixa(0.56,0.72,0.26,0x2563eb,0,1.12,0.38);caixa(0.4,0.3,0.08,0xffd24d,0,1.02,0.54);
 var bracoE=caixa(0.24,0.8,0.26,0xffd9b3,-0.55,1.1,0),bracoD=caixa(0.24,0.8,0.26,0xffd9b3,0.55,1.1,0);
 bracoE.geometry.translate(0,-0.32,0);bracoD.geometry.translate(0,-0.32,0);
 var pernaE=caixa(0.3,0.72,0.32,0x1d3557,-0.2,0.38,0),pernaD=caixa(0.3,0.72,0.32,0x1d3557,0.2,0.38,0);
@@ -96,6 +98,33 @@ caixa(0.34,0.14,0.5,0xffffff,-0.2,0.07,-0.06);caixa(0.34,0.14,0.5,0xffffff,0.2,0
 boneco.position.set(0,0,4);S.add(boneco);
 var sombra=new THREE.Mesh(new THREE.CircleGeometry(0.75,20),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.3}));
 sombra.rotation.x=-Math.PI/2;sombra.position.y=0.04;S.add(sombra);
+/* parede móvel atrás do boneco + piscina perigosa atrás dela; material muda a cada fase */
+var MATERIAIS=[
+ {nome:'🌋 Piscina de lava',cor:0xff4400,bolha:0xffcc33},
+ {nome:'🧪 Piscina de ácido verde',cor:0x39d353,bolha:0xb6ff5e},
+ {nome:'🦈 Água com tubarões',cor:0x0e6ba8,bolha:0xbfe9ff},
+ {nome:'🧊 Piscina de gelo',cor:0xa8e6ff,bolha:0xffffff},
+ {nome:'🏜️ Areia movediça',cor:0xc9a227,bolha:0xe8cf7a},
+ {nome:'🍫 Chocolate quente',cor:0x5a2d0c,bolha:0xa05a2c},
+ {nome:'⚡ Piscina de eletricidade',cor:0x7c3aed,bolha:0xfde047}];
+var parede=new THREE.Group();
+var texParede=texCanvas(function(x,s2){x.fillStyle='#8d6e63';x.fillRect(0,0,s2,s2);x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=4;for(var yy=0;yy<=s2;yy+=32){x.beginPath();x.moveTo(0,yy);x.lineTo(s2,yy);x.stroke()}for(var xx=0;xx<=s2;xx+=42){x.beginPath();x.moveTo(xx,0);x.lineTo(xx,s2);x.stroke()}});
+var muro=new THREE.Mesh(new THREE.BoxGeometry(13,5.2,0.7),new THREE.MeshLambertMaterial({map:Q.texturas?texParede:null,color:0xffffff}));
+muro.position.y=2.6;muro.castShadow=Q.sombras;parede.add(muro);
+for(var pi=-5;pi<=5;pi+=2.5){var espinho=new THREE.Mesh(new THREE.ConeGeometry(0.42,1.1,6),mat(0x9e9e9e,null));
+ espinho.rotation.x=-Math.PI/2;espinho.position.set(pi,4.6,-0.8);parede.add(espinho)}
+S.add(parede);
+var piscina=new THREE.Mesh(new THREE.PlaneGeometry(34,16),new THREE.MeshLambertMaterial({color:MATERIAIS[0].cor,emissive:0x661a00}));
+piscina.rotation.x=-Math.PI/2;piscina.position.y=0.06;S.add(piscina);
+var bolhas=[];
+for(var bi=0;bi<(Q.nivel==='leve'?10:22);bi++){var bolha=new THREE.Mesh(new THREE.SphereGeometry(0.22+Math.random()*0.3,8,6),
+ new THREE.MeshLambertMaterial({color:MATERIAIS[0].bolha,transparent:true,opacity:0.85}));
+ bolha.position.set(-13+Math.random()*26,0.18,Math.random()*13);S.add(bolha);bolhas.push(bolha)}
+var paredeZ=17,vidas=3,acertos=0;
+function aplicaMaterial(){var m=MATERIAIS[(fase-1)%MATERIAIS.length];
+ piscina.material.color.setHex(m.cor);bolhas.forEach(function(b){b.material.color.setHex(m.bolha)});
+ document.getElementById('piscina').textContent=m.nome}
+function mostraVidas(){document.getElementById('vidas').textContent='❤️'.repeat(Math.max(0,vidas))||'💔'}
 /* portões com respostas */
 function placa(txt,cor){var c=document.createElement('canvas');c.width=256;c.height=160;var x=c.getContext('2d');
  x.fillStyle=cor;x.fillRect(0,0,256,160);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(0,0,256,26);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,134,256,26);x.strokeStyle='#fff';x.lineWidth=10;x.strokeRect(5,5,246,150);
@@ -137,13 +166,19 @@ function loop(t){requestAnimationFrame(loop);var dt=Math.min(0.05,(t-(ultimo||t)
  else{bracoE.rotation.x=bal;bracoD.rotation.x=-bal;pernaE.rotation.x=-bal;pernaD.rotation.x=bal}
  sombra.position.set(bx,0.04,4);var esc=1-Math.min(0.55,puloY*0.16);sombra.scale.set(esc,esc,1);
  texPista.offset.y-=dt*(0.55+fase*0.05);texGrama.offset.y-=dt*(0.55+fase*0.05);
+ paredeZ-=dt*(0.5+fase*0.09);parede.position.z=paredeZ;piscina.position.z=paredeZ+8.5;
+ bolhas.forEach(function(b,i){b.position.z=paredeZ+1.5+((i*2.7+tempo*1.4)%13);b.position.y=0.18+Math.abs(Math.sin(tempo*3+i))*0.22});
+ if(paredeZ<=5.4){vidas--;mostraVidas();paredeZ=17;if(window.EduFX)EduFX.shake(cv);
+  if(vidas<=0){vidas=3;moedas=0;acertos=0;fase=1;aplicaMaterial();mostraVidas();
+   document.getElementById('moedas').textContent=0;document.getElementById('fase').textContent=1}}
  dist+=dt*(13+fase*1.4);
  portoes.forEach(function(p){p.grupo.position.z=-52+dist});
  if(dist>=56){var escolhido=portoes[Math.round(alvoFaixa)];
-  if(escolhido&&escolhido.v===resp){moedas+=15;if(moedas%75===0)fase++;if(window.EduFX)EduFX.celebrate()}
-  else{moedas=Math.max(0,moedas-5);if(window.EduFX)EduFX.shake(cv)}
+  if(escolhido&&escolhido.v===resp){moedas+=15;acertos++;paredeZ=Math.min(19,paredeZ+4.5);
+   if(acertos%5===0){fase++;aplicaMaterial()}if(window.EduFX)EduFX.celebrate()}
+  else{moedas=Math.max(0,moedas-5);paredeZ-=3;if(window.EduFX)EduFX.shake(cv)}
   document.getElementById('moedas').textContent=moedas;document.getElementById('fase').textContent=fase;pergunta()}
  CAM.position.set(bx*0.55,5.4+puloY*0.35,13.5);CAM.lookAt(bx*0.8,1.6,-14);
  R.render(S,CAM)}
-pergunta();requestAnimationFrame(loop)})();
+aplicaMaterial();mostraVidas();pergunta();requestAnimationFrame(loop)})();
 </script></body></html>
