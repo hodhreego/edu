@@ -3,7 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ludopédia</title>
+<title>Ludopédia — jogos de matemática, idiomas e educação financeira</title>
+<meta name="description" content="Ludopédia: centenas de jogos educativos de matemática, idiomas e educação financeira para o Ensino Fundamental e Médio. Arraste a resposta, ganhe moedas e avance de fase, no computador, Chromebook ou celular.">
+<link rel="canonical" href="https://hodhreego.github.io/edu/">
+<link rel="icon" type="image/png" href="ico/tudo.png">
+<link rel="apple-touch-icon" href="ico/tudo.png">
+<meta name="theme-color" content="#1f4fd8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ludopédia">
+<meta property="og:title" content="Ludopédia — jogos educativos">
+<meta property="og:description" content="Jogos de matemática, idiomas e educação financeira. Escolha a matéria, depois o jogo.">
+<meta property="og:url" content="https://hodhreego.github.io/edu/">
+<meta property="og:image" content="https://hodhreego.github.io/edu/ico/tudo.png">
+<meta name="twitter:card" content="summary">
 <style>
 :root{--bg:#f4f7fc;--surface:#fff;--ink:#16213a;--muted:#5b6785;--line:#dbe3f1;--brand:#1f4fd8;--brand2:#ff7a1a;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1424;--surface:#18203a;--ink:#eef2fc;--muted:#a3afcf;--line:#2a3558;--brand:#6c93ff;--brand2:#ff9a4d;color-scheme:dark}}
@@ -66,6 +78,27 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 40px}
 .cod span{color:#fff;font-size:15px;text-align:center}
 @keyframes codp{50%{box-shadow:0 0 0 12px #ffffff22,0 6px 18px #0005}}
 .kod{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--c);border-radius:12px;padding:8px 12px;font-weight:800;font-size:13px;color:#fff;cursor:pointer;box-shadow:0 3px 10px #0002}.kod b{font:900 28px "Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.08em;color:#fff;background:#0000002e;border-radius:8px;padding:2px 10px}.kod:hover{filter:brightness(1.1)}
+/* --- adaptável ao aparelho (2026-12-21) --- */
+body{min-height:100dvh;font-size:clamp(15px,1vw + 13px,18px)}
+main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+footer{padding-bottom:max(40px,env(safe-area-inset-bottom))}
+:focus-visible{outline:3px solid var(--brand2);outline-offset:3px}
+.busca{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;margin:0 0 14px;box-shadow:0 8px 24px #1f4fd81a}
+.busca label{font:800 clamp(15px,2vw,18px) "Segoe UI",Roboto,Arial,sans-serif}
+.busca input{flex:1;min-width:min(260px,100%);font:600 clamp(16px,2.2vw,19px) "Segoe UI",Roboto,Arial,sans-serif;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.busca input:focus{border-color:var(--brand);outline:none}
+.busca .cnt{color:var(--muted);font-weight:700;font-size:14px}
+.mais{display:block;margin:26px auto 6px;font:800 clamp(16px,2.4vw,20px) "Segoe UI",Roboto,Arial,sans-serif;background:var(--brand);color:#fff;border:0;border-radius:14px;padding:14px 34px;cursor:pointer;box-shadow:0 8px 20px #1f4fd844}
+.mais:hover{filter:brightness(1.1)}
+.prog{display:none;flex-wrap:wrap;align-items:center;gap:12px;background:var(--surface);border:2px solid #0f9d58;border-radius:16px;padding:14px 18px;margin:0 0 18px}
+.prog.on{display:flex}.prog b{font-size:clamp(16px,2.4vw,20px)}.prog span{color:var(--muted)}
+.prog a{background:#0f9d58;color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:11px 20px}
+.demo{display:block;margin:0 auto 18px;font:700 15px "Segoe UI",Roboto,Arial,sans-serif;background:transparent;color:var(--muted);border:1.5px dashed var(--line);border-radius:99px;padding:9px 20px;cursor:pointer}
+@media (pointer:coarse){.chip,.play,.kod,.cod button,.demo{min-height:44px}.chip{padding:10px 18px}.play{padding:12px 16px}}
+@media (max-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))}main{margin-top:-36px}}
+@media (min-width:1800px){.hero .in,main{max-width:1500px}.grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}}
+@media (orientation:landscape) and (max-height:500px){.hero{padding:18px 20px 64px}.mat{min-height:150px}}
+@media (prefers-reduced-motion:reduce){.mat.eng,.cod input{animation:none}.mat,.card{transition:none}html{scroll-behavior:auto}}
 </style>
 <script src="edu-aviso-ia.js?v=1"></script></head>
 <body>
@@ -78,15 +111,18 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 40px}
 </div>
 <main>
 <form class="cod" id="cod" autocomplete="off"><b>🔑 Tem um código?</b><input id="codv" inputmode="numeric" maxlength="7" placeholder="0000" aria-label="Código da atividade"><button>Entrar ▶</button><button type="button" id="codcam" title="Ler o QR code com a câmera" aria-label="Ler QR code" style="background:#0f2a52;color:#fff;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:.95rem;white-space:nowrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3.2"></circle></svg><span>QR</span></button><button type="button" id="codp" title="Área do professor: pede a senha e abre a versão para imprimir" style="background:#ffd24d;color:#16213a">🔒 Imprimir (professor)</button><span>O professor informa o código da atividade. Digite aqui e o jogo abre na hora.</span><div class="err" id="coderr">Código não encontrado. Confira os 4 números.</div></form>
+<div class="prog" id="prog"></div>
+<button type="button" class="demo" id="demo">▶ Testar sem login (demonstração — não salva nota)</button>
 <div class="mats" id="mats"></div>
+<div class="busca"><label for="busca">🔎 Buscar jogo</label><input id="busca" type="search" placeholder="Ex.: frações, tabuada, inglês, pix…" autocomplete="off" aria-label="Buscar jogo por nome, tema, matéria ou série"><span class="cnt" id="cnt" role="status"></span></div>
 <div class="bar" id="bar"></div>
 <div id="out"></div>
 <div class="empty" id="empty">Nada por aqui ainda.</div>
 </main>
 <footer>Ludopédia — uma marca da Loja de Matemática · Prof. Rodrigo · Novos jogos entram aqui a cada atualização.</footer>
-<script src="config.js?v=7"></script><script src="catalogo.js?v=13"></script><script src="imprimir.js?v=13"></script><script src="edu-login.js?v=3"></script><script>/* porteiro: ?l=<login> (QR) ou sessao valida => carrega edu-auth.js para entrar direto */(function(){try{var ql=/[?&]l=[^&]+/.test(location.search),s=null;try{s=JSON.parse(localStorage.getItem('edu_sess')||'null')}catch(e){}var ok=s&&s.login&&s.exp>Date.now();if(window.EDU_AUTH_ON===true&&(ql||ok)&&!window.EDU_AUTH){window.EDU_QR_ESPERA=ql;var sc=document.createElement('script');sc.src='edu-auth.js?v=5';document.head.appendChild(sc)}}catch(e){}})()</script>
+<script src="config.js?v=7"></script><script src="catalogo.js?v=13"></script><script src="imprimir.js?v=13"></script><script src="edu-login.js?v=3"></script><script src="edu-fx.js?v=1" defer></script><script>/* porteiro: ?l=<login> (QR) ou sessao valida => carrega edu-auth.js para entrar direto */(function(){try{var ql=/[?&]l=[^&]+/.test(location.search),s=null;try{s=JSON.parse(localStorage.getItem('edu_sess')||'null')}catch(e){}var ok=s&&s.login&&s.exp>Date.now();if(window.EDU_AUTH_ON===true&&(ql||ok)&&!window.EDU_AUTH){window.EDU_QR_ESPERA=ql;var sc=document.createElement('script');sc.src='edu-auth.js?v=5';document.head.appendChild(sc)}}catch(e){}})()</script>
 <script>
-function thFb(i){var m=i.src.match(/^(.*)-(\dano|\dem)\.jpg$/);if(m&&!i.dataset.f){i.dataset.f=1;i.src=m[1]+'.jpg'}else i.remove()}
+function thFb(i){var m=i.src.match(/^(.*)-(\dano|\dem)\.jpg$/);if(m&&!i.dataset.f){i.dataset.f=1;i.src=m[1]+'.jpg'}else if(!i.dataset.f2){i.dataset.f2=1;i.src='ico/tudo.png';i.style.objectFit='contain'}else i.remove()}
 
 /* ===== COMO ATUALIZAR =====
    Jogo novo: acrescente um J(...) em JOGOS no tema certo (TEMAS). Cada tema pertence a uma matéria (MATS). */
@@ -102,43 +138,63 @@ const SERIES=['6º','7º','8º','9º','1ª série','2ª série','3ª série'];
 function anos(s){const r=[];const m=s.match(/(\d)º ao (\d)º/);
  if(m){for(let i=+m[1];i<=+m[2];i++)r.push(i+'º')}else{(s.match(/\dº/g)||[]).forEach(x=>r.push(x))}
  [1,2,3].forEach(n=>{if(new RegExp(n+'ª série').test(s))r.push(n+'ª série')});return r}
-let fm='todos',fs='todas';
+let fm='todos',fs='todas',fq='',limite=60;
+function norm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function demoOn(){try{return sessionStorage.getItem('edu_demo')==='1'}catch(e){return false}}
+function logado(){return typeof EDU_LOGIN==='function'&&EDU_LOGIN()}
 const mats=document.getElementById('mats'),bar=document.getElementById('bar'),out=document.getElementById('out'),empty=document.getElementById('empty');
 function drawMats(){
  mats.innerHTML='';
  [{id:'todos',nome:'Tudo',ic:'<img class="i3d" src="ico/tudo.png" alt="">',cor:'#6a3df0',sub:'Todos os jogos'}].concat(MATS).forEach(m=>{
   const n=m.id==='todos'?JOGOS.length:JOGOS.filter(j=>matOf[j.tema]===m.id).length;
-  const b=document.createElement('button');b.className='mat'+(m.cls?' '+m.cls:'')+(fm===m.id?' on':'');b.style.setProperty('--c',m.cor);
+  const b=document.createElement('button');b.className='mat'+(m.cls?' '+m.cls:'')+(fm===m.id?' on':'');b.setAttribute('aria-pressed',fm===m.id?'true':'false');b.style.setProperty('--c',m.cor);
   b.innerHTML='<div class="ic">'+m.ic+'</div>'+m.nome+'<small>'+m.sub+(m.cel?'':' · '+n+(n===1?" jogo":" jogos"))+'</small>';
-  b.onclick=()=>{if(m.ia){EDU_EXIGE_LOGIN(function(){location.href='ia.html'});return}if(m.rbx){EDU_EXIGE_LOGIN(function(){location.href='robiox.html?ok=1'});return}if(m.cel){celPick();return}fm=m.id;fs='todas';drawMats();chips();draw();if(fm!=='todos')bar.scrollIntoView({behavior:'smooth',block:'start'})};mats.appendChild(b)})}
+  b.onclick=()=>{if(m.ia){EDU_EXIGE_LOGIN(function(){location.href='ia.html'});return}if(m.rbx){EDU_EXIGE_LOGIN(function(){location.href='robiox.html?ok=1'});return}if(m.cel){celPick();return}fm=m.id;fs='todas';limite=60;drawMats();chips();draw();if(fm!=='todos')bar.scrollIntoView({behavior:'smooth',block:'start'})};mats.appendChild(b)})}
 function chips(){
  bar.innerHTML='<span class="lab">Série:</span>';
  ['todas'].concat(SERIES).forEach(x=>{
-  const b=document.createElement('button');b.className='chip'+(fs===x?' on':'');b.textContent=x==='todas'?'Todas':/série/.test(x)?x+' EM':x+' ano';
-  b.onclick=()=>{fs=x;chips();draw()};bar.appendChild(b)})}
+  const b=document.createElement('button');b.className='chip'+(fs===x?' on':'');b.setAttribute('aria-pressed',fs===x?'true':'false');b.textContent=x==='todas'?'Todas':/série/.test(x)?x+' EM':x+' ano';
+  b.onclick=()=>{fs=x;limite=60;chips();draw()};bar.appendChild(b)})}
 function draw(){
- out.innerHTML='';let n=0;
+ out.innerHTML='';let n=0,total=0;
  TEMAS.forEach(t=>{
   if(fm!=='todos'&&t.mat!==fm)return;
   const mt=MATS.find(m=>m.id===t.mat);
-  const js=JOGOS.filter(j=>j.tema===t.id&&(fs==='todas'||anos(j.serie).includes(fs)||/Espanhol|Francês|Italiano/.test(j.serie)));
-  if(!js.length)return;
-  const s=document.createElement('section');s.style.setProperty('--c',t.cor);
-  s.innerHTML='<h2><i>'+t.icon+'</i>'+t.nome+'</h2><p>'+t.desc+'</p>';
+  const js=JOGOS.filter(j=>j.tema===t.id&&(fs==='todas'||anos(j.serie).includes(fs)||/Espanhol|Francês|Italiano/.test(j.serie))
+   &&(!fq||norm(j.titulo+' '+t.nome+' '+mt.nome.replace(/<[^>]*>/g,'')+' '+j.serie+' '+j.desc+' '+j.cod).includes(fq)));
+  total+=js.length;
+  const vis=js.slice(0,Math.max(0,limite-n));
+  if(!vis.length)return;
+  const sec=document.createElement('section');sec.style.setProperty('--c',t.cor);
+  sec.innerHTML='<h2><i>'+t.icon+'</i>'+t.nome+'</h2><p>'+t.desc+'</p>';
   const g=document.createElement('div');g.className='grid';
-  js.forEach(j=>{n++;
+  vis.forEach(j=>{n++;
    const c=document.createElement('div');c.className='card';c.style.setProperty('--c',t.cor);
    c.innerHTML='<img class="th" loading="lazy" decoding="async" alt="" src="thumbs/'+j.href.replace('-jogo.html','')+'.jpg" onerror="thFb(this)"><div class="em">'+j.emoji+'</div><h3>'+j.titulo+'</h3><div class="tags"><span>'+j.serie+'</span>'+(j.fases?'<span>'+j.fases+(mt.play?' phases':' fases')+'</span>':'')+'</div><p>'+j.desc+'</p><div class="kod" title="Clique para usar este código" onclick="usar(\''+j.cod+'\')">🔑 Código <b>'+j.cod+'</b></div><a class="play" href="'+j.href+'">▶ '+(mt.play||'Jogar')+'</a>';
    g.appendChild(c)});
-  s.appendChild(g);out.appendChild(s)});
- empty.style.display=n?'none':'block'}
+  sec.appendChild(g);out.appendChild(sec)});
+ empty.textContent=fq?'Nenhum jogo encontrado para essa busca. Tente outra palavra.':'Nada por aqui ainda.';
+ empty.style.display=total?'none':'block';
+ document.getElementById('cnt').textContent=total?(n+' de '+total+' jogos'):'';
+ if(total>n){const b=document.createElement('button');b.className='mais';b.textContent='Mostrar mais jogos ('+(total-n)+' restantes)';
+  b.onclick=()=>{limite+=60;draw()};out.appendChild(b)}}
 function usar(c){var i=document.getElementById('codv');i.value=c;i.scrollIntoView({behavior:'smooth',block:'center'});i.focus()}
-function entrar(c){var _a=arguments;if(!EDU_LOGIN()&&(String(c).trim()==='7777'||/^\s*rob[il]ox\s*$/i.test(c)||String(c).trim()==='7676'||jogoPorCodigo(c))){EDU_EXIGE_LOGIN(function(){entrar(c)});return true}if(String(c).trim()==='7777'){celPick();return true}if(/^\s*rob[il]ox\s*$/i.test(c)||String(c).trim()==='7676'){location.href='robiox.html?ok=1';return true}var j=jogoPorCodigo(c);if(j){location.href=j.href;return true}return false}
+function entrar(c){var _a=arguments;if(!demoOn()&&!logado()&&(String(c).trim()==='7777'||/^\s*rob[il]ox\s*$/i.test(c)||String(c).trim()==='7676'||jogoPorCodigo(c))){EDU_EXIGE_LOGIN(function(){entrar(c)});return true}if(String(c).trim()==='7777'){celPick();return true}if(/^\s*rob[il]ox\s*$/i.test(c)||String(c).trim()==='7676'){location.href='robiox.html?ok=1';return true}var j=jogoPorCodigo(c);if(j){try{localStorage.setItem('edu_ultimo',JSON.stringify({href:j.href,titulo:j.titulo,ts:Date.now()}))}catch(e){}location.href=j.href;return true}return false}
 document.getElementById('codp').onclick=function(){var j=jogoPorCodigo(document.getElementById('codv').value);function go(){if(j)location.href=j.href+'?imp=1';else alert('Impressão liberada neste aparelho. Digite o código da atividade e clique em Imprimir.')}if(EDU_PROF_OK())go();else EDU_PROF_ASK(function(ok){if(ok)go()})};
 document.getElementById('cod').onsubmit=function(e){e.preventDefault();var v=document.getElementById('codv').value;document.getElementById('coderr').style.display=entrar(v)?'none':'block'};
 (function(){var m=/[?&]c=(\d+)/.exec(location.search);if(m)setTimeout(function(){entrar(m[1])},300)})();
 var q=(location.search.match(/[?&]c=(\d+)/)||location.hash.match(/#(\d{4})/)||[])[1];if(q)entrar(q);
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.play');if(a&&!EDU_LOGIN()){e.preventDefault();EDU_EXIGE_LOGIN(function(){location.href=a.href})}},true);document.getElementById('lgo').innerHTML=LOGO('h');drawMats();chips();draw();
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.play');if(!a)return;var j=JOGOS.filter(function(x){return x.href===a.getAttribute('href')})[0];if(j)try{localStorage.setItem('edu_ultimo',JSON.stringify({href:j.href,titulo:j.titulo,ts:Date.now()}))}catch(err){}if(!demoOn()&&!logado()&&typeof EDU_EXIGE_LOGIN==='function'){e.preventDefault();EDU_EXIGE_LOGIN(function(){location.href=a.href})}},true);document.getElementById('busca').addEventListener('input',function(){fq=norm(this.value.trim());limite=60;draw()});
+(function(){var b=document.getElementById('demo');
+ function rot(){b.textContent=demoOn()?'✔ Demonstração ligada — toque num jogo (não salva nota). Toque aqui para desligar':'▶ Testar sem login (demonstração — não salva nota)'}
+ b.onclick=function(){try{if(demoOn())sessionStorage.removeItem('edu_demo');else{sessionStorage.setItem('edu_demo','1');if(window.EduFX)EduFX.celebrate()}}catch(e){}rot()};rot()})();
+(function(){try{var u=JSON.parse(localStorage.getItem('edu_ultimo')||'null'),
+ r=JSON.parse(localStorage.getItem('edu_resultados')||'[]'),nome=localStorage.getItem('edu_nome')||'';
+ if(!u&&!r.length)return;var p=document.getElementById('prog');p.classList.add('on');
+ p.innerHTML='<b>'+(nome?'Olá, '+nome.split(' ')[0]+'! ':'')+'Continue de onde parou</b>'
+ +(r.length?'<span>'+r.length+(r.length===1?' atividade concluída':' atividades concluídas')+' neste aparelho</span>':'')
+ +(u?'<a href="'+u.href+'">▶ '+(u.titulo||'Continuar')+'</a>':'')}catch(e){}})();
+document.getElementById('lgo').innerHTML=LOGO('h');drawMats();chips();draw();
 </script>
 <script>(function(){var c=new URLSearchParams(location.search).get('cod');if(!c)return;var i=document.getElementById('codv'),f=document.getElementById('cod');if(!i||!f)return;i.value=String(c).slice(0,7);function go(){f.dispatchEvent(new Event('submit',{cancelable:true}))}if(window.EDU_QR_ESPERA){var d=0,once=function(){if(d)return;d=1;setTimeout(go,200)};window.addEventListener('edu-auth-ready',once);setTimeout(once,9000)}else setTimeout(go,400)})();</script>
 

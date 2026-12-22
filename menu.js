@@ -9,9 +9,14 @@
  function size(){var w=innerWidth,h=innerHeight;R.classList.toggle('disp-curto',h<760);R.classList.toggle('disp-estreito',w<900);R.classList.toggle('disp-retrato',h>w);R.classList.toggle('disp-fhd',w>=1700)}
  size();addEventListener('resize',size)}catch(e){}})();
 try{if(/^\s*teste( de aluno)?\s*$/i.test(localStorage.getItem('edu_nome')||''))localStorage.removeItem('edu_nome')}catch(e){}
+/* edu-fx.js: gráficos/física/controles adaptáveis em todos os jogos (leve, sem biblioteca). */
+(function(){try{if(window.EduFX||document.querySelector('script[src^="edu-fx.js"]'))return;
+ var sc=document.createElement('script');sc.src='edu-fx.js?v=1';sc.defer=true;document.head.appendChild(sc)}catch(e){}})();
+window.EDU_DEMO=function(){try{return sessionStorage.getItem('edu_demo')==='1'}catch(e){return false}};
 window.EDU_COD=function(){var f=decodeURIComponent(location.pathname.split('/').pop()),r='';if(typeof JOGOS!=='undefined')JOGOS.forEach(function(j){if(j.href===f)r=j.cod});return r};
 /* Porteiro (edu-auth.js?v=5): DESLIGADO por padrao; liga com EDU_AUTH_ON===true em config.js ou localStorage.edu_auth_teste (?auth=1 / ?auth=0). */
 (function(){try{var qa=(location.search.match(/[?&]auth=([01])/)||[])[1];if(qa==='1')localStorage.setItem('edu_auth_teste','1');else if(qa==='0')localStorage.removeItem('edu_auth_teste');
+ try{if(sessionStorage.getItem('edu_demo')==='1')return}catch(e){}
  if(!(window.EDU_AUTH_ON===true||localStorage.getItem('edu_auth_teste')==='1'))return;
  if(/[?&]imp=1/.test(location.search)||/^professor|gabaritos-professor/i.test(decodeURIComponent(location.pathname.split('/').pop()))||window.EDU_AUTH)return;
  var f=decodeURIComponent(location.pathname.split('/').pop()),ok=false;if(typeof JOGOS!=='undefined')JOGOS.forEach(function(j){if(j.href===f)ok=true});if(!ok)return;
@@ -223,6 +228,7 @@ html.edu-hc #edu-nav a.n,html.edu-hc #edu-nav form.cod button{background:#ffeb3b
  var ss=function(v){try{if(v===undefined)return sessionStorage.getItem('edu_idok');sessionStorage.setItem('edu_idok','1')}catch(e){}};
  if(!window.EDU_ALUNO)window.EDU_ALUNO=function(){return{nome:ls('edu_nome'),turma:ls('edu_turma'),data:ls('edu_data')||new Date().toLocaleDateString('pt-BR'),escola:ls('edu_escola')}};
  if(ss())return;
+ try{if(sessionStorage.getItem('edu_demo')==='1')return}catch(e){}
  function abrir(){
   var o=document.createElement('div');o.id='eduId';
   o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(20,28,50,.82);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Segoe UI,Arial,sans-serif';
