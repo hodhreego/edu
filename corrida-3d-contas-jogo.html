@@ -35,6 +35,25 @@ sol.position.set(14,26,10);sol.castShadow=!!Q.sombras;
 if(Q.sombras){sol.shadow.mapSize.set(Q.nivel==='alto'?2048:1024,Q.nivel==='alto'?2048:1024);
  sol.shadow.camera.left=-30;sol.shadow.camera.right=30;sol.shadow.camera.top=40;sol.shadow.camera.bottom=-20}
 S.add(sol);
+/* céu em gradiente + nuvens (referência Tower of Sky) */
+(function(){var g=new THREE.SphereGeometry(300,18,12),cores=new Float32Array(g.attributes.position.count*3),
+ topo=new THREE.Color(0x3d8bfd),base=new THREE.Color(0xcfe8ff),tmp=new THREE.Color();
+ for(var i=0;i<g.attributes.position.count;i++){var y=g.attributes.position.getY(i)/300,
+ k=Math.max(0,Math.min(1,(y+0.08)/0.9));tmp.copy(base).lerp(topo,Math.pow(k,0.7));
+ cores[i*3]=tmp.r;cores[i*3+1]=tmp.g;cores[i*3+2]=tmp.b}
+ g.setAttribute('color',new THREE.BufferAttribute(cores,3));
+ var ceu=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));
+ ceu.renderOrder=-10;ceu.name='ceu';S.add(ceu)})();
+var nuvens=[];
+(function(){var c=document.createElement('canvas');c.width=128;c.height=64;var x=c.getContext('2d');
+ for(var i=0;i<16;i++){var cx=22+Math.random()*84,cy=36+(Math.random()-0.5)*18,r=11+Math.random()*15,
+ gr=x.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,'rgba(255,255,255,.95)');
+ gr.addColorStop(0.6,'rgba(255,255,255,.65)');gr.addColorStop(1,'rgba(255,255,255,0)');
+ x.fillStyle=gr;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
+ var tex=new THREE.CanvasTexture(c);
+ for(var n=0;n<(Q.nivel==='leve'?8:16);n++){var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,opacity:0.9,depthWrite:false,fog:false}));
+  sp.position.set(-45+Math.random()*90,20+Math.random()*16,-20-Math.random()*110);
+  var esc=10+Math.random()*12;sp.scale.set(esc*2,esc,1);S.add(sp);nuvens.push(sp)}})();
 function texCanvas(desenha){var c=document.createElement('canvas');c.width=c.height=Q.nivel==='alto'?256:128;
  desenha(c.getContext('2d'),c.width);var t=new THREE.CanvasTexture(c);
  t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
@@ -79,7 +98,7 @@ var sombra=new THREE.Mesh(new THREE.CircleGeometry(0.75,20),new THREE.MeshBasicM
 sombra.rotation.x=-Math.PI/2;sombra.position.y=0.04;S.add(sombra);
 /* portões com respostas */
 function placa(txt,cor){var c=document.createElement('canvas');c.width=256;c.height=160;var x=c.getContext('2d');
- x.fillStyle=cor;x.fillRect(0,0,256,160);x.strokeStyle='#fff';x.lineWidth=10;x.strokeRect(5,5,246,150);
+ x.fillStyle=cor;x.fillRect(0,0,256,160);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(0,0,256,26);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,134,256,26);x.strokeStyle='#fff';x.lineWidth=10;x.strokeRect(5,5,246,150);
  x.fillStyle='#fff';x.font='900 74px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,128,84);
  return new THREE.CanvasTexture(c)}
 var portoes=[],faixa=1,alvoFaixa=1,moedas=0,fase=1,resp,dist=0,puloY=0,puloV=0,tempo=0,ultimo=0;
@@ -114,7 +133,8 @@ function loop(t){requestAnimationFrame(loop);var dt=Math.min(0.05,(t-(ultimo||t)
  boneco.position.set(bx,puloY+Math.abs(Math.sin(tempo*11))*0.09,4);
  boneco.rotation.z=(alvoFaixa-faixa)*-0.22;
  var bal=Math.sin(tempo*11)*0.85;
- bracoE.rotation.x=bal;bracoD.rotation.x=-bal;pernaE.rotation.x=-bal;pernaD.rotation.x=bal;
+ if(puloY>0.05){bracoE.rotation.x=-2.5;bracoD.rotation.x=-2.5;pernaE.rotation.x=0.45;pernaD.rotation.x=-0.35}
+ else{bracoE.rotation.x=bal;bracoD.rotation.x=-bal;pernaE.rotation.x=-bal;pernaD.rotation.x=bal}
  sombra.position.set(bx,0.04,4);var esc=1-Math.min(0.55,puloY*0.16);sombra.scale.set(esc,esc,1);
  texPista.offset.y-=dt*(0.55+fase*0.05);texGrama.offset.y-=dt*(0.55+fase*0.05);
  dist+=dt*(13+fase*1.4);

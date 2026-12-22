@@ -28,7 +28,7 @@ const MATS=[
  {id:'de',nome:'Deutsch',ic:FDE,cor:'#374151',sub:'Präpositionen',play:'Spielen'}
 ];
 const TEMAS=[
- {id:'consoles',mat:'mat',nome:'Mini jogos e consoles de referência',icon:'🎮',cor:'#e60012',desc:'Mini jogos estilo Game Boy, Game Boy Color, Game Boy Advance, Nintendo Switch e 3D estilo PlayStation 2. Simulações originais, sem ROMs.'},
+ {id:'consoles',mat:'mat',nome:'Mini jogos e consoles de referência',icon:'🎮',cor:'#e60012',desc:'Mini jogos estilo arcade neon, Game Boy, Game Boy Color, Game Boy Advance, Nintendo Switch e 3D estilo PlayStation 2. Simulações originais, sem ROMs.'},
  {id:'inteiros',mat:'mat',nome:'Números inteiros',icon:'➕',cor:'#1f4fd8',desc:'Sinais, adição, subtração e multiplicação com números positivos e negativos.'},
  {id:'fracoes',mat:'mat',nome:'Frações',icon:'🍕',cor:'#e8590c',desc:'Da figura pintada às contas com frações.'},
  {id:'porcentagem',mat:'mat',nome:'Porcentagem',icon:'🔟',cor:'#c2185b',desc:'50%, 10% e 25%: metade, décima parte e um quarto, até os descontos da loja.'},
@@ -83,6 +83,7 @@ const JOGOS=[
  J('consoles','🐍','Cobra das Contas','Mini jogo estilo Game Boy: coma o número que é a resposta certa da conta.','portatil-verde-cobra-contas-jogo.html','6º ano',5),
  J('consoles','🍕','Aventura das Frações','Mini jogo estilo Game Boy Color/Advance: corra, pule e pegue a fração pedida.','portatil-colorido-fracoes-jogo.html','6º ano',5),
  J('consoles','🏃','Corrida das Respostas','Mini jogo estilo Nintendo Switch, tela larga e controles laterais: faixa da resposta certa.','hibrido-corrida-respostas-jogo.html','6º ano',5),
+ J('consoles','🛸','Arcade Neon das Contas','Arcade neon original: pilote a nave com inércia e atire no cristal com a resposta certa. Qualidade automática pelo aparelho.','arcade-neon-contas-jogo.html','6º ano',5),
  J('inteiros','🧮','Soma de Inteiros','8 fases: somas, subtrações, três termos, letras (álgebra), contas com frutas, vezes e tabuada com sinais.','soma-de-inteiros-jogo.html','6º e 7º ano',8),
  J('fracoes','🍰','Frações','6 fases: fração em figuras, soma e subtração, fração de um número, simplificação e frações com frutas.','fracoes-jogo.html','6º ano',6),
  J('porcentagem','🔟','Porcentagem Fácil','50% (metade), 10% e 25%, misturas e descontos em reais.','porcentagem-jogo.html','6º ano',6,'43–48'),
@@ -399,6 +400,7 @@ const JOGOS=[
  J('ingles','🧍','Body and Family','Partes do corpo e família.','body-family-ingles-jogo.html','6º ano',1),
  J('ingles','🏠','House and School','Casa, objetos e material escolar.','house-school-ingles-jogo.html','6º ano',2),
  J('ingles','🚗','Transport and Actions','Meios de transporte e verbos de ação.','transport-verbs-ingles-jogo.html','6º ano',2),
+ J('ingles','🏃','Plataforma 16-bit de Inglês','Jogo de plataforma estilo 16-bit: corra, pule, pegue moedas e encoste na placa com a palavra certa em inglês.','plataforma-16bit-ingles-jogo.html','6º ano',6),
  J('es','📍','Preposiciones de lugar','dentro de, sobre, debajo de, entre...','preposiciones-de-lugar-es-jogo.html','Espanhol'),
  J('es','🐝','Colmeia: Profesiones','Sopa de palabras en colmena: encuentra las palabras y escríbelas según su definición.','colmeia-es-profesiones-jogo.html','Espanhol'),
  J('es','🐝','Colmeia: Ropa y moda','Sopa de palabras en colmena: encuentra las palabras y escríbelas según su definición.','colmeia-es-ropa-moda-jogo.html','Espanhol'),
