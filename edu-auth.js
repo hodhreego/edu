@@ -1,5 +1,5 @@
 /* PORTEIRO do aluno (Ludopédia/EduBank): login + senha ANTES de qualquer atividade, sessão por token, troca de senha,
-   espelho em nuvem do localStorage. Carregado por menu.js (jogos) e por robiox.html (modo sem tela: window.EDU_AUTH_NOUI=1).
+   espelho em nuvem do localStorage (mescla pelo maior progresso, fila offline persistente, demonstracao nao contamina). Carregado por menu.js (jogos) e por robiox.html (modo sem tela: window.EDU_AUTH_NOUI=1).
    Globais: EDU_LOGIN() / EDU_TOKEN() (funções), EDU_AUTH. Nunca grava senha em texto: só o hash SHA-256 de login:senha:edu.
    Sessão de aluno: 1h40 (SESS_MIN) desde o login, igual ao servidor (EB_SESSAO_MIN). Aviso 5 min antes; ao expirar salva TUDO
    na nuvem e só então mostra o login. Chamadas ao servidor: timeout 20 s + até 4 novas tentativas (1,5/3/5/8 s). */
@@ -100,8 +100,15 @@ function entrar(u,p,prog){
 }
 function quem(){return sess&&!sess.local?api('quem',{login:sess.login,t:sess.t},{tentativas:1,timeout:15000}):Promise.resolve({ok:1,local:1})}
 function sair(){
- var go=function(){clearLocalMirror();wr(null);ls('edu_nuvem_login',null);ls('edu_nuvem_ts',null);try{sessionStorage.removeItem('edu_idok')}catch(e){}location.reload()};
- salvarTudo(true);setTimeout(go,300);
+ if(demoOn())restaurarDemo();
+ var feito=false;
+ var go=function(salvou){if(feito)return;feito=true;
+  if(salvou){clearLocalMirror();limpaPendente();ls('edu_nuvem_login',null);ls('edu_nuvem_ts',null)}
+  /* offline: dados e fila ficam neste aparelho; o proximo login do MESMO aluno mescla e sobe.
+     Se entrar outro aluno, a troca de conta limpa o espelho (privacidade) antes de puxar. */
+  wr(null);try{sessionStorage.removeItem('edu_idok')}catch(e){}location.reload()};
+ salvarTudo(false).then(function(ok){go(ok&&!lerPendente())},function(){go(false)});
+ setTimeout(function(){go(!lerPendente())},6000);
 }
 
 /* ---------- identidade para o resto do site ---------- */
@@ -115,68 +122,305 @@ function preencheIdentidade(){
 }
 
 /* ---------- espelho em nuvem ---------- */
-var EXC={edu_sess:1,edu_login:1,edu_resultados:1,edu_nuvem_ts:1,edu_nuvem_login:1,edu_nome:1,edu_turma:1,edu_escola:1,edu_data:1,edu_rbx_ts:1};
+/* O que espelha: edu_* (menos identidade/sessão/controle abaixo, incl. edu_resultados em resumo),
+   robiox_v2_<login> e os prefixos de jogos já conhecidos. Prefixo novo de jogo entra aqui E na guarda
+   de demonstração (menu.js/index.html/edu-fx.js). Não espelhamos "tudo": o localStorage é da origem
+   inteira (github.io), e chaves de outros projetos não podem ir para a conta do aluno nem ser apagadas
+   na troca de aluno. Controle local (nunca sobe): edu_pendente, edu_demo_orig, edu_cfg_ts, edu_sync_fora. */
+var EXC={edu_sess:1,edu_login:1,edu_nuvem_ts:1,edu_nuvem_login:1,edu_nome:1,edu_turma:1,edu_escola:1,edu_data:1,edu_rbx_ts:1,edu_auth_teste:1,edu_pendente:1,edu_demo_orig:1,edu_cfg_ts:1,edu_sync_fora:1};
+/* configuração/preferência: vale a mais recente (nunca "maior número": cor do avatar não é progresso) */
+var CFG={edu_avatar:1,edu_gfx:1,edu_tema:1,edu_qualidade:1,edu_ultimo:1,edu_mudo:1,edu_som:1,edu_kbig:1,edu_ez:1,edu_hc:1,edu_navoff:1,edu_appz:1};
 function mirrored(k){return typeof k==='string'&&!EXC[k]&&(/^(edu_|pc47_|at32_|pm37_|cr38_|apt_|colmeia|vocab_)/.test(k)||(!!sess&&k==='robiox_v2_'+sess.login))}
-var merging=false,dirtyT=0,syncOn=false,pushing=false,dePe=false;
-function snap(){
- var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(mirrored(k))o[k]=localStorage.getItem(k)}}catch(e){}
- var s=JSON.stringify(o);
- while(s.length>40000){var big=null,bl=0;for(var k2 in o)if(o[k2].length>bl&&!/^robiox_v2_/.test(k2)){bl=o[k2].length;big=k2}if(!big)for(var k3 in o){big=k3;break}if(!big)break;delete o[big];s=JSON.stringify(o)}
- return s;
+function demoOn(){try{return sessionStorage.getItem('edu_demo')==='1'}catch(e){return false}}
+/* demonstração não contamina a conta: a guarda (menu/hub/fx) anota o valor anterior de cada chave
+   tocada em demo em edu_demo_orig; restaurar devolve tudo e apaga a anotação. */
+function restaurarDemo(){
+ if(window.EDU_DEMO_RESTAURAR)return window.EDU_DEMO_RESTAURAR();
+ var o=null;try{o=JSON.parse(localStorage.getItem('edu_demo_orig')||'null')}catch(e){}
+ if(!o||typeof o!=='object'){try{sessionStorage.removeItem('edu_demo')}catch(e){}return false}
+ merging=true;window.__eduMerging=true;
+ try{Object.keys(o).forEach(function(k){if(o[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,o[k])});localStorage.removeItem('edu_demo_orig')}catch(e){}
+ merging=false;window.__eduMerging=false;
+ try{sessionStorage.removeItem('edu_demo')}catch(e){}
+ return true;
 }
-function clearLocalMirror(){merging=true;try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(mirrored(k))ks.push(k)}ks.forEach(function(k){localStorage.removeItem(k)})}catch(e){}merging=false}
-function canSync(){return sess&&!sess.local&&sess.t&&syncOn}
+function cfgTs(k){try{var c=JSON.parse(localStorage.getItem('edu_cfg_ts')||'{}');return +c[k]||0}catch(e){return 0}}
+var merging=false,dirtyT=0,syncOn=false,pushing=false,dePe=false,gen=0,ultimoTs=0,retryT=0,estado='salvo',foraUltimo=[];
+
+/* ----- mescla pelo maior progresso (local x nuvem), campo a campo ----- */
+function parseJ(s){if(typeof s!=='string')return undefined;try{return JSON.parse(s)}catch(e){return undefined}}
+function campoNorm(n){var s=String(n||'').toLowerCase();try{s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'')}catch(e){}return s.replace(/[^a-z0-9]/g,'')}
+/* max = progresso/recorde (só cresce) · min = melhor tempo · saldo = moeda/pontos (pode gastar:
+   com carimbo _ts dos dois lados vale o mais novo; sem carimbo, o maior, como pedido) ·
+   atual = posição/vida/tempo restante (não é progresso) · lww = preferência (vale a mais recente) */
+function classeCampo(n){var c=campoNorm(n);
+ if(/(melhortempo|menortempo|temporecorde|recordetempo|besttime)/.test(c))return 'min';
+ if(/(atual|posicao|vidas|vida|restante|tentativas|cooldown|energiaatual|hp)/.test(c))return 'atual';
+ if(/(progress|fase|nivel|level|recorde|record|best|maior|estrela|stars|xp|experiencia|vitorias|wins|acertos|concluid|complet|desbloq|maxpontos|pontosmax|highscore|melhor)/.test(c))return 'max';
+ if(/(saldo|moedas|coins|dinheiro|money|creditos|rbx|pontos|score|gemas|gems|tokens)/.test(c))return 'saldo';
+ return 'lww'}
+function tsObj(o){return o&&typeof o==='object'&&!Array.isArray(o)?(+o._ts||+o.ts||+o.atualizadoEm||0):0}
+function mesclaObj(a,b,campo,ctx,prof){
+ var nuvemVence=ctx.cts>ctx.lts&&!ctx.pendente;
+ if(typeof a==='number'&&typeof b==='number'){var cl=classeCampo(campo);
+  if(cl==='max')return Math.max(a,b);
+  if(cl==='min')return a>0&&b>0?Math.min(a,b):Math.max(a,b);
+  if(cl==='saldo'){if(ctx.tsA&&ctx.tsB&&ctx.tsA!==ctx.tsB)return ctx.tsA>ctx.tsB?a:b;return Math.max(a,b)}
+  if(cl==='atual'&&ctx.tsA&&ctx.tsB&&ctx.tsA!==ctx.tsB)return ctx.tsA>ctx.tsB?a:b;
+  return nuvemVence?b:a}
+ if(typeof a==='boolean'&&typeof b==='boolean')
+  return /(concluid|complet|desbloq|feito|passou|venceu|ganho)/.test(campoNorm(campo))?(a||b):(nuvemVence?b:a);
+ if(Array.isArray(a)&&Array.isArray(b)){
+  if(!a.length)return b;if(!b.length)return a;
+  var soNum=function(x){return x.every(function(v){return typeof v==='number'})};
+  if(soNum(a)&&soNum(b)&&classeCampo(campo)==='max'){var r=[];for(var i=0;i<Math.max(a.length,b.length);i++)r.push(Math.max(a[i]||0,b[i]||0));return r}
+  var idDe=function(x){return x&&typeof x==='object'?(x.sid||x.id||x.cod||null):null};
+  if(a.every(function(x){return idDe(x)!=null})&&b.every(function(x){return idDe(x)!=null})){
+   var mapa={},ordem=[];[a,b].forEach(function(lst,li){lst.forEach(function(x){var id=String(idDe(x));
+    if(!(id in mapa)){mapa[id]=x;ordem.push(id)}else mapa[id]=mesclaObj(mapa[id],x,campo,ctx,prof+1)})});
+   return ordem.map(function(id){return mapa[id]})}
+  if(/(desbloq|itens|conquista|colecion|concluid|comprad|skins|personagens|fases)/.test(campoNorm(campo))&&
+     a.concat(b).every(function(v){return typeof v!=='object'||v===null})){
+   var visto={},uniao=[];a.concat(b).forEach(function(v){var id=typeof v+':'+v;if(!visto[id]){visto[id]=1;uniao.push(v)}});return uniao}
+  return nuvemVence?b:a}
+ if(a&&b&&typeof a==='object'&&typeof b==='object'&&prof<7){
+  var ctx2={cts:ctx.cts,lts:ctx.lts,pendente:ctx.pendente,tsA:tsObj(a)||ctx.tsA||0,tsB:tsObj(b)||ctx.tsB||0},o={},k;
+  for(k in a)o[k]=a[k];
+  for(k in b){if(!(k in o))o[k]=b[k];
+   else if(k==='_ts'||k==='ts'||k==='atualizadoEm')o[k]=Math.max(+a[k]||0,+b[k]||0);
+   else o[k]=mesclaObj(a[k],b[k],k,ctx2,prof+1)}
+  return o}
+ if(a===undefined||a===null)return b;
+ if(b===undefined||b===null)return a;
+ return nuvemVence?b:a;
+}
+/* edu_resultados: união por sid (o histórico volta em outro aparelho); entrada local completa vence o resumo */
+function mesclaResultados(loc,nuv){
+ var la=parseJ(loc),na=parseJ(nuv);la=Array.isArray(la)?la:[];na=Array.isArray(na)?na:[];
+ var mapa={},ordem=[];
+ la.concat(na).forEach(function(x){if(!x||typeof x!=='object')return;
+  var id=String(x.sid||((x.quando||'')+'|'+(x.arquivo||x.codigo||'')));
+  if(!(id in mapa)){mapa[id]=x;ordem.push(id);return}
+  var at=mapa[id],vence=String(x.quando||'')>String(at.quando||'')||Object.keys(x).length>Object.keys(at).length?x:at,perde=vence===x?at:x,o={},k;
+  for(k in perde)o[k]=perde[k];for(k in vence)o[k]=vence[k];
+  o.maximo=Math.max(+at.maximo||0,+x.maximo||0);mapa[id]=o});
+ return JSON.stringify(ordem.map(function(id){return mapa[id]})
+  .sort(function(p,q){return String(p.quando||'')<String(q.quando||'')?-1:1}).slice(-300));
+}
+/* resumo que sobe: só resultados DESTE login, sem o texto das ações nem identidade; cabe no orçamento */
+var RES_CAMPOS=['sid','login','codigo','arquivo','jogo','tema','serie','pontos','maximo','certas','erradas','segundos','quando','dia','dinheiro','gasto'];
+function resumoResultados(str,login,orcamento){
+ var a=parseJ(str);if(!Array.isArray(a)||orcamento<200)return null;
+ var meus=a.filter(function(x){return x&&x.login===login})
+  .sort(function(p,q){return String(p.quando||'')>String(q.quando||'')?-1:1});
+ var out=[],total=2,parcial=false;
+ for(var i=0;i<meus.length&&out.length<60;i++){var r={};RES_CAMPOS.forEach(function(c){if(meus[i][c]!==undefined)r[c]=meus[i][c]});
+  var t=JSON.stringify(r).length+1;if(total+t>orcamento){parcial=true;break}total+=t;out.push(r)}
+ if(out.length<meus.length)parcial=true;
+ if(!out.length)return null;
+ return {v:JSON.stringify(out.reverse()),parcial:parcial,total:meus.length,foram:out.length};
+}
+function mesclaValor(k,loc,nuv,ctx){
+ if(loc===nuv)return loc;
+ if(k==='edu_resultados')return mesclaResultados(loc,nuv);
+ if(/^robiox_v2_/.test(k)){if(loc==null)return nuv;if(nuv==null)return loc;return tsDe(loc)>=tsDe(nuv)?loc:nuv}
+ if(CFG[k]){
+  if(k==='edu_ultimo'&&loc!=null&&nuv!=null){var ta=tsObj(parseJ(loc)),tb=tsObj(parseJ(nuv));if(ta||tb)return ta>=tb?loc:nuv}
+  if(loc!=null&&(ctx.pendente||cfgTs(k)>ctx.cts))return loc;      /* mudou aqui e ainda não subiu */
+  if(loc==null&&cfgTs(k)>ctx.cts)return null;                      /* apagou aqui (ex.: qualidade automática) */
+  if(ctx.cts>ctx.lts)return nuv;
+  return loc!=null?loc:nuv}
+ var a=parseJ(loc),b=parseJ(nuv);
+ if(a!==undefined&&b!==undefined&&(typeof a==='object'||typeof b==='object'||typeof a==='number'))
+  return JSON.stringify(mesclaObj(a,b,k,{cts:ctx.cts,lts:ctx.lts,pendente:ctx.pendente,tsA:tsObj(a),tsB:tsObj(b)},0));
+ if(loc==null)return nuv;if(nuv==null)return loc;
+ return ctx.pendente||ctx.cts<=ctx.lts?loc:nuv;
+}
+
+/* ----- foto para subir (limite atual do servidor: 40 mil caracteres na chave 'edu') ----- */
+/* Prioridade: avatar/config/tema/qualidade/último jogo, RobIox, resto da config, progresso, demais,
+   e o resumo de resultados preenche o que sobrar (até 10 mil). O que não couber NÃO some em silêncio:
+   fica anotado em edu_sync_fora, no console e no menu da conta. Enviar em partes (k='edu2'...) só com
+   o servidor aceitando chaves novas — sem confirmar isso, uma chave a mais poderia ser recusada ou
+   ignorada e o aluno acharia que salvou; ver RELATORIO.md. */
+function prioridade(k){
+ if(k==='edu_avatar'||k==='edu_gfx'||k==='edu_tema'||k==='edu_qualidade'||k==='edu_ultimo')return 0;
+ if(/^robiox_v2_/.test(k))return 1;
+ if(CFG[k])return 2;
+ if(/(progress|fase|recorde|save|moedas|saldo|nivel)/i.test(k))return 3;
+ if(/^edu_/.test(k))return 4;
+ return 5;
+}
+function snapObj(){
+ var itens=[],res=null;
+ try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+  if(!mirrored(k))continue;
+  if(k==='edu_resultados'){res=localStorage.getItem(k);continue}
+  itens.push([k,localStorage.getItem(k)])}}catch(e){}
+ itens.sort(function(p,q){return prioridade(p[0])-prioridade(q[0])||p[1].length-q[1].length});
+ var o={},fora=[],total=2;
+ itens.forEach(function(it){var t=JSON.stringify(it[0]).length+JSON.stringify(it[1]).length+2;
+  if(total+t<=40000){o[it[0]]=it[1];total+=t}else fora.push(it[0])});
+ var parcialRes=false;
+ if(res&&sess){var orc=Math.min(10000,40000-total-30),r=resumoResultados(res,sess.login,orc);
+  if(r){o.edu_resultados=r.v;parcialRes=r.parcial}else if(parseJ(res)&&parseJ(res).length)parcialRes=true}
+ return {v:JSON.stringify(o),fora:fora,parcialRes:parcialRes};
+}
+function snap(){return snapObj().v}
+function clearLocalMirror(){merging=true;window.__eduMerging=true;
+ try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(mirrored(k))ks.push(k)}
+  ks.forEach(function(k){localStorage.removeItem(k)});localStorage.removeItem('edu_cfg_ts');localStorage.removeItem('edu_sync_fora')}catch(e){}
+ merging=false;window.__eduMerging=false}
+
+/* ----- fila offline persistente + indicador discreto ----- */
+function lerPendente(){try{var p=JSON.parse(localStorage.getItem('edu_pendente')||'null');return p&&p.login?p:null}catch(e){return null}}
+function gravaPendente(){if(!sess||sess.local||!sess.t||demoOn())return;
+ var p=lerPendente();if(!p||p.login!==sess.login)p={login:sess.login,desde:Date.now(),tent:0};
+ try{localStorage.setItem('edu_pendente',JSON.stringify(p))}catch(e){}indicador()}
+function limpaPendente(){try{localStorage.removeItem('edu_pendente')}catch(e){}clearTimeout(retryT);retryT=0}
+function indicador(novo){
+ if(novo)estado=novo;
+ if(NOUI)return;
+ try{css();
+  var txt=estado==='salvando'?'☁️ Salvando na conta…':
+   estado==='pendente'?'☁️ Sem internet — salva na conta quando voltar':
+   estado==='fora'?'⚠️ Salvo na conta, mas item grande ficou de fora (veja a conta)':
+   estado==='salvo'?'☁️ Salvo na conta':'';
+  var m=document.getElementById('edu-conta-sync');if(m)m.textContent=txt+(foraUltimo.length?' · fora: '+foraUltimo.join(', '):'');
+  if(!document.body)return;
+  var p=document.getElementById('edu-sync-s');
+  if(!txt){if(p)p.remove();return}
+  if(!p){p=el('<div id="edu-sync-s" role="status" aria-live="polite"></div>');document.body.appendChild(p)}
+  p.textContent=txt;p.classList.add('on');
+  clearTimeout(p._t);if(estado==='salvo')p._t=setTimeout(function(){p.classList.remove('on')},2500);
+ }catch(e){}
+}
+function canSync(){return sess&&!sess.local&&sess.t&&syncOn&&!demoOn()}
+function agendaRetry(){
+ clearTimeout(retryT);var p=lerPendente();if(!p)return;
+ var esperas=[15000,30000,60000,120000,300000],w=esperas[Math.min(p.tent||0,esperas.length-1)];
+ retryT=setTimeout(function(){tentaPendente()},w);
+}
 function pushNow(fim){
- if(!canSync())return Promise.resolve();
- if(pushing&&!fim){dePe=true;return Promise.resolve()}
- clearTimeout(dirtyT);dirtyT=0;pushing=true;dePe=false;var ts=Date.now();
- return api('nuvemsalvar',{login:sess.login,t:sess.t,k:'edu',ts:ts,v:snap()},{keepalive:!!fim,post:true,tentativas:fim?0:3}).then(function(j){pushing=false;if(j&&j.ok)ls('edu_nuvem_ts',String(ts));else if(!fim)mark();if(dePe){dePe=false;pushNow(false)}return j});
+ if(!canSync())return Promise.resolve(null);
+ if(pushing&&!fim){dePe=true;gravaPendente();return Promise.resolve(null)}
+ clearTimeout(dirtyT);dirtyT=0;pushing=true;dePe=false;
+ var genCap=gen,ts=Math.max(Date.now(),ultimoTs+1,(+ls('edu_nuvem_ts')||0)+1),foto=snapObj();
+ foraUltimo=foto.fora;
+ try{if(foraUltimo.length||foto.parcialRes){localStorage.setItem('edu_sync_fora',JSON.stringify({ts:ts,fora:foraUltimo,resultadosParcial:!!foto.parcialRes}));
+   if(window.console&&console.warn)console.warn('[Ludopédia] não coube na conta (40 mil):',foraUltimo.join(', '))}
+  else localStorage.removeItem('edu_sync_fora')}catch(e){}
+ indicador('salvando');
+ return api('nuvemsalvar',{login:sess.login,t:sess.t,k:'edu',ts:ts,v:foto.v},{keepalive:!!fim,post:true,tentativas:fim?0:3})
+ .then(function(j){pushing=false;
+  if(j&&j.ok){ls('edu_nuvem_ts',String(ts));ultimoTs=Math.max(ultimoTs,ts);
+   if(gen===genCap)limpaPendente();else{gravaPendente();mark()}
+   indicador(foraUltimo.length?'fora':'salvo')}
+  else{var p=lerPendente()||{login:sess.login,desde:Date.now(),tent:0};p.tent=(p.tent||0)+1;
+   try{localStorage.setItem('edu_pendente',JSON.stringify(p))}catch(e){}
+   indicador('pendente');if(!fim)agendaRetry()}
+  if(dePe){dePe=false;pushNow(false)}
+  return j});
 }
 /* cópia do RobIox (R$, cofrinho) também na chave 'rbx', com o _ts do próprio jogo (o servidor recusa ts mais antigo) */
 function tsDe(v){if(typeof v!=='string'||v.indexOf('"_ts"')<0)return 0;try{var o=JSON.parse(v);return o&&typeof o==='object'?(+o._ts||0):0}catch(e){return 0}}
 function pushRbx(fim){
- if(NOUI||!sess||sess.local||!sess.t)return Promise.resolve();
+ if(NOUI||!sess||sess.local||!sess.t||demoOn())return Promise.resolve(null);
  var k='robiox_v2_'+sess.login,v=ls(k),ts=tsDe(v),ult=String(ls('edu_rbx_ts')||'');
- if(!ts||!v||v.length>40000||ult===sess.login+':'+ts)return Promise.resolve();
- return api('nuvemsalvar',{login:sess.login,t:sess.t,k:'rbx',ts:ts,v:v},{keepalive:!!fim,post:true,tentativas:fim?0:3}).then(function(j){if(j&&j.ok)ls('edu_rbx_ts',sess.login+':'+ts);return j});
+ if(!ts||!v||v.length>40000||ult===sess.login+':'+ts)return Promise.resolve(null);
+ return api('nuvemsalvar',{login:sess.login,t:sess.t,k:'rbx',ts:ts,v:v},{keepalive:!!fim,post:true,tentativas:fim?0:3})
+ .then(function(j){if(j&&j.ok)ls('edu_rbx_ts',sess.login+':'+ts);else gravaPendente();return j});
 }
 function salvarTudo(fim){
+ if(demoOn())return Promise.resolve(true);
  var ps=[pushNow(fim),pushRbx(fim)];
- return Promise.all(ps).then(function(){return true},function(){return false});
+ return Promise.all(ps).then(function(){return !lerPendente()},function(){return false});
 }
 /* salvamento imediato (fim de fase/atividade, mudança de saldo): não espera o intervalo de 8 s */
-function salvarJa(){if(!sess||sess.local)return Promise.resolve();if(!syncOn){mark();return pushRbx(false)}return salvarTudo(false)}
-function mark(){if(!canSync()||merging)return;clearTimeout(dirtyT);dirtyT=setTimeout(function(){pushNow(false);pushRbx(false)},8000)}
+function salvarJa(){if(!sess||sess.local||demoOn())return Promise.resolve();
+ if(!syncOn){gravaPendente();return sincronizar()}return salvarTudo(false)}
+function mark(){if(merging||window.__eduMerging||demoOn()||!sess||sess.local||!sess.t)return;
+ gen++;gravaPendente();
+ clearTimeout(dirtyT);dirtyT=setTimeout(function(){tentaPendente()},8000)}
+/* tenta esvaziar a fila: primeiro puxa e mescla (não sobrescreve o outro aparelho), depois sobe */
+var sincronizando=false,syncPromise=null;
+function tentaPendente(){
+ if(!sess||sess.local||!sess.t||demoOn()||sincronizando)return Promise.resolve(false);
+ if(!lerPendente()&&syncOn)return pushRbx(false).then(function(){return true});
+ return sincronizar();
+}
+function sincronizar(){
+ if(!sess||sess.local||!sess.t||demoOn())return Promise.resolve(false);
+ if(sincronizando&&syncPromise)return syncPromise;
+ sincronizando=true;
+ syncPromise=pull().then(function(ch){
+  var p=lerPendente();
+  var sobe=p||ch||!syncOn;
+  var fim2=function(){sincronizando=false;syncPromise=null;return ch};
+  if(!sobe)return pushRbx(false).then(fim2,fim2);
+  return salvarTudo(false).then(fim2,fim2);
+ },function(){sincronizando=false;syncPromise=null;return false});
+ return syncPromise;
+}
 (function hook(){
  try{var _s=Storage.prototype.setItem,_r=Storage.prototype.removeItem;
   Storage.prototype.setItem=function(k){var r=_s.apply(this,arguments);try{if(this===localStorage&&mirrored(k))mark()}catch(e){}return r};
   Storage.prototype.removeItem=function(k){var r=_r.apply(this,arguments);try{if(this===localStorage&&mirrored(k))mark()}catch(e){}return r};
  }catch(e){}
- addEventListener('pagehide',function(){if(dirtyT)pushNow(true);pushRbx(true)});
- document.addEventListener('visibilitychange',function(){if(document.hidden){if(dirtyT)pushNow(true);pushRbx(true)}else tick()});
+ addEventListener('pagehide',function(){if(demoOn())return;if(dirtyT)pushNow(true);pushRbx(true)});
+ document.addEventListener('visibilitychange',function(){
+  if(document.hidden){if(!demoOn()){if(dirtyT)pushNow(true);pushRbx(true)}}
+  else{tick();tentaPendente()}});
+ addEventListener('online',function(){var p=lerPendente();if(p){p.tent=0;try{localStorage.setItem('edu_pendente',JSON.stringify(p))}catch(e){}}tentaPendente()});
+ setInterval(function(){if(lerPendente())tentaPendente()},60000);   /* fila offline: tenta de minuto em minuto */
 })();
-/* traz a nuvem: chave a chave; valores com _ts (ex.: robiox_v2_<login>) só são trocados se a cópia da nuvem for MAIS NOVA */
+/* traz a nuvem e MESCLA com o local (maior progresso por campo; config pela mais recente;
+   pendência local nunca é apagada por foto antiga da nuvem). Devolve true se algo local mudou. */
 function pull(semRbx){
- if(!sess||sess.local||!sess.t)return Promise.resolve(false);
- if(ls('edu_nuvem_login')!==sess.login){clearLocalMirror();ls('edu_nuvem_ts','0');ls('edu_nuvem_login',sess.login)}
+ if(!sess||sess.local||!sess.t||demoOn())return Promise.resolve(false);
+ if(ls('edu_nuvem_login')!==sess.login){clearLocalMirror();ls('edu_nuvem_ts','0');ls('edu_nuvem_login',sess.login);
+  var p0=lerPendente();if(p0&&p0.login!==sess.login)limpaPendente()}
  return api('nuvemcarregar',{login:sess.login,t:sess.t,k:'edu'},{tentativas:2}).then(function(j){
-  if(!j||!j.ok){if(j&&j.net)syncOn=true;return false}   /* sem servidor: segue local e sincroniza depois (ts local vence) */
+  if(!j||!j.ok){if(j&&j.net){syncOn=true;indicador('pendente')}return false}   /* sem servidor: segue local, fila tenta depois */
   syncOn=true;
-  var lts=+ls('edu_nuvem_ts')||0,cts=+j.ts||0,ch=0,maisNovo=0;
-  if(j.v&&cts>lts){
+  var lts=+ls('edu_nuvem_ts')||0,cts=+j.ts||0,ch=0;
+  ultimoTs=Math.max(ultimoTs,cts);
+  var pend=!!lerPendente(),ctx={cts:cts,lts:lts,pendente:pend},difereDaNuvem=false;
+  if(j.v){
    var v=j.v;try{if(typeof v==='string')v=JSON.parse(v)}catch(e){v=null}
-   if(v&&typeof v==='object'){merging=true;try{for(var k in v){if(!mirrored(k))continue;var loc=localStorage.getItem(k);if(loc===v[k])continue;
-      if(/^robiox_v2_/.test(k)){if(semRbx)continue;var tl=tsDe(loc),tc=tsDe(v[k]);if(loc&&tl>=tc){maisNovo=1;continue}}
-      localStorage.setItem(k,v[k]);ch++}}catch(e){}merging=false;ls('edu_nuvem_ts',String(cts));if(maisNovo)mark()}
-  }else if(!j.v||cts<=lts){mark()}
+   if(v&&typeof v==='object'){
+    merging=true;window.__eduMerging=true;
+    try{for(var k in v){if(!mirrored(k))continue;if(semRbx&&/^robiox_v2_/.test(k))continue;
+      var loc=localStorage.getItem(k),m=mesclaValor(k,loc,v[k],ctx);
+      if(m!==v[k])difereDaNuvem=true;
+      if(m===loc)continue;
+      if(m===null)localStorage.removeItem(k);else localStorage.setItem(k,m);
+      ch++}
+     /* chave só local (jogo novo neste aparelho) também precisa subir */
+     for(var i=0;i<localStorage.length;i++){var k2=localStorage.key(i);
+      if(mirrored(k2)&&!(k2 in v)&&(k2!=='edu_resultados'||resumoResultados(localStorage.getItem(k2),sess.login,10000))){difereDaNuvem=true;break}}
+    }catch(e){}
+    merging=false;window.__eduMerging=false;
+   }
+  }else difereDaNuvem=true;
+  ls('edu_nuvem_ts',String(Math.max(lts,cts)));
+  if(difereDaNuvem){gen++;gravaPendente();clearTimeout(dirtyT);dirtyT=setTimeout(function(){tentaPendente()},8000)}
+  else if(!pend)indicador('salvo');
+  if(ch)try{window.dispatchEvent(new CustomEvent('edu-sync-aplicado',{detail:{login:sess.login}}))}catch(e){}
   return ch>0;
  });
 }
 function pullEReload(){
  return pull().then(function(ch){
-  if(ch){var ult=0;try{ult=+sessionStorage.getItem('edu_auth_rl')||0}catch(e){}
+  if(ch&&!window.EDU_AUTH_PULL_SEM_RELOAD){var ult=0;try{ult=+sessionStorage.getItem('edu_auth_rl')||0}catch(e){}
    if(Date.now()-ult>20000){try{sessionStorage.setItem('edu_auth_rl',String(Date.now()))}catch(e){}location.reload();return true}}
   return false});
+}
+/* depois do login pelo modal do hub (edu-login.js): desfaz demo, puxa/mescla e sobe o que houver */
+function aposLogin(){
+ if(demoOn())restaurarDemo();
+ syncOn=!!(sess&&!sess.local&&sess.t);
+ return sincronizar();
 }
 
 /* ---------- validade da sessão (1h40): aviso 5 min antes, salvar e pedir login ao expirar ---------- */
@@ -185,7 +429,7 @@ function restante(){return sess?sess.exp-Date.now():0}
 function fmtRest(ms){var m=Math.max(0,Math.ceil(ms/6e4));return m>=60?Math.floor(m/60)+'h'+('0'+m%60).slice(-2):m+' min'}
 function vigia(){if(vigT)return;vigT=setInterval(tick,15000);tick()}
 function tick(){
- if(!sess||sess.mestre||saindo)return;
+ if(!sess||sess.mestre||saindo||demoOn())return;
  try{var s2=JSON.parse(localStorage.getItem('edu_sess')||'null');if(s2&&s2.login===sess.login&&s2.exp>sess.exp&&s2.t){sess=s2}}catch(e){}  /* renovada em outra aba */
  var r=restante();
  if(r<=0){expirar();return}
@@ -221,7 +465,9 @@ var CSS='#edu-gate,#edu-gate *{box-sizing:border-box}#edu-gate{position:fixed;in
 +'#edu-conta-m.on{display:block}#edu-conta-m b{display:block;margin-bottom:4px}#edu-conta-m small{display:block;color:#555;font:600 12px Arial;margin-bottom:6px}#edu-conta-m button{display:block;width:100%;margin-top:6px;border:2px solid #cfd8ec;background:#f4f7fc;color:#16213a;border-radius:10px;padding:8px;font:800 14px Arial;cursor:pointer}'
 +'#edu-conta-f{position:fixed;left:8px;bottom:8px;z-index:2147483001;border:0;border-radius:99px;background:#16213acc;color:#fff;font:800 13px Arial;padding:6px 12px;cursor:pointer}'
 +'#edu-toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483646;max-width:min(92vw,460px);background:#16213aee;color:#fff;font:700 14px "Segoe UI",Arial,sans-serif;padding:10px 16px;border-radius:12px;box-shadow:0 6px 20px #0005;text-align:center}'
-+'@media print{#edu-gate,#edu-conta-m,#edu-conta-f,#edu-toast{display:none!important}}';
++'#edu-sync-s{position:fixed;left:50%;bottom:8px;transform:translateX(-50%) translateY(8px);z-index:2147483000;background:#16213ad9;color:#fff;font:700 12px "Segoe UI",Arial,sans-serif;padding:5px 12px;border-radius:99px;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s;max-width:92vw;text-align:center}'
++'#edu-sync-s.on{opacity:1;transform:translateX(-50%)}'
++'@media print{#edu-gate,#edu-conta-m,#edu-conta-f,#edu-toast,#edu-sync-s{display:none!important}}';
 function css(){if(document.getElementById('edu-gate-css'))return;var s=document.createElement('style');s.id='edu-gate-css';s.textContent=CSS;(document.head||document.documentElement).appendChild(s)}
 function el(h){var d=document.createElement('div');d.innerHTML=h;return d.firstChild}
 function gate(html){css();var g=document.getElementById('edu-gate');if(g)g.remove();g=el('<div id="edu-gate" role="dialog" aria-modal="true"><div class="gb">'+html+'</div></div>');
@@ -247,15 +493,17 @@ function telaLogin(msg,preL){
    liberar(true)})};
 }
 function liberar(novo){
+ if(demoOn())restaurarDemo();   /* o que foi feito na demonstracao nao entra na conta */
  fecha();preencheIdentidade();ready=true;
  if(novo&&!(sess&&sess.local)){
   var g=gate('<div class="gl">Ludopédia</div><h2>Carregando…</h2><p class="s">Buscando o seu progresso salvo.</p>');
-  pull().then(function(ch){fecha();if(ch)location.reload();else fim()},function(){fecha();fim()});
+  sincronizar().then(function(ch){fecha();if(ch&&!window.EDU_AUTH_PULL_SEM_RELOAD)location.reload();else fim()},function(){fecha();fim()});
   setTimeout(function(){if(document.getElementById('edu-gate')){fecha();fim()}},12000);
  }else fim();
 }
 function fim(){
- if(sess&&!sess.local)syncOn=true;
+ if(sess&&!sess.local&&!demoOn())syncOn=true;
+ if(lerPendente()&&sess&&!sess.local&&sess.t&&!demoOn()){indicador('pendente');setTimeout(tentaPendente,1500)}
  if(document.body)contaBtn();else document.addEventListener('DOMContentLoaded',contaBtn);
  vigia();
  var l=cbs;cbs=[];l.forEach(function(f){try{f(sess)}catch(e){}});
@@ -264,11 +512,12 @@ function fim(){
 function contaBtn(){
  if(NOUI||!sess||document.getElementById('edu-conta-b')||document.getElementById('edu-conta-f'))return;css();
  var t0=Date.now(),L=sess.login;
- function menu(btn){var m=document.getElementById('edu-conta-m');if(!m){m=el('<div id="edu-conta-m"><b></b><small id="edu-conta-t"></small><button type="button" data-a="x">🚪 Sair</button></div>');
+ function menu(btn){var m=document.getElementById('edu-conta-m');if(!m){m=el('<div id="edu-conta-m"><b></b><small id="edu-conta-t"></small><small id="edu-conta-sync"></small><button type="button" data-a="x">🚪 Sair</button></div>');
   m.querySelector('b').textContent=(sess.mestre?'Professor':sess.login==='teste'||sess.login==='mainara'?'Conta de teste':'Conta ')+(sess.mestre||sess.local?' ('+sess.login+')':' '+sess.login);
   m.onclick=function(e){var a=e.target.getAttribute&&e.target.getAttribute('data-a');if(a==='x')sair()};document.body.appendChild(m);
   document.addEventListener('pointerdown',function(e){if(m.classList.contains('on')&&!m.contains(e.target)&&e.target!==btn)m.classList.remove('on')},true)}
   var t=m.querySelector('#edu-conta-t');if(t)t.textContent=sess&&!sess.mestre?'⏱ Sessão: '+fmtRest(restante())+' restantes':'';
+  indicador(lerPendente()?'pendente':estado);
   m.classList.toggle('on')}
  (function tenta(){
   var nav=document.getElementById('edu-nav');
@@ -292,6 +541,8 @@ function limpaParamL(){try{var u=new URL(location.href);if(u.searchParams.has('l
 /* ---------- partida ---------- */
 function iniciar(){
  var ql=loginQR();
+ if(demoOn()&&!ql){ready=!!sess;if(sess)vigia();fim();return}   /* demonstracao: sem porteiro, sem nuvem */
+ if(demoOn()&&ql)restaurarDemo();
  if(ql&&!(sess&&(sess.login===ql||sess.mestre))){
   if(sess){salvarTudo(true);clearLocalMirror();wr(null);ls('edu_nuvem_login',null);ls('edu_nuvem_ts',null)}
   var cur=ql;limpaParamL();
@@ -309,7 +560,8 @@ function iniciar(){
   ready=true;if(!NOUI)preencheIdentidade();
   quem().then(function(j){
    if(j&&j.ok){if(j.turma&&sess&&sess.turma!==j.turma){sess.turma=j.turma;wr(sess)}
-    if(!NOUI)pullEReload().then(function(){});else pull(true);fim();return}
+    if(!NOUI){if(window.EDU_AUTH_PULL_SEM_RELOAD)sincronizar();else pullEReload().then(function(){if(lerPendente())tentaPendente()})}
+    else pull(true);fim();return}
    if(!(j&&j.relogin)){syncOn=true;fim();return}     /* servidor fora/ocupado: modo local enquanto a sessão for válida (não pede login) */
    var L=sess&&sess.login;wr(null);ready=false;if(NOUI){location.reload();return}telaLogin('Sua sessão terminou. Entre de novo.',L)});
   return;
@@ -322,9 +574,12 @@ function iniciar(){
 window.EDU_AUTH={
  onReady:function(f){if(ready)try{f(sess)}catch(e){}else cbs.push(f)},
  sessao:function(){return sess},login:function(){return sess?sess.login:''},token:function(){return sess&&sess.t||''},
- entrar:entrar,quem:quem,sair:function(){if(NOUI){salvarTudo(true);wr(null);ls('edu_nuvem_login',null)}else sair()},
+ entrar:entrar,quem:quem,sair:function(){if(NOUI){if(demoOn())restaurarDemo();salvarTudo(true);wr(null)}else sair()},
  api:api,hash:hash,pull:pull,push:function(){return pushNow(false)},turmaDe:turmaDe,
  salvarJa:salvarJa,salvarTudo:salvarTudo,restante:restante,validadeMin:SESS_MIN,aquecer:aquecer,pedirLogin:pedirLogin,
+ aposLogin:aposLogin,sincronizar:sincronizar,restaurarDemo:restaurarDemo,demoAtiva:demoOn,
+ pendente:lerPendente,estadoSync:function(){return estado},
+ _sync:{mesclaValor:mesclaValor,mesclaResultados:mesclaResultados,resumoResultados:resumoResultados,classeCampo:classeCampo,snapObj:snapObj,mirrored:mirrored},
  trocaForcada:function(ok){if(ok)ok()},
  telaLogin:telaLogin,fecha:fecha,
  reg:RE,especial:RESP
