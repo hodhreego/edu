@@ -44,7 +44,7 @@
 try{if(/^\s*teste( de aluno)?\s*$/i.test(localStorage.getItem('edu_nome')||''))localStorage.removeItem('edu_nome')}catch(e){}
 /* edu-fx.js: gráficos/física/controles adaptáveis em todos os jogos (leve, sem biblioteca). */
 (function(){try{if(window.EduFX||document.querySelector('script[src^="edu-fx.js"]'))return;
- var sc=document.createElement('script');sc.src='edu-fx.js?v=4';sc.defer=true;document.head.appendChild(sc)}catch(e){}})();
+ var sc=document.createElement('script');sc.src='edu-fx.js?v=5';sc.defer=true;document.head.appendChild(sc)}catch(e){}})();
 window.EDU_DEMO=function(){try{return sessionStorage.getItem('edu_demo')==='1'}catch(e){return false}};
 window.EDU_COD=function(){var f=decodeURIComponent(location.pathname.split('/').pop()),r='';if(typeof JOGOS!=='undefined')JOGOS.forEach(function(j){if(j.href===f)r=j.cod});return r};
 /* Porteiro (edu-auth.js?v=6): DESLIGADO por padrao; liga com EDU_AUTH_ON===true em config.js ou localStorage.edu_auth_teste (?auth=1 / ?auth=0). */

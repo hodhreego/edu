@@ -586,3 +586,126 @@ if(window.EduFX){
 }
 window.EduQualidade=Q;
 })();
+
+/* ===== Exercícios da SEED: visual e legibilidade (frente seed) =====
+   Camada compartilhada SÓ para os 153 jogos exercicios-{en6,en8,rec6,rec9,fin3em}-aulas-*-jogo.html
+   (temas ex-* do catalogo.js). Todos têm o mesmo molde inline (#av/.cab/#pergunta/.alts/.alt/.fb/.btn)
+   e carregam menu.js, que carrega este edu-fx.js — por isso NÃO é preciso editar os 153 HTML.
+   Não mexe em conteúdo, códigos, URLs, lista suspensa (só o tamanho dela) nem em salvamento/conta:
+   é CSS injetado + shake no erro (o acerto já celebra com som/confete no bloco acima).
+   Leve para o Galaxy A03: gradientes estáticos, sem blur/filtro/imagem nova, animação só transform/opacity
+   e desligada com prefers-reduced-motion. Alto contraste (html.edu-hc do menu.js) continua vencendo:
+   aqui não há !important. */
+(function () {
+  'use strict';
+  var m = /\/exercicios-(en6|en8|rec6|rec9|fin3em)-aulas-[^/]+-jogo\.html$/.exec(location.pathname);
+  if (!m || window.__eduSeedVisual) return;
+  var CORES = { /* mesma cor do tema no catalogo.js (rec9 roxo, como no catálogo) */
+    en6: ['#c62828', '#7f1d1d'], en8: ['#b91c1c', '#7f1d1d'],
+    rec6: ['#0e7490', '#164e63'], rec9: ['#6d28d9', '#3b1470'],
+    fin3em: ['#4338ca', '#1e1b4b']
+  };
+  function aplicar() {
+    if (window.__eduSeedVisual) return;
+    if (!document.querySelector('#av #pergunta') || !document.querySelector('#av .alts')) return;
+    window.__eduSeedVisual = 1;
+    var cor = CORES[m[1]];
+    var raiz = document.documentElement;
+    raiz.classList.add('edu-seed');
+    raiz.dataset.eduSeed = m[1];
+    raiz.style.setProperty('--seed-cor', cor[0]);
+    raiz.style.setProperty('--seed-cor2', cor[1]);
+    var st = document.createElement('style');
+    st.id = 'edu-seed-css';
+    st.textContent = [
+      /* fundo com profundidade leve (gradientes estáticos, sem custo por quadro) */
+      'html.edu-seed body{background-color:#e7edf8;background-image:radial-gradient(circle at 12% -6%,rgba(255,255,255,.95),rgba(255,255,255,0) 42%),radial-gradient(circle at 105% 12%,var(--seed-cor) 0,rgba(255,255,255,0) 34%),linear-gradient(180deg,#eef3fc,#dde7f6);color:#141d38}',
+      'html.edu-seed #av{max-width:940px;padding:clamp(12px,3vw,22px) clamp(10px,3vw,20px) 48px}',
+      /* cabeçalho do exercício */
+      'html.edu-seed #av .cab{position:relative;overflow:hidden;border-radius:20px;padding:clamp(16px,4vw,24px) clamp(16px,4.5vw,28px);margin-bottom:16px;background:linear-gradient(128deg,var(--seed-cor) 0%,var(--seed-cor2) 78%);box-shadow:0 10px 24px rgba(20,29,56,.28),inset 0 2px 0 rgba(255,255,255,.35)}',
+      'html.edu-seed #av .cab::before{content:"";position:absolute;right:-44px;top:-58px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.34),rgba(255,255,255,0) 68%)}',
+      'html.edu-seed #av .cab::after{content:"✏️ SEED";position:absolute;right:14px;bottom:12px;background:rgba(255,255,255,.94);color:#141d38;font:900 12px "Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.08em;padding:5px 11px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.25)}',
+      'html.edu-seed #av .cab h1{position:relative;font-size:clamp(21px,5.4vw,31px);line-height:1.22;letter-spacing:.01em;text-shadow:0 2px 6px rgba(0,0,0,.35);padding-right:86px}',
+      'html.edu-seed #av .cab p{position:relative;font-size:clamp(15px,3.9vw,17.5px);line-height:1.4;font-weight:700;opacity:1;margin-top:7px;padding-right:86px}',
+      /* barra de progresso e pontos */
+      'html.edu-seed #av .barra{font-size:clamp(16px,4.2vw,18.5px);font-weight:900;gap:12px;margin-bottom:14px;color:#141d38}',
+      'html.edu-seed #av .prog{height:17px;background:#c3d0e8;border:2px solid #9db1d4;box-shadow:inset 0 2px 4px rgba(20,29,56,.25)}',
+      'html.edu-seed #av .prog i{background:repeating-linear-gradient(45deg,var(--seed-cor) 0 14px,var(--seed-cor2) 14px 28px);border-radius:99px;transition:width .45s ease}',
+      'html.edu-seed #edu-nav .en-coin{background:#fff7d6;border:2px solid #e3b505;color:#5c4300;border-radius:99px;padding:6px 14px;font-size:16px;font-weight:900;zoom:1}',
+      /* cartão e pergunta bem legíveis */
+      'html.edu-seed #av .card{background:#fff;border:2px solid #c9d6ee;border-radius:22px;padding:clamp(17px,4.4vw,28px);box-shadow:0 4px 0 rgba(20,29,56,.12),0 16px 34px rgba(20,29,56,.16)}',
+      'html.edu-seed #av #pergunta{font-size:clamp(19.5px,4.9vw,25px);line-height:1.55;font-weight:700;color:#101830;margin-bottom:18px;overflow-wrap:break-word}',
+      'html.edu-seed #av #pergunta img,html.edu-seed #av .alt img,html.edu-seed #av .fb img{border-radius:14px;border:2px solid #c9d6ee;max-height:62vh;object-fit:contain;background:#fff}',
+      'html.edu-seed #av .tb{font-size:.92em;max-width:100%}',
+      'html.edu-seed #av .tb td{border:2px solid #8ea3c8;padding:8px 13px;font-weight:800;background:#f4f8ff}',
+      /* alternativas: alvo de toque grande, letra em círculo colorido */
+      'html.edu-seed #av .alts{gap:13px}',
+      'html.edu-seed #av .alt{align-items:center;gap:14px;min-height:60px;border:3px solid #a9bce0;border-radius:17px;padding:15px 17px;font-size:clamp(17.5px,4.5vw,20.5px);line-height:1.45;font-weight:700;color:#101830;background:linear-gradient(180deg,#fff,#f2f6ff);box-shadow:0 3px 0 rgba(20,29,56,.16);transition:transform .12s ease,border-color .12s ease,background .12s ease}',
+      'html.edu-seed #av .alt:hover:not(:disabled),html.edu-seed #av .alt:focus-visible{border-color:var(--seed-cor);background:#fff;transform:translateY(-2px)}',
+      'html.edu-seed #av .alt:active:not(:disabled){transform:translateY(1px);box-shadow:0 1px 0 rgba(20,29,56,.16)}',
+      'html.edu-seed #av .alt>b{width:40px;height:40px;font-size:18px;font-weight:900;color:#fff;background:linear-gradient(150deg,var(--seed-cor),var(--seed-cor2));box-shadow:0 3px 8px rgba(20,29,56,.32),inset 0 2px 0 rgba(255,255,255,.4)}',
+      'html.edu-seed #av .alt.ok{border-color:#087f43;background:#d9f4e4;box-shadow:0 3px 0 rgba(8,127,67,.45)}',
+      'html.edu-seed #av .alt.ok>b{background:linear-gradient(150deg,#12b76a,#087f43)}',
+      'html.edu-seed #av .alt.no{border-color:#c81e1e;background:#ffe1de;box-shadow:0 3px 0 rgba(200,30,30,.4)}',
+      'html.edu-seed #av .alt.no>b{background:linear-gradient(150deg,#f04438,#b42318)}',
+      'html.edu-seed #av .alt:disabled{opacity:1}',
+      /* explicação */
+      'html.edu-seed #av .fb{margin-top:16px;border-radius:17px;padding:16px 18px;font-size:clamp(17px,4.3vw,19.5px);line-height:1.58;color:#101830}',
+      'html.edu-seed #av .fb.c{background:#d9f4e4;border:3px solid #087f43}',
+      'html.edu-seed #av .fb.e{background:#fff1cf;border:3px solid #b77900}',
+      'html.edu-seed #av .fb h3{font-size:clamp(19px,4.8vw,22px);margin-bottom:7px}',
+      /* botões Próxima / Fazer de novo */
+      'html.edu-seed #av .nav{margin-top:18px}',
+      'html.edu-seed #av .btn{min-height:58px;border-radius:16px;padding:14px 28px;font-size:clamp(17.5px,4.6vw,20px);font-weight:900;color:#fff;background:linear-gradient(150deg,var(--seed-cor),var(--seed-cor2));box-shadow:0 5px 0 rgba(20,29,56,.35),0 12px 22px rgba(20,29,56,.22)}',
+      'html.edu-seed #av .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 rgba(20,29,56,.35)}',
+      'html.edu-seed #av .btn:disabled{opacity:.45;box-shadow:none}',
+      'html.edu-seed #av .btn.sec{background:#dbe5f5;color:#141d38}',
+      '@media(max-width:560px){html.edu-seed #av .nav .btn{flex:1 1 100%}}',
+      /* tela final */
+      'html.edu-seed #av #jg-fim h2{font-size:clamp(24px,6vw,34px);line-height:1.2}',
+      'html.edu-seed #av .nota{font-size:clamp(46px,12vw,72px);color:#087f43;text-shadow:0 3px 0 rgba(8,127,67,.22)}',
+      'html.edu-seed #av #nota2{font-size:clamp(17.5px,4.6vw,20px);font-weight:800}',
+      'html.edu-seed #av .fonte{font-size:14.5px;font-weight:700;color:#35426b;margin-top:18px}',
+      /* lista suspensa do cabeçalho (Matéria/Tema/Jogo): alvo e letra maiores nestes jogos */
+      'html.edu-seed #edu-nav .sels{gap:8px;padding:6px;border:2px solid #c9d6ee;border-radius:17px;background:#eef3fc}',
+      'html.edu-seed #edu-nav .sels label span{font-size:11px;color:#35426b;padding-left:12px}',
+      'html.edu-seed #edu-nav select{min-height:50px;max-width:230px;border:2px solid #a9bce0;background-color:#fff;border-radius:13px;padding:10px 36px 10px 13px;font-size:16.5px;font-weight:800;color:#101830;background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'15\' height=\'9\'%3E%3Cpath d=\'M1.5 1.5l6 6 6-6\' fill=\'none\' stroke=\'%23141830\' stroke-width=\'2.4\' stroke-linecap=\'round\'/%3E%3C/svg%3E");background-position:right 11px center}',
+      'html.edu-seed #edu-nav select:focus{outline:3px solid var(--seed-cor);outline-offset:1px;background-color:#fff}',
+      'html.edu-seed #edu-nav a.n,html.edu-seed #edu-nav button.ac{min-height:48px;min-width:48px;font-size:16px}',
+      'html.edu-seed #edu-nav form.cod button{min-height:44px;font-size:15px;padding:8px 16px}',
+      'html.edu-seed #edu-nav form.cod input{font-size:17px;padding:8px 0}',
+      '@media(max-width:900px){html.edu-seed #edu-nav select{max-width:none}html.edu-seed #edu-nav .sels label:last-of-type{flex:1.7 1 0}}',
+      /* celular estreito: Matéria e Tema lado a lado, Jogo (título longo) na linha inteira */
+      '@media(max-width:620px){html.edu-seed #edu-nav .sels{display:grid;grid-template-columns:1fr 1fr;width:100%}html.edu-seed #edu-nav .sels .div{display:none}html.edu-seed #edu-nav .sels label{min-width:0}html.edu-seed #edu-nav .sels label:last-of-type{grid-column:1/-1}}',
+      /* modo escuro do aparelho: mantém contraste forte sem clarear a tela toda */
+      '@media(prefers-color-scheme:dark){' +
+        'html.edu-seed body{background-color:#0e1530;background-image:linear-gradient(180deg,#131c3d,#0b1128);color:#f2f5ff}' +
+        'html.edu-seed #av .card{background:#182242;border-color:#3d4f85}' +
+        'html.edu-seed #av #pergunta,html.edu-seed #av .fb{color:#f7f9ff}' +
+        'html.edu-seed #av .barra{color:#f2f5ff}html.edu-seed #av .prog{background:#2a3763;border-color:#4a5d99}' +
+        'html.edu-seed #av .alt{background:linear-gradient(180deg,#22305c,#1b2750);border-color:#5268a8;color:#f7f9ff}' +
+        'html.edu-seed #av .alt:hover:not(:disabled),html.edu-seed #av .alt:focus-visible{background:#2a3a6e}' +
+        'html.edu-seed #av .alt.ok{background:#0d3d27;border-color:#2fbf71}html.edu-seed #av .alt.no{background:#4a1714;border-color:#ff6b5e}' +
+        'html.edu-seed #av .fb.c{background:#0d3d27;border-color:#2fbf71}html.edu-seed #av .fb.e{background:#453207;border-color:#e3b505}' +
+        'html.edu-seed #av .tb td{background:#22305c;border-color:#5268a8;color:#f7f9ff}' +
+        'html.edu-seed #av .fonte{color:#c3cfee}html.edu-seed #av .nota{color:#4ade80}' +
+        'html.edu-seed #edu-nav .sels{background:#131c3d;border-color:#3d4f85}' +
+        'html.edu-seed #edu-nav .sels label span{color:#c3cfee}' +
+        'html.edu-seed #edu-nav select{background-color:#22305c;border-color:#5268a8;color:#f7f9ff}' +
+        'html.edu-seed #edu-nav select{background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'15\' height=\'9\'%3E%3Cpath d=\'M1.5 1.5l6 6 6-6\' fill=\'none\' stroke=\'%23f7f9ff\' stroke-width=\'2.4\' stroke-linecap=\'round\'/%3E%3C/svg%3E")}html.edu-seed #edu-nav select:focus{background-color:#2a3a6e}}',
+      '@media(prefers-reduced-motion:reduce){html.edu-seed #av .alt,html.edu-seed #av .prog i{transition:none}html.edu-seed #av .alt:hover:not(:disabled){transform:none}}',
+      '@media print{html.edu-seed body{background:#fff}html.edu-seed #av .cab::after{display:none}html.edu-seed #av .card,html.edu-seed #av .alt{box-shadow:none}}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(st);
+    /* erro também balança e soa (acerto já celebra no EduFX); não altera a resposta salva */
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest && e.target.closest('#av .alt');
+      if (!b) return;
+      setTimeout(function () {
+        if (b.classList.contains('no') && window.EduFX && EduFX.shake) EduFX.shake(b);
+      }, 0);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aplicar);
+  else aplicar();
+})();
