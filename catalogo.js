@@ -28,6 +28,7 @@ const MATS=[
  {id:'de',nome:'Deutsch',ic:FDE,cor:'#374151',sub:'Präpositionen',play:'Spielen'}
 ];
 const TEMAS=[
+ {id:'consoles',mat:'mat',nome:'Mini jogos e consoles de referência',icon:'🎮',cor:'#e60012',desc:'Mini jogos estilo Game Boy, Game Boy Color, Game Boy Advance, Nintendo Switch e 3D estilo PlayStation 2. Simulações originais, sem ROMs.'},
  {id:'inteiros',mat:'mat',nome:'Números inteiros',icon:'➕',cor:'#1f4fd8',desc:'Sinais, adição, subtração e multiplicação com números positivos e negativos.'},
  {id:'fracoes',mat:'mat',nome:'Frações',icon:'🍕',cor:'#e8590c',desc:'Da figura pintada às contas com frações.'},
  {id:'porcentagem',mat:'mat',nome:'Porcentagem',icon:'🔟',cor:'#c2185b',desc:'50%, 10% e 25%: metade, décima parte e um quarto, até os descontos da loja.'},
@@ -77,6 +78,11 @@ const TEMAS=[
 ];
 const J=(tema,emoji,titulo,desc,href,serie,fases,aula)=>({tema,emoji,titulo,desc,href,serie,fases,aula});
 const JOGOS=[
+ J('consoles','🎮','Corrida 3D das Contas','Jogo 3D estilo PlayStation 2: corra, pule e entre no portão da resposta certa. Qualidade automática pelo aparelho.','corrida-3d-contas-jogo.html','6º ano',5),
+ J('consoles','🏟️','Corrida de Três Pistas','Estádio, arquibancada e três faixas: mude de faixa para escolher a resposta certa. Novo padrão gráfico.','corrida-tres-pistas-jogo.html','6º ano',5),
+ J('consoles','🐍','Cobra das Contas','Mini jogo estilo Game Boy: coma o número que é a resposta certa da conta.','portatil-verde-cobra-contas-jogo.html','6º ano',5),
+ J('consoles','🍕','Aventura das Frações','Mini jogo estilo Game Boy Color/Advance: corra, pule e pegue a fração pedida.','portatil-colorido-fracoes-jogo.html','6º ano',5),
+ J('consoles','🏃','Corrida das Respostas','Mini jogo estilo Nintendo Switch, tela larga e controles laterais: faixa da resposta certa.','hibrido-corrida-respostas-jogo.html','6º ano',5),
  J('inteiros','🧮','Soma de Inteiros','8 fases: somas, subtrações, três termos, letras (álgebra), contas com frutas, vezes e tabuada com sinais.','soma-de-inteiros-jogo.html','6º e 7º ano',8),
  J('fracoes','🍰','Frações','6 fases: fração em figuras, soma e subtração, fração de um número, simplificação e frações com frutas.','fracoes-jogo.html','6º ano',6),
  J('porcentagem','🔟','Porcentagem Fácil','50% (metade), 10% e 25%, misturas e descontos em reais.','porcentagem-jogo.html','6º ano',6,'43–48'),
