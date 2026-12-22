@@ -1,3 +1,36 @@
+/* Guarda da demonstração + carimbo de configuração (instala uma vez, venha de menu.js, edu-login.js ou edu-fx.js):
+   - em demonstração (sessionStorage.edu_demo='1'), anota em edu_demo_orig o valor anterior de cada chave
+     da conta tocada; EDU_DEMO_RESTAURAR() devolve tudo — demo não contamina progresso/avatar/config;
+   - demo abandonada (aba fechada com anotação sobrando) é desfeita na próxima página que carregar isto;
+   - fora da demo, mudança de avatar/tema/config carimba edu_cfg_ts (o edu-auth usa para a config mais
+     recente vencer a foto antiga da nuvem). edu_demo_orig/edu_cfg_ts nunca sobem para a conta. */
+(function(){try{
+ if(window.__eduDemoGuard)return;window.__eduDemoGuard=1;
+ var PROT=/^(edu_|pc47_|at32_|pm37_|cr38_|apt_|colmeia|vocab_|robiox_v2_)/;
+ var EXC={edu_sess:1,edu_login:1,edu_nuvem_ts:1,edu_nuvem_login:1,edu_nome:1,edu_turma:1,edu_escola:1,edu_data:1,edu_rbx_ts:1,edu_auth_teste:1,edu_pendente:1,edu_demo_orig:1,edu_cfg_ts:1,edu_sync_fora:1};
+ var CFG={edu_avatar:1,edu_gfx:1,edu_tema:1,edu_qualidade:1,edu_ultimo:1,edu_mudo:1,edu_som:1,edu_kbig:1,edu_ez:1,edu_hc:1,edu_navoff:1,edu_appz:1};
+ var _s=Storage.prototype.setItem,_r=Storage.prototype.removeItem,restaurando=false;
+ function demo(){try{return sessionStorage.getItem('edu_demo')==='1'}catch(e){return false}}
+ function orig(){try{return JSON.parse(localStorage.getItem('edu_demo_orig')||'null')}catch(e){return null}}
+ function restaurar(){var o=orig();
+  try{sessionStorage.removeItem('edu_demo')}catch(e){}
+  if(!o||typeof o!=='object')return false;
+  restaurando=true;window.__eduMerging=true;
+  try{Object.keys(o).forEach(function(k){if(o[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,o[k])});
+   localStorage.removeItem('edu_demo_orig')}catch(e){}
+  restaurando=false;window.__eduMerging=false;return true}
+ window.EDU_DEMO_RESTAURAR=restaurar;window.EDU_DEMO_ATIVA=demo;
+ if(!demo()&&orig())restaurar();
+ function antes(k,novoValor,removendo){
+  if(restaurando||window.__eduMerging||typeof k!=='string'||EXC[k]||!PROT.test(k))return;
+  if(demo()){var o=orig()||{};if(!(k in o)){o[k]=localStorage.getItem(k);
+    try{_s.call(localStorage,'edu_demo_orig',JSON.stringify(o))}catch(e){}}}
+  else if(CFG[k]&&(removendo||localStorage.getItem(k)!==String(novoValor))){
+   var c={};try{c=JSON.parse(localStorage.getItem('edu_cfg_ts')||'{}')}catch(e){}
+   c[k]=Date.now();try{_s.call(localStorage,'edu_cfg_ts',JSON.stringify(c))}catch(e){}}}
+ Storage.prototype.setItem=function(k,v){try{if(this===localStorage)antes(k,v,false)}catch(e){}return _s.apply(this,arguments)};
+ Storage.prototype.removeItem=function(k){try{if(this===localStorage)antes(k,null,true)}catch(e){}return _r.apply(this,arguments)};
+}catch(e){}})();
 /* Reconhece o aparelho do aluno (Chromebook, tablet, PC, celular) e marca o <html> para o CSS se adaptar. */
 (function(){try{var ua=navigator.userAgent||'',R=document.documentElement,t='pc';
  if(/CrOS/.test(ua))t='chromebook';else if(/iPad|SM-X\d|SM-T\d|Tablet/i.test(ua)||(/Android/.test(ua)&&!/Mobile/.test(ua)))t='tablet';else if(/Android|iPhone|iPod|Mobile/.test(ua))t='celular';
@@ -11,17 +44,17 @@
 try{if(/^\s*teste( de aluno)?\s*$/i.test(localStorage.getItem('edu_nome')||''))localStorage.removeItem('edu_nome')}catch(e){}
 /* edu-fx.js: gráficos/física/controles adaptáveis em todos os jogos (leve, sem biblioteca). */
 (function(){try{if(window.EduFX||document.querySelector('script[src^="edu-fx.js"]'))return;
- var sc=document.createElement('script');sc.src='edu-fx.js?v=3';sc.defer=true;document.head.appendChild(sc)}catch(e){}})();
+ var sc=document.createElement('script');sc.src='edu-fx.js?v=4';sc.defer=true;document.head.appendChild(sc)}catch(e){}})();
 window.EDU_DEMO=function(){try{return sessionStorage.getItem('edu_demo')==='1'}catch(e){return false}};
 window.EDU_COD=function(){var f=decodeURIComponent(location.pathname.split('/').pop()),r='';if(typeof JOGOS!=='undefined')JOGOS.forEach(function(j){if(j.href===f)r=j.cod});return r};
-/* Porteiro (edu-auth.js?v=5): DESLIGADO por padrao; liga com EDU_AUTH_ON===true em config.js ou localStorage.edu_auth_teste (?auth=1 / ?auth=0). */
+/* Porteiro (edu-auth.js?v=6): DESLIGADO por padrao; liga com EDU_AUTH_ON===true em config.js ou localStorage.edu_auth_teste (?auth=1 / ?auth=0). */
 (function(){try{var qa=(location.search.match(/[?&]auth=([01])/)||[])[1];if(qa==='1')localStorage.setItem('edu_auth_teste','1');else if(qa==='0')localStorage.removeItem('edu_auth_teste');
  try{if(sessionStorage.getItem('edu_demo')==='1')return}catch(e){}
  if(!(window.EDU_AUTH_ON===true||localStorage.getItem('edu_auth_teste')==='1'))return;
  if(/[?&]imp=1/.test(location.search)||/^professor|gabaritos-professor/i.test(decodeURIComponent(location.pathname.split('/').pop()))||window.EDU_AUTH)return;
  var f=decodeURIComponent(location.pathname.split('/').pop()),ok=false;if(typeof JOGOS!=='undefined')JOGOS.forEach(function(j){if(j.href===f)ok=true});if(!ok)return;
  var s0=JSON.parse(localStorage.getItem('edu_sess')||'null');if(s0&&s0.login&&s0.exp>Date.now())sessionStorage.setItem('edu_idok','1');
- var sc=document.createElement('script');sc.src='edu-auth.js?v=5';document.head.appendChild(sc)}catch(e){}})();
+ var sc=document.createElement('script');sc.src='edu-auth.js?v=6';document.head.appendChild(sc)}catch(e){}})();
 /* Menu superior dos jogos (Prof. Rodrigo). Depende de catalogo.js (MATS, TEMAS, JOGOS, jogoPorCodigo). */
 (function(){
  var HUB='https://hodhreego.github.io/edu/';
