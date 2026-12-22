@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aventura das Frações — portátil colorido (referência Game Boy Color/Advance)</title>
+<style>body{margin:0;background:linear-gradient(180deg,#2b1b4d,#4a2a8a);font-family:Verdana,Arial,sans-serif;color:#fff;display:flex;flex-direction:column;align-items:center;padding:12px}
+.console{background:#7b4fd0;border:4px solid #3c2370;border-radius:26px;padding:16px;box-shadow:0 16px 34px #0009;max-width:min(96vw,680px);width:100%;box-sizing:border-box}
+.tela{background:#7fd4ff;border:6px solid #1c1c2e;border-radius:10px;overflow:hidden}
+canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
+h1{font-size:clamp(19px,4vw,26px);margin:0 0 6px;text-align:center}.hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:900;margin:6px 0}
+.controles{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:12px}
+.controles button{background:#2b1b4d;color:#fff;border:3px solid #ffd24d;border-radius:14px;font-size:22px;font-weight:900;padding:14px 20px;cursor:pointer;touch-action:none;min-height:56px}
+.controles .pulo{background:#ff5a5a;border-radius:50%;width:72px;height:72px}
+a.voltar{color:#fff;font-weight:900;margin:12px}button:focus-visible,a:focus-visible{outline:3px solid #ffd24d;outline-offset:2px}</style></head>
+<body><a class="voltar" href="index.html">← Voltar à Ludopédia</a>
+<div class="console"><h1>🍕 Aventura das Frações</h1>
+<div class="hud"><span id="pergunta">Pegue a fração certa!</span><span>🪙 <b id="moedas">0</b> · Fase <b id="fase">1</b></span></div>
+<div class="tela"><canvas id="c" width="640" height="360" aria-label="Plataforma das frações"></canvas></div>
+<p style="font-weight:700">Corra e pule nas plataformas. Toque na moeda com a fração pedida. Setas/A,D e espaço, ou botões.</p>
+<div class="controles"><div><button id="esq" aria-label="Correr para esquerda">◀</button> <button id="dir" aria-label="Correr para direita">▶</button></div>
+<button class="pulo" id="pulo" aria-label="Pular">A</button></div></div>
+<script src="config.js?v=7"></script><script src="catalogo.js?v=14"></script><script src="menu.js?v=2"></script><script src="edu-fx.js?v=2"></script>
+<script>
+(function(){'use strict';var cv=document.getElementById('c'),x=cv.getContext('2d');
+var plats=[{x:0,y:322,w:640,h:38},{x:70,y:258,w:130,h:16},{x:270,y:205,w:130,h:16},{x:460,y:258,w:130,h:16},{x:180,y:140,w:120,h:16},{x:380,y:105,w:120,h:16}];
+var heroi={x:40,y:280,w:30,h:40,vx:0,vy:0,chao:false},teclas={},moedas=0,fase=1,alvo,itens=[];
+function fracao(){var d=[2,3,4,5,6,8][Math.floor(Math.random()*6)],n=1+Math.floor(Math.random()*(d-1));return{n:n,d:d,txt:n+'/'+d}}
+function rodada(){alvo=fracao();document.getElementById('pergunta').textContent='Pegue: '+alvo.txt+' da pizza 🍕';
+ var vals=[alvo];while(vals.length<4){var f=fracao();if(f.txt!==alvo.txt&&!vals.some(function(v){return v.txt===f.txt}))vals.push(f)}
+ vals.sort(function(){return Math.random()-.5});
+ itens=vals.map(function(f,i){var p=plats[1+i];return{x:p.x+p.w/2-17,y:p.y-42,w:34,h:34,f:f}})}
+function desenha(){var g=x.createLinearGradient(0,0,0,360);g.addColorStop(0,'#7fd4ff');g.addColorStop(1,'#dff7ff');x.fillStyle=g;x.fillRect(0,0,640,360);
+ x.fillStyle='#fff';[[90,55],[300,38],[520,70]].forEach(function(n){x.beginPath();x.ellipse(n[0],n[1],42,16,0,0,7);x.fill()});
+ plats.forEach(function(p,i){x.fillStyle=i?'#8a5a2b':'#5d8a3c';x.fillRect(p.x,p.y,p.w,p.h);x.fillStyle=i?'#c98a4b':'#79b657';x.fillRect(p.x,p.y,p.w,7)});
+ itens.forEach(function(it){x.fillStyle='#ffd24d';x.beginPath();x.arc(it.x+17,it.y+17,17,0,7);x.fill();x.strokeStyle='#b97d06';x.lineWidth=3;x.stroke();
+  x.fillStyle='#7a4a00';x.font='900 15px Verdana';x.textAlign='center';x.textBaseline='middle';x.fillText(it.f.txt,it.x+17,it.y+18)});
+ x.fillStyle='#ff5a5a';x.fillRect(heroi.x,heroi.y,heroi.w,heroi.h);x.fillStyle='#ffd9b3';x.fillRect(heroi.x+5,heroi.y-14,20,16);
+ x.fillStyle='#2b1b4d';x.fillRect(heroi.x+8,heroi.y-10,4,4);x.fillRect(heroi.x+18,heroi.y-10,4,4);
+ x.fillStyle='#2b1b4d';x.fillRect(heroi.x+2,heroi.y+30,10,10);x.fillRect(heroi.x+18,heroi.y+30,10,10)}
+var ultimo=0;
+function passo(t){requestAnimationFrame(passo);var dt=Math.min(32,t-(ultimo||t))/16.7;ultimo=t;
+ var acel=0.7;if(teclas.esq)heroi.vx-=acel*dt;if(teclas.dir)heroi.vx+=acel*dt;
+ heroi.vx*=Math.pow(0.82,dt);heroi.vy+=0.65*dt;
+ heroi.x+=heroi.vx*dt;heroi.y+=heroi.vy*dt;heroi.chao=false;
+ plats.forEach(function(p){if(heroi.x+heroi.w>p.x&&heroi.x<p.x+p.w&&heroi.y+heroi.h>=p.y&&heroi.y+heroi.h<=p.y+22&&heroi.vy>=0){heroi.y=p.y-heroi.h;heroi.vy=0;heroi.chao=true}});
+ if(heroi.x<0)heroi.x=0;if(heroi.x>610)heroi.x=610;
+ if(heroi.y>380){heroi.x=40;heroi.y=280;heroi.vx=heroi.vy=0}
+ itens.slice().forEach(function(it){if(heroi.x<it.x+it.w&&heroi.x+heroi.w>it.x&&heroi.y<it.y+it.h&&heroi.y+heroi.h>it.y){
+  if(it.f.txt===alvo.txt){moedas+=15;if(moedas%75===0)fase++;if(window.EduFX)EduFX.celebrateEl(cv);rodada()}
+  else{moedas=Math.max(0,moedas-5);itens.splice(itens.indexOf(it),1);if(window.EduFX)EduFX.shake(cv)}
+  document.getElementById('moedas').textContent=moedas;document.getElementById('fase').textContent=fase}});
+ desenha()}
+function pula(){if(heroi.chao){heroi.vy=-13.5;heroi.chao=false}}
+function segura(id,k){var b=document.getElementById(id);
+ b.addEventListener('pointerdown',function(e){e.preventDefault();teclas[k]=true});
+ ['pointerup','pointerleave','pointercancel'].forEach(function(ev){b.addEventListener(ev,function(){teclas[k]=false})})}
+segura('esq','esq');segura('dir','dir');
+document.getElementById('pulo').addEventListener('pointerdown',function(e){e.preventDefault();pula()});
+addEventListener('keydown',function(e){var k=e.key.toLowerCase();
+ if(k==='arrowleft'||k==='a')teclas.esq=true;else if(k==='arrowright'||k==='d')teclas.dir=true;
+ else if(k==='arrowup'||k==='w'||k===' '){pula()}else return;e.preventDefault()});
+addEventListener('keyup',function(e){var k=e.key.toLowerCase();
+ if(k==='arrowleft'||k==='a')teclas.esq=false;if(k==='arrowright'||k==='d')teclas.dir=false});
+rodada();requestAnimationFrame(passo)})();
+</script></body></html>

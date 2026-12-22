@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Corrida das Respostas — híbrido (referência Nintendo Switch)</title>
+<style>body{margin:0;background:#101828;font-family:"Segoe UI",Arial,sans-serif;color:#fff;display:flex;flex-direction:column;align-items:center;padding:12px}
+.console{display:flex;align-items:stretch;max-width:min(98vw,900px);width:100%}
+.joy{flex:none;width:74px;border:4px solid #0b3b4d;border-radius:26px 8px 8px 26px;background:#2fc4e8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:14px 0}
+.joy.dir{background:#ff5a5a;border-color:#6e1414;border-radius:8px 26px 26px 8px}
+.joy button{width:52px;height:52px;border-radius:50%;border:3px solid #0006;background:#fff;font-size:22px;font-weight:900;cursor:pointer;touch-action:none}
+.tela{flex:1;background:#8fd0ff;border:6px solid #15171c;overflow:hidden;min-width:0}
+canvas{width:100%;height:auto;display:block}
+h1{font-size:clamp(20px,4vw,30px);margin:4px 0}.hud{display:flex;gap:16px;flex-wrap:wrap;font-weight:900;justify-content:center}
+a.voltar{color:#fff;font-weight:900;margin:10px}button:focus-visible,a:focus-visible{outline:3px solid #ffd24d;outline-offset:2px}
+@media(max-width:560px){.joy{width:54px}.joy button{width:42px;height:42px}}</style></head>
+<body><a class="voltar" href="index.html">← Voltar à Ludopédia</a><h1>🏃 Corrida das Respostas</h1>
+<div class="hud"><span id="pergunta">?</span><span>🪙 <b id="moedas">0</b> · Fase <b id="fase">1</b></span></div>
+<div class="console"><div class="joy"><button id="esq" aria-label="Mudar para faixa da esquerda">◀</button><button id="pulo" aria-label="Pular">▲</button></div>
+<div class="tela"><canvas id="c" width="720" height="405" aria-label="Corrida de três faixas com respostas"></canvas></div>
+<div class="joy dir"><button id="dir" aria-label="Mudar para faixa da direita">▶</button><button id="acel" aria-label="Acelerar">⏩</button></div></div>
+<p style="font-weight:700;text-align:center">Entre na faixa da resposta certa antes do portão chegar! Setas/A,D, espaço pula.</p>
+<script src="config.js?v=7"></script><script src="catalogo.js?v=14"></script><script src="menu.js?v=2"></script><script src="edu-fx.js?v=2"></script>
+<script>
+(function(){'use strict';var cv=document.getElementById('c'),x=cv.getContext('2d');
+var faixa=1,alvoFaixa=1,prog=0,moedas=0,fase=1,resp,opcoes=[],puloY=0,puloV=0,acel=false,ultimo=0,passo=0;
+function pergunta(){var a=3+Math.floor(Math.random()*(8+fase*3)),b=2+Math.floor(Math.random()*9),op=['+','−','×'][Math.floor(Math.random()*3)];
+ if(op==='−'&&b>a){var t=a;a=b;b=t}resp=op==='+'?a+b:op==='−'?a-b:a*b;
+ document.getElementById('pergunta').textContent=a+' '+op+' '+b+' = ?';
+ var vals=[resp];while(vals.length<3){var v=resp+[-10,-5,-2,-1,1,2,5,10][Math.floor(Math.random()*8)];if(vals.indexOf(v)<0)vals.push(v)}
+ opcoes=vals.sort(function(){return Math.random()-.5});prog=0}
+function faixaX(f,t){var hor=150,largura=90+(430-90)*Math.pow(t,1.6);return{x:360+(f-1)*largura*0.62,largura:largura,y:hor+(405-hor)*Math.pow(t,1.7)}}
+function boneco(cx,cy,s){passo+=0.25;var bal=Math.sin(passo)*4*s;
+ x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(cx,cy,26*s,8*s,0,0,7);x.fill();
+ x.strokeStyle='#1d3557';x.lineWidth=9*s;x.lineCap='round';
+ x.beginPath();x.moveTo(cx,cy-34*s);x.lineTo(cx-14*s,cy-4*s+bal);x.moveTo(cx,cy-34*s);x.lineTo(cx+14*s,cy-4*s-bal);x.stroke();
+ x.strokeStyle='#e63946';x.beginPath();x.moveTo(cx,cy-58*s);x.lineTo(cx-20*s,cy-38*s-bal);x.moveTo(cx,cy-58*s);x.lineTo(cx+20*s,cy-38*s+bal);x.stroke();
+ x.fillStyle='#e63946';x.fillRect(cx-13*s,cy-66*s,26*s,36*s);
+ x.fillStyle='#ffd9b3';x.beginPath();x.arc(cx,cy-80*s,15*s,0,7);x.fill();
+ x.fillStyle='#3b2314';x.beginPath();x.arc(cx,cy-88*s,15*s,Math.PI,0);x.fill();
+ x.fillStyle='#222';x.fillRect(cx-7*s,cy-82*s,3.4*s,3.4*s);x.fillRect(cx+4*s,cy-82*s,3.4*s,3.4*s);
+ x.strokeStyle='#222';x.lineWidth=2*s;x.beginPath();x.arc(cx,cy-74*s,6*s,0.15*Math.PI,0.85*Math.PI);x.stroke()}
+function desenha(){var g=x.createLinearGradient(0,0,0,170);g.addColorStop(0,'#4db8ff');g.addColorStop(1,'#cdeffd');x.fillStyle=g;x.fillRect(0,0,720,170);
+ x.fillStyle='#fff';[[110,48],[360,34],[600,58]].forEach(function(n){x.beginPath();x.ellipse(n[0],n[1],52,17,0,0,7);x.ellipse(n[0]+34,n[1]+5,38,13,0,0,7);x.fill()});
+ x.fillStyle='#3f9e4d';x.fillRect(0,150,720,255);
+ for(var i=0;i<8;i++){var t=((i/8)+(prog*0.7)%(1/8));var p=faixaX(1,t);x.fillStyle=i%2?'rgba(255,255,255,.10)':'rgba(0,0,0,.06)';x.fillRect(0,p.y,720,16)}
+ var topo=faixaX(1,0),base=faixaX(1,1);
+ x.fillStyle='#c1440e';x.beginPath();x.moveTo(360-topo.largura*0.95,150);x.lineTo(360+topo.largura*0.95,150);x.lineTo(360+base.largura*0.95,405);x.lineTo(360-base.largura*0.95,405);x.fill();
+ x.strokeStyle='#fff';x.lineWidth=4;[-0.5,0.5].forEach(function(f){x.beginPath();x.moveTo(360+f*topo.largura*1.24,150);x.lineTo(360+f*base.largura*1.24,405);x.stroke()});
+ for(var j=0;j<10;j++){var tt=(j/10+prog)%1;var q=faixaX(1,tt);x.fillStyle=j%2?'#fff':'#d32f2f';
+  x.fillRect(360-q.largura*0.98,q.y,14,7);x.fillRect(360+q.largura*0.98-14,q.y,14,7)}
+ opcoes.forEach(function(v,f){var p=faixaX(f,prog),w=p.largura*0.52,h=86*(0.35+prog);
+  x.fillStyle=['#2196f3','#ff9800','#4caf50'][f];x.fillRect(p.x-w/2,p.y-h,w,h);
+  x.strokeStyle='#fff';x.lineWidth=4;x.strokeRect(p.x-w/2,p.y-h,w,h);
+  x.fillStyle='#fff';x.font='900 '+Math.max(17,40*prog+12)+'px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(v,p.x,p.y-h/2)});
+ var rp=faixaX(faixa,0.88);boneco(rp.x,rp.y-puloY,1.05)}
+function passoJogo(t){requestAnimationFrame(passoJogo);var dt=Math.min(32,t-(ultimo||t))/16.7;ultimo=t;
+ faixa+=(alvoFaixa-faixa)*0.18*dt;
+ if(puloV||puloY){puloY+=puloV*dt;puloV-=1.1*dt;if(puloY<=0){puloY=0;puloV=0}}
+ prog+=dt*(acel?0.011:0.0065)*(1+fase*0.06);
+ if(prog>=0.9){if(opcoes[Math.round(alvoFaixa)]===resp){moedas+=15;if(moedas%75===0)fase++;if(window.EduFX)EduFX.celebrateEl(cv)}
+  else{moedas=Math.max(0,moedas-5);if(window.EduFX)EduFX.shake(cv)}
+  document.getElementById('moedas').textContent=moedas;document.getElementById('fase').textContent=fase;pergunta()}
+ desenha()}
+function move(d){alvoFaixa=Math.max(0,Math.min(2,alvoFaixa+d))}
+function pula(){if(!puloY)puloV=13}
+document.getElementById('esq').addEventListener('pointerdown',function(e){e.preventDefault();move(-1)});
+document.getElementById('dir').addEventListener('pointerdown',function(e){e.preventDefault();move(1)});
+document.getElementById('pulo').addEventListener('pointerdown',function(e){e.preventDefault();pula()});
+var ba=document.getElementById('acel');ba.addEventListener('pointerdown',function(){acel=true});
+addEventListener('pointerup',function(){acel=false});
+cv.addEventListener('pointerdown',function(e){var r=cv.getBoundingClientRect();move(e.clientX<r.left+r.width/2?-1:1)});
+addEventListener('keydown',function(e){var k=e.key.toLowerCase();
+ if(k==='arrowleft'||k==='a')move(-1);else if(k==='arrowright'||k==='d')move(1);
+ else if(k==='arrowup'||k==='w'||k===' ')pula();else return;e.preventDefault()});
+pergunta();requestAnimationFrame(passoJogo)})();
+</script></body></html>

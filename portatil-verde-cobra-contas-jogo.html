@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cobra das Contas — portátil verde (referência Game Boy)</title>
+<style>body{margin:0;background:#306230;font-family:"Courier New",monospace;color:#0f380f;display:flex;flex-direction:column;align-items:center;padding:12px}
+.console{background:#cfd2d6;border:4px solid #555;border-radius:18px 18px 44px 18px;padding:18px;box-shadow:0 14px 30px #0008;max-width:min(94vw,430px);width:100%;box-sizing:border-box}
+.tela{background:#9bbc0f;border:6px solid #0f380f;border-radius:6px;padding:8px}
+canvas{width:100%;height:auto;display:block;image-rendering:pixelated;background:#9bbc0f}
+h1{font-size:20px;margin:0 0 6px;text-align:center}.hud{display:flex;justify-content:space-between;font-weight:900;margin:6px 0}
+.controles{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.dpad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px)}
+.dpad button,.ab button{background:#333;color:#fff;border:3px solid #111;border-radius:10px;font-size:20px;cursor:pointer;touch-action:none}
+.dpad .vazio{background:transparent;border:0}
+.ab{display:flex;gap:14px;transform:rotate(-18deg)}.ab button{width:58px;height:58px;border-radius:50%;background:#a4266b;font-weight:900}
+a.voltar{color:#fff;font-weight:900;margin:12px}button:focus-visible,a:focus-visible{outline:3px solid #ffd24d;outline-offset:2px}</style></head>
+<body><a class="voltar" href="index.html">← Voltar à Ludopédia</a>
+<div class="console"><h1>🐍 Cobra das Contas</h1><div class="hud"><span id="pergunta">Conta: ?</span><span>🪙 <b id="moedas">0</b> · Fase <b id="fase">1</b></span></div>
+<div class="tela"><canvas id="c" width="320" height="320" aria-label="Jogo da cobra das contas"></canvas></div>
+<p style="font-weight:700">Coma o número que é a resposta certa. Setas/WASD ou botões. A = acelerar, B = pausar.</p>
+<div class="controles"><div class="dpad"><span class="vazio"></span><button data-d="0,-1" aria-label="Para cima">▲</button><span class="vazio"></span><button data-d="-1,0" aria-label="Para esquerda">◀</button><span class="vazio"></span><button data-d="1,0" aria-label="Para direita">▶</button><span class="vazio"></span><button data-d="0,1" aria-label="Para baixo">▼</button><span class="vazio"></span></div>
+<div class="ab"><button id="bB" aria-label="Botão B pausar">B</button><button id="bA" aria-label="Botão A acelerar">A</button></div></div></div>
+<script src="config.js?v=7"></script><script src="catalogo.js?v=14"></script><script src="menu.js?v=2"></script><script src="edu-fx.js?v=2"></script>
+<script>
+(function(){'use strict';var cv=document.getElementById('c'),x=cv.getContext('2d'),N=16,S=20;
+var cobra,dir,prox,comidas,moedas=0,fase=1,resp,pausado=false,rapido=false,ultimo=0;
+function conta(){var a=2+Math.floor(Math.random()*(6+fase*2)),b=2+Math.floor(Math.random()*9),op=Math.random()<.5?'+':'×';resp=op==='+'?a+b:a*b;
+ document.getElementById('pergunta').textContent='Conta: '+a+' '+op+' '+b+' = ?';
+ var vals=[resp];while(vals.length<3){var v=resp+[-10,-5,-2,-1,1,2,5,10][Math.floor(Math.random()*8)];if(v>0&&vals.indexOf(v)<0)vals.push(v)}
+ comidas=vals.map(function(v){var p;do{p={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}while(cobra.some(function(s){return s.x===p.x&&s.y===p.y}));p.v=v;return p})}
+function reset(){cobra=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dir={x:1,y:0};prox=dir;conta();desenha()}
+function desenha(){x.fillStyle='#9bbc0f';x.fillRect(0,0,320,320);x.strokeStyle='rgba(15,56,15,.18)';
+ for(var i=0;i<=N;i++){x.beginPath();x.moveTo(i*S,0);x.lineTo(i*S,320);x.stroke();x.beginPath();x.moveTo(0,i*S);x.lineTo(320,i*S);x.stroke()}
+ comidas.forEach(function(f){x.fillStyle='#0f380f';x.beginPath();x.arc(f.x*S+10,f.y*S+10,9,0,7);x.fill();x.fillStyle='#9bbc0f';x.font='900 11px Courier';x.textAlign='center';x.textBaseline='middle';x.fillText(f.v,f.x*S+10,f.y*S+10)});
+ cobra.forEach(function(s,i){x.fillStyle=i?'#306230':'#0f380f';x.fillRect(s.x*S+1,s.y*S+1,S-2,S-2)});
+ if(pausado){x.fillStyle='rgba(15,56,15,.75)';x.fillRect(0,140,320,40);x.fillStyle='#9bbc0f';x.font='900 22px Courier';x.textAlign='center';x.fillText('PAUSADO',160,162)}}
+function passo(t){requestAnimationFrame(passo);var intervalo=rapido?90:Math.max(120,210-fase*12);
+ if(t-ultimo<intervalo||pausado)return;ultimo=t;dir=prox;
+ var cab={x:(cobra[0].x+dir.x+N)%N,y:(cobra[0].y+dir.y+N)%N};
+ if(cobra.some(function(s){return s.x===cab.x&&s.y===cab.y})){if(window.EduFX)EduFX.shake(cv);reset();return}
+ cobra.unshift(cab);var comeu=-1;
+ comidas.forEach(function(f,i){if(f.x===cab.x&&f.y===cab.y)comeu=i});
+ if(comeu>=0){if(comidas[comeu].v===resp){moedas+=15;if(moedas%75===0)fase++;if(window.EduFX)EduFX.celebrateEl(cv);conta()}
+  else{moedas=Math.max(0,moedas-5);cobra.pop();cobra.pop();if(window.EduFX)EduFX.shake(cv);conta()}}
+ else cobra.pop();
+ document.getElementById('moedas').textContent=moedas;document.getElementById('fase').textContent=fase;desenha()}
+function muda(dx,dy){if(dir.x===-dx&&dir.y===-dy)return;prox={x:dx,y:dy}}
+document.querySelectorAll('[data-d]').forEach(function(b){b.addEventListener('pointerdown',function(e){e.preventDefault();var p=b.dataset.d.split(',');muda(+p[0],+p[1])})});
+document.getElementById('bA').addEventListener('pointerdown',function(){rapido=true});
+addEventListener('pointerup',function(){rapido=false});
+document.getElementById('bB').onclick=function(){pausado=!pausado;desenha()};
+addEventListener('keydown',function(e){var k=e.key.toLowerCase();
+ if(k==='arrowup'||k==='w')muda(0,-1);else if(k==='arrowdown'||k==='s')muda(0,1);
+ else if(k==='arrowleft'||k==='a')muda(-1,0);else if(k==='arrowright'||k==='d')muda(1,0);
+ else if(k===' ')pausado=!pausado;else return;e.preventDefault()});
+reset();requestAnimationFrame(passo)})();
+</script></body></html>
