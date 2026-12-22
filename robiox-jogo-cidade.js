@@ -30,8 +30,9 @@
     { id: 'mix', nome: 'Misturado', icone: '🎲', cor: '#475569' }
   ];
   /* Séries reais do banco: contas por ano 6º–9º; nas outras disciplinas o ano vira nível. */
-  var SERIES = [6, 7, 8, 9];
-  function nivelDaSerie(serie) { return clamp((Math.round(serie) || 7) - 4, 1, 5); } /* 6º→2 … 9º→5 */
+  var SERIES = [6, 7, 8, 9, 10, 11, 12]; /* 10-12 = 1ª-3ª série do Ensino Médio */
+  function nomeSerie(s) { return s >= 10 ? (s - 9) + 'ª série EM' : s + 'º ano'; }
+  function nivelDaSerie(serie) { return clamp((Math.round(serie) || 7) - 4, 1, 5); } /* 6º→2 … 9º/EM→5 */
   function disciplinaValida(id) { return DISCIPLINAS.some(function (d) { return d.id === id; }); }
   function serieValida(s) { return SERIES.indexOf(Math.round(s)) >= 0; }
 
@@ -283,7 +284,7 @@
   function perguntaReserva(disc, serie, R) {
     R = R || Math.random;
     if (disc === 'mat' || disc === 'mix' && R() < 0.4) {
-      var s = clamp(Math.round(serie) || 7, 6, 9);
+      var s = clamp(Math.round(serie) || 7, 6, 12);
       var a = 3 + Math.floor(R() * (s * 6)), b = 2 + Math.floor(R() * (s * 4));
       if (R() < 0.5) return { q: 'Quanto é ' + a + ' + ' + b + '?', a: String(a + b),
         d: [String(a + b + 2), String(a + b - 1), String(a + b + 10)], e: a + ' + ' + b + ' = ' + (a + b) + '.', disc: 'mat' };
@@ -299,7 +300,7 @@
 
   ROOT.RBX_CIDADE = { DISCIPLINAS: DISCIPLINAS, SERIES: SERIES, MISSOES: MISSOES, LOCAIS: LOCAIS,
     LIMITE: LIMITE, BONUS_MISSAO: BONUS_MISSAO, BONUS_CICLO: BONUS_CICLO, MOEDA_RUA: MOEDA_RUA,
-    nivelDaSerie: nivelDaSerie, disciplinaValida: disciplinaValida, serieValida: serieValida,
+    nivelDaSerie: nivelDaSerie, nomeSerie: nomeSerie, disciplinaValida: disciplinaValida, serieValida: serieValida,
     recompensaEtapa: recompensaEtapa, totalEtapas: totalEtapas, avancarProgresso: avancarProgresso,
     chaveSave: chaveSave, savePadrao: savePadrao, mesclarSave: mesclarSave,
     distancia: distancia, rumoSeta: rumoSeta, resolverColisoes: resolverColisoes,
@@ -367,7 +368,7 @@
       var lido = JSON.parse(localStorage.getItem(CHAVE) || 'null');
       var viaApi = (api.prog && api.prog.get) ? api.prog.get('cidademissoes') : null;
       save = mesclarSave(lido, viaApi);
-      if (!lido && !viaApi && api.ANO >= 6 && api.ANO <= 9) save.serie = Math.round(api.ANO);
+      if (!lido && !viaApi && api.ANO >= 6 && api.ANO <= 12) save.serie = Math.round(api.ANO);
     } catch (e) {}
     function salvar() {
       save._ts = Date.now();
@@ -1139,7 +1140,7 @@
     function novaPergunta() {
       var nivel = nivelDaSerie(save.serie), q = null;
       try {
-        if (QZ && QZ.pergunta) q = QZ.pergunta(save.disc, nivel, null, clamp(save.serie, 6, 9));
+        if (QZ && QZ.pergunta) q = QZ.pergunta(save.disc, nivel, null, clamp(save.serie, 6, 12));
       } catch (e) { q = null; }
       var norm = normalizarPergunta(q);
       if (!norm) norm = normalizarPergunta(perguntaReserva(save.disc, save.serie));
@@ -1331,7 +1332,7 @@
         });
         SERIES.forEach(function (s) {
           var b = document.createElement('button'); b.type = 'button';
-          b.textContent = s + 'º ano';
+          b.textContent = nomeSerie(s);
           if (s === save.serie) b.className = 'sel';
           b.addEventListener('click', function () { save.serie = s; salvar(); pintarSelecao(); som(880, 0.08, 'triangle', 0.04); });
           caixaSerie.appendChild(b);
