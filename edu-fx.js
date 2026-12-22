@@ -25,9 +25,10 @@
 
   /* ---------- som curto via WebAudio (respeita mudo) ---------- */
   var AC = null;
-  function muted() {
+  function gfxOff(k){try{var g=JSON.parse(localStorage.getItem('edu_gfx')||'{}');return g[k]===false}catch(e){return false}}
+function muted() {
     try {
-      return window.EDU_MUDO === true || localStorage.getItem('edu_mudo') === '1' ||
+      return gfxOff('sons') || window.EDU_MUDO === true || localStorage.getItem('edu_mudo') === '1' ||
         localStorage.getItem('edu_som') === '0';
     } catch (e) { return false; }
   }
@@ -115,9 +116,9 @@
     opts = opts || {};
     if (x == null) { x = innerWidth / 2; y = innerHeight / 3; }
     sound('ok');
-    if (RM.matches || document.hidden) return;
+    if (RM.matches || document.hidden || gfxOff('particulas')) return;
     canvas();
-    var n = Math.round((opts.n || 46) * quality);
+    var n = Math.round((opts.n || 46) * quality * (window.__eduQFactor||1));
     for (var i = 0; i < n; i++) {
       var moeda = i % 4 === 0, a = Math.random() * 6.2832, v = 2.5 + Math.random() * 6;
       parts.push({
@@ -142,7 +143,7 @@
   /* ---------- shake no erro ---------- */
   function shake(el) {
     sound('err');
-    if (!el || RM.matches || !el.animate) return;
+    if (!el || RM.matches || gfxOff('animacoes') || !el.animate) return;
     el.animate(
       [{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' },
        { transform: 'translateX(7px)' }, { transform: 'translateX(-4px)' },
@@ -281,4 +282,144 @@
     version: 1, celebrate: celebrate, celebrateEl: celebrateEl,
     shake: shake, enhanceDrag: enhanceDrag, sound: sound
   };
+})();
+
+/* ===== edu-fx v2: qualidade adaptativa, texturas procedurais, temas de console, ícones ===== */
+(function(){
+'use strict';
+var RM=matchMedia('(prefers-reduced-motion: reduce)');
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+/* --- qualidade adaptativa --- */
+function detect(){
+ var score=0,info={cores:navigator.hardwareConcurrency||2,mem:navigator.deviceMemory||null,dpr:window.devicePixelRatio||1,coarse:matchMedia('(pointer:coarse)').matches,saveData:!!(navigator.connection&&navigator.connection.saveData),gpu:''};
+ score+=info.cores>=8?2:info.cores>=4?1:0;
+ if(info.mem)score+=info.mem>=8?2:info.mem>=4?1:-1;
+ if(!info.coarse)score+=1;
+ if(info.dpr>=2)score+=1;
+ try{var c=document.createElement('canvas'),gl=c.getContext('webgl');if(gl){var ext=gl.getExtension('WEBGL_debug_renderer_info');info.gpu=ext?String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)):'webgl';
+  if(/rtx|radeon rx|geforce|apple m|arc/i.test(info.gpu))score+=3;else if(/mali|adreno|powervr|intel.*(uhd|hd graphics)/i.test(info.gpu))score+=0;else score+=1;}}catch(e){}
+ if(info.saveData)score-=2;
+ var nivel=score>=6?'alto':score>=3?'medio':'leve';
+ var manual=ls('edu_qualidade');if(manual&&/^(leve|medio|alto)$/.test(manual))nivel=manual;
+ return {nivel:nivel,score:score,info:info,fator:nivel==='alto'?1.6:nivel==='medio'?1:0.45,
+  dprMax:nivel==='alto'?2:nivel==='medio'?1.5:1,sombras:nivel!=='leve',texturas:nivel!=='leve',manual:!!manual};
+}
+var Q=detect();
+window.__eduQFactor=RM.matches?0.3:Q.fator;
+document.documentElement.dataset.eduQualidade=Q.nivel;
+/* FPS real: se cair, reduz efeitos; se sobrar, restaura até o teto do aparelho */
+(function(){var frames=0,last=performance.now(),base=window.__eduQFactor;
+ function loop(t){frames++;if(t-last>=2000){var fps=frames*1000/(t-last);frames=0;last=t;
+   if(fps<28&&window.__eduQFactor>0.25){window.__eduQFactor=Math.max(0.25,window.__eduQFactor*0.6);Q.fpsBaixo=true}
+   else if(fps>50&&window.__eduQFactor<base){window.__eduQFactor=Math.min(base,window.__eduQFactor*1.25)}}
+  if(!document.hidden)requestAnimationFrame(loop);else setTimeout(function(){last=performance.now();requestAnimationFrame(loop)},1000)}
+ requestAnimationFrame(loop)})();
+if(navigator.getBattery)navigator.getBattery().then(function(b){function chk(){if(!b.charging&&b.level<0.2){window.__eduQFactor=Math.min(window.__eduQFactor,0.4);Q.bateriaBaixa=true}}b.addEventListener('levelchange',chk);chk()}).catch(function(){});
+/* --- texturas procedurais (criadas em código, sem imagens externas) --- */
+var texCache={};
+function textura(nome){
+ if(texCache[nome])return texCache[nome];
+ var s=Q.nivel==='alto'?128:64,c=document.createElement('canvas');c.width=c.height=s;var x=c.getContext('2d');
+ function linhas(cor,passo,larg){x.strokeStyle=cor;x.lineWidth=larg||1;for(var i=0;i<=s;i+=passo){x.beginPath();x.moveTo(i,0);x.lineTo(i,s);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(s,i);x.stroke()}}
+ if(nome==='quadriculado'){x.fillStyle='#fdfdf8';x.fillRect(0,0,s,s);linhas('#b9d2f2',s/8);x.strokeStyle='#f2a9b8';x.beginPath();x.moveTo(s/4,0);x.lineTo(s/4,s);x.stroke()}
+ else if(nome==='lousa'){x.fillStyle='#24503c';x.fillRect(0,0,s,s);for(var i=0;i<260;i++){x.fillStyle='rgba(255,255,255,'+(Math.random()*0.09)+')';x.fillRect(Math.random()*s,Math.random()*s,2,1)}}
+ else if(nome==='madeira'){x.fillStyle='#9a6a38';x.fillRect(0,0,s,s);for(var j=0;j<s;j+=3){x.fillStyle='rgba(70,40,10,'+(0.12+0.14*Math.abs(Math.sin(j)))+')';x.fillRect(0,j,s,1.4)}x.fillStyle='rgba(60,32,8,.5)';x.fillRect(0,s/2,s,2)}
+ else if(nome==='metal'){var g=x.createLinearGradient(0,0,s,s);g.addColorStop(0,'#c9ced6');g.addColorStop(.5,'#8f97a5');g.addColorStop(1,'#c9ced6');x.fillStyle=g;x.fillRect(0,0,s,s);linhas('rgba(40,45,60,.35)',s/4,2)}
+ else if(nome==='pixel'){var cores=['#20304d','#2b4a73','#3f7fbf','#9bd36a'];var p=s/8;for(var a=0;a<8;a++)for(var b=0;b<8;b++){x.fillStyle=cores[(a*7+b*3)%4];x.fillRect(a*p,b*p,p,p)}}
+ else if(nome==='ceu'){var g2=x.createLinearGradient(0,0,0,s);g2.addColorStop(0,'#6ec6ff');g2.addColorStop(1,'#dff4ff');x.fillStyle=g2;x.fillRect(0,0,s,s);x.fillStyle='rgba(255,255,255,.9)';[[.25,.3],[.65,.2],[.45,.6]].forEach(function(n){x.beginPath();x.ellipse(n[0]*s,n[1]*s,s*.16,s*.07,0,0,7);x.fill()})}
+ else if(nome==='neon'){x.fillStyle='#0b0620';x.fillRect(0,0,s,s);linhas('rgba(255,45,149,.55)',s/6,1.4);linhas('rgba(45,226,255,.35)',s/3,1)}
+ else if(nome==='blocos'){var cs=['#7a5230','#5d8a3c','#8a8a8a','#6b4a2b'];var q=s/4;for(var a2=0;a2<4;a2++)for(var b2=0;b2<4;b2++){x.fillStyle=cs[(a2+b2)%4];x.fillRect(a2*q,b2*q,q,q);x.strokeStyle='rgba(0,0,0,.45)';x.strokeRect(a2*q+.5,b2*q+.5,q-1,q-1);x.fillStyle='rgba(255,255,255,.14)';x.fillRect(a2*q,b2*q,q,3)}}
+ else{x.fillStyle='#eef2fa';x.fillRect(0,0,s,s)}
+ return texCache[nome]=c.toDataURL();
+}
+function aplicaTexturas(){
+ if(Q.nivel==='leve'&&!ls('edu_tema'))return;
+ var r=document.documentElement.style;
+ ['quadriculado','lousa','madeira','metal','pixel','ceu','neon','blocos'].forEach(function(n){r.setProperty('--edu-tex-'+n,'url('+textura(n)+')')});
+}
+/* --- ícones originais dos consoles de referência --- */
+var ICONES={
+ gb:{nome:'Game Boy',svg:'<rect x="14" y="2" width="20" height="44" rx="4" fill="#cfd2d6" stroke="#555" stroke-width="2"/><rect x="18" y="6" width="12" height="12" fill="#9bbc0f" stroke="#306230" stroke-width="2"/><rect x="18" y="26" width="10" height="3" fill="#333"/><rect x="21.5" y="22.5" width="3" height="10" fill="#333"/><circle cx="32" cy="30" r="2.6" fill="#a4266b"/><circle cx="27" cy="35" r="2.6" fill="#a4266b"/>'},
+ gbc:{nome:'Game Boy Color',svg:'<rect x="14" y="2" width="20" height="44" rx="5" fill="#7b4fd0" stroke="#3c2370" stroke-width="2"/><rect x="18" y="6" width="12" height="12" fill="#7fd4ff" stroke="#223" stroke-width="2"/><rect x="18" y="26" width="10" height="3" fill="#221133"/><rect x="21.5" y="22.5" width="3" height="10" fill="#221133"/><circle cx="32" cy="30" r="2.6" fill="#ffd24d"/><circle cx="27" cy="35" r="2.6" fill="#ff5a5a"/>'},
+ gba:{nome:'Game Boy Advance',svg:'<rect x="2" y="8" width="44" height="26" rx="10" fill="#6a5acd" stroke="#2d2566" stroke-width="2"/><rect x="15" y="12" width="18" height="15" fill="#9bd36a" stroke="#1c1c2e" stroke-width="2"/><rect x="5" y="19" width="7" height="2.6" fill="#2d2566"/><rect x="7.2" y="16.8" width="2.6" height="7" fill="#2d2566"/><circle cx="39" cy="22" r="2.6" fill="#d6c6ff"/><circle cx="43" cy="17" r="2.6" fill="#d6c6ff"/>'},
+ ds:{nome:'Nintendo DS',svg:'<rect x="10" y="2" width="28" height="19" rx="4" fill="#d9dde3" stroke="#555a63" stroke-width="2"/><rect x="15" y="5" width="18" height="12" fill="#7fc4ff"/><rect x="10" y="23" width="28" height="19" rx="4" fill="#d9dde3" stroke="#555a63" stroke-width="2"/><rect x="15" y="26" width="18" height="12" fill="#ffd27f"/>'},
+ '3ds':{nome:'Nintendo 3DS',svg:'<rect x="5" y="3" width="38" height="18" rx="4" fill="#2aa8d8" stroke="#0d5578" stroke-width="2"/><rect x="9" y="6" width="30" height="12" fill="#9ee0ff"/><rect x="5" y="23" width="38" height="18" rx="4" fill="#2aa8d8" stroke="#0d5578" stroke-width="2"/><rect x="15" y="26" width="18" height="12" fill="#ffd27f"/><circle cx="10" cy="32" r="2.6" fill="#0d5578"/>'},
+ psp:{nome:'PSP',svg:'<rect x="1" y="9" width="46" height="24" rx="10" fill="#23262d" stroke="#000" stroke-width="2"/><rect x="12" y="12" width="24" height="18" fill="#6fb7ff"/><circle cx="41" cy="23" r="2" fill="#7fe08a"/><circle cx="44" cy="19" r="2" fill="#ff7f7f"/><circle cx="44" cy="27" r="2" fill="#7fb7ff"/>'},
+ 'switch':{nome:'Nintendo Switch',svg:'<rect x="1" y="8" width="11" height="28" rx="5" fill="#2fc4e8" stroke="#0b6a85" stroke-width="2"/><rect x="36" y="8" width="11" height="28" rx="5" fill="#ff5a5a" stroke="#8a1d1d" stroke-width="2"/><rect x="11" y="9" width="26" height="26" fill="#8fd0ff" stroke="#15171c" stroke-width="2"/><circle cx="6.5" cy="17" r="2.2" fill="#0b6a85"/><circle cx="41.5" cy="27" r="2.2" fill="#8a1d1d"/>'},
+ ps1:{nome:'PlayStation 1',svg:'<rect x="4" y="14" width="40" height="16" rx="3" fill="#c9c9c9" stroke="#666" stroke-width="2"/><circle cx="24" cy="22" r="7" fill="#a9a9a9" stroke="#666" stroke-width="2"/><circle cx="24" cy="22" r="2" fill="#666"/><rect x="7" y="17" width="6" height="3" fill="#888"/><circle cx="40" cy="20" r="2" fill="#c33"/><circle cx="40" cy="26" r="2" fill="#37a"/>'},
+ ps2:{nome:'PlayStation 2',svg:'<rect x="3" y="12" width="42" height="20" rx="3" fill="#23262d" stroke="#000" stroke-width="2"/><rect x="8" y="16" width="26" height="3" fill="#3a3f4a"/><rect x="8" y="21" width="26" height="2.4" fill="#3a3f4a"/><rect x="8" y="25" width="26" height="2.4" fill="#3a3f4a"/><circle cx="40" cy="19" r="2.4" fill="#57d977"/><circle cx="40" cy="26" r="2" fill="#ff5a5a"/>'},
+ '16bit':{nome:'Console 16-bit',svg:'<rect x="4" y="14" width="40" height="16" rx="6" fill="#3a3f4a" stroke="#111" stroke-width="2"/><rect x="14" y="9" width="20" height="8" rx="2" fill="#22262e" stroke="#111" stroke-width="2"/><rect x="8" y="20" width="9" height="3" fill="#111"/><rect x="11" y="17" width="3" height="9" fill="#111"/><circle cx="35" cy="20" r="2.6" fill="#ffd24d"/><circle cx="40" cy="25" r="2.6" fill="#ff5a5a"/>'},
+ arcade:{nome:'Arcade (fliperama)',svg:'<path d="M14 44V14l6-9h8l6 9v30z" fill="#7b2ff7" stroke="#2b1055" stroke-width="2"/><rect x="17" y="12" width="14" height="13" fill="#2de2ff" stroke="#2b1055" stroke-width="2"/><rect x="16" y="29" width="16" height="4" fill="#ffd24d"/><circle cx="20" cy="38" r="2.4" fill="#ff2e63"/><circle cx="28" cy="38" r="2.4" fill="#2de2ff"/>'},
+ servidor:{nome:'Servidor (blocos, estilo Roblox/Minecraft)',svg:'<rect x="8" y="8" width="32" height="32" fill="#5d8a3c" stroke="#2e4a1e" stroke-width="2"/><rect x="8" y="8" width="32" height="10" fill="#7a5230"/><rect x="8" y="24" width="32" height="4" fill="#2e4a1e" opacity=".55"/><rect x="22" y="8" width="4" height="32" fill="#2e4a1e" opacity=".4"/>'},
+ pc:{nome:'Computador',svg:'<rect x="6" y="8" width="36" height="24" rx="3" fill="#20304d" stroke="#0d1626" stroke-width="2"/><rect x="9" y="11" width="30" height="18" fill="#7fd4ff"/><rect x="20" y="34" width="8" height="4" fill="#20304d"/><rect x="13" y="38" width="22" height="3" rx="1.5" fill="#20304d"/>'}
+};
+function icon(tipo,w){var i=ICONES[tipo]||ICONES.pc;w=w||40;
+ return '<svg viewBox="0 0 48 48" width="'+w+'" height="'+w+'" role="img" aria-label="'+i.nome+'" style="vertical-align:middle;flex:none"><title>'+i.nome+'</title>'+i.svg+'</svg>'}
+function consoleOf(href,tema){
+ href=String(href||'');tema=String(tema||'');
+ if(/portatil-verde|cobra-contas/.test(href))return 'gb';
+ if(/portatil-colorido/.test(href))return 'gbc';
+ if(/gba|advance/.test(href))return 'gba';
+ if(/hibrido|switch/.test(href))return 'switch';
+ if(/corrida-3d|3d-contas/.test(href))return 'ps2';
+ if(/robiox/.test(href))return 'servidor';
+ if(tema==='consoles')return 'arcade';
+ return 'pc';
+}
+/* --- temas fiéis aos consoles de referência --- */
+var TEMAS=[
+ {id:'padrao',nome:'Ludopédia (padrão)',ref:'pc',vars:{}},
+ {id:'gb',nome:'Game Boy',ref:'gb',vars:{'--bg':'#9bbc0f','--surface':'#cfe08a','--ink':'#0f380f','--muted':'#306230','--line':'#306230','--brand':'#306230','--brand2':'#8bac0f'},fonte:'"Courier New",monospace',tex:'pixel'},
+ {id:'gbc',nome:'Game Boy Color',ref:'gbc',vars:{'--bg':'#2b1b4d','--surface':'#fff6e5','--ink':'#2b1b4d','--muted':'#6b5b95','--line':'#c9b8ff','--brand':'#7b4fd0','--brand2':'#ff5a5a'},fonte:'Verdana,Arial,sans-serif',tex:'pixel'},
+ {id:'gba',nome:'Game Boy Advance',ref:'gba',vars:{'--bg':'#1c1c3a','--surface':'#f4f1ff','--ink':'#241b4d','--muted':'#5d5490','--line':'#b9aef0','--brand':'#6a5acd','--brand2':'#ffb703'},fonte:'Verdana,Arial,sans-serif',tex:'ceu'},
+ {id:'16bit',nome:'Console 16-bit',ref:'16bit',vars:{'--bg':'#14142b','--surface':'#23233f','--ink':'#f4f4ff','--muted':'#a9a9d0','--line':'#3f3f6b','--brand':'#ffd24d','--brand2':'#ff2e63'},fonte:'"Courier New",monospace',tex:'neon'},
+ {id:'switch',nome:'Nintendo Switch',ref:'switch',vars:{'--bg':'#e8f6fb','--surface':'#ffffff','--ink':'#1a1a2e','--muted':'#5a6b7a','--line':'#bfe3f2','--brand':'#e60012','--brand2':'#00b7eb'},fonte:'"Segoe UI",Arial,sans-serif',tex:'ceu'},
+ {id:'ps2',nome:'PlayStation 2',ref:'ps2',vars:{'--bg':'#0b0d18','--surface':'#1a1e30','--ink':'#eef2ff','--muted':'#9aa7c7','--line':'#2e3654','--brand':'#2e6bff','--brand2':'#57d977'},fonte:'Arial,sans-serif',tex:'metal'},
+ {id:'arcade',nome:'Arcade (fliperama)',ref:'arcade',vars:{'--bg':'#12002e','--surface':'#24004d','--ink':'#ffe9ff','--muted':'#c9a9ff','--line':'#5b21b6','--brand':'#ff2e63','--brand2':'#2de2ff'},fonte:'"Courier New",monospace',tex:'neon'},
+ {id:'lousa',nome:'Lousa da escola',ref:'pc',vars:{'--bg':'#1e4232','--surface':'#fdfdf8','--ink':'#17301f','--muted':'#4a6b55','--line':'#b9d2c2','--brand':'#24503c','--brand2':'#ffb703'},fonte:'Georgia,serif',tex:'lousa'},
+ {id:'servidor',nome:'Servidor de blocos (Roblox/Minecraft)',ref:'servidor',vars:{'--bg':'#87ceeb','--surface':'#f3e9d2','--ink':'#2e2418','--muted':'#6b5a44','--line':'#c9b18c','--brand':'#5d8a3c','--brand2':'#8a5a2b'},fonte:'"Courier New",monospace',tex:'blocos'}
+];
+function applyTheme(id){
+ var t=TEMAS.filter(function(x){return x.id===id})[0]||TEMAS[0];
+ var r=document.documentElement;
+ ['--bg','--surface','--ink','--muted','--line','--brand','--brand2'].forEach(function(v){r.style.removeProperty(v)});
+ Object.keys(t.vars).forEach(function(v){r.style.setProperty(v,t.vars[v])});
+ document.body.dataset.eduTema=t.id;
+ document.body.style.fontFamily=t.fonte||'';
+ if(t.tex&&Q.nivel!=='leve'){document.body.style.backgroundImage='url('+textura(t.tex)+')';document.body.style.backgroundSize=t.id==='gb'?'96px':'160px'}
+ else document.body.style.backgroundImage='';
+ ls('edu_tema',t.id);
+ document.querySelectorAll('[data-edu-tema-btn]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.eduTemaBtn===t.id?'true':'false');b.style.outline=b.dataset.eduTemaBtn===t.id?'3px solid var(--brand2)':''});
+ return t;
+}
+function themeSelectorRefresh(host){host.dataset.pronto='';host.innerHTML='';themeSelector(host)}
+function themeSelector(host){
+ if(!host||host.dataset.pronto)return;host.dataset.pronto='1';
+ var atual=ls('edu_tema')||'padrao';
+ host.innerHTML='<b style="display:block;margin:0 0 8px">🎨 Tema do console de referência</b><div style="display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Escolher tema do console de referência">'+
+  TEMAS.map(function(t){return '<button type="button" data-edu-tema-btn="'+t.id+'" aria-pressed="'+(t.id===atual)+'" title="'+t.nome+'" style="display:inline-flex;align-items:center;gap:7px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:7px 12px;font-weight:800;cursor:pointer;min-height:44px">'+icon(t.ref,34)+t.nome+'</button>'}).join('')+
+  '</div><small style="display:block;margin-top:8px;color:var(--muted)">Qualidade neste aparelho: <b>'+Q.nivel+'</b> (automática). '+
+  ['leve','medio','alto'].map(function(n){return '<button type="button" data-edu-qual="'+n+'" style="border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:3px 11px;font-weight:700;cursor:pointer">'+n+'</button>'}).join(' ')+
+  ' <button type="button" data-edu-qual="" style="border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:3px 11px;font-weight:700;cursor:pointer">automática</button></small>';
+ var cfg={};try{cfg=JSON.parse(localStorage.getItem('edu_gfx')||'{}')}catch(e){}
+ var ops=[['particulas','Partículas'],['sombras','Sombras'],['texturas','Texturas'],['sons','Sons'],['animacoes','Animações']];
+ host.insertAdjacentHTML('beforeend','<div style="margin-top:10px"><b>⚙️ Configurações gráficas</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">'+
+  ops.map(function(o){var on=cfg[o[0]]!==false;return '<button type="button" data-edu-gfx="'+o[0]+'" aria-pressed="'+on+'" style="border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:6px 14px;font-weight:800;cursor:pointer;min-height:40px">'+(on?'✔ ':'✖ ')+o[1]+'</button>'}).join('')+'</div></div>');
+ host.querySelectorAll('[data-edu-gfx]').forEach(function(b){b.onclick=function(){var g={};try{g=JSON.parse(localStorage.getItem('edu_gfx')||'{}')}catch(e){}
+  g[b.dataset.eduGfx]=g[b.dataset.eduGfx]===false?true:false;try{localStorage.setItem('edu_gfx',JSON.stringify(g))}catch(e){}
+  if(window.EduFX)EduFX.config=g;themeSelectorRefresh(host)}});
+ host.querySelectorAll('[data-edu-tema-btn]').forEach(function(b){b.onclick=function(){applyTheme(b.dataset.eduTemaBtn);if(window.EduFX)EduFX.celebrate()}});
+ host.querySelectorAll('[data-edu-qual]').forEach(function(b){b.onclick=function(){try{if(b.dataset.eduQual)localStorage.setItem('edu_qualidade',b.dataset.eduQual);else localStorage.removeItem('edu_qualidade')}catch(e){}location.reload()}});
+}
+function init(){
+ aplicaTexturas();
+ var salvo=ls('edu_tema');if(salvo&&salvo!=='padrao')applyTheme(salvo);
+ var host=document.getElementById('edu-temas');if(host)themeSelector(host);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+if(window.EduFX){
+ EduFX.version=2;try{EduFX.config=JSON.parse(localStorage.getItem('edu_gfx')||'{}')}catch(e){EduFX.config={}}EduFX.quality=Q;EduFX.textura=textura;EduFX.icon=icon;EduFX.icones=ICONES;
+ EduFX.consoleOf=consoleOf;EduFX.temas=TEMAS;EduFX.applyTheme=applyTheme;EduFX.themeSelector=themeSelector;
+}
+window.EduQualidade=Q;
 })();
