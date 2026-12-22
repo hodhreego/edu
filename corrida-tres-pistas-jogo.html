@@ -5,18 +5,19 @@
 .joy{flex:none;width:74px;border:4px solid #0b3b4d;border-radius:26px 8px 8px 26px;background:#2fc4e8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:14px 0}
 .joy.dir{background:#ff5a5a;border-color:#6e1414;border-radius:8px 26px 26px 8px}
 .joy button{width:52px;height:52px;border-radius:50%;border:3px solid #0006;background:#fff;font-size:22px;font-weight:900;cursor:pointer;touch-action:none}
-.tela{flex:1;background:#8fd0ff;border:6px solid #15171c;overflow:hidden;min-width:0}
+.tela{position:relative;flex:1;background:#8fd0ff;border:6px solid #15171c;overflow:hidden;min-width:0}
 canvas{width:100%;height:auto;display:block}
 h1{font-size:clamp(20px,4vw,30px);margin:4px 0}.hud{display:flex;gap:16px;flex-wrap:wrap;font-weight:900;justify-content:center}
 a.voltar{color:#fff;font-weight:900;margin:10px}button:focus-visible,a:focus-visible{outline:3px solid #ffd24d;outline-offset:2px}
-@media(max-width:560px){.joy{width:54px}.joy button{width:42px;height:42px}}</style></head>
+#pergunta{position:absolute;left:50%;bottom:19%;transform:translateX(-50%);z-index:3;pointer-events:none;white-space:nowrap;font-size:clamp(20px,4.5vw,32px);font-weight:900;color:#fff;background:#1a237ee6;border:3px solid #ffd24d;border-radius:99px;padding:6px 24px;box-shadow:0 8px 22px #0008;text-shadow:0 2px 4px #0008}
+@media(max-width:560px){#pergunta{bottom:20%;font-size:clamp(17px,5vw,24px);padding:4px 16px}}@media(max-width:560px){.joy{width:54px}.joy button{width:42px;height:42px}}</style></head>
 <body><a class="voltar" href="index.html">← Voltar à Ludopédia</a><h1>🏟️ Corrida de Três Pistas</h1>
-<div class="hud"><span id="pergunta">?</span><span>🪙 <b id="moedas">0</b> · Fase <b id="fase">1</b></span></div>
+<div class="hud"><span>🪙 <b id="moedas">0</b> · Fase <b id="fase">1</b></span></div>
 <div class="console"><div class="joy"><button id="esq" aria-label="Mudar para faixa da esquerda">◀</button><button id="pulo" aria-label="Pular">▲</button></div>
-<div class="tela"><canvas id="c" width="720" height="405" aria-label="Corrida de três faixas com respostas"></canvas></div>
+<div class="tela"><canvas id="c" width="720" height="405" aria-label="Corrida de três faixas com respostas"></canvas><div id="pergunta" role="status" aria-label="Pergunta">?</div></div>
 <div class="joy dir"><button id="dir" aria-label="Mudar para faixa da direita">▶</button><button id="acel" aria-label="Acelerar">⏩</button></div></div>
 <p style="font-weight:700;text-align:center">Entre na faixa da resposta certa antes do portão chegar! Setas/A,D, espaço pula.</p>
-<script src="config.js?v=7"></script><script src="catalogo.js?v=14"></script><script src="menu.js?v=2"></script><script src="edu-fx.js?v=2"></script>
+<script src="config.js?v=7"></script><script src="catalogo.js?v=15"></script><script src="menu.js?v=2"></script><script src="edu-fx.js?v=3"></script>
 <script>
 (function(){'use strict';var cv=document.getElementById('c'),x=cv.getContext('2d');
 var faixa=1,alvoFaixa=1,prog=0,moedas=0,fase=1,resp,opcoes=[],puloY=0,puloV=0,acel=false,ultimo=0,passo=0;
