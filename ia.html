@@ -33,4 +33,4 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #2b4380;padding
 (function(){var s={};try{s=JSON.parse(localStorage.getItem('ia_prog_hub')||'{}')}catch(e){}
 document.querySelectorAll('input[data-k]').forEach(function(i){i.checked=!!s[i.dataset.k];i.onchange=function(){s[i.dataset.k]=i.checked;try{localStorage.setItem('ia_prog_hub',JSON.stringify(s))}catch(e){}}});
 for(var n=1;n<=4;n++){try{var p=JSON.parse(localStorage.getItem('ia_prog_aula'+n)||'{}'),t=Object.keys(p).length,d=Object.keys(p).filter(function(k){return p[k]}).length,T=[4,7,7,7][n-1]+[4,7,7,7][n-1]*0;var tot=[12, 11, 11, 11][n-1];document.getElementById('pg'+n).style.width=Math.min(100,Math.round(d/tot*100))+'%'}catch(e){}}})();
-</script><script src="ia-local.js" defer></script></body></html>
+</script><script src="ia-local.js?v=2" defer></script></body></html>
