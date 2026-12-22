@@ -1,0 +1,351 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Arcade Neon das Contas — Ludopédia</title>
+<style>html,body{margin:0;padding:0;background:#05010f;font-family:"Segoe UI",Arial,sans-serif;color:#fff}
+body{display:flex;flex-direction:column;align-items:center;padding:10px;box-sizing:border-box}
+h1{font-size:clamp(20px,4vw,32px);margin:2px 0;text-shadow:0 0 12px #0ff,0 0 26px #f0f;letter-spacing:1px}
+#hud{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-weight:900;margin:6px 0}
+#hud span,#hud a{background:#12042bcc;border:2px solid #0ff;border-radius:99px;padding:6px 16px;color:#fff;text-decoration:none;box-shadow:0 0 10px #0ff8}
+#pergunta{font-size:clamp(20px,4.5vw,30px);border-color:#f0f!important;box-shadow:0 0 12px #f0f9!important;background:#2b0440cc!important}
+#palco{position:relative;width:min(98vw,960px)}
+canvas{width:100%;height:auto;display:block;border:3px solid #0ff;border-radius:14px;box-shadow:0 0 24px #0ff7,0 0 60px #f0f5;background:#070018;touch-action:none}
+#overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(5,0,25,.78);border-radius:14px;text-align:center;padding:16px;box-sizing:border-box}
+#overlay h2{margin:0;font-size:clamp(22px,5vw,38px);text-shadow:0 0 14px #0ff}
+#overlay p{max-width:560px;font-weight:700;line-height:1.45;margin:0}
+#btnJogar{font-size:22px;font-weight:900;padding:14px 42px;border-radius:99px;border:3px solid #fff;background:linear-gradient(180deg,#ff2fd6,#8b00c9);color:#fff;cursor:pointer;box-shadow:0 0 18px #f0f}
+#controles{display:flex;justify-content:space-between;width:min(98vw,960px);margin-top:10px;gap:8px}
+.grupo{display:flex;gap:8px;align-items:center}
+#controles button{width:64px;height:64px;border-radius:50%;border:3px solid #0ff;background:#1a0550cc;color:#fff;font-size:24px;font-weight:900;cursor:pointer;touch-action:none;box-shadow:0 0 10px #0ff7}
+#controles button.ativo{background:#0ff;color:#12042b}
+#btnTiro{width:84px!important;height:84px!important;border-color:#f0f!important;background:#4a0050cc!important;font-size:17px!important;box-shadow:0 0 14px #f0f9!important}
+#instrucoes{font-weight:700;text-align:center;max-width:760px;line-height:1.5}
+button:focus-visible,a:focus-visible{outline:3px solid #ffd24d;outline-offset:2px}
+@media(max-width:560px){#controles button{width:52px;height:52px;font-size:20px}#btnTiro{width:70px!important;height:70px!important}}</style></head>
+<body><h1>🛸 Arcade Neon das Contas</h1>
+<div id="hud"><a href="index.html">← Ludopédia</a><span id="pergunta">?</span><span>🪙 <b id="moedas">0</b></span><span>Fase <b id="fase">1</b></span><span id="vidas">❤️❤️❤️</span><span id="progresso">Acertos: 0/5</span><span id="qual">Qualidade: …</span></div>
+<div id="palco"><canvas id="c" width="960" height="540" aria-label="Arcade neon: pilote a nave e atire na resposta certa"></canvas>
+<div id="overlay"><h2 id="ovTitulo">🛸 Arcade Neon das Contas</h2>
+<p id="ovTexto">Pilote a nave pelo espaço neon e <b>atire (ou encoste) no cristal com a resposta certa</b> da conta. Pegue as moedas douradas pelo caminho. Errar o tiro quebra um coração — você tem 3. A cada 5 acertos, uma fase nova, mais rápida e com contas mais difíceis!</p>
+<button id="btnJogar">▶ Jogar</button></div></div>
+<div id="controles"><div class="grupo"><button id="bEsq" aria-label="Mover para a esquerda">◀</button><button id="bCima" aria-label="Mover para cima">▲</button><button id="bBaixo" aria-label="Mover para baixo">▼</button><button id="bDir" aria-label="Mover para a direita">▶</button></div>
+<div class="grupo"><button id="btnTiro" aria-label="Atirar">🔥<br>ATIRAR</button></div></div>
+<p id="instrucoes">⌨️ Teclado: setas ou WASD pilotam a nave (ela desliza com inércia!), <b>espaço</b> atira. 📱 Toque: segure os botões para pilotar, arraste o dedo na tela para guiar a nave e toque em ATIRAR. Demonstração livre, sem login e sem enviar nota.</p>
+<script src="config.js?v=7"></script><script src="catalogo.js?v=15"></script><script src="menu.js?v=2"></script><script src="edu-fx.js?v=3"></script>
+<script>
+(function(){'use strict';
+/* ===== qualidade adaptativa (edu-fx se carregar; senão, estimativa simples) ===== */
+var Q=(window.EduFX&&EduFX.quality)||{nivel:(navigator.hardwareConcurrency>=6&&devicePixelRatio>=2)?'alto':'medio',dprMax:1.5,sombras:true,texturas:true};
+function gfx(k){try{var g=JSON.parse(localStorage.getItem('edu_gfx')||'{}');return g[k]!==false}catch(e){return true}}
+var W=960,H=540,cv=document.getElementById('c'),x=cv.getContext('2d');
+var dprAtual=Math.min(window.devicePixelRatio||1,Q.dprMax||1.5);
+function aplicaDpr(){cv.width=Math.round(W*dprAtual);cv.height=Math.round(H*dprAtual);x.setTransform(dprAtual,0,0,dprAtual,0,0)}
+aplicaDpr();
+document.getElementById('qual').textContent='Qualidade: '+Q.nivel;
+var fatorPart=function(){return (window.__eduQFactor||(Q.nivel==='alto'?1:Q.nivel==='medio'?0.65:0.35))};
+/* ===== avatar (cores salvas na Ludopédia, se existirem) ===== */
+var AV={pele:'#f2c184',cabelo:'#3b2314',roupa:'#e63946'};
+try{var av=JSON.parse(localStorage.getItem('edu_avatar')||'null');
+ if(av){['pele','cabelo','roupa'].forEach(function(k){if(typeof av[k]==='string'&&/^#[0-9a-fA-F]{3,8}$/.test(av[k]))AV[k]=av[k]})}}catch(e){}
+/* ===== sons originais WebAudio (respeita mudo) ===== */
+var AC=null;
+function mudo(){try{return localStorage.getItem('edu_mudo')==='1'||localStorage.getItem('edu_som')==='0'||!gfx('sons')}catch(e){return false}}
+function tom(f0,f1,dur,tipo,vol,atraso){if(mudo())return;
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+ var t=AC.currentTime+(atraso||0),o=AC.createOscillator(),g=AC.createGain();
+ o.type=tipo||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
+ g.gain.setValueAtTime(vol||0.08,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+ o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+0.02)}catch(e){}}
+function somTiro(){tom(880,180,0.14,'sawtooth',0.05)}
+function somAcerto(){[523,659,784,1046].forEach(function(f,i){tom(f,f,0.16,'square',0.07,i*0.07)})}
+function somErro(){tom(220,90,0.32,'sawtooth',0.09);tom(160,70,0.32,'square',0.06,0.03)}
+function somMoeda(){tom(988,988,0.09,'square',0.07);tom(1319,1319,0.22,'square',0.07,0.09)}
+function somFase(){[392,523,659,784,1046,1319].forEach(function(f,i){tom(f,f,0.2,'triangle',0.09,i*0.09)})}
+/* ===== estado ===== */
+var jogando=false,moedas=0,fase=1,acertos=0,vidas=3,resp=0,textoPergunta='';
+var nave={x:W/2,y:H-110,vx:0,vy:0,ang:-Math.PI/2,invuln:0,tiroCd:0};
+var cristais=[],tiros=[],parts=[],moedasVoo=[],estrelas=[],teclas={},alvoToque=null,tempo=0,ultimo=0,msg='',msgT=0;
+var CORES=['#00e5ff','#ff2fd6','#ffe600','#39ff6a'];
+for(var i=0;i<170;i++)estrelas.push({x:Math.random()*W,y:Math.random()*H,z:0.25+Math.random()*0.75,r:Math.random()*1.8+0.4});
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function embaralha(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+/* ===== perguntas com variedade, dificuldade por fase ===== */
+function novaPergunta(){
+ var tipo,ops=['+','−'];if(fase>=2)ops.push('×');if(fase>=3)ops.push('÷','?');if(fase>=4)ops.push('dobro','metade');
+ tipo=ops[ri(0,ops.length-1)];var a,b;
+ if(tipo==='+'){a=ri(3,14+fase*9);b=ri(2,12+fase*8);resp=a+b;textoPergunta=a+' + '+b+' = ?'}
+ else if(tipo==='−'){a=ri(6,18+fase*9);b=ri(2,a-1);if(fase>=5&&Math.random()<0.35){var t=a;a=b;b=t}resp=a-b;textoPergunta=a+' − '+b+' = ?'}
+ else if(tipo==='×'){a=ri(2,4+fase*2);b=ri(2,9);resp=a*b;textoPergunta=a+' × '+b+' = ?'}
+ else if(tipo==='÷'){b=ri(2,9);resp=ri(2,6+fase*2);a=b*resp;textoPergunta=a+' ÷ '+b+' = ?'}
+ else if(tipo==='?'){resp=ri(3,15+fase*6);b=ri(2,14+fase*5);textoPergunta='? + '+b+' = '+(resp+b)}
+ else if(tipo==='dobro'){a=ri(4,20+fase*8);resp=a*2;textoPergunta='O dobro de '+a+' = ?'}
+ else{a=ri(3,16+fase*7)*2;resp=a/2;textoPergunta='A metade de '+a+' = ?'}
+ var vals=[resp],tent=0;
+ while(vals.length<4&&tent++<80){var d=[-10,-5,-3,-2,-1,1,2,3,5,10,resp?Math.max(1,Math.round(resp*0.1)):2][ri(0,10)];
+  var v=resp+(Math.random()<0.5?-d:d);if(vals.indexOf(v)<0)vals.push(v)}
+ embaralha(vals);
+ cristais=vals.map(function(v,idx){var ang=Math.random()*Math.PI*2,vel=(0.35+fase*0.07)*(0.7+Math.random()*0.6);
+  return{v:v,x:120+idx*(W-240)/3+ri(-30,30),y:110+ri(0,150),vx:Math.cos(ang)*vel,vy:Math.sin(ang)*vel*0.6,
+   r:44,cor:CORES[idx%4],giro:Math.random()*6,erroT:0}});
+ document.getElementById('pergunta').textContent='🧮 '+textoPergunta;
+}
+function hud(){document.getElementById('moedas').textContent=moedas;
+ document.getElementById('fase').textContent=fase;
+ document.getElementById('vidas').textContent='❤️'.repeat(Math.max(0,vidas))+'🖤'.repeat(Math.max(0,3-vidas));
+ document.getElementById('progresso').textContent='Acertos: '+acertos+'/5'}
+function explosao(px,py,cor,n){n=Math.round((n||34)*fatorPart());
+ for(var i=0;i<n;i++){var a=Math.random()*Math.PI*2,v=0.6+Math.random()*3.6;
+  parts.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vida:1,cor:cor,r:1.5+Math.random()*3})}}
+function celebra(){if(window.EduFX&&EduFX.celebrateEl)EduFX.celebrateEl(cv);
+ else for(var i=0;i<5;i++)explosao(120+i*(W-240)/4,120+ri(0,160),CORES[i%4],30)}
+function acerto(c){explosao(c.x,c.y,c.cor,44);explosao(c.x,c.y,'#ffffff',16);
+ moedas+=20;acertos++;somAcerto();msg='✅ Acertou! +20 moedas';msgT=1.6;
+ if(acertos>=5){acertos=0;fase++;vidas=Math.min(3,vidas+1);somFase();celebra();
+  msg='🏆 Fase '+(fase-1)+' completa! Bem-vindo à fase '+fase+'!';msgT=2.6;
+  try{var rec=+localStorage.getItem('edu_neon_fase')||0;if(fase>rec)localStorage.setItem('edu_neon_fase',fase)}catch(e){}}
+ hud();novaPergunta()}
+function erro(c){c.erroT=0.7;vidas--;moedas=Math.max(0,moedas-5);somErro();
+ explosao(c.x,c.y,'#ff1744',20);msg='❌ Ops! A resposta certa não é '+c.v;msgT=1.8;
+ if(window.EduFX&&EduFX.shake)EduFX.shake(cv);hud();
+ if(vidas<=0)fimDeJogo()}
+function fimDeJogo(){jogando=false;
+ document.getElementById('ovTitulo').textContent='💥 Fim de jogo!';
+ document.getElementById('ovTexto').innerHTML='Você chegou à <b>fase '+fase+'</b> e juntou <b>'+moedas+' moedas</b>. Quer pilotar de novo?';
+ document.getElementById('btnJogar').textContent='↻ Jogar de novo';
+ document.getElementById('overlay').style.display='flex'}
+function comeca(){moedas=0;fase=1;acertos=0;vidas=3;tiros=[];parts=[];moedasVoo=[];
+ nave.x=W/2;nave.y=H-110;nave.vx=0;nave.vy=0;nave.invuln=0;
+ document.getElementById('overlay').style.display='none';jogando=true;hud();novaPergunta();tom(440,880,0.18,'triangle',0.07)}
+document.getElementById('btnJogar').addEventListener('click',comeca);
+/* ===== controles ===== */
+function atira(){if(!jogando||nave.tiroCd>0)return;nave.tiroCd=0.22;somTiro();
+ tiros.push({x:nave.x+Math.cos(nave.ang)*30,y:nave.y+Math.sin(nave.ang)*30,
+  vx:Math.cos(nave.ang)*11+nave.vx*0.35,vy:Math.sin(nave.ang)*11+nave.vy*0.35,vida:1.1})}
+addEventListener('keydown',function(e){var k=e.key.toLowerCase();
+ if(['arrowup','arrowdown','arrowleft','arrowright',' '].indexOf(k)>=0)e.preventDefault();
+ teclas[k]=true;if(k===' '&&!e.repeat)atira()});
+addEventListener('keyup',function(e){teclas[e.key.toLowerCase()]=false});
+function segura(id,tecla){var b=document.getElementById(id);
+ function on(e){e.preventDefault();teclas[tecla]=true;b.classList.add('ativo')}
+ function off(){teclas[tecla]=false;b.classList.remove('ativo')}
+ b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);
+ b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)}
+segura('bEsq','arrowleft');segura('bDir','arrowright');segura('bCima','arrowup');segura('bBaixo','arrowdown');
+var bT=document.getElementById('btnTiro');
+bT.addEventListener('pointerdown',function(e){e.preventDefault();bT.classList.add('ativo');atira()});
+bT.addEventListener('pointerup',function(){bT.classList.remove('ativo')});
+function posToque(e){var r=cv.getBoundingClientRect();
+ return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+cv.addEventListener('pointerdown',function(e){alvoToque=posToque(e);cv.setPointerCapture&&cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',function(e){if(alvoToque)alvoToque=posToque(e)});
+cv.addEventListener('pointerup',function(){alvoToque=null});
+cv.addEventListener('pointercancel',function(){alvoToque=null});
+/* ===== física e regras ===== */
+var moedaTimer=2;
+function atualiza(dt){tempo+=dt;if(msgT>0)msgT-=dt;
+ estrelas.forEach(function(s){s.y+=s.z*(jogando?26:10)*dt;if(s.y>H){s.y=-2;s.x=Math.random()*W}});
+ parts=parts.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.vx*=0.96;p.vy*=0.96;p.vida-=dt*1.4;return p.vida>0});
+ if(!jogando)return;
+ /* nave: empuxo + inércia + atrito leve */
+ var ax=0,ay=0,empuxo=620;
+ if(teclas.arrowleft||teclas.a)ax-=empuxo;if(teclas.arrowright||teclas.d)ax+=empuxo;
+ if(teclas.arrowup||teclas.w)ay-=empuxo;if(teclas.arrowdown||teclas.s)ay+=empuxo;
+ if(alvoToque){var dx=alvoToque.x-nave.x,dy=alvoToque.y-nave.y,d=Math.hypot(dx,dy);
+  if(d>14){ax+=dx/d*empuxo*1.15;ay+=dy/d*empuxo*1.15}}
+ nave.vx+=ax*dt;nave.vy+=ay*dt;
+ var atrito=Math.pow(0.32,dt);nave.vx*=atrito;nave.vy*=atrito;
+ var vel=Math.hypot(nave.vx,nave.vy),vmax=430;
+ if(vel>vmax){nave.vx*=vmax/vel;nave.vy*=vmax/vel}
+ nave.x+=nave.vx*dt;nave.y+=nave.vy*dt;
+ if(nave.x<36){nave.x=36;nave.vx=Math.abs(nave.vx)*0.55}
+ if(nave.x>W-36){nave.x=W-36;nave.vx=-Math.abs(nave.vx)*0.55}
+ if(nave.y<70){nave.y=70;nave.vy=Math.abs(nave.vy)*0.55}
+ if(nave.y>H-46){nave.y=H-46;nave.vy=-Math.abs(nave.vy)*0.55}
+ if(vel>26){var alvoAng=Math.atan2(nave.vy,nave.vx),dif=alvoAng-nave.ang;
+  while(dif>Math.PI)dif-=Math.PI*2;while(dif<-Math.PI)dif+=Math.PI*2;
+  nave.ang+=dif*Math.min(1,dt*9)}
+ if(nave.invuln>0)nave.invuln-=dt;if(nave.tiroCd>0)nave.tiroCd-=dt;
+ /* cristais flutuam e ricocheteiam */
+ cristais.forEach(function(c){c.x+=c.vx;c.y+=c.vy;c.giro+=dt*1.6;if(c.erroT>0)c.erroT-=dt;
+  if(c.x<c.r+8||c.x>W-c.r-8)c.vx*=-1;if(c.y<c.r+54||c.y>H-170)c.vy*=-1;
+  c.x=Math.max(c.r+8,Math.min(W-c.r-8,c.x));c.y=Math.max(c.r+54,Math.min(H-170,c.y))});
+ /* tiros */
+ tiros=tiros.filter(function(t){t.x+=t.vx;t.y+=t.vy;t.vida-=dt;
+  if(t.vida<=0||t.x<-10||t.x>W+10||t.y<-10||t.y>H+10)return false;
+  for(var i=0;i<cristais.length;i++){var c=cristais[i];
+   if(Math.hypot(t.x-c.x,t.y-c.y)<c.r){if(c.v===resp)acerto(c);else erro(c);return false}}
+  return true});
+ /* encostar no cristal também vale (coletar) */
+ if(nave.invuln<=0)for(var j=0;j<cristais.length;j++){var c2=cristais[j];
+  if(Math.hypot(nave.x-c2.x,nave.y-c2.y)<c2.r+16){
+   if(c2.v===resp){acerto(c2)}else{nave.invuln=1.2;
+    nave.vx=(nave.x-c2.x)*4;nave.vy=(nave.y-c2.y)*4+120;erro(c2)}
+   break}}
+ /* moedas voadoras para coletar */
+ moedaTimer-=dt;
+ if(moedaTimer<=0&&moedasVoo.length<3){moedaTimer=2.4+Math.random()*2;
+  moedasVoo.push({x:ri(60,W-60),y:-24,vy:55+Math.random()*45,giro:Math.random()*6})}
+ moedasVoo=moedasVoo.filter(function(m){m.y+=m.vy*dt;m.giro+=dt*5;
+  if(Math.hypot(nave.x-m.x,nave.y-m.y)<40){moedas+=5;somMoeda();hud();
+   explosao(m.x,m.y,'#ffd24d',12);msg='🪙 +5 moedas!';msgT=1;return false}
+  return m.y<H+30});
+}
+/* ===== desenho ===== */
+function fundo(){var g=x.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,'#0a0030');g.addColorStop(0.55,'#1c0050');g.addColorStop(1,'#3d0066');
+ x.fillStyle=g;x.fillRect(0,0,W,H);
+ /* nebulosas procedurais */
+ if(gfx('texturas'))[['#ff2fd6',180,110,240],['#00e5ff',800,90,260],['#7c3aed',500,200,300]].forEach(function(n){
+  var rg=x.createRadialGradient(n[1],n[2],0,n[1],n[2],n[3]);
+  rg.addColorStop(0,n[0]+'33');rg.addColorStop(1,n[0]+'00');x.fillStyle=rg;
+  x.fillRect(n[1]-n[3],n[2]-n[3],n[3]*2,n[3]*2)});
+ /* planeta com anel */
+ x.save();x.translate(848,96);
+ var pg=x.createRadialGradient(-14,-14,6,0,0,46);
+ pg.addColorStop(0,'#ffd6ff');pg.addColorStop(0.55,'#b967ff');pg.addColorStop(1,'#4a0080');
+ x.fillStyle=pg;x.beginPath();x.arc(0,0,44,0,7);x.fill();
+ x.strokeStyle='rgba(0,229,255,.75)';x.lineWidth=5;
+ x.beginPath();x.ellipse(0,6,72,16,-0.32,0,7);x.stroke();
+ x.strokeStyle='rgba(255,47,214,.5)';x.lineWidth=3;
+ x.beginPath();x.ellipse(0,6,86,20,-0.32,0,7);x.stroke();x.restore();
+ /* estrelas em 3 camadas (parallax pela velocidade) */
+ estrelas.forEach(function(s){x.globalAlpha=0.35+s.z*0.65;
+  x.fillStyle=s.z>0.8?'#ffffff':s.z>0.55?'#aee9ff':'#8f7bff';
+  x.fillRect(s.x,s.y,s.r,s.r*(jogando?1+s.z*2.2:1))});
+ x.globalAlpha=1;
+ /* grade neon em perspectiva no chão */
+ var horizonte=H-118;x.strokeStyle='rgba(255,47,214,.55)';x.lineWidth=2;
+ x.beginPath();x.moveTo(0,horizonte);x.lineTo(W,horizonte);x.stroke();
+ var desloc=(tempo*90)%46;
+ for(var i=0;i<9;i++){var yy=horizonte+Math.pow(i/8,1.7)*(H-horizonte)+ (i===8?0:desloc*Math.pow(i/8,1.7)*0.4);
+  if(yy>H)yy-= (H-horizonte);
+  x.strokeStyle='rgba(0,229,255,'+(0.12+i*0.07)+')';
+  x.beginPath();x.moveTo(0,yy);x.lineTo(W,yy);x.stroke()}
+ for(var k=-10;k<=10;k++){x.strokeStyle='rgba(255,47,214,.4)';
+  x.beginPath();x.moveTo(W/2+k*34,horizonte);x.lineTo(W/2+k*150,H);x.stroke()}
+ /* montanhas neon ao fundo */
+ x.fillStyle='#160040';x.beginPath();x.moveTo(0,horizonte);
+ [[90,58],[190,26],[300,66],[420,34],[540,72],[660,30],[780,62],[880,36],[960,58]].forEach(function(p){
+  x.lineTo(p[0],horizonte-p[1])});
+ x.lineTo(W,horizonte);x.closePath();x.fill();
+ x.strokeStyle='rgba(0,229,255,.6)';x.lineWidth=2;x.stroke();
+}
+function desenhaCristal(c){x.save();x.translate(c.x,c.y+Math.sin(tempo*2.2+c.giro)*5);
+ var pulso=1+Math.sin(tempo*3.4+c.giro)*0.045;x.scale(pulso,pulso);
+ if(Q.sombras&&gfx('sombras')){x.shadowColor=c.erroT>0?'#ff1744':c.cor;x.shadowBlur=26}
+ /* cristal hexagonal facetado */
+ var pts=[];for(var i=0;i<6;i++){var a=c.giro*0.25+i*Math.PI/3;
+  pts.push([Math.cos(a)*c.r,Math.sin(a)*c.r])}
+ x.beginPath();pts.forEach(function(p,i){i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.closePath();
+ var g=x.createRadialGradient(-14,-16,6,0,0,c.r+8);
+ g.addColorStop(0,'#ffffff');g.addColorStop(0.35,c.cor);g.addColorStop(1,'#12002e');
+ x.fillStyle=c.erroT>0?'#5c0012':g;x.fill();
+ x.lineWidth=4;x.strokeStyle=c.erroT>0?'#ff1744':'#ffffff';x.stroke();
+ x.shadowBlur=0;
+ /* facetas internas */
+ x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=1.6;
+ pts.forEach(function(p){x.beginPath();x.moveTo(0,0);x.lineTo(p[0]*0.92,p[1]*0.92);x.stroke()});
+ x.beginPath();pts.forEach(function(p,i){i?x.lineTo(p[0]*0.62,p[1]*0.62):x.moveTo(p[0]*0.62,p[1]*0.62)});
+ x.closePath();x.stroke();
+ /* brilho */
+ x.fillStyle='rgba(255,255,255,.85)';
+ x.beginPath();x.ellipse(-16,-20,10,5,-0.7,0,7);x.fill();
+ /* número */
+ x.fillStyle='#0a0030';x.font='900 '+(String(c.v).length>3?30:38)+'px Arial';
+ x.textAlign='center';x.textBaseline='middle';
+ x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=5;x.strokeText(c.v,0,2);x.fillText(c.v,0,2);
+ x.restore()}
+function desenhaNave(){x.save();x.translate(nave.x,nave.y);
+ if(nave.invuln>0&&Math.floor(tempo*14)%2===0)x.globalAlpha=0.35;
+ /* rastro do motor */
+ var vel=Math.hypot(nave.vx,nave.vy);
+ if(jogando&&vel>40){var tam=26+vel*0.07+Math.sin(tempo*40)*6;
+  x.save();x.rotate(nave.ang);
+  var fg=x.createLinearGradient(-24,0,-24-tam,0);
+  fg.addColorStop(0,'rgba(255,255,255,.95)');fg.addColorStop(0.35,'rgba(0,229,255,.85)');
+  fg.addColorStop(1,'rgba(255,47,214,0)');
+  x.fillStyle=fg;x.beginPath();x.moveTo(-22,-8);x.lineTo(-24-tam,0);x.lineTo(-22,8);
+  x.closePath();x.fill();x.restore()}
+ x.rotate(nave.ang);
+ if(Q.sombras&&gfx('sombras')){x.shadowColor='#00e5ff';x.shadowBlur=20}
+ /* asas */
+ x.fillStyle='#7c3aed';x.strokeStyle='#00e5ff';x.lineWidth=2.5;
+ x.beginPath();x.moveTo(-6,-8);x.lineTo(-30,-34);x.lineTo(-14,-6);x.closePath();x.fill();x.stroke();
+ x.beginPath();x.moveTo(-6,8);x.lineTo(-30,34);x.lineTo(-14,6);x.closePath();x.fill();x.stroke();
+ x.fillStyle='#ff2fd6';
+ x.beginPath();x.arc(-27,-31,4.5,0,7);x.fill();x.beginPath();x.arc(-27,31,4.5,0,7);x.fill();
+ /* casco detalhado */
+ var hg=x.createLinearGradient(0,-18,0,18);
+ hg.addColorStop(0,'#e8fbff');hg.addColorStop(0.45,'#38b6ff');hg.addColorStop(1,'#123a9e');
+ x.fillStyle=hg;x.beginPath();
+ x.moveTo(38,0);x.quadraticCurveTo(18,-17,-16,-14);x.lineTo(-26,-7);x.lineTo(-26,7);
+ x.lineTo(-16,14);x.quadraticCurveTo(18,17,38,0);x.closePath();x.fill();
+ x.strokeStyle='#ffffff';x.lineWidth=2.5;x.stroke();x.shadowBlur=0;
+ /* listras neon e rebites */
+ x.strokeStyle='#ff2fd6';x.lineWidth=3.4;
+ x.beginPath();x.moveTo(30,-4);x.quadraticCurveTo(4,-13,-20,-10);x.stroke();
+ x.beginPath();x.moveTo(30,4);x.quadraticCurveTo(4,13,-20,10);x.stroke();
+ x.fillStyle='#0a2a6e';[-14,-4,6].forEach(function(px){
+  x.beginPath();x.arc(px,-11,1.8,0,7);x.fill();x.beginPath();x.arc(px,11,1.8,0,7);x.fill()});
+ /* canhão */
+ x.fillStyle='#ffd24d';x.fillRect(34,-2.6,13,5.2);
+ x.fillStyle='#ff8f00';x.fillRect(44,-3.4,4,6.8);
+ /* cabine com o piloto (avatar) */
+ var cg=x.createRadialGradient(2,-6,2,6,0,17);
+ cg.addColorStop(0,'rgba(255,255,255,.95)');cg.addColorStop(0.5,'rgba(140,230,255,.75)');
+ cg.addColorStop(1,'rgba(20,60,180,.85)');
+ x.fillStyle=cg;x.beginPath();x.ellipse(6,0,16,12.5,0,0,7);x.fill();
+ x.save();x.beginPath();x.ellipse(6,0,16,12.5,0,0,7);x.clip();
+ x.fillStyle=AV.roupa;x.fillRect(-4,5,20,10);            /* roupa do piloto */
+ x.fillStyle=AV.pele;x.beginPath();x.arc(6,0,7.6,0,7);x.fill(); /* rosto */
+ x.fillStyle=AV.cabelo;x.beginPath();x.arc(4.4,0,7.6,Math.PI*0.55,Math.PI*1.45);x.fill(); /* cabelo */
+ x.fillStyle='#1a1a2e';x.beginPath();x.arc(10.4,-2.6,1.25,0,7);x.fill();
+ x.beginPath();x.arc(10.4,2.8,1.25,0,7);x.fill();        /* olhos */
+ x.strokeStyle='#1a1a2e';x.lineWidth=1.2;
+ x.beginPath();x.arc(9.4,0.2,3.4,-0.7,0.7);x.stroke();   /* sorriso */
+ x.restore();
+ x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=2;
+ x.beginPath();x.ellipse(6,0,16,12.5,0,0,7);x.stroke();
+ x.fillStyle='rgba(255,255,255,.9)';
+ x.beginPath();x.ellipse(0,-7,6,2.6,-0.5,0,7);x.fill();   /* reflexo do vidro */
+ x.restore()}
+function desenhaMoeda(m){x.save();x.translate(m.x,m.y);
+ var esc=Math.abs(Math.cos(m.giro))*0.85+0.15;x.scale(esc,1);
+ if(Q.sombras&&gfx('sombras')){x.shadowColor='#ffd24d';x.shadowBlur=16}
+ var g=x.createRadialGradient(-4,-5,2,0,0,15);
+ g.addColorStop(0,'#fff6c9');g.addColorStop(0.6,'#ffd24d');g.addColorStop(1,'#c07f00');
+ x.fillStyle=g;x.beginPath();x.arc(0,0,14,0,7);x.fill();
+ x.shadowBlur=0;x.strokeStyle='#8a5a00';x.lineWidth=2.4;x.stroke();
+ x.strokeStyle='rgba(138,90,0,.65)';x.lineWidth=1.6;
+ x.beginPath();x.arc(0,0,9.5,0,7);x.stroke();
+ x.fillStyle='#8a5a00';x.font='900 14px Arial';x.textAlign='center';x.textBaseline='middle';
+ x.fillText('★',0,1);x.restore()}
+function desenha(){fundo();
+ moedasVoo.forEach(desenhaMoeda);
+ cristais.forEach(desenhaCristal);
+ tiros.forEach(function(t){x.save();
+  if(Q.sombras&&gfx('sombras')){x.shadowColor='#ffe600';x.shadowBlur=14}
+  x.strokeStyle='#fff59d';x.lineWidth=4.5;x.lineCap='round';
+  x.beginPath();x.moveTo(t.x-t.vx*1.7,t.y-t.vy*1.7);x.lineTo(t.x,t.y);x.stroke();
+  x.fillStyle='#ffffff';x.beginPath();x.arc(t.x,t.y,3.4,0,7);x.fill();x.restore()});
+ desenhaNave();
+ parts.forEach(function(p){x.globalAlpha=Math.max(0,p.vida);x.fillStyle=p.cor;
+  x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});
+ x.globalAlpha=1;
+ if(msgT>0){x.font='900 27px Arial';x.textAlign='center';
+  x.strokeStyle='rgba(5,0,25,.9)';x.lineWidth=6;x.strokeText(msg,W/2,44);
+  x.fillStyle='#ffffff';x.fillText(msg,W/2,44)}
+ if(jogando){x.font='900 19px Arial';x.textAlign='center';
+  x.fillStyle='rgba(255,255,255,.85)';
+  x.fillText('Atire no cristal da resposta certa!',W/2,H-14)}
+}
+/* ===== laço principal + qualidade adaptativa por FPS ===== */
+var frames=0,fpsT=performance.now();
+function laco(t){requestAnimationFrame(laco);
+ var dt=Math.min(0.033,(t-(ultimo||t))/1000);ultimo=t;
+ if(document.hidden)return;
+ atualiza(dt);desenha();
+ frames++;if(t-fpsT>=2500){var fps=frames*1000/(t-fpsT);frames=0;fpsT=t;
+  if(fps<27&&dprAtual>1){dprAtual=Math.max(1,dprAtual-0.5);aplicaDpr();
+   document.getElementById('qual').textContent='Qualidade: '+Q.nivel+' (ajustada)'}}}
+hud();novaPergunta();requestAnimationFrame(laco);
+})();
+</script></body></html>
