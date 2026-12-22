@@ -56,7 +56,7 @@
   '.ial-row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem}.ial-row button{flex:1 1 10rem}.ial small{color:#9fb3e0}'].join('\n');
   var style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
   var sec=document.createElement('section');sec.className='ial';sec.id='ia-local';
-  sec.innerHTML='<h2>🤖 IA no seu celular (offline depois de baixar)</h2>'+
+  sec.innerHTML='<h2>🤖 IA no seu celular ou computador (offline depois de baixar)</h2>'+
   '<p class="ial-sub">IA aberta que roda <b>dentro do seu aparelho</b>, sem conta e sem enviar suas perguntas para servidor. '+
   'Escolha o tamanho, baixe <b>uma vez no Wi-Fi</b> e depois conversa mesmo sem internet nesta página. Modelo pequeno pode errar: confira o importante. '+
   '<b>Comece pela leve</b> no celular. A aula abaixo continua normal para todo mundo.</p>'+
@@ -77,7 +77,7 @@
   var $=function(n){return sec.querySelector('[data-ial="'+n+'"]');};
   var grid=$('grid'),detectEl=$('detect'),progWrap=$('progwrap'),bar=$('bar'),progEl=$('prog'),
       retryBtn=$('retry'),chatEl=$('chat'),input=$('input'),sendBtn=$('send'),stopBtn=$('stop');
-  var det={webgpu:false,deviceMemoryGB:0},gen=null,lib=null,stopper=null,busy=false,ready=false,
+  var det={webgpu:false,deviceMemoryGB:0,f16:false,fallback:false,maxBufferMB:0,mobile:/Android|iPhone|iPad/i.test(navigator.userAgent)},currentMode='',gen=null,lib=null,stopper=null,busy=false,ready=false,
       queued=null,lastModel=null,forceCpu=false,history=[{role:'system',content:SystemText()}];
   function SystemText(){return SYSTEM;}
   var cards={};
@@ -113,14 +113,20 @@
     chatEl.appendChild(d);chatEl.scrollTop=chatEl.scrollHeight;return d;}
   async function detect(){
     var lines=[];
-    try{if(navigator.gpu){var a=await navigator.gpu.requestAdapter();det.webgpu=!!a;}}catch(e){}
+    try{if(window.isSecureContext&&navigator.gpu){
+      var a=await navigator.gpu.requestAdapter({powerPreference:'high-performance'})||await navigator.gpu.requestAdapter();
+      if(a){det.webgpu=true;det.fallback=!!a.isFallbackAdapter;
+        try{det.f16=!!(a.features&&a.features.has('shader-f16'));}catch(e){}
+        try{det.maxBufferMB=Math.round((a.limits&&a.limits.maxBufferSize||0)/1048576);}catch(e){}}
+    }}catch(e){}
     det.deviceMemoryGB=navigator.deviceMemory||0;
-    lines.push(det.webgpu?'✅ Placa de vídeo acessível pelo navegador (WebGPU). Se ela falhar, uso o modo CPU automaticamente.'
-      :'⚠️ Sem WebGPU neste navegador: uso o modo CPU (mais lento). Comece pela leve.');
+    lines.push(det.webgpu?'✅ Placa de vídeo acessível pelo navegador (WebGPU'+(det.fallback?', adaptador de reserva':'')+'). Uso formato compatível com qualquer GPU, sem exigir shader-f16'+(det.f16?' (a sua tem, mas não é obrigatório)':' (a sua não tem, e tudo bem)')+'. Se a placa falhar, caio sozinho para o modo CPU.'
+      :'⚠️ Sem WebGPU neste navegador/aparelho: uso o modo CPU/WASM (mais lento, mas funciona). Comece pela leve.');
+    lines.push(det.mobile?'Aparelho detectado: celular.':'Aparelho detectado: computador.');
     if(det.deviceMemoryGB)lines.push('Memória aproximada informada: ~'+det.deviceMemoryGB+' GB.');
-    var rec=(!det.webgpu||det.deviceMemoryGB<4)?'leve':(det.deviceMemoryGB>=8?'media':'leve');
+    var rec=(!det.webgpu||det.deviceMemoryGB&&det.deviceMemoryGB<4)?'leve':(!det.mobile&&det.deviceMemoryGB>=8?'forte':(det.deviceMemoryGB>=8?'media':'leve'));
     cards[rec].el.classList.add('ial-rec');cards[rec].badge.hidden=false;
-    lines.push('Sugestão: '+cards[rec].el.querySelector('h3').textContent+'. No celular, a leve é o teste certo primeiro.');
+    lines.push('Sugestão para este aparelho: '+cards[rec].el.querySelector('h3').textContent+'. No celular comece pela leve; no computador com placa de vídeo, média/forte rodam melhor.');
     detectEl.textContent=lines.join('\n');
   }
   detect();
@@ -133,9 +139,9 @@
     try{
       setStage('Etapa 1 de 3: baixando a biblioteca aberta…',0.02);
       if(!lib)lib=await withTimeout(import(TJS_CDN),120000,'Tempo esgotado baixando a biblioteca. Confira a internet e tente de novo.');
-      if(lib.env){lib.env.allowLocalModels=false;lib.env.useBrowserCache=true;}
+      if(lib.env){lib.env.allowLocalModels=false;lib.env.useBrowserCache=true;try{var w=lib.env.backends&&lib.env.backends.onnx&&lib.env.backends.onnx.wasm;if(w)w.numThreads=Math.min(4,navigator.hardwareConcurrency||1);}catch(e){}}
       if(gen&&gen.dispose){try{await gen.dispose();}catch(e){}gen=null;}
-      var modes=(det.webgpu&&!forceCpu)?[['webgpu','q4','placa de vídeo'],['wasm','q8','CPU']]:[['wasm','q8','CPU']];
+      var modes=(det.webgpu&&!forceCpu)?[['webgpu','q4','placa de vídeo (WebGPU)'],['webgpu','q8','placa de vídeo (WebGPU, formato reserva)'],['wasm','q8','CPU/WASM']]:[['wasm','q8','CPU/WASM']];
       var lastErr=null;
       for(var i=0;i<modes.length;i++){
         try{
@@ -148,14 +154,14 @@
               else if(p&&p.status==='ready')
                 setStage('Etapa 3 de 3: preparando o modelo na memória…',0.97);
             }}),900000,'Tempo esgotado no download do modelo. Confira o Wi-Fi e toque em Tentar de novo; o que baixou fica guardado.');
-          lastErr=null;break;
+          lastErr=null;currentMode=modes[i][2];break;
         }catch(e){lastErr=e;gen=null;
           if(i+1<modes.length)setStage('O modo '+modes[i][2]+' falhou neste aparelho. Tentando sozinho o modo '+modes[i+1][2]+'…',0.05);}
       }
       if(lastErr)throw lastErr;
       stopper=new lib.InterruptableStoppingCriteria();
       ready=true;forceCpu=false;
-      endStage('✅ Pronto! '+m.name+' está rodando no seu aparelho. Escreva “oi” e toque em Enviar.',1);
+      endStage('✅ Pronto! '+m.name+' está rodando no seu '+(det.mobile?'celular':'computador')+' usando: '+currentMode+'. Escreva “oi” e toque em Enviar.',1);
       if(!chatEl.children.length)bubble('assistant','Oi! Sou a IA local desta aula, rodando no seu aparelho. Pergunte alguma coisa.');
       if(queued){var q=queued;queued=null;input.value=q;setBusy(false);ask(true);return;}
     }catch(err){
@@ -190,7 +196,7 @@
       text=stripThink(text)||'(sem resposta — tente perguntar de outro jeito)';
       out.textContent='🤖 IA local: '+text;
       history.push({role:'assistant',content:text});history=[history[0]].concat(history.slice(1).slice(-6));
-    }catch(err){out.textContent='🤖 IA local: ❌ '+friendlyError(err);}
+    }catch(err){out.textContent='🤖 IA local: ❌ '+friendlyError(err);if(/device.*lost|VK_ERROR|GPUDevice|adapter/i.test(String(err&&err.message||err))){ready=false;forceCpu=true;retryBtn.hidden=false;progWrap.hidden=false;progEl.textContent='A placa de vídeo interrompeu a resposta. Toque em Tentar de novo para recarregar no modo CPU/WASM, que funciona em qualquer aparelho.';}}
     finally{clearInterval(watchdog);setBusy(false);}
   }
   sendBtn.addEventListener('click',ask);
