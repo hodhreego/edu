@@ -38,7 +38,9 @@
   if (typeof module!=='undefined'&&module.exports){module.exports={MODELS:MODELS,fmtMB:fmtMB,stripThink:stripThink,friendlyError:friendlyError};}
   if (typeof document==='undefined')return;
 
-  var css=['.ial{border:2px solid #2563eb;border-radius:1rem;padding:1rem;margin:0 0 1.2rem;background:#0e1c42;font-size:1.05rem}',
+  var css=['.ial{border:1px solid #22345f;border-radius:.8rem;padding:.45rem .8rem;margin:.7rem 0;background:#0e1c42;font-size:1.05rem}',
+  '.ial>summary{cursor:pointer;font-weight:700;font-size:.95rem;color:#93c5fd;list-style:none;display:inline-block;padding:.35rem .7rem;border:1px solid #2b4380;border-radius:2rem;background:#16264d}',
+  '.ial>summary::-webkit-details-marker{display:none}.ial[open]>summary{margin-bottom:.6rem}.ial-body{padding-top:.2rem}',
   '.ial h2{border:0;padding:0;margin:.1rem 0 .4rem;font-size:1.45rem}.ial .ial-sub{color:#b6c6ee;margin:.2rem 0 .7rem}',
   '.ial-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14.5rem,1fr));gap:.8rem;margin:.7rem 0}',
   '.ial-card{background:#12204a;border:2px solid #2b4380;border-radius:.9rem;padding:.9rem;display:flex;flex-direction:column;gap:.35rem}',
@@ -55,8 +57,8 @@
   '.ial textarea{width:100%;font:inherit;font-size:1.1rem;border-radius:.8rem;border:1px solid #2b4380;background:#06102a;color:#e8eefc;padding:.8rem}',
   '.ial-row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem}.ial-row button{flex:1 1 10rem}.ial small{color:#9fb3e0}'].join('\n');
   var style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
-  var sec=document.createElement('section');sec.className='ial';sec.id='ia-local';
-  sec.innerHTML='<h2>🤖 IA no seu celular ou computador (offline depois de baixar)</h2>'+
+  var sec=document.createElement('details');sec.className='ial';sec.id='ia-local';
+  sec.innerHTML='<summary>🤖 Testar IA offline no aparelho ▸</summary><div class="ial-body">'+
   '<p class="ial-sub">IA aberta que roda <b>dentro do seu aparelho</b>, sem conta e sem enviar suas perguntas para servidor. '+
   'Escolha o tamanho, baixe <b>uma vez no Wi-Fi</b> e depois conversa mesmo sem internet nesta página. Modelo pequeno pode errar: confira o importante. '+
   '<b>Comece pela leve</b> no celular. A aula abaixo continua normal para todo mundo.</p>'+
@@ -72,8 +74,8 @@
   '<div class="ial-row"><button data-ial="send">Enviar ▶</button><button data-ial="stop" class="ial-ghost" disabled>⏹ Parar</button></div>'+
   '<div class="ial-row"><button data-ial="del" class="ial-danger">🗑️ Apagar modelo do aparelho</button></div>'+
   '<p><small>Biblioteca aberta Transformers.js (Apache-2.0), modelos Qwen de pesos abertos (Apache-2.0) com português. '+
-  'Usa a placa de vídeo quando dá e cai sozinha para o modo CPU quando a placa falha. O download fica no cache do navegador; apagar acima libera o espaço. Não coloque dados pessoais.</small></p>';
-  var wrap=document.querySelector('.wrap')||document.body;wrap.insertBefore(sec,wrap.firstChild);
+  'Usa a placa de vídeo quando dá e cai sozinha para o modo CPU quando a placa falha. O download fica no cache do navegador; apagar acima libera o espaço. Não coloque dados pessoais.</small></p></div>';
+  var wrap=document.querySelector('.wrap')||document.body;var hero=wrap.querySelector('.hero');if(hero&&hero.nextSibling)wrap.insertBefore(sec,hero.nextSibling);else if(hero)wrap.appendChild(sec);else wrap.insertBefore(sec,wrap.firstChild);
   var $=function(n){return sec.querySelector('[data-ial="'+n+'"]');};
   var grid=$('grid'),detectEl=$('detect'),progWrap=$('progwrap'),bar=$('bar'),progEl=$('prog'),
       retryBtn=$('retry'),chatEl=$('chat'),input=$('input'),sendBtn=$('send'),stopBtn=$('stop');
@@ -129,7 +131,7 @@
     lines.push('Sugestão para este aparelho: '+cards[rec].el.querySelector('h3').textContent+'. No celular comece pela leve; no computador com placa de vídeo, média/forte rodam melhor.');
     detectEl.textContent=lines.join('\n');
   }
-  detect();
+  var detected=false;sec.addEventListener('toggle',function(){var sm=sec.querySelector('summary');if(sm)sm.textContent=sec.open?'🤖 IA offline no aparelho ▾':'🤖 Testar IA offline no aparelho ▸';if(sec.open&&!detected){detected=true;detect();}});
   function withTimeout(promise,ms,msg){return Promise.race([promise,
     new Promise(function(_,rej){setTimeout(function(){rej(new Error(msg));},ms);})]);}
   async function loadModel(m){
