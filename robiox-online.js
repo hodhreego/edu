@@ -46,3 +46,6 @@
   }
   aplica(); window.addEventListener('load', aplica);
 })();
+
+/* Tela cheia responsiva dos mini jogos (2026-12-22) */
+(function(){var s=document.createElement('script');s.src='robiox-tela-cheia.js?v=1';document.head.appendChild(s);})();
