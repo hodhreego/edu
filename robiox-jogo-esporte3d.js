@@ -57,7 +57,7 @@ start:function(api){var G={x:0,y:.6,z:6,vx:0,vy:0,vz:0,voando:false,gols:0,rodad
    if(G.z<-24&&!G.resolvido){G.resolvido=true;
     if(G.certo){G.gols++;B.explodir(G.x,4,-26);B.msg('⚽ GOOOL! '+G.gols+' gols',2000);B.K.beep(880,.35,'triangle',.06);if(api.gain)api.gain(10,2)}
     else{B.msg('🧤 O goleiro defendeu!',2000);B.K.beep(220,.3,'sawtooth',.04)}
-    setTimeout(function(){if(!B.fechado())nova()},1700)}}
+    setTimeout(function(){if(B.fechado())return;if(G.rodada>=10){B.msg('🏆 Fim das 10 fases! '+G.gols+' gols',3000);G.gols=0;G.rodada=0}nova()},1700)}}
   bola.position.set(G.x,G.y,G.z);
   B.cam.position.lerp(new B.T.Vector3(G.x*.4,7.5,26),Math.min(1,dt*3));B.cam.lookAt(0,3.5,-24)}});
  if(!B)return;var T=B.T;
@@ -78,11 +78,11 @@ start:function(api){var G={x:0,y:.6,z:6,vx:0,vy:0,vz:0,voando:false,gols:0,rodad
  bola=new T.Mesh(new T.SphereGeometry(.85,20,16),B.mat(0xffffff));bola.castShadow=true;B.sc.add(bola);
  var mancha=new T.Mesh(new T.SphereGeometry(.87,10,8),B.mat(0x111827));mancha.scale.set(.45,.45,.45);mancha.position.set(.5,.45,.5);bola.add(mancha);
  function nova(){G={x:0,y:.85,z:6,vx:0,vy:0,vz:0,voando:false,gols:G.gols,rodada:G.rodada+1,resolvido:false,certo:false};
-  gk.position.x=0;gk.rotation.z=0;B.hud(['⚽ Pênalti 3D','Rodada '+G.rodada,'🥅 Gols '+G.gols]);
+  gk.position.x=0;gk.rotation.z=0;B.hud(['⚽ Pênalti 3D','Fase '+Math.min(10,G.rodada)+'/10','🥅 Gols '+G.gols]);
   rodada(api,B,[{rotulo:'⬅️',cor:'#2563eb'},{rotulo:'⬆️',cor:'#16a34a'},{rotulo:'➡️',cor:'#e11d48'}],function(i,certo){
    G.certo=certo;var alvoX=[-8,0,8][i];golX=certo?alvoX:alvoX*.25;
    G.vx=golX/1.05;G.vy=10.5;G.vz=-30;G.voando=true;B.K.beep(300,.15,'sawtooth',.04);
-   gk.position.x=certo?-alvoX*.5:alvoX*.8;gk.rotation.z=certo?.7:-.7;})}
+   var dif=1+Math.min(9,G.rodada-1)*.12;gk.position.x=certo?-alvoX*.5*dif:alvoX*.8;gk.rotation.z=certo?.7:-.7;})}
  nova();
  window.RBX_PENALTI3D_DEBUG={estado:function(){return{gols:G.gols,rodada:G.rodada,z:G.z}}};
 }};
@@ -97,7 +97,7 @@ start:function(api){var G={x:0,y:2,z:10,vx:0,vy:0,vz:0,voando:false,cestas:0,rod
    if(!G.resolvido&&G.z<-17&&G.vy<0){G.resolvido=true;
     if(G.certo&&Math.abs(G.x-G.alvoX)<2.2){G.cestas++;B.explodir(G.alvoX,9,-18);B.msg('🏀 CESTA! '+G.cestas+' cestas',2000);B.K.beep(880,.35,'triangle',.06);if(api.gain)api.gain(10,2)}
     else{B.msg('😅 Bateu no aro!',2000);B.K.beep(220,.3,'sawtooth',.04)}
-    setTimeout(function(){if(!B.fechado())nova()},1800)}}
+    setTimeout(function(){if(B.fechado())return;if(G.rodada>=10){B.msg('🏆 Fim das 10 fases! '+G.cestas+' cestas',3000);G.cestas=0;G.rodada=0}nova()},1800)}}
   bola.position.set(G.x,G.y,G.z);
   B.cam.position.lerp(new B.T.Vector3(G.x*.35,9,28),Math.min(1,dt*3));B.cam.lookAt(0,6,-18)}});
  if(!B)return;var T=B.T;
@@ -113,10 +113,10 @@ start:function(api){var G={x:0,y:2,z:10,vx:0,vy:0,vz:0,voando:false,cestas:0,rod
   rede.position.set(cx,7.8,-18);B.sc.add(rede)});
  bola=new T.Mesh(new T.SphereGeometry(.95,20,16),B.mat(0xe8590c));bola.castShadow=true;B.sc.add(bola);
  function nova(){G={x:0,y:2,z:10,vx:0,vy:0,vz:0,voando:false,cestas:G.cestas,rodada:G.rodada+1,resolvido:false,certo:false,alvoX:0};
-  B.hud(['🏀 Cesta Certa 3D','Rodada '+G.rodada,'🎯 Cestas '+G.cestas]);
+  B.hud(['🏀 Cesta Certa 3D','Fase '+Math.min(10,G.rodada)+'/10','🎯 Cestas '+G.cestas]);
   rodada(api,B,[{rotulo:'⬅️',cor:'#2563eb'},{rotulo:'⬆️',cor:'#16a34a'},{rotulo:'➡️',cor:'#e11d48'}],function(i,certo){
    G.certo=certo;G.alvoX=CESTAS[i]+(certo?0:3.2);
-   var tempo=1.35;G.vx=G.alvoX/tempo;G.vz=(-18-10)/tempo;G.vy=(8.8-2+.5*22*tempo*tempo)/tempo;
+   var tempo=Math.max(.95,1.35-Math.min(9,G.rodada-1)*.04); /* fases: arremesso mais rápido */G.vx=G.alvoX/tempo;G.vz=(-18-10)/tempo;G.vy=(8.8-2+.5*22*tempo*tempo)/tempo;
    G.voando=true;B.K.beep(300,.15,'sawtooth',.04)})}
  nova();
  window.RBX_BASQUETE3D_DEBUG={estado:function(){return{cestas:G.cestas,rodada:G.rodada,z:G.z}}};

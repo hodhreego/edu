@@ -3,6 +3,9 @@
    e avisa em vermelho (tremendo) quando detecta tentativa de busca por imagem, captura de tela ou saída da página.
    Limite técnico: o Google Lens do Android/Chrome roda fora da página; só dá para detectar os sinais acima. */
 (function(){
+ /* Férias (pedido do Prof. Rodrigo): verificação anti-cola/IA DESATIVADA até 06/02/2027 inclusive.
+    Volta sozinha a partir de 07/02/2027 — nenhum outro arquivo precisa mudar. */
+ if(new Date()<new Date(2027,1,7))return;
  if(/[?&]imp=1/.test(location.search))return;
  /* Modo áudio (aluno cego): sem anti-cola, o leitor de tela/voz e o toque longo precisam funcionar */
  try{if(localStorage.getItem('imp_audio')==='1')return}catch(e){}

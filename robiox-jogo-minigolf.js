@@ -1,9 +1,9 @@
-/* RobIox — Mini Golf 3D ⛳ : 9 buracos em 3D (Three.js), mira puxando para trás, força, água e areia.
+/* RobIox — Mini Golf 3D ⛳ : 12 buracos em 3D (Three.js), mira puxando para trás, força, água e areia.
    Original, sem propaganda. Progresso salvo na conta (RBX_QZKIT.prog) + localStorage. */
 (function(){
 window.RBX_JOGOS=window.RBX_JOGOS||{};
 window.RBX_JOGOS.minigolf={nome:'78 · Mini Golf 3D ⛳',icone:'⛳',destaque:true,servidor:true,numero:78,
-desc:'Mini golf em 3D: mire puxando para trás, acerte a força e emburace nos 9 buracos!',
+desc:'Mini golf em 3D: mire puxando para trás, acerte a força e emburace nos 12 buracos!',
 start:function(api){
 var K=window.RBX_QZKIT,T=window.THREE;
 if(!K||!T){try{api.say('Carregando 3D…',1500)}catch(e){}if(api.onClose)api.onClose();return}
@@ -19,9 +19,9 @@ var sol=new T.DirectionalLight(0xffffff,.95);sol.position.set(25,55,25);sol.cast
 sol.shadow.mapSize.set(1024,1024);sol.shadow.camera.left=-45;sol.shadow.camera.right=45;sol.shadow.camera.top=45;sol.shadow.camera.bottom=-45;sc.add(sol);
 function mat(c){return new T.MeshLambertMaterial({color:c})}
 for(var n=0;n<18;n++){var nu=new T.Group();for(var b=0;b<4;b++){var e=new T.Mesh(new T.SphereGeometry(3+Math.random()*3,10,8),mat(0xffffff));e.position.set(b*4-6,Math.random()*1.5,Math.random()*3);e.scale.y=.55;nu.add(e)}nu.position.set((Math.random()-.5)*180,32+Math.random()*18,-Math.random()*160+40);sc.add(nu)}
-/* 9 buracos: comprimento, par, paredes, água, areia */
+/* 12 buracos (fases): comprimento, par, paredes, água, areia */
 var BURACOS=[];
-for(var h=0;h<9;h++){BURACOS.push({comp:34+h*5,par:2+Math.floor(h/3),larg:13,
+for(var h=0;h<12;h++){BURACOS.push({comp:34+h*5,par:2+Math.floor(h/3),larg:13,
  paredes:h<2?[]:[{z:-(12+h*2),x:(h%2?3.5:-3.5),w:6}],
  agua:h<3?null:{z:-(20+h*3),d:5},
  areia:h<1?null:{z:-(9+h*2),x:(h%2?-3:3),r:3.4}})}
@@ -57,7 +57,9 @@ function montar(idx){if(grupo)sc.remove(grupo);grupo=new T.Group();sc.add(grupo)
   var tronco=new T.Mesh(new T.CylinderGeometry(.35,.45,2.6,8),mat(0x7c4a21));tronco.position.set(tx,1.3,tz);tronco.castShadow=true;grupo.add(tronco);
   var copa=new T.Mesh(new T.SphereGeometry(2.1,12,10),mat(0x1e7a34));copa.position.set(tx,4.2,tz);copa.castShadow=true;grupo.add(copa)}
  /* buraco + bandeira */
- var bur=new T.Mesh(new T.CylinderGeometry(.55,.55,.3,18),mat(0x111827));bur.position.set(0,.06,-B.comp);grupo.add(bur);
+ var bur=new T.Mesh(new T.CylinderGeometry(.62,.62,.5,22),mat(0x05070d));bur.position.set(0,-.22,-B.comp);grupo.add(bur);
+ var fundo=new T.Mesh(new T.CircleGeometry(.62,22),mat(0x000000));fundo.rotation.x=-Math.PI/2;fundo.position.set(0,-.45,-B.comp);grupo.add(fundo);
+ var aro=new T.Mesh(new T.TorusGeometry(.62,.07,8,26),mat(0xf8f9fa));aro.rotation.x=Math.PI/2;aro.position.set(0,.045,-B.comp);grupo.add(aro);
  var mastro=new T.Mesh(new T.CylinderGeometry(.06,.06,4.4,8),mat(0xf8f9fa));mastro.position.set(0,2.2,-B.comp);grupo.add(mastro);
  bandeira=new T.Mesh(new T.BoxGeometry(1.7,.9,.06),mat(0xe11d48));bandeira.position.set(.9,3.9,-B.comp);grupo.add(bandeira);
  bola=new T.Mesh(new T.SphereGeometry(.42,18,14),mat(0xffffff));bola.castShadow=true;grupo.add(bola);
@@ -65,9 +67,9 @@ function montar(idx){if(grupo)sc.remove(grupo);grupo=new T.Group();sc.add(grupo)
  bola.position.set(0,.42,8);atualizaHud();
 }
 function atualizaHud(){var B=BURACOS[G.idx];
- hud(['⛳ Buraco '+(G.idx+1)+'/9 · Par '+B.par,'🏌️ Tacadas '+G.tacadas,'Total '+G.total+(S.recorde?' · 🏆 '+S.recorde:'')])}
+ hud(['⛳ Buraco '+(G.idx+1)+'/12 · Par '+B.par,'🏌️ Tacadas '+G.tacadas,'Total '+G.total+(S.recorde?' · 🏆 '+S.recorde:'')])}
 function menu(){var el=document.createElement('div');el.className='qzl';
- el.innerHTML='<div class="box"><h2>⛳ Mini Golf 3D</h2><p>9 buracos em 3D! <b>Puxe para trás e solte</b> para tacar — quanto mais puxar, mais forte. Cuidado com a <b>água</b> (+1 tacada) e a <b>areia</b> (freia a bola).</p>'
+ el.innerHTML='<div class="box"><h2>⛳ Mini Golf 3D</h2><p>12 buracos em 3D! <b>Puxe para trás e solte</b> para tacar — quanto mais puxar, mais forte. Cuidado com a <b>água</b> (+1 tacada) e a <b>areia</b> (freia a bola).</p>'
  +(S.recorde?'<p>🏆 Seu recorde: <b>'+S.recorde+' tacadas</b></p>':'')
  +'<div class="row"><button class="g" data-a="jogar">▶ Jogar!</button></div></div>';
  wrap.appendChild(el);
@@ -81,7 +83,7 @@ function emburacou(){G.estado='fim';explodir(0,1,-BURACOS[G.idx].comp);K.beep(88
  msg('🎉 Buraco '+(G.idx+1)+' em '+G.tacadas+' tacadas'+(dif<0?' ('+dif+'!)':dif===0?' (par!)':' (+'+dif+')'),2200);
  if(api.gain)api.gain(Math.max(2,8-G.tacadas),5);
  setTimeout(function(){if(fechado)return;
-  if(G.idx<8){var tot=G.total;montar(G.idx+1);G.total=tot;G.tacadas=0;atualizaHud();msg('⛳ Buraco '+(G.idx+1),1400)}
+  if(G.idx<11){var tot=G.total;montar(G.idx+1);G.total=tot;G.tacadas=0;atualizaHud();msg('⛳ Buraco '+(G.idx+1),1400)}
   else{if(!S.recorde||G.total<S.recorde)S.recorde=G.total;save();
    msg('🏆 Fim! Total: '+G.total+' tacadas',3200);setTimeout(function(){if(!fechado)menu()},1800)}},1600)}
 var elc=ren.domElement;elc.style.touchAction='none';
@@ -110,9 +112,9 @@ function step(dt){if(!G)return;var B=BURACOS[G.idx];
   B.paredes.forEach(function(p){if(Math.abs(G.z-p.z)<.9&&Math.abs(G.x-p.x)<p.w/2+.4){G.z=p.z+(G.vz<0?.95:-.95);G.vz*=-.72;K.beep(220,.06,'triangle',.03)}});
   if(B.agua&&Math.abs(G.z-B.agua.z)<B.agua.d/2){G.total++;msg('💧 Água! +1 tacada',1800);K.beep(300,.25,'sine',.05);
    G.x=G.ultimo.x;G.z=G.ultimo.z;G.vx=G.vz=0;G.estado='mira';atualizaHud()}
-  else if(Math.hypot(G.x-0,G.z+B.comp)<.75&&sp<9){G.x=0;G.z=-B.comp;G.vx=G.vz=0;emburacou()}
+  else if(Math.hypot(G.x-0,G.z+B.comp)<.85&&sp<11){G.x=0;G.z=-B.comp;G.vx=G.vz=0;G.afundando=1;emburacou()}
   else if(sp<.25){G.vx=G.vz=0;G.estado='mira'}
-  bola.position.set(G.x,.42,G.z);
+  bola.position.set(G.x,G.afundando?Math.max(-.35,.42-G.afundando*.9):.42,G.z);if(G.afundando)G.afundando+=dt*2.2;
  }
  /* câmera atrás da bola olhando para o buraco */
  cam.position.lerp(new T.Vector3(G.x*.55,13,G.z+19),Math.min(1,dt*3.5));

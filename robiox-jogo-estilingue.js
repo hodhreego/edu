@@ -9,7 +9,8 @@ start:function(api){
 var K=window.RBX_QZKIT,T=window.THREE;
 if(!K||!T){try{api.say('Carregando 3D…',1500)}catch(e){}if(api.onClose)api.onClose();return}
 var wrap=K.wrap(),fechado=false,raf=0,last=0;
-var PG=K.prog(api,'estilingue'),S=PG.get()||{moedas:0,recorde:0,est:1,vel:1,ctrl:1};
+var PG=K.prog(api,'estilingue'),S=PG.get()||{moedas:0,recorde:0,est:1,vel:1,ctrl:1,fase:1};if(!S.fase)S.fase=1;
+var METAS=[50,80,110,140,175,210,250,290,340,400]; /* 10 fases: meta de distância (m) */;
 function save(){PG.set(S)}
 /* cena 3D padrão Tower of Sky: céu, neblina, luz, nuvens */
 var ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio||1,2));
@@ -74,9 +75,9 @@ var G=null,drag=null;
 function custo(n){return 20*n*n}
 function novo(){G={x:0,y:2.6,z:2,vx:0,vy:0,vz:0,estado:'mira',dist:0,moedas:0,tempo:0,parado:0};
  coins.forEach(function(c){c.pega=false;c.m.visible=true});car.position.set(0,2.6,2);car.rotation.set(0,0,0);
- hud(['🪙 '+S.moedas,'🏆 Recorde '+Math.round(S.recorde)+' m','Puxe para trás e solte!'])}
+ hud(['🚗 Fase '+S.fase+'/10 · meta '+METAS[S.fase-1]+' m','🪙 '+S.moedas,'🏆 Recorde '+Math.round(S.recorde)+' m'])}
 function menu(){var el=document.createElement('div');el.className='qzl';
- el.innerHTML='<div class="box"><h2>🚗 Carrinho Estilingue 3D</h2><p>Você é um carrinho <b>miniatura</b> num quarto gigante! <b>Puxe para trás e solte</b> para voar em 3D. Colete 🪙 e vá o mais longe possível.</p><p>🪙 <b>'+S.moedas+'</b> · 🏆 Recorde: <b>'+Math.round(S.recorde)+' m</b></p><div class="row"><button class="g" data-a="jogar">▶ Lançar!</button></div><div class="row">'
+ el.innerHTML='<div class="box"><h2>🚗 Carrinho Estilingue 3D</h2><p>Você é um carrinho <b>miniatura</b> num quarto gigante! <b>Puxe para trás e solte</b> para voar em 3D. Colete 🪙 e vá o mais longe possível.</p><p>🚗 <b>Fase '+S.fase+'/10</b> — meta: <b>'+METAS[S.fase-1]+' m</b></p><p>🪙 <b>'+S.moedas+'</b> · 🏆 Recorde: <b>'+Math.round(S.recorde)+' m</b></p><div class="row"><button class="g" data-a="jogar">▶ Lançar!</button></div><div class="row">'
  +'<button data-a="est">🪃 Estilingue nv.'+S.est+' ('+custo(S.est)+'🪙)</button><button data-a="vel">🚀 Velocidade nv.'+S.vel+' ('+custo(S.vel)+'🪙)</button><button data-a="ctrl">🎮 Controle nv.'+S.ctrl+' ('+custo(S.ctrl)+'🪙)</button></div><p><small>No voo: segure para planar · arraste para os lados para desviar.</small></p></div>';
  wrap.appendChild(el);
  el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var a=b.dataset.a;
@@ -84,7 +85,9 @@ function menu(){var el=document.createElement('div');el.className='qzl';
   if(S.moedas>=custo(S[a])){S.moedas-=custo(S[a]);S[a]++;save();K.beep(880,.15,'triangle',.05)}el.remove();menu()})}
 function lancar(puxada){var f=Math.min(1,puxada/220)*(16+S.est*4+S.vel*2);
  G.vz=-f*2.1;G.vy=f*.95;G.vx=0;G.estado='voo';explodir(G.x,G.y,G.z,0xfacc15,22);K.beep(300,.25,'sawtooth',.04);msg('🚀 Lançou!',900)}
-function fim(){G.estado='fim';S.moedas+=G.moedas;if(G.dist>S.recorde)S.recorde=G.dist;save();
+function fim(){G.estado='fim';S.moedas+=G.moedas;if(G.dist>S.recorde)S.recorde=G.dist;
+ var passou=G.dist>=METAS[S.fase-1];if(passou&&S.fase<10)S.fase++;save();
+ if(passou)msg('🎉 Fase cumprida! Próxima: fase '+S.fase+'/10 (meta '+METAS[S.fase-1]+' m)',2600);
  if(api.gain)api.gain(G.moedas,Math.round(G.dist/10));
  msg('🏁 '+Math.round(G.dist)+' m · +'+G.moedas+' 🪙',2600);setTimeout(function(){if(!fechado)menu()},1500)}
 var elc=ren.domElement;elc.style.touchAction='none';
@@ -104,7 +107,7 @@ function step(dt){if(!G)return;
   objs.forEach(function(o){if(Math.abs(G.z-o.z)<o.r&&Math.abs(G.x-o.x)<o.r&&G.y<o.h&&G.vy<0){G.y=o.h+.6;G.vy=Math.abs(G.vy)*.55;G.vz*=1.02}});
   coins.forEach(function(c){if(!c.pega&&Math.abs(G.z-c.z)<2.2&&Math.abs(G.x-c.x)<2.2&&Math.abs(G.y-c.y)<3.2){c.pega=true;c.m.visible=false;G.moedas++;explodir(c.x,c.y,c.z,0xffd54f,10);K.beep(1320,.08,'triangle',.04)}});
   G.dist=Math.max(G.dist,-G.z);
-  hud(['📏 '+Math.round(G.dist)+' m','🪙 '+G.moedas,'🏆 '+Math.round(S.recorde)+' m']);
+  hud(['🚗 Fase '+S.fase+'/10 · meta '+METAS[S.fase-1]+' m','📏 '+Math.round(G.dist)+' m','🪙 '+G.moedas]);
   if((Math.abs(G.vz)<1.2&&G.y<=.7&&G.tempo>2)||G.tempo>45){G.parado+=dt;if(G.parado>.6)fim()}else G.parado=0;
   car.position.set(G.x,G.y,G.z);car.rotation.x=Math.max(-.7,Math.min(.7,-G.vy*.03));car.rotation.z=-G.vx*.04;
  }
