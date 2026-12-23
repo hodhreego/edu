@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisão · Banco de Exercícios - Jogo</title>
+<script src="edu-aviso-ia.js?v=1"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;min-height:100vh}
+#av{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.cab{background:linear-gradient(135deg,#4338ca,#1b2440);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.cab h1{margin:0;font-size:clamp(17px,3.2vw,23px)}.cab p{margin:4px 0 0;font-size:13px;opacity:.92}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filtros label{font-weight:700;font-size:14px;display:flex;flex-direction:column;gap:4px;flex:1;min-width:140px}
+.filtros select{padding:10px;border-radius:10px;border:2px solid #c9d3e3;font-family:inherit;font-size:15px;background:#fff}
+.barra{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px;font-weight:700;font-size:14px}
+.coin{font-weight:800;color:#0b6e3d}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:16px}
+#pergunta{font-size:clamp(15px,2.4vw,18px);line-height:1.45;margin:0 0 12px}
+#pergunta img,.alt img,.fb img{max-width:100%;height:auto;display:block;margin:6px auto;border-radius:6px}
+.alts{display:grid;gap:8px}
+.alt{display:flex;gap:9px;text-align:left;width:100%;border:2px solid #c9d3e3;background:#fff;border-radius:11px;padding:10px 11px;font-size:16px;cursor:pointer;font-family:inherit;color:#1b2440}
+.alt>b{flex:none;width:28px;height:28px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center}
+.alt.ok{border-color:#0f9d58;background:#e3f5ec}.alt.no{border-color:#d93025;background:#fdecea}
+.fb{display:none;margin-top:12px;border-radius:11px;padding:11px 13px;line-height:1.45}
+.fb.on{display:block}.fb.c{background:#e3f5ec;border:1.5px solid #0f9d58}.fb.e{background:#fff4e5;border:1.5px solid #f4a100}
+.nav{display:flex;justify-content:flex-end;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:800;font-size:15px;cursor:pointer;background:#4338ca;color:#fff;font-family:inherit}
+.btn:disabled{opacity:.4}
+#jg-fim{display:none;text-align:center}#jg-fim.on{display:block}
+.nota{font-size:44px;font-weight:900;color:#0b6e3d;margin:6px 0}
+</style></head>
+<body>
+<div id="av">
+ <div class="cab"><h1>📚 Revisão · Banco de Exercícios</h1><p>Escolha disciplina, série e trimestre. Sorteamos 10 questões para você revisar.</p></div>
+ <div class="filtros">
+  <label>Disciplina<select id="f-disc"></select></label>
+  <label>Série<select id="f-serie"></select></label>
+  <label>Trimestre<select id="f-tri"></select></label>
+ </div>
+ <div id="jogo">
+  <div class="barra"><span id="cont">Carregando questões…</span><span class="coin" id="coin">0 pontos</span></div>
+  <div class="card">
+   <div id="pergunta"></div>
+   <div class="alts" id="alts"></div>
+   <div class="fb" id="fb"></div>
+   <div class="nav"><button class="btn" id="prox" disabled>Próxima ▶</button></div>
+  </div>
+ </div>
+ <div id="jg-fim" class="card">
+  <h2 style="margin:0">Revisão concluída!</h2>
+  <div class="nota" id="nota"></div>
+  <p id="nota2"></p>
+  <button class="btn" id="denovo">↻ Sortear outras 10</button>
+ </div>
+</div>
+<script>
+(function(){
+ var L='ABCDE',PT=10,KEY='revisao_banco',TODAS=[],Q=[],i=0,resp={},st=null;
+ try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!st)st={partidas:0};
+ var $=function(id){return document.getElementById(id)};
+ function salva(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+ function certas(){var c=0;for(var k in resp)if(resp[k]===Q[k].questao.c)c++;return c}
+ window.EDU_EXTRA=function(){var c=certas(),r=Object.keys(resp).length;
+  return{certas:c,erradas:r-c,progresso:Q.length?Math.round(100*r/Q.length):0,concluido:Q.length>0&&r>=Q.length}};
+ function opcoes(id,valores,rotulo){
+  var sel=$(id);sel.innerHTML='<option value="">'+rotulo+'</option>';
+  valores.forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o)});
+ }
+ function unicos(campo){var s={};TODAS.forEach(function(q){if(q[campo]!=null)s[q[campo]]=1});return Object.keys(s).sort()}
+ function sorteia(){
+  var d=$('f-disc').value,s=$('f-serie').value,t=$('f-tri').value;
+  var pool=TODAS.filter(function(q){
+   return(!d||q.disciplina===d)&&(!s||q.serie===s)&&(!t||String(q.trimestre)===t)});
+  pool=pool.slice();
+  for(var k=pool.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var tmp=pool[k];pool[k]=pool[j];pool[j]=tmp}
+  Q=pool.slice(0,10);i=0;resp={};
+  $('jg-fim').classList.remove('on');$('jogo').style.display='';
+  if(!Q.length){$('cont').textContent='Nenhuma questão com esses filtros.';$('pergunta').innerHTML='';$('alts').innerHTML='';return}
+  mostra();
+ }
+ function mostra(){
+  var item=Q[i],q=item.questao,r=resp[i];
+  $('cont').textContent='Questão '+(i+1)+' de '+Q.length+' · '+item.disciplina+' · '+item.serie+' · '+item.trimestre+'º trimestre';
+  $('coin').textContent=(certas()*PT)+' pontos';
+  $('pergunta').innerHTML=q.t;
+  var box=$('alts');box.innerHTML='';
+  q.a.forEach(function(txt,p){
+   var b=document.createElement('button');b.type='button';b.className='alt';
+   b.innerHTML='<b>'+L[p]+'</b><span>'+txt+'</span>';
+   if(r!=null){b.disabled=true;if(p===q.c)b.className+=' ok';else if(p===r)b.className+=' no'}
+   b.onclick=function(){if(resp[i]!=null)return;resp[i]=p;mostra()};
+   box.appendChild(b);
+  });
+  var fb=$('fb');
+  if(r!=null){var ok=r===q.c;fb.className='fb on '+(ok?'c':'e');
+   fb.innerHTML='<h3 style="margin:0 0 4px">'+(ok?'✔ Acertou! +'+PT+' pontos':'✘ Ainda não. A resposta certa é: '+q.a[q.c])+'</h3>'+(q.f?'<div>'+q.f+'</div>':'');}
+  else{fb.className='fb';fb.innerHTML=''}
+  $('prox').disabled=r==null;
+  $('prox').textContent=i===Q.length-1?'Terminar ✔':'Próxima ▶';
+ }
+ function fim(){
+  st.partidas++;salva();
+  $('jogo').style.display='none';$('jg-fim').classList.add('on');
+  $('nota').textContent=certas()+' / '+Q.length;
+  $('nota2').textContent=(certas()*PT)+' pontos · '+Math.round(100*certas()/Q.length)+'% de acerto';
+ }
+ $('prox').onclick=function(){if(resp[i]==null)return;if(i<Q.length-1){i++;mostra();window.scrollTo(0,0)}else fim()};
+ $('denovo').onclick=sorteia;
+ ['f-disc','f-serie','f-tri'].forEach(function(id){$(id).onchange=sorteia});
+ fetch('banco-exercicios.json').then(function(r){return r.json()}).then(function(d){
+  TODAS=d.questoes;
+  opcoes('f-disc',unicos('disciplina'),'Todas');
+  opcoes('f-serie',unicos('serie'),'Todas');
+  opcoes('f-tri',unicos('trimestre'),'Todos');
+  sorteia();
+ }).catch(function(){$('cont').textContent='Não consegui carregar o banco de questões.'});
+})();
+</script>
+<script src="ident.js?v=6"></script><script src="config.js?v=7"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
+</body></html>

@@ -96,7 +96,7 @@ body{letter-spacing:.01em}
 <footer>Ludopédia — uma marca da Loja de Matemática · Prof. Rodrigo · Novos jogos entram aqui a cada atualização.</footer>
 <script src="config.js?v=7"></script><script src="catalogo.js?v=16"></script><script src="imprimir.js?v=13"></script><script src="edu-login.js?v=4"></script><script>/* porteiro: ?l=<login> (QR) ou sessao valida => carrega edu-auth.js para entrar direto */(function(){try{var ql=/[?&]l=[^&]+/.test(location.search),s=null;try{s=JSON.parse(localStorage.getItem('edu_sess')||'null')}catch(e){}var ok=s&&s.login&&s.exp>Date.now();if(window.EDU_AUTH_ON===true&&(ql||ok)&&!window.EDU_AUTH){window.EDU_QR_ESPERA=ql;var sc=document.createElement('script');sc.src='edu-auth.js?v=6';document.head.appendChild(sc)}}catch(e){}})()</script>
 <script>
-function thFb(i){var m=i.src.match(/^(.*)-(\dano|\dem)\.jpg$/);if(m&&!i.dataset.f){i.dataset.f=1;i.src=m[1]+'.jpg'}else i.remove()}
+function thFb(i){var m=i.src.match(/^(.*)-(\dano|\dem)\.jpg$/);if(m&&!i.dataset.f){i.dataset.f=1;i.src=m[1]+'.jpg'}else if(!i.dataset.p){i.dataset.p=1;i.src='thumbs/padrao-'+(i.dataset.mat||'mat')+'.svg'}else i.remove()}
 
 /* ===== COMO ATUALIZAR =====
    Jogo novo: acrescente um J(...) em JOGOS no tema certo (TEMAS). Cada tema pertence a uma matéria (MATS). */
@@ -138,7 +138,7 @@ function draw(){
   const g=document.createElement('div');g.className='grid';
   js.forEach(j=>{n++;
    const c=document.createElement('div');c.className='card';c.style.setProperty('--c',t.cor);
-   c.innerHTML='<img class="th" loading="lazy" decoding="async" alt="" src="thumbs/'+j.href.replace('-jogo.html','')+'.jpg" onerror="thFb(this)"><div class="em">'+j.emoji+'</div><h3>'+j.titulo+'</h3><div class="tags"><span>'+j.serie+'</span>'+(j.fases?'<span>'+j.fases+(mt.play?' phases':' fases')+'</span>':'')+'</div><p>'+j.desc+'</p><div class="kod" title="Clique para usar este código" onclick="usar(\''+j.cod+'\')">🔑 Código <b>'+j.cod+'</b></div><a class="play" href="'+j.href+(/^(corrida-3d-contas|corrida-tres-pistas|portatil-|hibrido-|arcade-neon|plataforma-16bit)/.test(j.href)?'?v=20261221d':'')+'">▶ '+(mt.play||'Jogar')+'</a>';
+   c.innerHTML='<img class="th" loading="lazy" decoding="async" alt="" src="thumbs/'+j.href.replace('-jogo.html','')+'.jpg" data-mat="'+t.mat+'" onerror="thFb(this)"><div class="em">'+j.emoji+'</div><h3>'+j.titulo+'</h3><div class="tags"><span>'+j.serie+'</span>'+(j.fases?'<span>'+j.fases+(mt.play?' phases':' fases')+'</span>':'')+'</div><p>'+j.desc+'</p><div class="kod" title="Clique para usar este código" onclick="usar(\''+j.cod+'\')">🔑 Código <b>'+j.cod+'</b></div><a class="play" href="'+j.href+(/^(corrida-3d-contas|corrida-tres-pistas|portatil-|hibrido-|arcade-neon|plataforma-16bit)/.test(j.href)?'?v=20261221d':'')+'">▶ '+(mt.play||'Jogar')+'</a>';
    g.appendChild(c)});
   s.appendChild(g);out.appendChild(s)});
  empty.style.display=n?'none':'block'}

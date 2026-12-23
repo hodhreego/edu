@@ -35,6 +35,7 @@ body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;mi
 .btn.sec{background:#e3e8f0;color:#1b2440}
 #jg-fim{display:none;text-align:center}#jg-fim.on{display:block}
 .nota{font-size:clamp(34px,8vw,54px);font-weight:900;color:#0b6e3d;margin:6px 0}
+body.adaptado #pergunta{font-size:24px}body.adaptado .alt{font-size:22px;padding:16px}body.adaptado .fb{font-size:20px}.erradas{text-align:left;margin:12px 0}.erradas li{margin:8px 0;line-height:1.4}
 .fonte{font-size:12px;color:#5b6585;text-align:center;margin-top:14px}
 </style></head>
 <body>
@@ -46,14 +47,14 @@ body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;mi
    <div id="pergunta"></div>
    <div class="alts" id="alts"></div>
    <div class="fb" id="fb"></div>
-   <div class="nav"><button class="btn" id="prox" disabled>Próxima ▶</button></div>
+   <div class="nav"><button class="btn sec" id="ouvir" style="display:none">🔊 Ouvir</button><button class="btn" id="prox" disabled>Próxima ▶</button></div>
   </div>
  </div>
  <div id="jg-fim" class="card">
   <h2 style="margin:0">Exercícios concluídos!</h2>
   <div class="nota" id="nota"></div>
   <p id="nota2" style="margin:0 0 14px"></p>
-  <button class="btn" id="denovo">↻ Fazer de novo</button>
+  <div id="erradas"></div><button class="btn" id="refazer" style="display:none">↻ Refazer só as que errei</button> <button class="btn sec" id="denovo">↻ Fazer de novo</button>
  </div>
  <p class="fonte">Questões das listas de exercícios da SEED-PR para esta aula.</p>
 </div>
@@ -61,7 +62,7 @@ body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;mi
 (function(){
  /* t = enunciado, a = alternativas (na ordem da lista), c = índice da correta, f = explicação */
  var Q=[{"t": "O número <b>385 924 <\/b>é formado por:", "a": ["cinco ordens e três classes.", "três ordens e cinco classes.", "duas ordens e seis classes.", "seis ordens e duas classes."], "c": 3, "f": "A ordem indica a posição que cada algarismo ocupa em um número, começando a contagem da direita para a esquerda, logo o número 385 924 possui seis ordens. Classes são agrupamentos de três ordens, também contados da direita para a esquerda. Logo o número 385 924 possui duas classes.", "au": "3"}, {"t": "A decomposição correta do número<b> 63 568 <\/b>é:", "a": ["60.000 + 3.000 + 500 + 60 +  8", "6.000 + 300 + 50 + 6 + 8", "600 + 300 +  50 + 60 + 8", "60 + 30 + 50 + 6 + 8"], "c": 0, "f": "63 568 = 60 000 + 3 000 + 500 + 60 + 8. Portanto,", "au": "3"}, {"t": "O celular foi inventado no ano cujo número contém uma<b> unidade de milhar, nove centenas, sete dezenas e três unidades<\/b>, logo foi inventado no ano de:", "a": ["1 903", "1 963", "1 093", "1 973"], "c": 3, "f": "O número é composto por 1 000 + 900 + 70 + 3, logo é 1 973.", "au": "4"}, {"t": "O maior número que podemos formar usando os algarismos do número <b>296<\/b> é:", "a": ["629", "962", "269", "692"], "c": 1, "f": "O nosso sistema de numeração decimal é posicional, os valores alteram de acordo com a posição que os algarismos ocupam, portanto o maior número possível é colocar o 9 na posição da centena, o 2 na dezena e o 6 permanecer na posição da unidade.", "au": "4"}];
- var L='ABCDE',N=Q.length,PT=10,KEY='ex_rec6_3_4',st=null;
+ var L='ABCDE',N=Q.length,PT=10,ADAPT=/[?&]adaptado=1/.test(location.search),KEY='ex_rec6_3_4'+(ADAPT?'_adaptado':''),st=null,fila=null,fi=0;if(ADAPT)document.body.classList.add('adaptado');
  try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(!st||st.n!==N)st={n:N,i:0,resp:{},fim:false};
  function salva(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
@@ -71,27 +72,33 @@ body{background:#eef2f7;font-family:"Segoe UI",Arial,sans-serif;color:#1b2440;mi
  window.EDU_EXTRA=function(){var c=certas(),r=feitas();return{certas:c,erradas:r-c,progresso:Math.round(100*r/N),concluido:!!st.fim}};
  function pontos(){$('coin').textContent=(certas()*PT)+' pontos'}
  function mostra(){
-  var k=st.i,q=Q[k],r=st.resp[k];
-  $('cont').textContent='Questão '+(k+1)+' de '+N+(q.au?' · '+(/^N/.test(q.au)?'Nivelamento ':'Aula ')+q.au:'');$('pg').style.width=(100*feitas()/N)+'%';
+  var k=fila?fila[fi]:st.i,q=Q[k],r=fila?(st.refResp||{})[k]:st.resp[k];
+  $('cont').textContent=(fila?'Refazendo '+(fi+1)+' de '+fila.length+' · ':'Questão '+(k+1)+' de '+N)+(q.au?(fila?'':' · ')+(/^N/.test(q.au)?'Nivelamento ':'Aula ')+q.au:'');$('pg').style.width=(100*feitas()/N)+'%';
   $('pergunta').innerHTML=q.t;
   var box=$('alts');box.innerHTML='';
-  q.a.forEach(function(txt,p){var b=document.createElement('button');b.type='button';b.className='alt';
-   b.innerHTML='<b>'+L[p]+'</b><span>'+txt+'</span>';
+  var idxs=q.a.map(function(_,p){return p});if(ADAPT){var err=idxs.filter(function(p){return p!==q.c})[0];idxs=[q.c,err].sort(function(a,b){return a-b})}
+  idxs.forEach(function(p,pi){var txt=q.a[p];var b=document.createElement('button');b.type='button';b.className='alt';
+   b.innerHTML='<b>'+L[pi]+'</b><span>'+txt+'</span>';
    if(r!=null){b.disabled=true;if(p===q.c)b.className+=' ok';else if(p===r)b.className+=' no'}
-   b.onclick=function(){if(st.resp[k]!=null)return;st.resp[k]=p;salva();pontos();mostra()};box.appendChild(b)});
+   b.onclick=function(){if(fila){st.refResp=st.refResp||{};if(st.refResp[k]!=null)return;st.refResp[k]=p;salva();mostra();return}if(st.resp[k]!=null)return;st.resp[k]=p;salva();pontos();mostra()};box.appendChild(b)});
   var fb=$('fb');
   if(r!=null){var ok=r===q.c;fb.className='fb on '+(ok?'c':'e');
-   fb.innerHTML='<h3>'+(ok?'✔ Acertou! +'+PT+' pontos':'✘ Ainda não. A resposta certa é a letra '+L[q.c]+'.')+'</h3>'+(q.f?'<div>'+q.f+'</div>':'')}
+   fb.innerHTML='<h3>'+(ok?(fila?'✔ Acertou!':'✔ Acertou! +'+PT+' pontos'):'✘ Ainda não. A resposta certa é: '+q.a[q.c])+'</h3>'+(q.f?'<div>'+q.f+'</div>':'')}
   else{fb.className='fb';fb.innerHTML=''}
-  $('prox').disabled=r==null;$('prox').textContent=k===N-1?'Terminar ✔':'Próxima ▶';
+  $('prox').disabled=r==null;$('prox').textContent=(fila?fi===fila.length-1:k===N-1)?'Terminar ✔':'Próxima ▶';$('ouvir').style.display=ADAPT?'':'none';
   window.scrollTo(0,0);
  }
  function fim(){
   var c=certas();pontos();$('jogo').style.display='none';$('jg-fim').classList.add('on');
   $('nota').textContent=c+' / '+N;$('nota2').textContent=(c*PT)+' pontos · '+Math.round(100*c/N)+'% de acerto';
+  var err=Q.map(function(q,k){return k}).filter(function(k){return st.resp[k]!=null&&st.resp[k]!==Q[k].c});
+  $('erradas').innerHTML=err.length?'<h3>Questões que você errou</h3><ol class="erradas">'+err.map(function(k){return '<li>'+Q[k].t+'<br><b>Resposta certa:</b> '+Q[k].a[Q[k].c]+'</li>'}).join('')+'</ol>':'';
+  $('refazer').style.display=err.length?'':'none';$('refazer').textContent='↻ Refazer só as que errei ('+err.length+')';
  }
- $('prox').onclick=function(){if(st.resp[st.i]==null)return;if(st.i<N-1){st.i++;salva();mostra();return}st.fim=true;salva();fim()};
- $('denovo').onclick=function(){st={n:N,i:0,resp:{},fim:false};salva();$('jg-fim').classList.remove('on');$('jogo').style.display='';pontos();mostra()};
+ $('prox').onclick=function(){if(fila){if((st.refResp||{})[fila[fi]]==null)return;if(fi<fila.length-1){fi++;mostra();return}fila=null;fim();return}if(st.resp[st.i]==null)return;if(st.i<N-1){st.i++;salva();mostra();return}st.fim=true;salva();fim()};
+ $('refazer').onclick=function(){fila=Q.map(function(q,k){return k}).filter(function(k){return st.resp[k]!=null&&st.resp[k]!==Q[k].c});if(!fila.length)return;fi=0;st.refResp={};salva();$('jg-fim').classList.remove('on');$('jogo').style.display='';mostra()};
+ $('ouvir').onclick=function(){var k=fila?fila[fi]:st.i,q=Q[k];var txt=q.t.replace(/<[^>]+>/g,' ')+'. Alternativas: '+q.a.map(function(a,p){return L[p]+': '+a.replace(/<[^>]+>/g,' ')}).join('. ');try{var u=new SpeechSynthesisUtterance(txt);u.lang='pt-BR';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+ $('denovo').onclick=function(){fila=null;fi=0;st={n:N,i:0,resp:{},fim:false};salva();$('jg-fim').classList.remove('on');$('jogo').style.display='';pontos();mostra()};
  pontos();if(st.fim)fim();else mostra();
 })();
 </script>

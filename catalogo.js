@@ -15,13 +15,13 @@ const FIT='<svg viewBox="0 0 30 20"><rect width="10" height="20" fill="#009246"/
 const FDE='<svg viewBox="0 0 30 20"><rect width="30" height="7" fill="#000"/><rect y="7" width="30" height="6.5" fill="#dd0000"/><rect y="13.5" width="30" height="6.5" fill="#ffce00"/></svg>';
 const sm=s=>s.replace('<svg','<svg width="24" height="14" style="border-radius:2px"');
 const MATS=[
- {id:'mat',nome:'Matemática',ic:'<img class="i3d" src="ico/mat.png" alt="">',cor:'#1f4fd8',sub:'6º, 7º e 9º ano'},
- {id:'fin',nome:'Educação Financeira',ic:'<img class="i3d" src="ico/fin.png" alt="">',cor:'#0f9d58',sub:'Dinheiro, lojas e juros'},
- {id:'fil',nome:'Filosofia',ic:'<img class="i3d" src="ico/fil.png" alt="">',cor:'#7c3aed',sub:'2ª série EM'},
- {id:'geo',nome:'Geografia',ic:'<img class="i3d" src="ico/geo.png" alt="">',cor:'#0e7490',sub:'9º ano e 1ª série'},
+ {id:'mat',nome:'Matemática',ic:'<img class="i3d" src="ico/mat.png" alt="">',cor:'#1f4fd8',sub:'6º ao 9º ano e 1ª à 3ª série EM'},
+ {id:'fin',nome:'Educação Financeira',ic:'<img class="i3d" src="ico/fin.png" alt="">',cor:'#0f9d58',sub:'6º ao 9º ano e 1ª à 3ª série EM'},
+ {id:'fil',nome:'Filosofia',ic:'<img class="i3d" src="ico/fil.png" alt="">',cor:'#7c3aed',sub:'1ª e 2ª série EM'},
+ {id:'geo',nome:'Geografia',ic:'<img class="i3d" src="ico/geo.png" alt="">',cor:'#0e7490',sub:'9º ano e 1ª série EM'},
  {id:'his',nome:'História',ic:'<img class="i3d" src="ico/his.png" alt="">',cor:'#b45309',sub:'6º ano'},
  {id:'alf',nome:'Alfabetização',ic:'<img class="i3d" src="ico/alf.png" alt="">',cor:'#e65100',sub:'Método das 32 Palavras'},
- {id:'en',nome:'English',ic:FUS,cor:'#c62828',sub:'6º e 8º ano',cls:'eng',play:'Play'},
+ {id:'en',nome:'English',ic:FUS,cor:'#c62828',sub:'6º, 7º e 8º ano',cls:'eng',play:'Play'},
  {id:'es',nome:'Español',ic:FES,cor:'#c2410c',sub:'Preposiciones y vocabulario',play:'Jugar'},
  {id:'fr',nome:'Français',ic:FFR,cor:'#1d4ed8',sub:'Prépositions',play:'Jouer'},
  {id:'it',nome:'Italiano',ic:FIT,cor:'#15803d',sub:'Preposizioni',play:'Gioca'},
@@ -74,7 +74,10 @@ const TEMAS=[
  {id:'es',mat:'es',nome:'Español',icon:sm(FES),cor:'#c2410c',desc:'Preposiciones de lugar y colmenas de vocabulario: profesiones, ropa, comida, casa, viajes y negocios.'},
  {id:'fr',mat:'fr',nome:'Français',icon:sm(FFR),cor:'#1d4ed8',desc:'Prépositions de lieu.'},
  {id:'it',mat:'it',nome:'Italiano',icon:sm(FIT),cor:'#15803d',desc:'Preposizioni di luogo.'},
- {id:'de',mat:'de',nome:'Deutsch',icon:sm(FDE),cor:'#374151',desc:'Präpositionen des Ortes.'}
+ {id:'de',mat:'de',nome:'Deutsch',icon:sm(FDE),cor:'#374151',desc:'Präpositionen des Ortes.'},
+ {id:'medidas',mat:'mat',nome:'Medidas de comprimento',icon:'📏',cor:'#0891b2',desc:'Medir com a régua e comparar comprimentos em centímetros e metros.'}
+,
+ {id:'revisao',mat:'mat',nome:'Revisão · Banco de Exercícios',icon:'📚',cor:'#4338ca',desc:'10 questões sorteadas do banco único de exercícios, com filtros de disciplina, série e trimestre.'}
 ];
 const J=(tema,emoji,titulo,desc,href,serie,fases,aula)=>({tema,emoji,titulo,desc,href,serie,fases,aula});
 const JOGOS=[
@@ -663,7 +666,11 @@ const JOGOS=[
  J('ex-rec9-t3','✏️','Volume do cilindro / Cálculo do valor numérico de expressões algébricas','4 questões de múltipla escolha das listas da SEED, com a explicação de cada resposta.','exercicios-rec9-aulas-55-56-jogo.html','9º ano',undefined,'55–56'),
  J('ex-rec9-t3','✏️','Cálculo do valor numérico de expressões algébricas / Resolução de problemas com…','4 questões de múltipla escolha das listas da SEED, com a explicação de cada resposta.','exercicios-rec9-aulas-57-58-jogo.html','9º ano',undefined,'57–58'),
  J('ex-rec9-t3','✏️','Descobrindo padrões em sequências figuradas / Descobrindo padrões em sequências numéricas','4 questões de múltipla escolha das listas da SEED, com a explicação de cada resposta.','exercicios-rec9-aulas-59-60-jogo.html','9º ano',undefined,'59–60'),
- J('ex-rec9-t3','✏️','Representação algébrica de sequências / Expressões algébricas em sequências numéricas','4 questões de múltipla escolha das listas da SEED, com a explicação de cada resposta.','exercicios-rec9-aulas-61-62-jogo.html','9º ano',undefined,'61–62')
+ J('ex-rec9-t3','✏️','Representação algébrica de sequências / Expressões algébricas em sequências numéricas','4 questões de múltipla escolha das listas da SEED, com a explicação de cada resposta.','exercicios-rec9-aulas-61-62-jogo.html','9º ano',undefined,'61–62'),
+ J('medidas','📏','Medidas de Comprimento','Meça objetos e compare comprimentos com a régua.','medidas-comprimento-jogo.html','6º ano'),
+ J('medidas','📐','Medindo com a Régua','Use a régua para medir e acertar o comprimento certo.','regua-medir-jogo.html','6º ano'),
+ J('colmeia-mat','🧠','Jogo da Memória: Tabelas e Gráficos','Ache os 8 pares de palavra e significado. Os pares mudam a cada partida.','memoria-mat-7-ano-tabelas-e-graficos-jogo.html','7º ano'),
+ J('revisao','📚','Revisão do Banco de Exercícios','Escolha disciplina, série e trimestre e responda 10 questões sorteadas.','revisao-jogo.html','6º ao 9º ano'),
 ];
 
 /* Código de 4 números por jogo (fixo: jogo novo ganha um código livre, os antigos nunca mudam). */
