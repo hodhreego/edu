@@ -67,7 +67,7 @@
 
   K.btnFechar = function (wrap, fn) {
     var b = document.createElement('div'); b.className = 'qzx'; b.textContent = '✕'; b.title = 'Sair (Esc)';
-    b.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); fn(); });
+    b.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); fn(); setTimeout(function(){ if(wrap.parentNode) wrap.parentNode.removeChild(wrap); },60); });
     wrap.appendChild(b);
     /* botão ⏸ de pausa (também pelo botão Menu/Start do controle) com janela Continuar/Sair navegável por controle */
     var pb = document.createElement('button'); pb.type = 'button'; pb.className = 'qzx qzpb'; pb.textContent = '⏸'; pb.title = 'Pausa'; pb.setAttribute('data-gp-menu', '1');

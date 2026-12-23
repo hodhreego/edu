@@ -47,7 +47,7 @@ window.RBX3D.base=function(api,opts){
   ren.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix()}
  resize();window.addEventListener('resize',resize);
  function fechar(){fechado=true;cancelAnimationFrame(raf);window.removeEventListener('resize',resize);
-  try{ren.dispose();if(ren.forceContextLoss)ren.forceContextLoss()}catch(e){}if(api.onClose)api.onClose()}
+  try{ren.dispose();if(ren.forceContextLoss)ren.forceContextLoss()}catch(e){}if(wrap.parentNode)wrap.parentNode.removeChild(wrap);if(api.onClose)api.onClose()}
  K.btnFechar(wrap,fechar);
  function frame(ts){if(fechado)return;raf=requestAnimationFrame(frame);
   var dt=last?Math.min(.05,(ts-last)/1000):.016;last=ts;
