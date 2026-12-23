@@ -3,7 +3,7 @@
    Original, sem propaganda. Progresso salvo na conta (RBX_QZKIT.prog) + localStorage. */
 (function(){
 window.RBX_JOGOS=window.RBX_JOGOS||{};window.RBX_NOVO='estilingue';
-window.RBX_JOGOS.estilingue={nome:'Carrinho Estilingue 3D 🚗',icone:'🚗',destaque:true,servidor:true,
+window.RBX_JOGOS.estilingue={nome:'77 · Carrinho Estilingue 3D 🚗',icone:'🚗',destaque:true,servidor:true,numero:77,
 desc:'Puxe o estilingue em 3D, lance o carrinho pelo quarto gigante, colete moedas e vá o mais longe!',
 start:function(api){
 var K=window.RBX_QZKIT,T=window.THREE;
@@ -47,6 +47,26 @@ var corpo=new T.Mesh(new T.BoxGeometry(2.2,.8,3.6),mat(0xe11d48));corpo.position
 var cab=new T.Mesh(new T.BoxGeometry(1.8,.8,1.7),mat(0x1e3a8a));cab.position.set(0,1.45,.1);cab.castShadow=true;car.add(cab);
 [[-1.15,1.25],[1.15,1.25],[-1.15,-1.25],[1.15,-1.25]].forEach(function(p){var r=new T.Mesh(new T.CylinderGeometry(.55,.55,.4,14),mat(0x111827));r.rotation.z=Math.PI/2;r.position.set(p[0],.55,p[1]);r.castShadow=true;car.add(r)});
 sc.add(car);
+
+/* objetos gigantes detalhados: caneca, maçã, régua, livros com páginas */
+function caneca(x,z,c){var g=new T.Group();var corpo=new T.Mesh(new T.CylinderGeometry(3.2,2.7,7,20),mat(c));corpo.position.y=3.5;corpo.castShadow=true;g.add(corpo);
+ var cafe=new T.Mesh(new T.CylinderGeometry(2.9,2.9,.3,20),mat(0x4a2c14));cafe.position.y=6.9;g.add(cafe);
+ var asa=new T.Mesh(new T.TorusGeometry(1.9,.45,10,20),mat(c));asa.position.set(3.4,3.6,0);asa.castShadow=true;g.add(asa);g.position.set(x,0,z);sc.add(g)}
+function maca(x,z){var g=new T.Group();var f=new T.Mesh(new T.SphereGeometry(3.4,20,16),new T.MeshLambertMaterial({color:0xdc2626,emissive:0x330000}));f.position.y=3.2;f.scale.y=.92;f.castShadow=true;g.add(f);
+ var cab2=new T.Mesh(new T.CylinderGeometry(.22,.3,2,8),mat(0x7c4a21));cab2.position.y=6.8;cab2.rotation.z=.3;g.add(cab2);
+ var folha=new T.Mesh(new T.SphereGeometry(1.4,10,8),mat(0x16a34a));folha.scale.set(1.4,.25,.7);folha.position.set(1.2,7.4,0);g.add(folha);g.position.set(x,0,z);sc.add(g)}
+function regua(x,z){var r=box(2.4,.35,34,0xfde68a,x,.5,z,.25);for(var i=0;i<16;i++)box(1,.42,.18,0x92400e,x-.4,.55,z-15+i*2,.25)}
+function livro(x,z,c,h){box(7,h,10,c,x,h/2,z,.15);box(6.4,h*.82,9.4,0xfffbeb,x+.35,h/2,z,.15);box(7.2,.5,10.2,c,x,h+.25,z,.15)}
+caneca(-13,-95,0x2563eb);caneca(14,-300,0xe11d48);maca(13,-170);maca(-14,-430);regua(-11,-230);regua(11,-520);
+livro(-13,-60,0x16a34a,6);livro(13,-140,0x9333ea,8);livro(-13,-360,0xf59e0b,7);livro(13,-610,0x0ea5e9,9);
+/* partículas */
+var parts=[];function explodir(x,y,z,cor,n){for(var i=0;i<(n||14);i++){var p=new T.Mesh(new T.SphereGeometry(.22,6,5),new T.MeshBasicMaterial({color:cor}));p.position.set(x,y,z);sc.add(p);
+ parts.push({m:p,vx:(Math.random()-.5)*10,vy:Math.random()*9,vz:(Math.random()-.5)*10,vida:1})}}
+/* barra de força + tutorial */
+var forca=document.createElement('div');forca.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:96px;width:min(420px,80%);height:26px;background:#0008;border:3px solid #fff;border-radius:14px;overflow:hidden;display:none;z-index:5';
+forca.innerHTML='<div style="height:100%;width:0;background:linear-gradient(90deg,#22c55e,#facc15,#ef4444)"></div>';wrap.appendChild(forca);
+var tuto=document.createElement('div');tuto.style.cssText='position:absolute;left:50%;transform:translateX(-50%);top:64px;background:#000a;color:#fff;font-weight:900;padding:8px 16px;border-radius:14px;z-index:5;text-align:center;pointer-events:none';
+tuto.textContent='👆 Puxe para trás e solte para lançar!';wrap.appendChild(tuto);
 var msg=K.msg(wrap),hud=K.hud(wrap);K.btnFechar(wrap,fechar);
 function resize(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;ren.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix()}
 resize();addEventListener('resize',resize);
@@ -63,26 +83,26 @@ function menu(){var el=document.createElement('div');el.className='qzl';
   if(a==='jogar'){el.remove();novo();return}
   if(S.moedas>=custo(S[a])){S.moedas-=custo(S[a]);S[a]++;save();K.beep(880,.15,'triangle',.05)}el.remove();menu()})}
 function lancar(puxada){var f=Math.min(1,puxada/220)*(16+S.est*4+S.vel*2);
- G.vz=-f*2.1;G.vy=f*.95;G.vx=0;G.estado='voo';K.beep(300,.25,'sawtooth',.04);msg('🚀 Lançou!',900)}
+ G.vz=-f*2.1;G.vy=f*.95;G.vx=0;G.estado='voo';explodir(G.x,G.y,G.z,0xfacc15,22);K.beep(300,.25,'sawtooth',.04);msg('🚀 Lançou!',900)}
 function fim(){G.estado='fim';S.moedas+=G.moedas;if(G.dist>S.recorde)S.recorde=G.dist;save();
  if(api.gain)api.gain(G.moedas,Math.round(G.dist/10));
  msg('🏁 '+Math.round(G.dist)+' m · +'+G.moedas+' 🪙',2600);setTimeout(function(){if(!fechado)menu()},1500)}
 var elc=ren.domElement;elc.style.touchAction='none';
 elc.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY,segurando:true}});
 elc.addEventListener('pointermove',function(e){if(!drag||!G)return;
- if(G.estado==='mira'){var p=Math.max(0,e.clientY-drag.y);car.position.z=2+p*.03;car.position.y=2.6-p*.008;
+ if(G.estado==='mira'){var p=Math.max(0,e.clientY-drag.y);forca.style.display='block';forca.firstChild.style.width=Math.min(100,p/2.2)+'%';tuto.textContent='💪 Força: '+Math.round(Math.min(100,p/2.2))+'% — solte para lançar!';car.position.z=2+p*.03;car.position.y=2.6-p*.008;
   elastGeo.setFromPoints([new T.Vector3(-3.4,6.8,0),new T.Vector3(0,car.position.y,car.position.z),new T.Vector3(3.4,6.8,0)])}
  else if(G.estado==='voo'){G.vx+=(e.movementX||0)*.02*S.ctrl}});
 elc.addEventListener('pointerup',function(e){if(!drag)return;var p=e.clientY-drag.y;drag=null;
- if(G&&G.estado==='mira'&&p>25)lancar(p);else if(G&&G.estado==='mira'){car.position.set(0,2.6,2)}});
+ forca.style.display='none';tuto.textContent='🪙 Pegue moedas! Segure para planar, arraste p/ lados p/ desviar';if(G&&G.estado==='mira'&&p>25)lancar(p);else if(G&&G.estado==='mira'){car.position.set(0,2.6,2)}});
 function step(dt){if(!G)return;
- coins.forEach(function(c){if(!c.pega)c.m.rotation.z+=dt*3});
+ coins.forEach(function(c){if(!c.pega)c.m.rotation.z+=dt*3});for(var pi=parts.length-1;pi>=0;pi--){var pp=parts[pi];pp.vida-=dt*1.4;pp.vy-=18*dt;pp.m.position.x+=pp.vx*dt;pp.m.position.y+=pp.vy*dt;pp.m.position.z+=pp.vz*dt;if(pp.vida<=0){sc.remove(pp.m);parts.splice(pi,1)}}
  if(G.estado==='voo'){G.tempo+=dt;var planar=drag&&drag.segurando;
   G.vy-=(planar?7:22)*dt;G.x+=G.vx*dt;G.y+=G.vy*dt;G.z+=G.vz*dt;
   G.vx*=.995;if(G.x>13){G.x=13;G.vx*=-.5}if(G.x<-13){G.x=-13;G.vx*=-.5}
   if(G.y<.6){G.y=.6;if(G.vy<-4){G.vy*=-.45;K.beep(160,.08,'triangle',.03)}else G.vy=0;G.vz*=(1-.55*dt)}
   objs.forEach(function(o){if(Math.abs(G.z-o.z)<o.r&&Math.abs(G.x-o.x)<o.r&&G.y<o.h&&G.vy<0){G.y=o.h+.6;G.vy=Math.abs(G.vy)*.55;G.vz*=1.02}});
-  coins.forEach(function(c){if(!c.pega&&Math.abs(G.z-c.z)<2.2&&Math.abs(G.x-c.x)<2.2&&Math.abs(G.y-c.y)<3.2){c.pega=true;c.m.visible=false;G.moedas++;K.beep(1320,.08,'triangle',.04)}});
+  coins.forEach(function(c){if(!c.pega&&Math.abs(G.z-c.z)<2.2&&Math.abs(G.x-c.x)<2.2&&Math.abs(G.y-c.y)<3.2){c.pega=true;c.m.visible=false;G.moedas++;explodir(c.x,c.y,c.z,0xffd54f,10);K.beep(1320,.08,'triangle',.04)}});
   G.dist=Math.max(G.dist,-G.z);
   hud(['📏 '+Math.round(G.dist)+' m','🪙 '+G.moedas,'🏆 '+Math.round(S.recorde)+' m']);
   if((Math.abs(G.vz)<1.2&&G.y<=.7&&G.tempo>2)||G.tempo>45){G.parado+=dt;if(G.parado>.6)fim()}else G.parado=0;

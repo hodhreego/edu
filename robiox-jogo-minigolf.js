@@ -2,7 +2,7 @@
    Original, sem propaganda. Progresso salvo na conta (RBX_QZKIT.prog) + localStorage. */
 (function(){
 window.RBX_JOGOS=window.RBX_JOGOS||{};
-window.RBX_JOGOS.minigolf={nome:'Mini Golf 3D ⛳',icone:'⛳',destaque:true,servidor:true,
+window.RBX_JOGOS.minigolf={nome:'78 · Mini Golf 3D ⛳',icone:'⛳',destaque:true,servidor:true,numero:78,
 desc:'Mini golf em 3D: mire puxando para trás, acerte a força e emburace nos 9 buracos!',
 start:function(api){
 var K=window.RBX_QZKIT,T=window.THREE;
@@ -25,7 +25,14 @@ for(var h=0;h<9;h++){BURACOS.push({comp:34+h*5,par:2+Math.floor(h/3),larg:13,
  paredes:h<2?[]:[{z:-(12+h*2),x:(h%2?3.5:-3.5),w:6}],
  agua:h<3?null:{z:-(20+h*3),d:5},
  areia:h<1?null:{z:-(9+h*2),x:(h%2?-3:3),r:3.4}})}
-var grupo=null,bola=null,bandeira=null,G=null,drag=null;
+var grupo=null,bola=null,bandeira=null,G=null,drag=null,aguaMesh=null,miraLinha=null,parts=[];
+
+var forca=document.createElement('div');forca.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:96px;width:min(420px,80%);height:26px;background:#0008;border:3px solid #fff;border-radius:14px;overflow:hidden;display:none;z-index:5';
+forca.innerHTML='<div style="height:100%;width:0;background:linear-gradient(90deg,#22c55e,#facc15,#ef4444)"></div>';wrap.appendChild(forca);
+var tuto=document.createElement('div');tuto.style.cssText='position:absolute;left:50%;transform:translateX(-50%);top:64px;background:#000a;color:#fff;font-weight:900;padding:8px 16px;border-radius:14px;z-index:5;text-align:center;pointer-events:none';
+tuto.textContent='👆 Puxe para trás, mire e solte para tacar!';wrap.appendChild(tuto);
+function explodir(x,y,z){for(var i=0;i<26;i++){var p=new T.Mesh(new T.SphereGeometry(.2,6,5),new T.MeshBasicMaterial({color:[0xfacc15,0xff6b9d,0x22c55e,0x38bdf8][i%4]}));p.position.set(x,y,z);sc.add(p);
+ parts.push({m:p,vx:(Math.random()-.5)*9,vy:6+Math.random()*7,vz:(Math.random()-.5)*9,vida:1.2})}}
 var msg=K.msg(wrap),hud=K.hud(wrap);K.btnFechar(wrap,fechar);
 function resize(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;ren.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix()}
 resize();addEventListener('resize',resize);
@@ -35,12 +42,14 @@ function montar(idx){if(grupo)sc.remove(grupo);grupo=new T.Group();sc.add(grupo)
  grama.position.set(0,-.5,-B.comp/2+4);grama.receiveShadow=true;grupo.add(grama);
  var faixa=new T.Mesh(new T.BoxGeometry(B.larg-3,.06,B.comp+14),mat(0x37b24d));
  faixa.position.set(0,.03,-B.comp/2+4);faixa.receiveShadow=true;grupo.add(faixa);
+ for(var fg=0;fg<Math.floor(B.comp/4);fg++){var risca=new T.Mesh(new T.BoxGeometry(B.larg-3,.05,2),mat(fg%2?0x2b8a3e:0x40c057));risca.position.set(0,.07,6-fg*4);grupo.add(risca)}
+ for(var fl=0;fl<26;fl++){var flor=new T.Mesh(new T.SphereGeometry(.28,8,6),mat([0xff6b9d,0xfacc15,0xffffff,0xc084fc][fl%4]));flor.position.set((fl%2?1:-1)*(B.larg/2+1.6+Math.random()*2),.35,8-Math.random()*(B.comp+6));grupo.add(flor)}
  /* bordas */
  [[-B.larg/2-.4,-B.comp/2+4,.8,B.comp+16],[B.larg/2+.4,-B.comp/2+4,.8,B.comp+16],[0,12.4,B.larg+1.6,.8],[0,-B.comp-4.4,B.larg+1.6,.8]].forEach(function(p){
   var m=new T.Mesh(new T.BoxGeometry(p[2],1.1,p[3]),mat(0xf8f9fa));m.position.set(p[0],.55,p[1]);m.castShadow=true;m.receiveShadow=true;grupo.add(m)});
  B.paredes.forEach(function(p){var m=new T.Mesh(new T.BoxGeometry(p.w,1.6,1),mat(0xe8590c));m.position.set(p.x,.8,p.z);m.castShadow=true;grupo.add(m)});
  if(B.agua){var ag=new T.Mesh(new T.BoxGeometry(B.larg-2,.18,B.agua.d),new T.MeshLambertMaterial({color:0x1c7ed6,transparent:true,opacity:.88}));
-  ag.position.set(0,.1,B.agua.z);grupo.add(ag)}
+  ag.position.set(0,.1,B.agua.z);grupo.add(ag);aguaMesh=ag}else aguaMesh=null;
  if(B.areia){var ar=new T.Mesh(new T.CylinderGeometry(B.areia.r,B.areia.r,.22,22),mat(0xf1d48a));
   ar.position.set(B.areia.x,.11,B.areia.z);ar.receiveShadow=true;grupo.add(ar)}
  /* árvores */
@@ -67,7 +76,7 @@ function tacar(dx,dy){var f=Math.min(1,Math.hypot(dx,dy)/240)*42;
  var ang=Math.atan2(dx,Math.max(20,dy)); /* puxar para baixo = tacar para frente (-z), desvio lateral pelo dx */
  G.vx=-Math.sin(ang)*f;G.vz=-Math.cos(ang)*f;G.tacadas++;G.total++;G.estado='rolando';
  G.ultimo={x:G.x,z:G.z};K.beep(500,.1,'triangle',.04);atualizaHud()}
-function emburacou(){G.estado='fim';K.beep(880,.3,'triangle',.06);
+function emburacou(){G.estado='fim';explodir(0,1,-BURACOS[G.idx].comp);K.beep(880,.3,'triangle',.06);
  var B=BURACOS[G.idx],dif=G.tacadas-B.par;
  msg('🎉 Buraco '+(G.idx+1)+' em '+G.tacadas+' tacadas'+(dif<0?' ('+dif+'!)':dif===0?' (par!)':' (+'+dif+')'),2200);
  if(api.gain)api.gain(Math.max(2,8-G.tacadas),5);
@@ -77,10 +86,18 @@ function emburacou(){G.estado='fim';K.beep(880,.3,'triangle',.06);
    msg('🏆 Fim! Total: '+G.total+' tacadas',3200);setTimeout(function(){if(!fechado)menu()},1800)}},1600)}
 var elc=ren.domElement;elc.style.touchAction='none';
 elc.addEventListener('pointerdown',function(e){if(G&&G.estado==='mira')drag={x:e.clientX,y:e.clientY}});
-elc.addEventListener('pointerup',function(e){if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag=null;
+elc.addEventListener('pointermove',function(e){if(!drag||!G||G.estado!=='mira')return;var dx=e.clientX-drag.x,dy=Math.max(0,e.clientY-drag.y);
+ forca.style.display='block';forca.firstChild.style.width=Math.min(100,Math.hypot(dx,dy)/2.4)+'%';
+ tuto.textContent='💪 Força: '+Math.round(Math.min(100,Math.hypot(dx,dy)/2.4))+'% — solte para tacar!';
+ if(miraLinha)sc.remove(miraLinha);var ang=Math.atan2(dx,Math.max(20,dy)),pts=[];
+ for(var i=1;i<=10;i++)pts.push(new T.Vector3(G.x-Math.sin(ang)*i*1.6,.5,G.z-Math.cos(ang)*i*1.6));
+ miraLinha=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineDashedMaterial({color:0xffffff,dashSize:.7,gapSize:.5}));miraLinha.computeLineDistances();sc.add(miraLinha)});
+elc.addEventListener('pointerup',function(e){forca.style.display='none';if(miraLinha){sc.remove(miraLinha);miraLinha=null}if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag=null;
  if(G&&G.estado==='mira'&&dy>18)tacar(dx,dy)});
 function step(dt){if(!G)return;var B=BURACOS[G.idx];
  if(bandeira)bandeira.rotation.y=Math.sin(performance.now()*.003)*.25;
+ if(aguaMesh){aguaMesh.position.y=.1+Math.sin(performance.now()*.004)*.05;aguaMesh.material.opacity=.78+Math.sin(performance.now()*.005)*.14}
+ for(var pi=parts.length-1;pi>=0;pi--){var pp=parts[pi];pp.vida-=dt;pp.vy-=16*dt;pp.m.position.x+=pp.vx*dt;pp.m.position.y+=pp.vy*dt;pp.m.position.z+=pp.vz*dt;if(pp.vida<=0){sc.remove(pp.m);parts.splice(pi,1)}}
  if(G.estado==='rolando'){G.x+=G.vx*dt;G.z+=G.vz*dt;
   var naAreia=B.areia&&Math.hypot(G.x-B.areia.x,G.z-B.areia.z)<B.areia.r;
   var atrito=naAreia?2.6:.55,sp=Math.hypot(G.vx,G.vz);
