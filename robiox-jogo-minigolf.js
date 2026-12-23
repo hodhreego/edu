@@ -1,98 +1,111 @@
-/* RobIox — Mini Golf 3D ⛳ : 9 buracos originais, mira puxando para trás, paredes/rampas/água/areia.
-   Vista com profundidade (pseudo-3D), sem propaganda, progresso/recorde salvos na conta. */
+/* RobIox — Mini Golf 3D ⛳ : 9 buracos em 3D (Three.js), mira puxando para trás, força, água e areia.
+   Original, sem propaganda. Progresso salvo na conta (RBX_QZKIT.prog) + localStorage. */
 (function(){
 window.RBX_JOGOS=window.RBX_JOGOS||{};
 window.RBX_JOGOS.minigolf={nome:'Mini Golf 3D ⛳',icone:'⛳',destaque:true,servidor:true,
-desc:'9 buracos com rampas, água e areia. Puxe, mire e encaçape em menos tacadas!',
+desc:'Mini golf em 3D: mire puxando para trás, acerte a força e emburace nos 9 buracos!',
 start:function(api){
-var K=window.RBX_QZKIT;if(!K){try{api.say('Carregando…',1500)}catch(e){}if(api.onClose)api.onClose();return}
-var wrap=K.wrap(),cv=document.createElement('canvas');cv.className='qzc';wrap.appendChild(cv);
-var ctx=cv.getContext('2d'),W=0,H=0,fechado=false,raf=0,last=0;
-function resize(){var d=Math.min(devicePixelRatio||1,2);W=wrap.clientWidth||innerWidth;H=wrap.clientHeight||innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
-resize();addEventListener('resize',resize);
+var K=window.RBX_QZKIT,T=window.THREE;
+if(!K||!T){try{api.say('Carregando 3D…',1500)}catch(e){}if(api.onClose)api.onClose();return}
+var wrap=K.wrap(),fechado=false,raf=0,last=0;
+var PG=K.prog(api,'minigolf'),S=PG.get()||{recorde:null};
+function save(){PG.set(S)}
+var ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio||1,2));
+ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;wrap.appendChild(ren.domElement);
+var sc=new T.Scene();sc.background=new T.Color(0x87c5eb);sc.fog=new T.Fog(0xa8d4f0,70,220);
+var cam=new T.PerspectiveCamera(55,1,.1,500);
+sc.add(new T.HemisphereLight(0xcfe8ff,0x3f7a3a,.95));
+var sol=new T.DirectionalLight(0xffffff,.95);sol.position.set(25,55,25);sol.castShadow=true;
+sol.shadow.mapSize.set(1024,1024);sol.shadow.camera.left=-45;sol.shadow.camera.right=45;sol.shadow.camera.top=45;sol.shadow.camera.bottom=-45;sc.add(sol);
+function mat(c){return new T.MeshLambertMaterial({color:c})}
+for(var n=0;n<18;n++){var nu=new T.Group();for(var b=0;b<4;b++){var e=new T.Mesh(new T.SphereGeometry(3+Math.random()*3,10,8),mat(0xffffff));e.position.set(b*4-6,Math.random()*1.5,Math.random()*3);e.scale.y=.55;nu.add(e)}nu.position.set((Math.random()-.5)*180,32+Math.random()*18,-Math.random()*160+40);sc.add(nu)}
+/* 9 buracos: comprimento, par, paredes, água, areia */
+var BURACOS=[];
+for(var h=0;h<9;h++){BURACOS.push({comp:34+h*5,par:2+Math.floor(h/3),larg:13,
+ paredes:h<2?[]:[{z:-(12+h*2),x:(h%2?3.5:-3.5),w:6}],
+ agua:h<3?null:{z:-(20+h*3),d:5},
+ areia:h<1?null:{z:-(9+h*2),x:(h%2?-3:3),r:3.4}})}
+var grupo=null,bola=null,bandeira=null,G=null,drag=null;
 var msg=K.msg(wrap),hud=K.hud(wrap);K.btnFechar(wrap,fechar);
-var PG=K.prog(api,'minigolf'),S=PG.get()||{recorde:null,jogos:0};
-var BURACOS=[
- {par:2,bola:[.15,.8],buraco:[.85,.2],paredes:[[.45,.35,.05,.4]],agua:[],areia:[[.6,.7,.16,.12]]},
- {par:3,bola:[.12,.5],buraco:[.88,.5],paredes:[[.35,.1,.05,.55],[.62,.4,.05,.55]],agua:[[.48,.78,.14,.14]],areia:[]},
- {par:3,bola:[.15,.85],buraco:[.82,.15],paredes:[[.3,.55,.4,.05],[.55,.25,.4,.05]],agua:[],areia:[[.68,.62,.18,.14]]},
- {par:2,bola:[.5,.88],buraco:[.5,.12],paredes:[[.2,.45,.25,.05],[.58,.45,.25,.05]],agua:[[.42,.55,.16,.12]],areia:[]},
- {par:4,bola:[.1,.9],buraco:[.9,.1],paredes:[[.25,.2,.05,.5],[.5,.35,.05,.5],[.72,.1,.05,.5]],agua:[[.38,.82,.16,.12]],areia:[[.8,.7,.15,.13]]},
- {par:3,bola:[.85,.85],buraco:[.15,.15],paredes:[[.45,.45,.12,.12]],agua:[[.3,.65,.18,.14],[.62,.25,.18,.14]],areia:[]},
- {par:3,bola:[.12,.2],buraco:[.88,.8],paredes:[[.4,.0,.05,.6],[.65,.4,.05,.6]],agua:[],areia:[[.5,.75,.2,.15]]},
- {par:4,bola:[.5,.9],buraco:[.5,.1],paredes:[[.15,.3,.3,.05],[.58,.55,.3,.05],[.15,.75,.3,.05]],agua:[[.72,.2,.16,.12]],areia:[[.15,.55,.15,.12]]},
- {par:3,bola:[.1,.5],buraco:[.9,.5],paredes:[[.3,.25,.05,.5],[.5,.1,.05,.35],[.5,.58,.05,.35],[.72,.25,.05,.5]],agua:[[.42,.82,.16,.12]],areia:[[.6,.12,.15,.12]]}
-];
-var G=null,drag=null;
-function campo(){var m=Math.min(W,H)*.06;return{x:m,y:H*.14,w:W-2*m,h:H*.78}}
-function novoJogo(){G={buraco:0,tacadas:0,total:0,par:0};carrega()}
-function carrega(){var b=BURACOS[G.buraco];G.b=b;G.bx=b.bola[0];G.by=b.bola[1];G.vx=0;G.vy=0;G.tacadas=0;G.par+=b.par;G.movendo=false;G.inicio=[G.bx,G.by];
- hud(['⛳ Buraco '+(G.buraco+1)+'/9','Par '+b.par,'Tacadas '+G.tacadas,'Total '+G.total])}
-function menu(){var el=document.createElement('div');el.className='qzl';
- el.innerHTML='<div class="box"><h2>⛳ Mini Golf 3D</h2><p>9 buracos originais com paredes, 💧 água e 🏖️ areia. <b>Puxe para trás e solte</b> para tacar — quanto mais puxar, mais forte!</p><p>'+(S.recorde?'🏆 Seu recorde: <b>'+S.recorde+' tacadas</b>':'Sem recorde ainda — seja o primeiro!')+'</p><div class="row"><button class="g" id="mgGo">▶ Jogar</button></div></div>';
- wrap.appendChild(el);el.querySelector('#mgGo').onclick=function(){el.remove();novoJogo()}}
-function fimBuraco(){G.total+=G.tacadas;var d=G.tacadas-G.b.par;
- msg(d<0?'🎉 Abaixo do par!':d===0?'✅ No par!':'Buraco em '+G.tacadas+' tacadas',1600);K.beep(990,.2,'triangle',.05);
- setTimeout(function(){if(fechado)return;G.buraco++;if(G.buraco>=9)fimJogo();else carrega()},1300)}
-function fimJogo(){S.jogos++;if(!S.recorde||G.total<S.recorde)S.recorde=G.total;PG.set(S);
- try{api.gain(Math.max(10,60-G.total),3)}catch(e){}
- var el=document.createElement('div');el.className='qzl';
- el.innerHTML='<div class="box"><h2>🏆 Fim do percurso!</h2><p>Total: <b>'+G.total+' tacadas</b> (par '+G.par+')<br>Recorde: '+S.recorde+'</p><div class="row"><button class="g" id="mgAgain">↻ Jogar de novo</button></div></div>';
- wrap.appendChild(el);el.querySelector('#mgAgain').onclick=function(){el.remove();novoJogo()}}
-cv.addEventListener('pointerdown',function(e){if(G&&!G.movendo)drag={x:e.clientX,y:e.clientY,dx:0,dy:0}});
-cv.addEventListener('pointermove',function(e){if(drag){drag.dx=e.clientX-drag.x;drag.dy=e.clientY-drag.y}});
-cv.addEventListener('pointerup',function(){if(!drag||!G)return;var c=campo();
- var vx=-drag.dx/c.w*2.6,vy=-drag.dy/c.h*2.6;drag=null;
- if(Math.hypot(vx,vy)<.04)return;G.vx=vx;G.vy=vy;G.movendo=true;G.tacadas++;G.inicio=[G.bx,G.by];
- hud(['⛳ Buraco '+(G.buraco+1)+'/9','Par '+G.b.par,'Tacadas '+G.tacadas,'Total '+G.total]);K.beep(700,.08,'square',.04)});
-function fechar(){if(fechado)return;fechado=true;cancelAnimationFrame(raf);removeEventListener('resize',resize);if(wrap.parentNode)wrap.parentNode.removeChild(wrap);if(api.onClose)api.onClose()}
-addEventListener('keydown',function(e){if(e.key==='Escape'&&!fechado)fechar()});
-function desenha(){
- var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#7dd3fc');g.addColorStop(.35,'#bbf7d0');g.addColorStop(1,'#166534');
- ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- ctx.fillStyle='#fde047';ctx.beginPath();ctx.arc(W*.88,54,30,0,7);ctx.fill();
- ctx.fillStyle='rgba(255,255,255,.9)';[[.15,46],[.45,34]].forEach(function(n){ctx.beginPath();ctx.ellipse(W*n[0],n[1],52,18,0,0,7);ctx.fill()});
- if(!G)return;var c=campo(),b=G.b;
- // sombra/profundidade do campo
- ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.roundRect(c.x+10,c.y+16,c.w,c.h,26);ctx.fill();
- var fg=ctx.createLinearGradient(c.x,c.y,c.x,c.y+c.h);fg.addColorStop(0,'#4ade80');fg.addColorStop(1,'#16a34a');
- ctx.fillStyle=fg;ctx.beginPath();ctx.roundRect(c.x,c.y,c.w,c.h,26);ctx.fill();
- ctx.save();ctx.beginPath();ctx.roundRect(c.x,c.y,c.w,c.h,26);ctx.clip();
- for(var i=0;i<8;i++){ctx.fillStyle=i%2?'rgba(255,255,255,.07)':'rgba(0,0,0,.05)';ctx.fillRect(c.x+i*c.w/8,c.y,c.w/8,c.h)}
- b.areia.forEach(function(a){ctx.fillStyle='#fde68a';ctx.beginPath();ctx.ellipse(c.x+(a[0]+a[2]/2)*c.w,c.y+(a[1]+a[3]/2)*c.h,a[2]*c.w/2,a[3]*c.h/2,0,0,7);ctx.fill()});
- b.agua.forEach(function(a){ctx.fillStyle='#38bdf8';ctx.beginPath();ctx.ellipse(c.x+(a[0]+a[2]/2)*c.w,c.y+(a[1]+a[3]/2)*c.h,a[2]*c.w/2,a[3]*c.h/2,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='16px serif';ctx.fillText('💧',c.x+(a[0]+a[2]/2)*c.w,c.y+(a[1]+a[3]/2)*c.h)});
- b.paredes.forEach(function(p){var x=c.x+p[0]*c.w,y=c.y+p[1]*c.h,w=p[2]*c.w,h=p[3]*c.h;
-  ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+5,y+8,w,h);
-  ctx.fillStyle='#b45309';ctx.fillRect(x,y,w,h);ctx.fillStyle='#d97706';ctx.fillRect(x,y,w,Math.min(10,h));});
- // buraco + bandeira
- var hx=c.x+b.buraco[0]*c.w,hy=c.y+b.buraco[1]*c.h;
- ctx.fillStyle='#052e16';ctx.beginPath();ctx.ellipse(hx,hy,15,10,0,0,7);ctx.fill();
- ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx,hy-58);ctx.stroke();
- ctx.fillStyle='#dc2626';ctx.beginPath();ctx.moveTo(hx,hy-58);ctx.lineTo(hx+34,hy-48);ctx.lineTo(hx,hy-38);ctx.fill();
- // mira
- var bx=c.x+G.bx*c.w,by=c.y+G.by*c.h;
- if(drag&&(drag.dx||drag.dy)){ctx.setLineDash([7,7]);ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx-drag.dx*1.6,by-drag.dy*1.6);ctx.stroke();ctx.setLineDash([])}
- ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(bx+3,by+7,13,6,0,0,7);ctx.fill();
- var bg=ctx.createRadialGradient(bx-4,by-5,2,bx,by,14);bg.addColorStop(0,'#fff');bg.addColorStop(1,'#cbd5e1');
- ctx.fillStyle=bg;ctx.beginPath();ctx.arc(bx,by,13,0,7);ctx.fill();
- ctx.restore();
- ctx.strokeStyle='#14532d';ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(c.x,c.y,c.w,c.h,26);ctx.stroke();
+function resize(){var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight;ren.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix()}
+resize();addEventListener('resize',resize);
+function montar(idx){if(grupo)sc.remove(grupo);grupo=new T.Group();sc.add(grupo);
+ var B=BURACOS[idx];
+ var grama=new T.Mesh(new T.BoxGeometry(B.larg,1,B.comp+16),mat(0x2f9e44));
+ grama.position.set(0,-.5,-B.comp/2+4);grama.receiveShadow=true;grupo.add(grama);
+ var faixa=new T.Mesh(new T.BoxGeometry(B.larg-3,.06,B.comp+14),mat(0x37b24d));
+ faixa.position.set(0,.03,-B.comp/2+4);faixa.receiveShadow=true;grupo.add(faixa);
+ /* bordas */
+ [[-B.larg/2-.4,-B.comp/2+4,.8,B.comp+16],[B.larg/2+.4,-B.comp/2+4,.8,B.comp+16],[0,12.4,B.larg+1.6,.8],[0,-B.comp-4.4,B.larg+1.6,.8]].forEach(function(p){
+  var m=new T.Mesh(new T.BoxGeometry(p[2],1.1,p[3]),mat(0xf8f9fa));m.position.set(p[0],.55,p[1]);m.castShadow=true;m.receiveShadow=true;grupo.add(m)});
+ B.paredes.forEach(function(p){var m=new T.Mesh(new T.BoxGeometry(p.w,1.6,1),mat(0xe8590c));m.position.set(p.x,.8,p.z);m.castShadow=true;grupo.add(m)});
+ if(B.agua){var ag=new T.Mesh(new T.BoxGeometry(B.larg-2,.18,B.agua.d),new T.MeshLambertMaterial({color:0x1c7ed6,transparent:true,opacity:.88}));
+  ag.position.set(0,.1,B.agua.z);grupo.add(ag)}
+ if(B.areia){var ar=new T.Mesh(new T.CylinderGeometry(B.areia.r,B.areia.r,.22,22),mat(0xf1d48a));
+  ar.position.set(B.areia.x,.11,B.areia.z);ar.receiveShadow=true;grupo.add(ar)}
+ /* árvores */
+ for(var t=0;t<10;t++){var tx=(t%2?1:-1)*(B.larg/2+4+Math.random()*4),tz=8-t*(B.comp/9);
+  var tronco=new T.Mesh(new T.CylinderGeometry(.35,.45,2.6,8),mat(0x7c4a21));tronco.position.set(tx,1.3,tz);tronco.castShadow=true;grupo.add(tronco);
+  var copa=new T.Mesh(new T.SphereGeometry(2.1,12,10),mat(0x1e7a34));copa.position.set(tx,4.2,tz);copa.castShadow=true;grupo.add(copa)}
+ /* buraco + bandeira */
+ var bur=new T.Mesh(new T.CylinderGeometry(.55,.55,.3,18),mat(0x111827));bur.position.set(0,.06,-B.comp);grupo.add(bur);
+ var mastro=new T.Mesh(new T.CylinderGeometry(.06,.06,4.4,8),mat(0xf8f9fa));mastro.position.set(0,2.2,-B.comp);grupo.add(mastro);
+ bandeira=new T.Mesh(new T.BoxGeometry(1.7,.9,.06),mat(0xe11d48));bandeira.position.set(.9,3.9,-B.comp);grupo.add(bandeira);
+ bola=new T.Mesh(new T.SphereGeometry(.42,18,14),mat(0xffffff));bola.castShadow=true;grupo.add(bola);
+ G={idx:idx,x:0,z:8,vx:0,vz:0,tacadas:G?G.tacadas:0,total:G?G.total:0,estado:'mira',ultimo:{x:0,z:8}};
+ bola.position.set(0,.42,8);atualizaHud();
 }
-function dentro(x,y,r){return x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3]}
-function loop(t){if(fechado)return;raf=requestAnimationFrame(loop);var dt=Math.min(.033,(t-last)/1000||.016);last=t;
- if(G&&G.movendo){var b=G.b;
-  var atrito=b.areia.some(function(a){return dentro(G.bx,G.by,a)})?2.6:.85;
-  G.bx+=G.vx*dt;G.by+=G.vy*dt;var f=Math.pow(.35,dt*atrito);G.vx*=f;G.vy*=f;
-  if(G.bx<.02||G.bx>.98){G.vx*=-.75;G.bx=Math.max(.02,Math.min(.98,G.bx))}
-  if(G.by<.02||G.by>.98){G.vy*=-.75;G.by=Math.max(.02,Math.min(.98,G.by))}
-  b.paredes.forEach(function(p){if(dentro(G.bx,G.by,p)){var dxl=G.bx-p[0],dxr=p[0]+p[2]-G.bx,dyt=G.by-p[1],dyb=p[1]+p[3]-G.by,m=Math.min(dxl,dxr,dyt,dyb);
-   if(m===dxl||m===dxr)G.vx*=-.75;else G.vy*=-.75;G.bx+=G.vx*dt*2;G.by+=G.vy*dt*2;K.beep(420,.05,'square',.03)}});
-  if(b.agua.some(function(a){return dentro(G.bx,G.by,a)})){msg('💧 Água! +1 tacada, volta ao início da tacada',1500);G.tacadas++;G.bx=G.inicio[0];G.by=G.inicio[1];G.vx=G.vy=0;G.movendo=false;
-   hud(['⛳ Buraco '+(G.buraco+1)+'/9','Par '+b.par,'Tacadas '+G.tacadas,'Total '+G.total]);}
-  var dh=Math.hypot(G.bx-b.buraco[0],(G.by-b.buraco[1])*.8),vel=Math.hypot(G.vx,G.vy);
-  if(dh<.028&&vel<.55){G.movendo=false;G.bx=b.buraco[0];G.by=b.buraco[1];fimBuraco()}
-  else if(vel<.015){G.movendo=false;G.vx=G.vy=0}
+function atualizaHud(){var B=BURACOS[G.idx];
+ hud(['⛳ Buraco '+(G.idx+1)+'/9 · Par '+B.par,'🏌️ Tacadas '+G.tacadas,'Total '+G.total+(S.recorde?' · 🏆 '+S.recorde:'')])}
+function menu(){var el=document.createElement('div');el.className='qzl';
+ el.innerHTML='<div class="box"><h2>⛳ Mini Golf 3D</h2><p>9 buracos em 3D! <b>Puxe para trás e solte</b> para tacar — quanto mais puxar, mais forte. Cuidado com a <b>água</b> (+1 tacada) e a <b>areia</b> (freia a bola).</p>'
+ +(S.recorde?'<p>🏆 Seu recorde: <b>'+S.recorde+' tacadas</b></p>':'')
+ +'<div class="row"><button class="g" data-a="jogar">▶ Jogar!</button></div></div>';
+ wrap.appendChild(el);
+ el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;el.remove();G=null;montar(0);msg('⛳ Buraco 1 — puxe e solte!',1600)})}
+function tacar(dx,dy){var f=Math.min(1,Math.hypot(dx,dy)/240)*42;
+ var ang=Math.atan2(dx,Math.max(20,dy)); /* puxar para baixo = tacar para frente (-z), desvio lateral pelo dx */
+ G.vx=-Math.sin(ang)*f;G.vz=-Math.cos(ang)*f;G.tacadas++;G.total++;G.estado='rolando';
+ G.ultimo={x:G.x,z:G.z};K.beep(500,.1,'triangle',.04);atualizaHud()}
+function emburacou(){G.estado='fim';K.beep(880,.3,'triangle',.06);
+ var B=BURACOS[G.idx],dif=G.tacadas-B.par;
+ msg('🎉 Buraco '+(G.idx+1)+' em '+G.tacadas+' tacadas'+(dif<0?' ('+dif+'!)':dif===0?' (par!)':' (+'+dif+')'),2200);
+ if(api.gain)api.gain(Math.max(2,8-G.tacadas),5);
+ setTimeout(function(){if(fechado)return;
+  if(G.idx<8){var tot=G.total;montar(G.idx+1);G.total=tot;G.tacadas=0;atualizaHud();msg('⛳ Buraco '+(G.idx+1),1400)}
+  else{if(!S.recorde||G.total<S.recorde)S.recorde=G.total;save();
+   msg('🏆 Fim! Total: '+G.total+' tacadas',3200);setTimeout(function(){if(!fechado)menu()},1800)}},1600)}
+var elc=ren.domElement;elc.style.touchAction='none';
+elc.addEventListener('pointerdown',function(e){if(G&&G.estado==='mira')drag={x:e.clientX,y:e.clientY}});
+elc.addEventListener('pointerup',function(e){if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag=null;
+ if(G&&G.estado==='mira'&&dy>18)tacar(dx,dy)});
+function step(dt){if(!G)return;var B=BURACOS[G.idx];
+ if(bandeira)bandeira.rotation.y=Math.sin(performance.now()*.003)*.25;
+ if(G.estado==='rolando'){G.x+=G.vx*dt;G.z+=G.vz*dt;
+  var naAreia=B.areia&&Math.hypot(G.x-B.areia.x,G.z-B.areia.z)<B.areia.r;
+  var atrito=naAreia?2.6:.55,sp=Math.hypot(G.vx,G.vz);
+  if(sp>0){var ns=Math.max(0,sp-atrito*9*dt);G.vx*=ns/sp;G.vz*=ns/sp}
+  var lim=B.larg/2-.45;
+  if(G.x>lim){G.x=lim;G.vx*=-.72;K.beep(220,.06,'triangle',.03)}
+  if(G.x<-lim){G.x=-lim;G.vx*=-.72;K.beep(220,.06,'triangle',.03)}
+  if(G.z>11.6){G.z=11.6;G.vz*=-.72}
+  if(G.z<-B.comp-3.6){G.z=-B.comp-3.6;G.vz*=-.72}
+  B.paredes.forEach(function(p){if(Math.abs(G.z-p.z)<.9&&Math.abs(G.x-p.x)<p.w/2+.4){G.z=p.z+(G.vz<0?.95:-.95);G.vz*=-.72;K.beep(220,.06,'triangle',.03)}});
+  if(B.agua&&Math.abs(G.z-B.agua.z)<B.agua.d/2){G.total++;msg('💧 Água! +1 tacada',1800);K.beep(300,.25,'sine',.05);
+   G.x=G.ultimo.x;G.z=G.ultimo.z;G.vx=G.vz=0;G.estado='mira';atualizaHud()}
+  else if(Math.hypot(G.x-0,G.z+B.comp)<.75&&sp<9){G.x=0;G.z=-B.comp;G.vx=G.vz=0;emburacou()}
+  else if(sp<.25){G.vx=G.vz=0;G.estado='mira'}
+  bola.position.set(G.x,.42,G.z);
  }
- desenha();}
-menu();raf=requestAnimationFrame(loop);
-}};})();
+ /* câmera atrás da bola olhando para o buraco */
+ cam.position.lerp(new T.Vector3(G.x*.55,13,G.z+19),Math.min(1,dt*3.5));
+ cam.lookAt(G.x*.7,0,G.z-13);
+}
+function frame(ts){if(fechado)return;raf=requestAnimationFrame(frame);
+ var dt=last?Math.min(.05,(ts-last)/1000):.016;last=ts;step(dt);ren.render(sc,cam)}
+function fechar(){fechado=true;cancelAnimationFrame(raf);removeEventListener('resize',resize);
+ try{ren.dispose();if(ren.forceContextLoss)ren.forceContextLoss()}catch(e){}
+ if(api.onClose)api.onClose()}
+montar(0);menu();raf=requestAnimationFrame(frame);
+window.RBX_MINIGOLF_DEBUG={tacar:function(){if(G&&G.estado==='mira')tacar(0,200)},estado:function(){return G&&{idx:G.idx,estado:G.estado,x:G.x,z:G.z,tacadas:G.tacadas,total:G.total}}};
+}}})();
