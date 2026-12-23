@@ -36,6 +36,19 @@ for f in sorted(glob.glob('exercicios-*-jogo.html')):
             'questao': q,
         })
 
-with open('banco-exercicios.json', 'w', encoding='utf-8') as fh:
-    json.dump({'total': len(questoes), 'questoes': questoes}, fh, ensure_ascii=False, indent=1)
-print(f'{len(questoes)} questões gravadas em banco-exercicios.json')
+# Banco completo (com imagens) dividido em partes <700 KB para o GitHub;
+# revisao-jogo.html lê o índice e junta as partes.
+partes, atual, tamanho = [], [], 0
+for q in questoes:
+    n = len(json.dumps(q, ensure_ascii=False))
+    if atual and tamanho + n > 700000:
+        partes.append(atual); atual, tamanho = [], 0
+    atual.append(q); tamanho += n
+if atual:
+    partes.append(atual)
+for i, parte in enumerate(partes, 1):
+    with open(f'banco-exercicios-{i}.json', 'w', encoding='utf-8') as fh:
+        json.dump({'parte': i, 'total_geral': len(questoes), 'questoes': parte}, fh, ensure_ascii=False)
+with open('banco-exercicios-indice.json', 'w', encoding='utf-8') as fh:
+    json.dump({'total': len(questoes), 'partes': len(partes)}, fh)
+print(f'{len(questoes)} questões gravadas em {len(partes)} partes')

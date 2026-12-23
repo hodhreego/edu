@@ -106,8 +106,8 @@
  $('prox').onclick=function(){if(resp[i]==null)return;if(i<Q.length-1){i++;mostra();window.scrollTo(0,0)}else fim()};
  $('denovo').onclick=sorteia;
  ['f-disc','f-serie','f-tri'].forEach(function(id){$(id).onchange=sorteia});
- fetch('banco-exercicios.json').then(function(r){return r.json()}).then(function(d){
-  TODAS=d.questoes;
+ fetch('banco-exercicios-indice.json').then(function(r){return r.json()}).then(function(idx){var ps=[];for(var k=1;k<=idx.partes;k++)ps.push(fetch('banco-exercicios-'+k+'.json').then(function(r){return r.json()}));return Promise.all(ps)}).then(function(partes){
+  TODAS=[];partes.forEach(function(p){TODAS=TODAS.concat(p.questoes)});
   opcoes('f-disc',unicos('disciplina'),'Todas');
   opcoes('f-serie',unicos('serie'),'Todas');
   opcoes('f-tri',unicos('trimestre'),'Todos');
