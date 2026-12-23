@@ -1,295 +1,463 @@
-/* RobIox — SKYDIVER 🪂 (queda livre, estilo Skydiver do celular ~2005)
-   Você cai de 3000 m e vê o CHÃO de cima (maquete). Controle a queda para pousar no alvo 🎯:
-   · W / S (ou ↑ / ↓) = frente / trás · A / D (ou ← / →) = lados
-   · Espaço = ACELERAR (corpo arqueado, cai mais rápido) · Shift = FREAR (abre os braços, cai devagar)
-   · Botões ⬇ ACELERAR e ✋ FREAR na tela. Câmera/sensor pelo 📷 (robiox-cam.js): corpo = W/S/A/D, pulo = acelerar.
-   Em 4 altitudes aparecem 3 argolas no chão com respostas: sobrevoe a argola certa. Pousar perto do alvo dá mais pontos.
-   Requer robiox-quiz-kit.js. */
-(function () {
-  window.RBX_JOGOS = window.RBX_JOGOS || {};
-  var H0 = 3000, NG = 4, GATES = [2500, 1800, 1100, 500], VIDAS = 3;
-  var VBASE = 45, VMIN = 22, VMAX = 75, HV = 14;   /* m/s: queda normal, frear, acelerar; velocidade lateral */
+/* RobIox — 103 · Skydiver 3D 🪂 (substitui o 2D, mesma chave "skydiver").
+   Personagem 3D saltando de avião entre nuvens: arraste para os lados (ou botões
+   ◀ ▶ / setas) para desviar, atravessar argolas, pegar moedas e pousar no alvo
+   circular no campo. O paraquedas abre sozinho perto do chão; o vento empurra
+   de lado e fica mais forte a cada fase. Pergunta embaixo (RBX3D.rodada) antes
+   do salto: acertar dá vento a favor + paraquedas abrindo mais cedo.
+   10 fases: queda mais rápida, vento maior, alvo menor e mais longe do centro.
+   Progresso salvo via RBX_QZKIT.prog(api,'skydiver3d') {fase,moedas,recorde}. Original. */
+(function(){
+window.RBX_JOGOS=window.RBX_JOGOS||{};
 
-  function hsh(n) { var h = Math.sin(n * 127.1 + 311.7) * 43758.5453; return h - Math.floor(h); }
-  function embaralha(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function cl(v, a, b) { return v < a ? a : v > b ? b : v; }
+/* ===== Física/objetivo puros (sem DOM) — usados pelo jogo e testáveis ===== */
+function clamp(v,a,b){v=+v;if(!isFinite(v))v=0;return v<a?a:(v>b?b:v)}
+var ALVO_PADRAO={x:0,z:0,raio:10};
+function configFase(fase){
+ fase=Math.max(1,Math.min(10,Math.round(fase)||1));
+ var dir=(fase%4===2||fase%4===3)?-1:1; /* vento troca de lado entre fases */
+ return{fase:fase,
+  altitudeInicial:115,
+  velQueda:15+fase*0.85,                       /* 15.9 .. 23.5 un/s em queda livre */
+  descidaParaquedas:5.2+fase*0.12,             /* descida suave com paraquedas */
+  alturaParaquedas:31-fase*0.8,                /* abre mais baixo nas fases altas */
+  vento:dir*(1.2+(fase-1)*0.65),               /* empurrão lateral (un/s) */
+  alvo:{x:clamp(Math.round(Math.sin(fase*2.39)*(5+fase*0.9)),-15,15),
+        z:clamp(Math.round(Math.cos(fase*1.71)*(3+fase*0.55)),-11,11),
+        raio:10.5-fase*0.5},                   /* alvo encolhe: 10 .. 5.5 */
+  limiteX:34,limiteZ:30,
+  argolas:4+Math.ceil(fase/2),                 /* 5 .. 9 argolas no caminho */
+  moedas:8+fase};                              /* 9 .. 18 moedas */
+}
+function novoEstado(cfgOuFase){
+ var cfg=(cfgOuFase&&typeof cfgOuFase==='object')?cfgOuFase:configFase(cfgOuFase||1);
+ return{fase:cfg.fase,x:0,y:cfg.altitudeInicial,z:0,vx:0,vy:-3,vz:0,tempo:0,
+  vento:cfg.vento,velQueda:cfg.velQueda,descidaParaquedas:cfg.descidaParaquedas,
+  alturaParaquedas:cfg.alturaParaquedas,limiteX:cfg.limiteX,limiteZ:cfg.limiteZ,
+  paraquedas:false,pousou:false,vantagem:false,vantagemAplicada:false};
+}
+/* vantagem de acertar a pergunta: vento a favor + paraquedas abre mais cedo */
+function aplicarVantagem(estado){
+ if(!estado||estado.vantagemAplicada)return estado;
+ estado.vantagem=true;estado.vantagemAplicada=true;
+ estado.vento=(estado.vento||0)*0.3;
+ estado.alturaParaquedas=(estado.alturaParaquedas||28)+9;
+ return estado;
+}
+function passoQueda(estado,dt,controle){
+ if(!estado)estado=novoEstado(1);
+ var cfg=configFase(estado.fase||1);
+ if(estado.x==null)estado.x=0; if(estado.y==null)estado.y=cfg.altitudeInicial;
+ if(estado.z==null)estado.z=0; if(estado.vx==null)estado.vx=0;
+ if(estado.vy==null)estado.vy=-3; if(estado.vz==null)estado.vz=0;
+ if(estado.vento==null)estado.vento=cfg.vento;
+ if(estado.velQueda==null)estado.velQueda=cfg.velQueda;
+ if(estado.descidaParaquedas==null)estado.descidaParaquedas=cfg.descidaParaquedas;
+ if(estado.alturaParaquedas==null)estado.alturaParaquedas=cfg.alturaParaquedas;
+ if(estado.limiteX==null)estado.limiteX=cfg.limiteX;
+ if(estado.limiteZ==null)estado.limiteZ=cfg.limiteZ;
+ if(estado.tempo==null)estado.tempo=0;
+ if(estado.vantagem&&!estado.vantagemAplicada)aplicarVantagem(estado);
+ controle=controle||{};
+ var cx=clamp(controle.x,-1,1),cz=clamp(controle.z,-1,1);
+ dt=clamp(dt,0,30);
+ if(estado.pousou||dt<=0)return estado;
+ var passos=Math.max(1,Math.ceil(dt/(1/60))),h=dt/passos;
+ for(var i=0;i<passos;i++){
+  if(!estado.paraquedas&&estado.y<=estado.alturaParaquedas)estado.paraquedas=true;
+  var velLat=estado.paraquedas?10.5:15;
+  var alvoVx=cx*velLat+estado.vento*(estado.paraquedas?0.75:1);
+  var alvoVz=cz*velLat*0.8;
+  var alvoVy=-(estado.paraquedas?estado.descidaParaquedas:estado.velQueda);
+  var kLat=1-Math.exp(-(estado.paraquedas?2.4:1.8)*h);
+  var kVy=1-Math.exp(-(estado.paraquedas?2.0:0.75)*h);
+  estado.vx+=(alvoVx-estado.vx)*kLat;
+  estado.vz+=(alvoVz-estado.vz)*kLat;
+  estado.vy+=(alvoVy-estado.vy)*kVy;
+  estado.x+=estado.vx*h;estado.z+=estado.vz*h;estado.y+=estado.vy*h;
+  estado.tempo+=h;
+  if(estado.x<-estado.limiteX){estado.x=-estado.limiteX;estado.vx=Math.max(0,estado.vx)}
+  if(estado.x> estado.limiteX){estado.x= estado.limiteX;estado.vx=Math.min(0,estado.vx)}
+  if(estado.z<-estado.limiteZ){estado.z=-estado.limiteZ;estado.vz=Math.max(0,estado.vz)}
+  if(estado.z> estado.limiteZ){estado.z= estado.limiteZ;estado.vz=Math.min(0,estado.vz)}
+  if(estado.y<=0){estado.y=0;estado.vy=0;estado.pousou=true;break}
+ }
+ return estado;
+}
+function distanciaAlvo(x,z,alvo){
+ if(x&&typeof x==='object'){alvo=z;x=x.x;z=arguments[0].z}
+ alvo=alvo||ALVO_PADRAO;
+ var dx=x-alvo.x,dz=z-alvo.z;return Math.sqrt(dx*dx+dz*dz);
+}
+function pousouNoAlvo(x,z,alvo){
+ alvo=(alvo&&typeof alvo==='object')?alvo:ALVO_PADRAO;
+ return distanciaAlvo(x,z,alvo)<=(alvo.raio||ALVO_PADRAO.raio);
+}
+/* 50..100 dentro do alvo (100 = centro), cai rápido fora dele */
+function pontuacaoPouso(x,z,alvo){
+ alvo=(alvo&&typeof alvo==='object')?alvo:ALVO_PADRAO;
+ var d=distanciaAlvo(x,z,alvo),r=alvo.raio||ALVO_PADRAO.raio;
+ if(d<=r)return Math.round(50+50*(1-d/r));
+ return Math.max(0,Math.round(25-(d-r)*2));
+}
+var FISICA={configFase:configFase,objetivo:configFase,novoEstado:novoEstado,
+ passoQueda:passoQueda,aplicarVantagem:aplicarVantagem,
+ distanciaAlvo:distanciaAlvo,pousouNoAlvo:pousouNoAlvo,pontuacaoPouso:pontuacaoPouso,
+ ALVO_PADRAO:ALVO_PADRAO};
+function rng(seed){return function(){seed=(seed*9301+49297)%233280;return seed/233280}}
 
-  function start(api) {
-    api = api || {};
-    var K = window.RBX_QZKIT;
-    if (!K) { try { api.say('Skydiver: carregando…', 1800); } catch (e) { } if (api.onClose) api.onClose(); return; }
-    var wrap = K.wrap(), fechado = false, cam = null;
-    var av = api.avatarColors || { skin: '#ffcc99', shirt: '#2563eb', pants: '#1e3a8a', hair: '#3f2a14' };
-    var cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none'; wrap.insertBefore(cv, wrap.firstChild);
-    var g = cv.getContext('2d'), W = 0, H = 0;
-    function tam() { W = cv.width = Math.max(320, wrap.clientWidth || window.innerWidth); H = cv.height = Math.max(320, wrap.clientHeight || window.innerHeight); }
-    tam(); window.addEventListener('resize', tam);
-    var msg = K.msg(wrap), hud = K.hud(wrap);
-    K.btnFechar(wrap, fechar);
+window.RBX_JOGOS.skydiver={nome:'103 · Skydiver 3D 🪂',icone:'🪂',destaque:true,servidor:true,numero:103,
+desc:'Salte de paraquedas em 3D! Arraste para mirar, atravesse argolas, pegue moedas e pouse no alvo 🎯. Acerte a pergunta para ter vento a favor!',
+fisica:FISICA,
+start:function(api){
+ var K=window.RBX_QZKIT;
+ if(!K||!window.THREE||!window.RBX3D){if(api.onClose)api.onClose();return}
+ var PG=K.prog(api,'skydiver3d');
+ var S=(PG&&typeof PG.get==='function')?PG.get():PG;
+ if(!S||typeof S!=='object')S={fase:1,moedas:0,recorde:0};
+ S.fase=Math.max(1,Math.min(10,S.fase||1));S.moedas=S.moedas||0;S.recorde=S.recorde||0;
+ function save(){try{if(PG&&typeof PG.set==='function')PG.set(S)}catch(e){}}
+ function beep(f,d,tipo){try{if(B&&B.K.beep)B.K.beep(f,d||0.25,tipo||'triangle',0.05)}catch(e){}}
 
-    if (!document.getElementById('sk-css')) {
-      var cs = document.createElement('style'); cs.id = 'sk-css';
-      cs.textContent = '.skq{position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:30;width:min(640px,calc(100vw - 24px));background:rgba(15,23,42,.88);color:#fff;border:2px solid #7dd3fc;border-radius:16px;padding:8px 14px;font:800 17px/1.35 system-ui,Arial;text-align:center;pointer-events:none}' +
-        '.skq .t{font-size:12px;color:#bae6fd}.skq .h{font-size:clamp(20px,5vw,28px);font-weight:900;color:#fde047;margin:2px 0}' +
-        '.skj{position:absolute;right:14px;bottom:20px;z-index:30;width:92px;height:92px;border-radius:50%;border:4px solid #fff;background:#0ea5e9;color:#fff;font:900 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4);touch-action:none}' +
-        '.skd{position:absolute;right:14px;bottom:122px;z-index:30;width:70px;height:70px;border-radius:50%;border:4px solid #fff;background:#64748b;color:#fff;font:900 12px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4);touch-action:none}';
-      document.head.appendChild(cs);
-    }
-    var card = document.createElement('div'); card.className = 'skq'; card.style.display = 'none'; wrap.appendChild(card);
-    var bj = document.createElement('button'); bj.className = 'skj'; bj.textContent = '⬇ ACELERAR'; wrap.appendChild(bj);
-    var bd = document.createElement('button'); bd.className = 'skd'; bd.textContent = '✋ FREAR'; wrap.appendChild(bd);
-    var vf = { acc: false, dec: false };
-    function segura(b, k) {
-      b.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); vf[k] = true; });
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { b.addEventListener(ev, function () { vf[k] = false; }); });
-    }
-    segura(bj, 'acc'); segura(bd, 'dec');
+ var cfg=configFase(S.fase),E=novoEstado(cfg);
+ var G={modo:'menu',tempo:0,argolas:0,moedas:0,hudT:0,abertura:0,aviaoX:-80};
+ var mundo=null,itens=[],nuvens=[],linhas=[];
+ var pers,bracoE,bracoD,pernaE,pernaD,paraquedasG,aviao,bandeira;
+ var controle={dragX:0,dragZ:0,btnX:0,teclaX:0,teclaZ:0};
+ function controleAtual(){return{x:clamp(controle.dragX+controle.btnX+controle.teclaX,-1,1),
+                                 z:clamp(controle.dragZ+controle.teclaZ,-1,1)}}
 
-    /* ---------- perguntas ---------- */
-    function getQ() {
-      var q = null, top = '';
-      try { var ts = api.topics ? api.topics() : []; top = ts[Math.floor(Math.random() * ts.length)]; q = api.B.make(api.ANO, top, api.tier ? api.tier() : 2); } catch (e) { q = null; }
-      if (!q || q.q == null) { var a = 3 + Math.floor(Math.random() * 7), b = 2 + Math.floor(Math.random() * 8); q = { q: 'Quanto é ' + a + ' × ' + b + '?', a: String(a * b), d: [String(a * b + a), String(a * b - b), String(a * b + 1)] }; }
-      q.topic = q.topic || top || 'Matemática'; return q;
-    }
-    function opcoes(q) {
-      var A = String(q.a), seen = {}, ds = []; seen[A] = 1;
-      (q.d || []).map(String).forEach(function (x) { if (!seen[x] && ds.length < 2) { seen[x] = 1; ds.push(x); } });
-      var n = parseFloat(A), k = 1; while (ds.length < 2) { var f = isFinite(n) ? String(n + k * (k % 2 ? 1 : -2)) : A + '?'.repeat(k); k++; if (!seen[f]) { seen[f] = 1; ds.push(f); } }
-      return embaralha([A].concat(ds));
-    }
+ var B=window.RBX3D.base(api,{camPos:[16,122,30],camLook:[0,112,0],ceu:0x6db9f2,
+  neblina:0xbfe3f7,chaoLuz:0x3f7a3a,nuvens:14,
+  tuto:'👆 Arraste para os lados (ou segure ◀ ▶) para mirar no alvo 🎯 no campo!',
+  step:function(dt){
+   if(!pers)return;
+   G.tempo+=dt;
+   nuvens.forEach(function(n){n.position.x+=dt*(1.2+cfg.vento*0.35);
+    if(n.position.x>105)n.position.x=-105;if(n.position.x<-105)n.position.x=105});
+   if(aviao){if(G.modo==='menu'||G.modo==='pergunta'||aviao.position.x<95){
+     aviao.position.x+=dt*16;if(aviao.position.x>95&&G.modo!=='caindo')aviao.position.x=-95;
+     aviao.visible=aviao.position.x<95}}
+   if(bandeira)bandeira.rotation.y=Math.sin(G.tempo*6)*0.5+cfg.vento*0.08;
+   itens.forEach(function(it){if(it.pego)return;
+    if(it.tipo==='moeda'){it.mesh.rotation.z+=dt*3.2;it.mesh.position.y=it.y+Math.sin(G.tempo*2.4+it.fase)*0.35}
+    else{it.mesh.rotation.z+=dt*0.9;var s=1+Math.sin(G.tempo*3+it.fase)*0.05;it.mesh.scale.set(s,s,s)}});
 
-    /* ---------- estado ---------- */
-    var G = null, objs = [], nuvens = [], keys = {}, ptr = null, wh = 0, raf = 0, last = 0, flash = 0, shake = 0, boxEl = null;
-    function gera() {   /* obstáculos, moedas e nuvens espalhados pelo caminho (mundo em metros) */
-      objs = []; nuvens = [];
-      for (var i = 0; i < 42; i++) {
-        var r = Math.random(), h = 150 + Math.random() * 2700, bad = false;
-        GATES.forEach(function (ga) { if (Math.abs(h - ga) < 150) bad = true; }); if (bad) continue;
-        var t = r < .42 ? 'bird' : r < .66 ? 'drone' : 'coin';
-        objs.push({ t: t, x: (Math.random() * 2 - 1) * 170, y: (Math.random() * 2 - 1) * 170, h: h, vx: (Math.random() * 2 - 1) * 4, got: false });
-      }
-      for (var j = 0; j < 30; j++) nuvens.push({ x: (Math.random() * 2 - 1) * 400, y: (Math.random() * 2 - 1) * 400, r: 60 + Math.random() * 90 });
-    }
-    function novo() {
-      var ang = Math.random() * Math.PI * 2, dist = 90 + Math.random() * 90;
-      G = { h: H0, gx: 0, gy: 0, vx: 0, vy: 0, vz: VBASE, vidas: VIDAS, moedas: 0, pts: 0, gi: 0, q: null, opts: null, hoops: null, galt: 0,
-        inv: 0, fim: false, t0: performance.now(), acertos: 0, tx: Math.cos(ang) * dist, ty: Math.sin(ang) * dist, pouso: null };
-      gera(); card.style.display = 'none';
-    }
-    function jogar() { novo(); bj.style.display = ''; bd.style.display = ''; msg('🪂 Saltou! Controle a queda e pouse no alvo 🎯', 2000); }
+   if(G.modo==='caindo'){
+    var eraParaquedas=E.paraquedas;
+    passoQueda(E,dt,controleAtual()); /* física 100% da função pura */
+    if(E.paraquedas&&!eraParaquedas){
+     B.msg('🪂 Paraquedas aberto! Mire no centro do alvo 🎯',1800);beep(660,0.3);
+     B.tuto.textContent='🪂 Arraste / ◀ ▶ para corrigir a mira no alvo 🎯';}
+    coletar();
+    if(E.pousou)pousar();
+   }
+   /* personagem acompanha o estado físico */
+   var bob=(G.modo==='menu'||G.modo==='pergunta')?Math.sin(G.tempo*2.2)*0.5:0;
+   pers.position.set(E.x,E.y+2.3+bob,E.z);
+   var alvoAbertura=E.paraquedas?1:0;
+   if(G.modo==='fim')alvoAbertura=0.22;
+   G.abertura+=(alvoAbertura-G.abertura)*Math.min(1,dt*(E.paraquedas?3.2:1.6));
+   if(paraquedasG){paraquedasG.visible=G.abertura>0.03;
+    var esc=Math.max(0.03,G.abertura)*(1+Math.sin(Math.min(1,G.abertura)*Math.PI)*0.12);
+    paraquedasG.scale.set(esc,esc,esc);
+    paraquedasG.rotation.z=G.modo==='fim'?0.7:Math.sin(G.tempo*1.7)*0.05}
+   var a=G.abertura;
+   bracoE.rotation.z=-2.2*(1-a)-2.68*a;bracoD.rotation.z=2.2*(1-a)+2.68*a;
+   pernaE.rotation.z=-0.5*(1-a)-0.12*a+Math.sin(G.tempo*2.1)*0.08*a;
+   pernaD.rotation.z= 0.5*(1-a)+0.12*a-Math.sin(G.tempo*2.1)*0.08*a;
+   pers.rotation.x=(-0.55*(1-a)+clamp(E.vz*0.015,-0.25,0.25)*a)*(G.modo==='fim'?0:1);
+   pers.rotation.z=clamp(-E.vx*0.028,-0.45,0.45);
+   /* linhas de velocidade na queda livre */
+   var veloz=G.modo==='caindo'&&!E.paraquedas;
+   linhas.forEach(function(l){l.visible=veloz;if(!veloz)return;
+    l.position.y+=dt*(26+E.vy*0.4);
+    if(l.position.y>E.y+16){l.position.y=E.y-16;
+     l.position.x=E.x+(Math.random()-0.5)*34;l.position.z=E.z+(Math.random()-0.5)*26}});
+   /* câmera */
+   var T=B.T,desejo,olhar;
+   if(G.modo==='caindo'){
+    desejo=new T.Vector3(E.x*0.8,E.y+(E.paraquedas?6.5:9.5),E.z+(E.paraquedas?21:25));
+    olhar=new T.Vector3(E.x,E.y-4,E.z-5);
+   }else if(G.modo==='fim'){
+    desejo=new T.Vector3(E.x+Math.sin(G.tempo*0.5)*19,9,E.z+Math.cos(G.tempo*0.5)*19);
+    olhar=new T.Vector3(E.x,2.5,E.z);
+   }else{
+    desejo=new T.Vector3(E.x+15+Math.sin(G.tempo*0.3)*3,E.y+6,E.z+27);
+    olhar=new T.Vector3(E.x,E.y+1,E.z);
+   }
+   B.cam.position.lerp(desejo,Math.min(1,dt*(G.modo==='caindo'?3.6:2)));
+   B.cam.lookAt(olhar);
+   B.sol.position.set(E.x+30,E.y+58,E.z+26);
+   B.sol.target.position.set(E.x,Math.max(0,E.y-30),E.z);
+   B.sol.target.updateMatrixWorld();
+   G.hudT+=dt;if(G.hudT>0.15){G.hudT=0;hud()}
+  }});
+ if(!B)return;var T=B.T;
+ B.painel.style.display='none';
 
-    /* ---------- entrada ---------- */
-    function kd(e) {
-      var c = e.code;
-      if (c === 'Escape') { fechar(); return; }
-      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight'].indexOf(c) < 0) return;
-      keys[c] = true; e.preventDefault();
-    }
-    function ku(e) { keys[e.code] = false; }
-    window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
-    /* mouse: o boneco vai na direção do ponteiro (sem precisar clicar). Botão esquerdo = acelerar, direito = frear. Roda do mouse = acelera/freia. */
-    function ptrMove(e) { var r = cv.getBoundingClientRect(); ptr = { ax: cl((e.clientX - r.left - r.width / 2) / (r.width * .3), -1, 1), ay: cl(-(e.clientY - r.top - r.height / 2) / (r.height * .3), -1, 1), tipo: e.pointerType }; }
-    cv.addEventListener('pointermove', ptrMove);
-    cv.addEventListener('pointerdown', function (e) { ptrMove(e); if (e.button === 0) vf.acc = true; if (e.button === 2) vf.dec = true; try { cv.setPointerCapture(e.pointerId); } catch (x) { } });
-    function soltaPtr(e) { if (e.button === 0) vf.acc = false; if (e.button === 2) vf.dec = false; if (e.pointerType !== 'mouse') ptr = null; }
-    cv.addEventListener('pointerup', soltaPtr); cv.addEventListener('pointercancel', soltaPtr);
-    cv.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') ptr = null; });
-    cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    function roda(e) { if (!G || G.fim) return; e.preventDefault(); wh = cl(wh - e.deltaY / 240, -1, 1); }   /* rolar para cima = acelerar; para baixo = frear */
-    window.addEventListener('wheel', roda, { passive: false });
-    /* gamepad: analógico esquerdo = direção; A = acelerar; B = frear */
-    function pad() {
-      var gs = navigator.getGamepads ? navigator.getGamepads() : [], p = null;
-      for (var i = 0; i < gs.length; i++) if (gs[i] && gs[i].connected) { p = gs[i]; break; }
-      if (!p) return null;
-      var dz = function (v) { return Math.abs(v) < .15 ? 0 : v; };
-      return { x: dz(p.axes[0] || 0), y: -dz(p.axes[1] || 0), acc: !!(p.buttons[0] && p.buttons[0].pressed), dec: !!(p.buttons[1] && p.buttons[1].pressed) };
-    }
+ function m(geo,c,x,y,z,pai){var mesh=new T.Mesh(geo,B.mat(c));
+  mesh.position.set(x||0,y||0,z||0);mesh.castShadow=true;mesh.receiveShadow=true;
+  (pai||B.sc).add(mesh);return mesh}
+ function caixa(w,h,d,c,x,y,z,pai){return m(new T.BoxGeometry(w,h,d),c,x,y,z,pai)}
+ function esfera(r,c,x,y,z,pai){return m(new T.SphereGeometry(r,16,12),c,x,y,z,pai)}
 
-    /* ---------- fluxo ---------- */
-    function caixa(html) { var el = document.createElement('div'); el.className = 'qzl'; el.innerHTML = '<div class="box">' + html + '</div>'; wrap.appendChild(el); el.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); return el; }
-    function tira() { if (boxEl && boxEl.parentNode) boxEl.parentNode.removeChild(boxEl); boxEl = null; }
-    function menu() {
-      G = null; card.style.display = 'none'; bj.style.display = 'none'; bd.style.display = 'none';
-      boxEl = caixa('<h2>🪂 Skydiver</h2>' +
-        '<p>Você salta de <b>3000 m</b> e vê o chão de cima. Controle a queda com <b>W S A D</b>: frente, trás e lados. <b>Espaço</b> acelera (arqueia o corpo), <b>Shift</b> freia (abre os braços).</p>' +
-        '<p>Em 4 altitudes aparecem <b>3 argolas no chão</b> com respostas: sobrevoe a <b>certa</b>. Errou ou bateu em pássaro/drone = perde uma vida (❤️ × 3). Pouse no <b>🎯 alvo</b> com círculos de pontuação.</p>' +
-        '<div class="row"><button class="g" data-a="j">▶ Saltar</button>' + (window.RBX_CAM ? '<button class="k" data-a="c">📷 Saltar com câmera / sensor</button>' : '') + '</div>' +
-        '<p style="font-size:12px;opacity:.75">Mouse: o boneco vai na direção do ponteiro · botão esquerdo acelera, direito freia · roda do mouse acelera/freia. Gamepad: analógico esquerdo voa, A acelera, B freia. Celular: arraste o dedo; botões ⬇ e ✋. Câmera: corpo = W/S/A/D; pulo = acelerar.</p>');
-      boxEl.addEventListener('click', function (e) {
-        var b = e.target.closest('button'); if (!b) return; tira();
-        if (b.dataset.a === 'c' && window.RBX_CAM && !cam) cam = RBX_CAM.start({ root: wrap, auto: false, alvo: function () { return !fechado && !!wrap.parentNode; } });
-        jogar();
-      });
-    }
-    function fim(venceu, titulo, extra) {
-      G.fim = true; card.style.display = 'none'; bj.style.display = 'none'; bd.style.display = 'none';
-      var ganho = Math.floor(G.pts / 10) + G.moedas; try { api.gain(ganho, venceu ? 3 : 0); } catch (e) { }
-      var t = (performance.now() - G.t0) / 1000;
-      boxEl = caixa('<h2>' + titulo + '</h2>' + (extra || '') +
-        '<p>⭕ Argolas certas: <b>' + G.acertos + '/' + NG + '</b> · 🪙 Moedas: <b>' + G.moedas + '</b> · ⭐ ' + G.pts + ' pontos · ⏱ ' + Math.floor(t) + ' s</p>' +
-        '<div class="row"><button class="g" data-a="n">🔁 Saltar de novo</button><button data-a="s">🚪 Sair</button></div>');
-      boxEl.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; tira(); if (b.dataset.a === 's') fechar(); else jogar(); });
-    }
-    function bate() {
-      if (G.inv > 0) return; G.vidas--; G.inv = 1.6; flash = .35; shake = .35; K.beep(150, .25, 'sawtooth', .05);
-      msg('💥 Bateu! ❤️ ' + Math.max(0, G.vidas), 900); if (G.vidas <= 0) fim(false, '💥 Sem paraquedas!', '<p>Batidas demais no caminho.</p>');
-    }
-    function resolveArgola() {
-      var i = -1; G.hoops.forEach(function (ho, k) { if (i < 0 && Math.hypot(G.gx - ho.x, G.gy - ho.y) < 14) i = k; });
-      var ok = i >= 0 && G.opts[i] === String(G.q.a);
-      try { api.log({ q: G.q.q, a: String(G.q.a), topic: G.q.topic, tier: 1 }, ok, 1); } catch (e) { }
-      flash = .5; K.beep(ok ? 880 : 170, .3, ok ? 'triangle' : 'sawtooth', .05);
-      if (ok) { G.acertos++; G.pts += 60; G.moedas += 5; msg('✅ Argola certa! +5 🪙', 1400); }
-      else { G.vidas--; shake = .5; msg(i < 0 ? '⏱ Não passou por nenhuma argola!' : '❌ Era ' + G.q.a + '. ❤️ ' + Math.max(0, G.vidas), 1800); }
-      G.q = null; G.opts = null; G.hoops = null; G.gi++; card.style.display = 'none';
-      if (G.vidas <= 0) fim(false, '💥 Sem vidas!', '<p>Erros nas argolas acabaram com o paraquedas.</p>');
-    }
-    function pousa() {
-      var d = Math.hypot(G.gx - G.tx, G.gy - G.ty), base = d < 10 ? 100 : d < 25 ? 60 : d < 50 ? 30 : 0;
-      G.pts += base; G.pouso = { d: d, base: base };
-      var tit = base >= 60 ? '🎯 Pouso no centro!' : base > 0 ? '🪂 Pouso perto do alvo' : '🪂 Pouso longe do alvo';
-      fim(true, tit, '<p>Distância do alvo: <b>' + Math.round(d) + ' m</b> · pontos do pouso: <b>+' + base + '</b></p>');
-    }
+ /* ---------- personagem 3D ---------- */
+ pers=new T.Group();B.sc.add(pers);
+ caixa(1.25,1.7,0.8,0x2563eb,0,0,0,pers);                    /* tronco/macacão */
+ caixa(1.3,0.35,0.85,0xfacc15,0,-0.55,0,pers);               /* cinto */
+ esfera(0.58,0xffd1a4,0,1.35,0,pers);                        /* cabeça */
+ var capacete=m(new T.SphereGeometry(0.66,16,10,0,Math.PI*2,0,Math.PI/2),0xe11d48,0,1.42,0,pers);
+ capacete.scale.y=0.85;
+ caixa(0.85,0.3,0.22,0x111827,0,1.38,0.5,pers);              /* óculos */
+ caixa(1.0,1.3,0.5,0xf59e0b,0,0.15,-0.68,pers);              /* mochila do paraquedas */
+ function membro(x,y,cor,corPonta){var g=new T.Group();g.position.set(x,y,0);pers.add(g);
+  var seg=m(new T.CylinderGeometry(0.23,0.2,1.55,10),cor,0,-0.72,0,g);
+  esfera(0.27,corPonta,0,-1.52,0,g);return g}
+ bracoE=membro(-0.78,0.68,0x2563eb,0xffd1a4);
+ bracoD=membro( 0.78,0.68,0x2563eb,0xffd1a4);
+ pernaE=membro(-0.36,-0.85,0x1e3a8a,0x111827);
+ pernaD=membro( 0.36,-0.85,0x1e3a8a,0x111827);
+ /* paraquedas listrado + cordas */
+ paraquedasG=new T.Group();paraquedasG.position.y=2.1;pers.add(paraquedasG);
+ for(var sgi=0;sgi<6;sgi++){
+  var gomo=m(new T.SphereGeometry(3.5,8,8,sgi*Math.PI/3,Math.PI/3,0,Math.PI/2),
+   sgi%2?0xffffff:0xf97316,0,0.6,0,paraquedasG);
+  gomo.scale.y=0.58;gomo.material.side=T.DoubleSide}
+ [[-3.1,0.7,0],[3.1,0.7,0],[-1.6,0.7,2.6],[1.6,0.7,2.6],[-1.6,0.7,-2.6],[1.6,0.7,-2.6]]
+ .forEach(function(p){
+  var a=new T.Vector3(p[0],p[1],p[2]),b=new T.Vector3(p[0]<0?-0.7:0.7,-1.5,0);
+  var dir=new T.Vector3().subVectors(b,a),len=dir.length();
+  var corda=m(new T.CylinderGeometry(0.035,0.035,len,5),0x374151,0,0,0,paraquedasG);
+  corda.position.copy(a).addScaledVector(dir,0.5);
+  corda.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());
+  corda.castShadow=false});
+ paraquedasG.visible=false;
 
-    /* ---------- laço ---------- */
-    function passo(dt) {
-      var ax = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
-      var ay = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
-      if (ptr) { ax = ptr.ax; ay = ptr.ay; }
-      var acc = keys.Space || vf.acc, dec = keys.ShiftLeft || keys.ShiftRight || vf.dec;
-      var p = pad();
-      if (p) { if (p.x) ax = p.x; if (p.y) ay = p.y; if (p.acc) acc = true; if (p.dec) dec = true; }
-      wh *= Math.max(0, 1 - dt * 1.2);   /* roda do mouse: rolou, acelera ou freia até voltar ao normal */
-      /* velocidade vertical (queda) */
-      var alvoZ = wh > .02 ? VBASE + wh * (VMAX - VBASE) : wh < -.02 ? VBASE + wh * (VBASE - VMIN) : acc ? VMAX : dec ? VMIN : VBASE;
-      G.vz += (alvoZ - G.vz) * Math.min(1, dt * 1.6);      /* velocidade no chão (frente/trás/lados) */
-      G.vx += (ax * HV - G.vx) * Math.min(1, dt * 3); G.vy += (ay * HV - G.vy) * Math.min(1, dt * 3);
-      G.gx += G.vx * dt; G.gy += G.vy * dt; G.h -= G.vz * dt;
-      G.pts = Math.max(G.pts, Math.floor((H0 - G.h) / 10) + G.moedas * 10 + G.acertos * 60);
-      if (G.inv > 0) G.inv -= dt;
-      for (var i = 0; i < objs.length; i++) {
-        var o = objs[i];
-        if (o.t !== 'coin') o.x += o.vx * dt;
-        var dz = Math.abs(o.h - G.h), dd = Math.hypot(o.x - G.gx, o.y - G.gy);
-        if (o.t === 'coin') { if (!o.got && dz < 8 && dd < 10) { o.got = true; G.moedas++; K.beep(1100 + (G.moedas % 5) * 80, .06, 'square', .03); } }
-        else if (dz < 7 && dd < 8) bate();
-      }
-      if (G.q && G.h <= G.galt) resolveArgola();
-      if (!G.fim && !G.q && G.gi < NG && G.h <= GATES[G.gi]) {
-        G.q = getQ(); G.opts = opcoes(G.q); G.galt = GATES[G.gi] - 300;
-        G.hoops = [{ x: G.gx - 46, y: G.gy }, { x: G.gx, y: G.gy }, { x: G.gx + 46, y: G.gy }];
-      }
-      if (G.q) {
-        card.innerHTML = '<div class="t">⭕ Argola ' + (G.gi + 1) + '/' + NG + ' · sobrevoe a argola da resposta certa (esquerda / meio / direita)</div><div class="h">' + String(G.q.q).replace(/</g, '&lt;') + '</div>';
-        card.style.display = '';
-      }
-      if (!G.fim && G.h <= 0) { G.h = 0; pousa(); }
-    }
+ /* aviãozinho do salto */
+ aviao=new T.Group();B.sc.add(aviao);
+ var fus=m(new T.CylinderGeometry(1.5,1.5,13,14),0xf8f9fa,0,0,0,aviao);
+ fus.rotation.z=Math.PI/2;
+ caixa(3.2,0.28,11,0x2563eb,-0.5,-0.4,0,aviao);              /* asa */
+ caixa(2.2,2.6,0.28,0xe11d48,-6.2,1.4,0,aviao);              /* cauda */
+ caixa(4.5,0.9,0.2,0x38bdf8,2.6,0.55,1.42,aviao);            /* janelas */
+ caixa(1.6,1.1,2.2,0x38bdf8,5.6,0.7,0,aviao);                /* cabine */
+ aviao.position.set(-80,cfg.altitudeInicial+5,-9);
 
-    /* ---------- desenho: visão de cima, o chão (maquete) cresce ao cair ---------- */
-    function desenha(tt) {
-      g.save(); if (shake > 0) g.translate((Math.random() - .5) * 14 * shake, (Math.random() - .5) * 14 * shake);
-      var k = .12 + .9 * (1 - G.h / H0), cx = W / 2, cy = H / 2;
-      function sx(x) { return cx + (x - G.gx) * k; } function sy(y) { return cy - (y - G.gy) * k; }
-      /* chão */
-      g.fillStyle = '#4ade80'; g.fillRect(0, 0, W, H);
-      var span = W / (2 * k), y0 = G.gy - H / (2 * k), y1 = G.gy + H / (2 * k), x0 = G.gx - span, x1 = G.gx + span;
-      g.strokeStyle = 'rgba(21,128,61,.55)'; g.lineWidth = 1;
-      for (var gx = Math.floor(x0 / 100) * 100; gx <= x1; gx += 100) { g.beginPath(); g.moveTo(sx(gx), 0); g.lineTo(sx(gx), H); g.stroke(); }
-      for (var gy = Math.floor(y0 / 100) * 100; gy <= y1; gy += 100) { g.beginPath(); g.moveTo(0, sy(gy)); g.lineTo(W, sy(gy)); g.stroke(); }
-      /* rios e casas para dar escala */
-      /* paisagem vista de cima: rio, estradas, casas e árvores (sempre iguais no mesmo lugar do mundo) */
-      var cs = k < .2 ? 400 : k < .4 ? 200 : 100;
-      g.strokeStyle = '#38bdf8'; g.lineCap = 'round'; g.lineWidth = Math.max(4, 60 * k); g.beginPath();
-      for (var rxw = x0; rxw <= x1; rxw += 20) { var ryw = 500 + 90 * Math.sin(rxw / 170); if (rxw === x0) g.moveTo(sx(rxw), sy(ryw)); else g.lineTo(sx(rxw), sy(ryw)); }
-      g.stroke();
-      g.fillStyle = '#d6d3d1';
-      for (var ex = Math.floor(x0 / 200) * 200; ex <= x1; ex += 200) g.fillRect(sx(ex) - Math.max(2, 10 * k), 0, Math.max(4, 20 * k), H);
-      for (var ey = Math.floor(y0 / 200) * 200; ey <= y1; ey += 200) g.fillRect(0, sy(ey) - Math.max(2, 10 * k), W, Math.max(4, 20 * k));
-      var roof = ['#ef4444', '#f59e0b', '#a16207', '#7c3aed', '#0ea5e9'];
-      for (var cxi = Math.floor(x0 / cs); cxi * cs <= x1; cxi++) for (var cyi = Math.floor(y0 / cs); cyi * cs <= y1; cyi++) {
-        var mx = cxi * cs + cs / 2, my = cyi * cs + cs / 2, rv = hsh(cxi * 17 + cyi * 31);
-        if (rv > .62) { var hs = Math.max(3, cs * .3 * k); g.fillStyle = roof[Math.floor(hsh(cxi + cyi * 7) * roof.length)]; g.fillRect(sx(mx) - hs / 2, sy(my) - hs / 2, hs, hs); }
-        else if (rv > .3) { var tr = Math.max(2, cs * .14 * k); g.fillStyle = '#166534'; g.beginPath(); g.arc(sx(mx + cs * .2), sy(my - cs * .2), tr, 0, 7); g.fill(); }
-      }
-      /* alvo com círculos de pontuação */
-      var tX = sx(G.tx), tY = sy(G.ty);
-      [[50, 'rgba(239,68,68,.45)'], [25, 'rgba(250,204,21,.6)'], [10, 'rgba(255,255,255,.85)']].forEach(function (c) { g.fillStyle = c[1]; g.beginPath(); g.arc(tX, tY, Math.max(3, c[0] * k), 0, 7); g.fill(); });
-      g.fillStyle = '#dc2626'; g.beginPath(); g.arc(tX, tY, Math.max(2, 2 * k), 0, 7); g.fill();
-      g.font = '800 12px system-ui,Arial'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.strokeStyle = 'rgba(15,23,42,.9)'; g.lineWidth = 3; g.strokeText('🎯 alvo  10 · 25 · 50 pts', tX, tY - Math.max(14, 50 * k) - 6); g.fillText('🎯 alvo  10 · 25 · 50 pts', tX, tY - Math.max(14, 50 * k) - 6);
-      /* moedas e obstáculos no ar (aparecem conforme a altitude) */
-      objs.forEach(function (o) {
-        var dh = o.h - G.h; if (o.got || o.t === 'coin' && dh > 900) return;
-        var x = sx(o.x), y = sy(o.y), a = cl(1 - Math.abs(dh) / 900, .15, 1);
-        g.globalAlpha = a;
-        if (o.t === 'coin') { g.fillStyle = '#facc15'; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.strokeStyle = '#a16207'; g.lineWidth = 2; g.stroke(); }
-        else if (o.t === 'bird') { var fl = Math.sin(tt * 10 + o.h) * 6; g.strokeStyle = '#1f2937'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 14, y - fl); g.lineTo(x, y); g.lineTo(x + 14, y - fl); g.stroke(); }
-        else { g.fillStyle = '#334155'; g.beginPath(); g.ellipse(x, y, 13, 6, 0, 0, 7); g.fill(); g.fillStyle = '#ef4444'; g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }
-        g.globalAlpha = 1;
-      });
-      /* argolas da pergunta */
-      if (G.hoops) G.hoops.forEach(function (ho, i) {
-        var x = sx(ho.x), y = sy(ho.y), r = Math.max(12, 12 * k);
-        g.strokeStyle = '#f97316'; g.lineWidth = Math.max(3, 4 * k); g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
-        var t = String(G.opts[i]); g.font = '900 15px system-ui,Arial'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = 'rgba(15,23,42,.9)'; g.strokeText(t, x, y - r - 6); g.fillStyle = '#fde047'; g.fillText(t, x, y - r - 6);
-      });
-      /* nuvens: somem quando estamos perto do chão */
-      var va = cl((G.h - 300) / 1500, 0, .55);
-      g.fillStyle = 'rgba(255,255,255,' + va + ')'; nuvens.forEach(function (n) { g.beginPath(); g.arc(sx(n.x), sy(n.y), n.r * k, 0, 7); g.fill(); });
-      /* névoa de altitude */
-      g.fillStyle = 'rgba(186,230,253,' + cl((G.h - 1200) / 2400, 0, .35) + ')'; g.fillRect(0, 0, W, H);
-      /* seta para o alvo quando ele sai da tela */
-      var tdx = G.tx - G.gx, tdy = G.ty - G.gy, tdist = Math.hypot(tdx, tdy);
-      if (tX < 0 || tX > W || tY < 0 || tY > H) {
-        var ang = Math.atan2(-tdy, tdx), ex = cx + Math.cos(ang) * Math.min(W, H) * .42, ey = cy + Math.sin(ang) * Math.min(W, H) * .42;
-        g.fillStyle = '#fde047'; g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex - 14 * Math.cos(ang - .4), ey - 14 * Math.sin(ang - .4)); g.lineTo(ex - 14 * Math.cos(ang + .4), ey - 14 * Math.sin(ang + .4)); g.closePath(); g.fill();
-      }
-      /* você: visto de cima, em queda de barriga para baixo */
-      var acc = keys.Space || vf.acc, dec = keys.ShiftLeft || keys.ShiftRight || vf.dec, sp = dec ? .45 : acc ? .75 : 1;
-      var pisca = G.inv > 0 && Math.floor(tt * 14) % 2, vd = null; try { vd = cam && cam.video ? cam.video() : null; } catch (e) { }
-      if (!pisca) {
-        g.strokeStyle = av.shirt; g.lineWidth = 9; g.lineCap = 'round';
-        g.beginPath(); g.moveTo(cx - 8, cy - 4); g.lineTo(cx - 34 * sp, cy - 12 * sp); g.moveTo(cx + 8, cy - 4); g.lineTo(cx + 34 * sp, cy - 12 * sp); g.stroke();
-        g.strokeStyle = av.pants; g.beginPath(); g.moveTo(cx - 5, cy + 12); g.lineTo(cx - 16 * sp, cy + 34 * sp); g.moveTo(cx + 5, cy + 12); g.lineTo(cx + 16 * sp, cy + 34 * sp); g.stroke();
-        g.fillStyle = av.shirt; g.beginPath(); g.ellipse(cx, cy + 2, 12, 20, 0, 0, 7); g.fill();
-        if (vd && vd.videoWidth) {   /* 🙂 seu rosto na cabeça (só no seu aparelho) */
-          var vw = vd.videoWidth, vh = vd.videoHeight, sw = vw * .46, sxv = (vw - sw) / 2, syv = Math.max(0, vh * .08);
-          g.save(); g.beginPath(); g.arc(cx, cy - 22, 11, 0, 7); g.clip(); g.translate(cx, 0); g.scale(-1, 1);
-          try { g.drawImage(vd, sxv, syv, sw, Math.min(sw, vh - syv), -11, cy - 33, 22, 22); } catch (e) { } g.restore();
-          g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy - 22, 11, 0, 7); g.stroke();
-        } else { g.fillStyle = av.skin; g.beginPath(); g.arc(cx, cy - 22, 10, 0, 7); g.fill(); g.fillStyle = av.hair; g.beginPath(); g.arc(cx, cy - 24, 10, Math.PI, 0); g.fill(); }
-      }
-      if (G.pouso) { /* nada: a tela de fim cuida disso */ }
-      if (flash > 0) { g.fillStyle = 'rgba(255,255,255,' + Math.min(.5, flash) + ')'; g.fillRect(-20, -20, W + 40, H + 40); }
-      g.restore();
-    }
-    function loop(ts) {
-      if (fechado) return; raf = requestAnimationFrame(loop);
-      var dt = Math.max(0, Math.min(.05, (ts - (last || ts)) / 1000)); last = ts; var tt = ts / 1000;
-      if (flash > 0) flash -= dt; if (shake > 0) shake -= dt;
-      if (!G) { g.fillStyle = '#7dd3fc'; g.fillRect(0, 0, W, H); hud([]); return; }
-      if (!G.fim) passo(dt);
-      if (!G) return;
-      desenha(tt);
-      hud(['⛅ ' + Math.max(0, Math.round(G.h)) + ' m', '❤️ '.repeat(Math.max(0, G.vidas)) || '💔', '🪙 ' + G.moedas, '⭕ ' + Math.min(G.gi, NG) + '/' + NG, '🎯 ' + Math.round(Math.hypot(G.tx - G.gx, G.ty - G.gy)) + ' m']);
-    }
-    function fechar() {
-      if (fechado) return; fechado = true; cancelAnimationFrame(raf);
-      window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('resize', tam); window.removeEventListener('wheel', roda);
-      try { if (cam) cam.stop(); } catch (e) { }
-      if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
-      if (api.onClose) api.onClose();
-    }
-    window.__skyTest = function () { return G; };   /* gancho de teste sintético */
-    raf = requestAnimationFrame(loop);
-    menu();
+ /* nuvens próprias ao redor do caminho da queda */
+ for(var ni=0;ni<26;ni++){
+  var lado=ni%2?1:-1;
+  var nu=B.nuvem(lado*(20+Math.random()*55),12+Math.random()*100,-55+Math.random()*85,
+   0.8+Math.random()*1.3);
+  nuvens.push(nu)}
+ /* linhas de velocidade */
+ for(var li=0;li<34;li++){
+  var linha=new T.Mesh(new T.BoxGeometry(0.09,2.6,0.09),
+   new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.5}));
+  linha.position.set((Math.random()-0.5)*34,Math.random()*32,(Math.random()-0.5)*26);
+  linha.visible=false;B.sc.add(linha);linhas.push(linha)}
+
+ /* ---------- cenário da fase (campo + alvo + itens) ---------- */
+ function limparMundo(){
+  if(!mundo)return;
+  mundo.traverse(function(o){
+   if(o.geometry)o.geometry.dispose();
+   if(o.material)o.material.dispose()});
+  B.sc.remove(mundo);mundo=null;itens=[];bandeira=null;
+ }
+ function montarMundo(){
+  limparMundo();
+  mundo=new T.Group();B.sc.add(mundo);
+  var R=rng(10300+cfg.fase*77),alvo=cfg.alvo;
+  caixa(260,1,220,0x37b24d,0,-0.5,-10,mundo);                /* campo */
+  var verdes=[0x40c057,0x2f9e44,0x94d82d,0xf2c94c,0x66a80f];
+  for(var fx=-5;fx<6;fx++)for(var fz=-4;fz<5;fz++){
+   if(Math.abs(fx*22-alvo.x)<16&&Math.abs(fz*22-alvo.z)<16)continue;
+   caixa(21,0.08,21,verdes[Math.floor(R()*verdes.length)],fx*22,0.04,fz*22-6,mundo)}
+  var rio=caixa(9,0.14,230,0x38bdf8,-52,0.07,-10,mundo);rio.rotation.y=0.22;
+  var estrada=caixa(7,0.12,230,0x6b7280,48,0.06,-10,mundo);estrada.rotation.y=-0.14;
+  for(var di=0;di<16;di++){var faixa=caixa(0.6,0.16,4,0xffffff,48-Math.sin(0.14)*(di*14-105),0.1,di*14-115,mundo);
+   faixa.rotation.y=-0.14}
+  /* colinas e montanhas ao fundo */
+  [[-85,-95,34],[75,-105,42],[0,-125,52]].forEach(function(h){
+   var c=esfera(h[2],0x2b8a3e,h[0],-h[2]*0.66,h[1],mundo);c.scale.y=0.55});
+  [[-60,-120],[55,-130]].forEach(function(mt){
+   m(new T.ConeGeometry(20,34,7),0x64748b,mt[0],15,mt[1],mundo);
+   m(new T.ConeGeometry(8.5,14,7),0xffffff,mt[0],25,mt[1],mundo)});
+  /* casinhas e árvores */
+  for(var ci=0;ci<6;ci++){
+   var hx=(ci%2?1:-1)*(30+R()*38),hz=-58+ci*19+R()*8;
+   caixa(6,4.5,6,[0xfde68a,0xfecaca,0xbfdbfe][ci%3],hx,2.25,hz,mundo);
+   var telhado=m(new T.ConeGeometry(5.2,3.2,4),0xb45309,hx,6.1,hz,mundo);
+   telhado.rotation.y=Math.PI/4;
+   caixa(1.4,2.4,0.3,0x7c4a21,hx,1.2,hz+3.05,mundo)}
+  for(var ai=0;ai<34;ai++){
+   var ang=R()*Math.PI*2,rad=30+R()*62;
+   var ax=Math.cos(ang)*rad,az=Math.sin(ang)*rad*0.8-8;
+   if(Math.hypot(ax-alvo.x,az-alvo.z)<alvo.raio+7)continue;
+   var arv=B.arvore(ax,az,0.8+R()*0.9);mundo.add(arv)}
+  /* alvo circular: anéis + feixe de luz + bandeira do vento */
+  [[alvo.raio,0xffffff],[alvo.raio*0.72,0xe11d48],[alvo.raio*0.45,0xffffff],[alvo.raio*0.22,0xfacc15]]
+  .forEach(function(anel,i){
+   m(new T.CylinderGeometry(anel[0],anel[0],0.14+i*0.05,36),anel[1],alvo.x,0.1+i*0.03,alvo.z,mundo)});
+  var feixe=new T.Mesh(new T.CylinderGeometry(alvo.raio*0.92,alvo.raio*0.92,90,28,1,true),
+   new T.MeshBasicMaterial({color:0xfde047,transparent:true,opacity:0.1,
+    side:T.DoubleSide,depthWrite:false}));
+  feixe.position.set(alvo.x,45,alvo.z);mundo.add(feixe);
+  m(new T.CylinderGeometry(0.12,0.12,7,8),0x374151,alvo.x+alvo.raio+1.5,3.5,alvo.z,mundo);
+  bandeira=caixa(2.6,1.5,0.12,0xe11d48,alvo.x+alvo.raio+2.9,6.2,alvo.z,mundo);
+  for(var pi=0;pi<14;pi++){var pa=pi/14*Math.PI*2;
+   esfera(0.42,[0xff6b9d,0xfacc15,0xffffff][pi%3],
+    alvo.x+Math.cos(pa)*(alvo.raio+2.6),0.45,alvo.z+Math.sin(pa)*(alvo.raio+2.6),mundo)}
+  /* argolas e moedas no caminho da queda */
+  itens=[];
+  for(var gi=0;gi<cfg.argolas;gi++){
+   var gy=cfg.altitudeInicial-14-gi*((cfg.altitudeInicial-34)/Math.max(1,cfg.argolas-1));
+   var gx=clamp(alvo.x*(gi/cfg.argolas)+(R()-0.5)*20,-24,24);
+   var gz=clamp(alvo.z*(gi/cfg.argolas)+(R()-0.5)*15,-18,18);
+   var argola=new T.Mesh(new T.TorusGeometry(2.5,0.3,10,28),
+    new T.MeshLambertMaterial({color:0xfacc15,emissive:0x92600a}));
+   argola.rotation.x=Math.PI/2;argola.position.set(gx,gy,gz);
+   argola.castShadow=true;mundo.add(argola);
+   itens.push({tipo:'argola',mesh:argola,x:gx,y:gy,z:gz,fase:R()*6,pego:false})}
+  for(var mi=0;mi<cfg.moedas;mi++){
+   var my=cfg.altitudeInicial-10-mi*((cfg.altitudeInicial-26)/cfg.moedas);
+   var mx=clamp(Math.sin(mi*1.35+cfg.fase)*15+(R()-0.5)*6,-26,26);
+   var mz=clamp(Math.cos(mi*1.1)*11+(R()-0.5)*5,-19,19);
+   var moeda=new T.Mesh(new T.CylinderGeometry(1.05,1.05,0.26,20),
+    new T.MeshLambertMaterial({color:0xffd93b,emissive:0x8a6408}));
+   moeda.rotation.x=Math.PI/2;moeda.position.set(mx,my,mz);
+   moeda.castShadow=true;mundo.add(moeda);
+   itens.push({tipo:'moeda',mesh:moeda,x:mx,y:my,z:mz,fase:R()*6,pego:false})}
+ }
+
+ /* ---------- controles: arrastar + botões laterais + setas ---------- */
+ function botaoLateral(rotulo,lado,valor){
+  var b=document.createElement('button');b.textContent=rotulo;
+  b.style.cssText='position:absolute;'+lado+':10px;top:50%;transform:translateY(-50%);'
+   +'width:66px;height:92px;font-size:32px;font-weight:900;border:0;border-radius:20px;'
+   +'background:rgba(0,0,0,.45);color:#fff;z-index:7;touch-action:none;user-select:none;'
+   +'-webkit-user-select:none;cursor:pointer';
+  b.setAttribute('aria-label',valor<0?'Ir para a esquerda':'Ir para a direita');
+  function liga(e){e.preventDefault();controle.btnX=valor;b.style.background='rgba(37,99,235,.75)'}
+  function desliga(){if(controle.btnX===valor)controle.btnX=0;b.style.background='rgba(0,0,0,.45)'}
+  b.addEventListener('pointerdown',liga);
+  b.addEventListener('pointerup',desliga);
+  b.addEventListener('pointerleave',desliga);
+  b.addEventListener('pointercancel',desliga);
+  B.wrap.appendChild(b);return b;
+ }
+ botaoLateral('◀','left',-1);botaoLateral('▶','right',1);
+ var arrasto=null;
+ B.ren.domElement.addEventListener('pointerdown',function(e){
+  arrasto={x:e.clientX,y:e.clientY}});
+ B.ren.domElement.addEventListener('pointermove',function(e){
+  if(!arrasto)return;
+  controle.dragX=clamp((e.clientX-arrasto.x)/75,-1,1);
+  controle.dragZ=clamp((e.clientY-arrasto.y)/75,-1,1)});
+ function soltaArrasto(){arrasto=null;controle.dragX=0;controle.dragZ=0}
+ B.ren.domElement.addEventListener('pointerup',soltaArrasto);
+ B.ren.domElement.addEventListener('pointercancel',soltaArrasto);
+ function tecla(e,pressionada){
+  if(B.fechado()){window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku);return}
+  var k=e.key;
+  if(k==='ArrowLeft'||k==='a'||k==='A'){controle.teclaX=pressionada?-1:(controle.teclaX<0?0:controle.teclaX);e.preventDefault()}
+  else if(k==='ArrowRight'||k==='d'||k==='D'){controle.teclaX=pressionada?1:(controle.teclaX>0?0:controle.teclaX);e.preventDefault()}
+  else if(k==='ArrowUp'||k==='w'||k==='W'){controle.teclaZ=pressionada?-1:(controle.teclaZ<0?0:controle.teclaZ);e.preventDefault()}
+  else if(k==='ArrowDown'||k==='s'||k==='S'){controle.teclaZ=pressionada?1:(controle.teclaZ>0?0:controle.teclaZ);e.preventDefault()}
+ }
+ function kd(e){tecla(e,true)} function ku(e){tecla(e,false)}
+ window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);
+
+ /* ---------- fluxo do jogo ---------- */
+ function hud(){
+  var ventoTxt=Math.abs(E.vento)<0.4?'💨 calmo'
+   :'💨 '+(E.vento>0?'→':'←')+' '+Math.abs(E.vento).toFixed(0);
+  B.hud(['🪂 Skydiver 3D','Fase '+cfg.fase+'/10',
+   '⬆️ '+Math.max(0,Math.round(E.y))+' m',ventoTxt,
+   '⭕ '+G.argolas+'/'+cfg.argolas,'🪙 '+G.moedas])}
+ function coletar(){
+  var cy=E.y+2.3;
+  itens.forEach(function(it){
+   if(it.pego)return;
+   var dx=E.x-it.x,dy=cy-it.y,dz=E.z-it.z;
+   var pegou=it.tipo==='argola'
+    ?(Math.hypot(dx,dz)<2.7&&Math.abs(dy)<2.4)
+    :(dx*dx+dy*dy+dz*dz<9.5);
+   if(!pegou)return;
+   it.pego=true;it.mesh.visible=false;
+   if(it.tipo==='argola'){G.argolas++;beep(990,0.22);
+    B.explodir(it.x,it.y,it.z,[0xfacc15,0xffffff,0x38bdf8],18);
+    B.msg('⭕ Argola! '+G.argolas+'/'+cfg.argolas,1100)}
+   else{G.moedas++;beep(1320,0.16);
+    B.explodir(it.x,it.y,it.z,[0xffd93b,0xffffff],12)}
+   hud();
+  });
+ }
+ function pousar(){
+  if(G.modo!=='caindo')return;
+  G.modo='fim';
+  var alvo=cfg.alvo,dist=distanciaAlvo(E.x,E.z,alvo);
+  var dentro=pousouNoAlvo(E.x,E.z,alvo);
+  var centro=dist<=alvo.raio*0.3;
+  var pontos=pontuacaoPouso(E.x,E.z,alvo)+G.argolas*10+G.moedas*5;
+  var moedasGanhas=G.moedas+(centro?5:(dentro?2:0));
+  S.moedas+=moedasGanhas;
+  if(pontos>S.recorde)S.recorde=pontos;
+  B.explodir(E.x,1.2,E.z,[0xd6c7a8,0xffffff,0x9ca3af],22);
+  if(dentro){
+   B.explodir(E.x,4,E.z,[0xfacc15,0xff6b9d,0x22c55e,0x38bdf8],46);
+   beep(880,0.35);setTimeout(function(){beep(1174,0.4)},160);
+   if(cfg.fase>=10){S.fase=10;
+    B.msg('🏆🪂 CAMPEÃO DO CÉU! Você pousou no alvo nas 10 fases! +'+moedasGanhas+' 🪙 · '+pontos+' pts',3400)}
+   else{S.fase=cfg.fase+1;
+    B.msg((centro?'🎯 NO CENTRO! ':'🎯 POUSOU NO ALVO! ')+pontos+' pts · +'+moedasGanhas
+     +' 🪙 · Próxima: fase '+S.fase,3200)}
+  }else{
+   beep(220,0.4,'sawtooth');
+   B.msg('😅 Pousou a '+Math.round(dist-alvo.raio)+' m do alvo… '+pontos+' pts · +'
+    +moedasGanhas+' 🪙 · Tente a fase '+cfg.fase+' de novo!',3200);
   }
-
-  window.RBX_JOGOS.skydiver = {
-    nome: 'Skydiver 🪂', icone: '🪂', destaque: true, servidor: true,
-    desc: 'Queda livre de 3000 m: controle frente, trás, lados, acelerar e frear, sobrevoe a argola da resposta certa e pouse no alvo. Dá para jogar com câmera ou sensor do celular!',
-    start: start
-  };
+  save();
+  if(api.gain)api.gain(Math.max(1,pontos),moedasGanhas);
+  hud();
+  setTimeout(function(){if(!B.fechado())mostrarMenu()},3000);
+ }
+ function iniciarFase(){
+  cfg=configFase(S.fase);E=novoEstado(cfg);
+  G.modo='pergunta';G.argolas=0;G.moedas=0;G.abertura=0;
+  controle.dragX=0;controle.dragZ=0;controle.btnX=0;
+  montarMundo();hud();
+  B.cam.position.set(E.x+15,E.y+6,E.z+27);
+  B.tuto.textContent='❓ Acerte a pergunta: vento a favor + paraquedas abre mais cedo!';
+  B.msg('🪂 Fase '+cfg.fase+': pouse no alvo 🎯'
+   +(Math.abs(cfg.vento)>3?' · 💨 vento forte '+(cfg.vento>0?'→':'←')+'!':''),2400);
+  window.RBX3D.rodada(api,B,[
+   {rotulo:'🪂',cor:'#2563eb'},{rotulo:'💨',cor:'#16a34a'},{rotulo:'☁️',cor:'#e11d48'}],
+   function(i,certo){
+    if(B.fechado()||G.modo!=='pergunta')return;
+    if(certo){aplicarVantagem(E);beep(880,0.3);
+     B.msg('✅ Vento a favor! Paraquedas abre mais cedo. VAI! 🪂',2000)}
+    else{beep(300,0.3,'sawtooth');
+     B.msg('💨 Vento normal da fase… mire bem no alvo! VAI! 🪂',2000)}
+    G.modo='caindo';
+    B.tuto.textContent='👆 Arraste / ◀ ▶ / setas: atravesse argolas ⭕ e mire no alvo 🎯';
+    hud();
+   });
+ }
+ function mostrarMenu(){
+  if(B.fechado())return;
+  B.painel.style.display='none';
+  cfg=configFase(S.fase);E=novoEstado(cfg);
+  G.modo='menu';G.argolas=0;G.moedas=0;G.abertura=0;
+  montarMundo();hud();
+  B.tuto.textContent='👆 Arraste para os lados (ou segure ◀ ▶) para mirar no alvo 🎯 no campo!';
+  window.RBX3D.menuFases(B,'🪂 Skydiver 3D',
+   'Salte do avião entre as nuvens! Arraste o dedo (ou segure ◀ ▶) para desviar, '
+   +'atravessar as argolas ⭕, pegar moedas 🪙 e pousar no alvo 🎯. O paraquedas abre '
+   +'sozinho perto do chão — cuidado com o vento 💨! Acerte a pergunta antes do salto '
+   +'para ganhar vento a favor. São 10 fases: queda mais rápida e alvo menor.',
+   S,iniciarFase);
+ }
+ mostrarMenu();
+}};
 })();
