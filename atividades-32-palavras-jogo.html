@@ -651,7 +651,38 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
       {"p":"sol","s":["SOL"],"e":"☀️","f":["AL","EL","IL","OL","UL"],"n":["SOL","MEL","SAL","PAPEL","ANEL","FUNIL"]},
       {"p":"trem","s":["TREM"],"e":"🚂","f":["TRA","TRE","TRI","TRO","TRU"],"n":["TREM","TRIGO","TRAVA","TROCO","TRUQUE","LETRA"]},
       {"p":"uvas","s":["U","VAS"],"e":"🍇","f":["VA","VE","VI","VO","VU"],"n":[]},
-      {"p":"zebra","s":["ZE","BRA"],"e":"🦓","f":["ZA","ZE","ZI","ZO","ZU"],"n":["ZEBRA","ZERO","AZUL","DOZE","ZINCO","COZINHA"]}
+      {"p":"zebra","s":["ZE","BRA"],"e":"🦓","f":["ZA","ZE","ZI","ZO","ZU"],"n":["ZEBRA","ZERO","AZUL","DOZE","ZINCO","COZINHA"]}      ,{"p":"pato","s":["PA","TO"],"e":"🦆","f":["PA","PE","PI","PO","PU"],"n":["PATO","POTE","PIPA","PENA","PULO","PÃO"]}
+      ,{"p":"gato","s":["GA","TO"],"e":"🐱","f":["GA","GE","GI","GO","GU"],"n":["GATO","GALO","GOTA","GOLA","GELO","GIRAFA"]}
+      ,{"p":"mesa","s":["ME","SA"],"e":"🪑","f":["MA","ME","MI","MO","MU"],"n":["MESA","MALA","MAPA","MEL","MÃO","MOEDA"]}
+      ,{"p":"dedo","s":["DE","DO"],"e":"☝️","f":["DA","DE","DI","DO","DU"],"n":["DEDO","DADO","DIA","DOCE","DUNA","MOEDA"]}
+      ,{"p":"boca","s":["BO","CA"],"e":"👄","f":["BA","BE","BI","BO","BU"],"n":["BOCA","BOLA","BOLO","BALA","BICO","BULE"]}
+      ,{"p":"olho","s":["O","LHO"],"e":"👁️","f":["LHA","LHE","LHI","LHO","LHU"],"n":["OLHO","FILHO","MILHO","TELHA","ORELHA","MOLHO"]}
+      ,{"p":"banana","s":["BA","NA","NA"],"e":"🍌","f":["BA","BE","BI","BO","BU"],"n":["BANANA","BALA","BOLA","BICO","BOCA","BULE"]}
+      ,{"p":"morango","s":["MO","RAN","GO"],"e":"🍓","f":["MA","ME","MI","MO","MU"],"n":["MORANGO","MESA","MALA","MAPA","MEL","MOEDA"]}
+      ,{"p":"laranja","s":["LA","RAN","JA"],"e":"🍊","f":["LA","LE","LI","LO","LU"],"n":["LARANJA","LUA","LUVA","BOLA","BALA","LATA"]}
+      ,{"p":"limão","s":["LI","MÃO"],"e":"🍋","f":["LA","LE","LI","LO","LU"],"n":["LIMÃO","LUA","LUVA","BOLA","BALA","LATA"]}
+      ,{"p":"abacaxi","s":["A","BA","CA","XI"],"e":"🍍","f":["XA","XE","XI","XO","XU"],"n":["ABACAXI","PEIXE","CAIXA","LIXO","XÍCARA","ROXO"]}
+      ,{"p":"elefante","s":["E","LE","FAN","TE"],"e":"🐘","f":["FA","FE","FI","FO","FU"],"n":["ELEFANTE","FLOR","FOLHA","FACA","FOGO","FESTA"]}
+      ,{"p":"girafa","s":["GI","RA","FA"],"e":"🦒","f":["GA","GE","GI","GO","GU"],"n":["GIRAFA","GATO","GALO","GOTA","GELO","GIGANTE"]}
+      ,{"p":"macaco","s":["MA","CA","CO"],"e":"🐵","f":["MA","ME","MI","MO","MU"],"n":["MACACO","MESA","MALA","MAPA","MEL","MOEDA"]}
+      ,{"p":"borboleta","s":["BOR","BO","LE","TA"],"e":"🦋","f":["BA","BE","BI","BO","BU"],"n":["BORBOLETA","BOLA","BOLO","BALA","BICO","BULE"]}
+      ,{"p":"abelha","s":["A","BE","LHA"],"e":"🐝","f":["LHA","LHE","LHI","LHO","LHU"],"n":["ABELHA","FOLHA","FILHO","MILHO","TELHA","ORELHA"]}
+      ,{"p":"formiga","s":["FOR","MI","GA"],"e":"🐜","f":["FA","FE","FI","FO","FU"],"n":["FORMIGA","FLOR","FOLHA","FACA","FOGO","FESTA"]}
+      ,{"p":"navio","s":["NA","VI","O"],"e":"🚢","f":["NA","NE","NI","NO","NU"],"n":["NAVIO","NOVE","NUVEM","NINHO","NOITE","NOME"]}
+      ,{"p":"carro","s":["CA","RRO"],"e":"🚗","f":["RRA","RRE","RRI","RRO","RRU"],"n":["CARRO","TERRA","JARRA","BURRO","SERRA","GUIA"]}
+      ,{"p":"moto","s":["MO","TO"],"e":"🏍️","f":["MA","ME","MI","MO","MU"],"n":["MOTO","MESA","MALA","MAPA","MEL","MOEDA"]}
+      ,{"p":"escola","s":["ES","CO","LA"],"e":"🏫","f":["CA","CO","CU"],"n":["ESCOLA","CASA","CACO","COCO","CAMA","COPO"]}
+      ,{"p":"caderno","s":["CA","DER","NO"],"e":"📓","f":["CA","CO","CU"],"n":["CADERNO","CASA","CACO","COCO","CAMA","COPO"]}
+      ,{"p":"lápis","s":["LÁ","PIS"],"e":"✏️","f":["LA","LE","LI","LO","LU"],"n":["LÁPIS","LUA","LUVA","BOLA","BALA","LATA"]}
+      ,{"p":"tesoura","s":["TE","SOU","RA"],"e":"✂️","f":["TA","TE","TI","TO","TU"],"n":["TESOURA","TREM","TATO","TELA","TUBO","TETO"]}
+      ,{"p":"relógio","s":["RE","LÓ","GI","O"],"e":"⏰","f":["RA","RE","RI","RO","RU"],"n":["RELÓGIO","RATO","RODA","RUA","REI","RIO"]}
+      ,{"p":"telefone","s":["TE","LE","FO","NE"],"e":"☎️","f":["TA","TE","TI","TO","TU"],"n":["TELEFONE","TREM","TATO","TELA","TUBO","TETO"]}
+      ,{"p":"chuva","s":["CHU","VA"],"e":"🌧️","f":["CHA","CHE","CHI","CHO","CHU"],"n":["CHUVA","CHAVE","CHÁ","CHINELO","CACHO","BICHO"]}
+      ,{"p":"nuvem","s":["NU","VEM"],"e":"☁️","f":["NA","NE","NI","NO","NU"],"n":["NUVEM","NOVE","NAVIO","NINHO","NOITE","NOME"]}
+      ,{"p":"estrela","s":["ES","TRE","LA"],"e":"⭐","f":["TRA","TRE","TRI","TRO","TRU"],"n":["ESTRELA","TREM","TRIGO","TRAVA","TROCO","LETRA"]}
+      ,{"p":"árvore","s":["ÁR","VO","RE"],"e":"🌳","f":["VA","VE","VI","VO","VU"],"n":["ÁRVORE","AVE","UVA","VIDA","VOVÓ","LUVA"]}
+      ,{"p":"tartaruga","s":["TAR","TA","RU","GA"],"e":"🐢","f":["TA","TE","TI","TO","TU"],"n":["TARTARUGA","TREM","TATO","TELA","TUBO","TETO"]}
+      ,{"p":"coração","s":["CO","RA","ÇÃO"],"e":"❤️","f":["ÇA","ÇO","ÇU"],"n":["CORAÇÃO","LAÇO","POÇO","BRAÇO","MAÇÃ","CABEÇA"]}
     ];
 
 
@@ -766,7 +797,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
       boing(){this._tom(180,520,.28,'triangle',.16)},
       fanfarra(){[523,659,784,1047].forEach((f,i)=>this._tom(f,f,.22,'triangle',.15,i*.11))},
       torcida(){this.palmas(10);this.sininhos()},
-      recompensa(){retornoVisual('🎉','Muito bem!');if(!Efeitos32.ligado)return;const r=[()=>this.fanfarra(),()=>{this.pop();setTimeout(()=>this.sininhos(),120)},()=>this.boing(),()=>this.sininhos(),()=>this.palmas(7)];r[Math.floor(Math.random()*r.length)]()},
+      recompensa(){retornoVisual('⭐','Muito bem!');if(!Efeitos32.ligado)return;const r=[()=>this.fanfarra(),()=>{this.pop();setTimeout(()=>this.sininhos(),120)},()=>this.boing(),()=>this.sininhos(),()=>this.palmas(7)];r[Math.floor(Math.random()*r.length)]()},
       tocar(palavra){try{const it=D.find(d=>d.p===palavra);retornoVisual(it?it.e:'🔊',palavra.toUpperCase());if(!Efeitos32.ligado)return;const m={
         'avião':()=>{this._ruido(.7,.10,600);this._tom(300,900,.6,'sawtooth',.04)},
         'bicicleta':()=>{this.sino();setTimeout(()=>this.sino(),220)},
@@ -800,7 +831,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
         'sol':()=>this.sininhos(),
         'trem':()=>{[0,.3].forEach(a=>this._tom(392,392,.25,'triangle',.13,a));[0,.15,.3,.45].forEach(a=>this._ruido(.05,.10,1000,a))},
         'uvas':()=>this.pop(),
-        'zebra':()=>{[0,.2].forEach(a=>this._tom(700,450,.14,'square',.09,a))}
+        'zebra':()=>{[0,.2].forEach(a=>this._tom(700,450,.14,'square',.09,a))},'pato':()=>{[0,.2].forEach(a=>this._tom(500,300,.14,'square',.10,a))},'gato':()=>this._tom(700,1100,.35,'sine',.11),'elefante':()=>this._tom(500,900,.5,'sawtooth',.07),'macaco':()=>{[0,.15,.3].forEach(a=>this._tom(900,600,.09,'square',.08,a))},'abelha':()=>this._tom(220,240,.6,'sawtooth',.06),'chuva':()=>this._ruido(.8,.08,2500),'carro':()=>this._tom(200,500,.5,'sawtooth',.06),'moto':()=>this._tom(150,600,.5,'sawtooth',.06),'navio':()=>this._tom(180,180,.7,'triangle',.13),'telefone':()=>{[0,.25].forEach(a=>this.sino())}
       };(m[palavra]||(()=>this.pop()))()}catch(e){}}
     };
     function falarPalavra(item){falar(item.p,function(){SomEmoji.tocar(item.p)})}
@@ -875,10 +906,16 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
           { id: 3, c: 'c3', icone: '🔍', nome: 'Complete a sílaba' },
           { id: 4, c: 'c4', icone: '👂', nome: 'Ouça e toque' },
           { id: 5, c: 'c5', icone: '🅰️', nome: 'Letra inicial' },
-          { id: 6, c: 'c6', icone: '✏️', nome: 'Ditado com letras' }
+          { id: 6, c: 'c6', icone: '✏️', nome: 'Ditado com letras' },
+          { id: 7, c: 'c1', icone: '🎵', nome: 'Fase 1 · Vogais e sons' },
+          { id: 8, c: 'c2', icone: '🔚', nome: 'Fase 2 · Letra final' },
+          { id: 9, c: 'c3', icone: '🎤', nome: 'Fase 3 · Rimas' },
+          { id: 10, c: 'c4', icone: '📝', nome: 'Fase 4 · Complete a frase' },
+          { id: 11, c: 'c5', icone: '🔢', nome: 'Fase 5 · Quantas sílabas?' },
+          { id: 12, c: 'c6', icone: '🧠', nome: 'Fase 6 · Memória das palavras' }
         ];
 
-        let html = `<div class="toolbar32"><span class="prog32">📚 Palavras feitas: ${this.palavrasFeitas().length} de 32</span><button class="btn-efeitos" aria-pressed="${Efeitos32.ligado}" onclick="Efeitos32.alternar()">${Efeitos32.ligado?'🔔 Efeitos ligados':'🔕 Efeitos desligados'}</button></div>
+        let html = `<div class="toolbar32"><span class="prog32">📚 Palavras feitas: ${this.palavrasFeitas().length} de ${D.length}</span><button class="btn-efeitos" aria-pressed="${Efeitos32.ligado}" onclick="Efeitos32.alternar()">${Efeitos32.ligado?'🔔 Efeitos ligados':'🔕 Efeitos desligados'}</button></div>
           <div class="menu-grid" role="region" aria-label="Lista de atividades">
         `;
         infoAtivs.forEach(a => {
@@ -953,7 +990,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
           <div class="toolbar32">
             <button class="btn-ouvir-grande" onclick="app.ouvirDeNovo()" aria-label="Ouvir de novo a palavra e o som">🔊 Ouvir de novo</button>
             <button class="btn-efeitos" aria-pressed="${Efeitos32.ligado}" onclick="Efeitos32.alternar()">${Efeitos32.ligado?'🔔 Efeitos ligados':'🔕 Efeitos desligados'}</button>
-            <span class="prog32" id="prog32">📚 ${this.palavrasFeitas().length} de 32 palavras</span>
+            <span class="prog32" id="prog32">📚 ${this.palavrasFeitas().length} de ${D.length} palavras</span>
           </div>
           <div class="play-area" id="areaJogo">
             <div id="corpoAtividade" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>
@@ -969,6 +1006,12 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
           case 4: this.montarAtiv4(item); break;
           case 5: this.montarAtiv5(item); break;
           case 6: this.montarAtiv6(item); break;
+          case 7: this.montarAtiv7(item); break;
+          case 8: this.montarAtiv8(item); break;
+          case 9: this.montarAtiv9(item); break;
+          case 10: this.montarAtiv10(item); break;
+          case 11: this.montarAtiv11(item); break;
+          case 12: this.montarAtiv12(item); break;
         }
       },
 
@@ -979,7 +1022,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
         if (!this.errouNestaRodada) {
           this.acertos++;
         }
-        const _it=this.listaPalavras[this.rodada-1];if(_it){const _n=this.marcarPalavra(_it.p);const _el=document.getElementById('prog32');if(_el)_el.textContent='📚 '+_n+' de 32 palavras'}
+        const _it=this.listaPalavras[this.rodada-1];if(_it){const _n=this.marcarPalavra(_it.p);const _el=document.getElementById('prog32');if(_el)_el.textContent='📚 '+_n+' de '+D.length+' palavras'}
         SomEmoji.recompensa();
         try{if(!this.errouNestaRodada)ALF_POTE.ganhar(2);else ALF_POTE.ganhar(1)}catch(e){}
         falarAria("Muito bem! Resposta certa.");
@@ -987,7 +1030,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
         const fb = document.getElementById('feedbackBanner');
         if (fb) {
           fb.className = 'feedback-banner correct';
-          fb.textContent = '🎉 Muito bem!';
+          fb.textContent = '⭐ Muito bem!';
         }
 
         this._tProx = setTimeout(() => {
@@ -1341,6 +1384,16 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
       },
 
       // TELA DE RESULTADO FINAL
+      _opcoes(item,certa,gerar){const err=embaralhar(D.filter(d=>d.p!==item.p)).map(gerar).filter((v,i,a)=>v&&v!==certa&&a.indexOf(v)===i).slice(0,3);return embaralhar([certa,...err])},
+      _tela(item,titulo,opcoes,certa,extra){document.getElementById('corpoAtividade').innerHTML=`<div class="act-prompt"><span>${titulo}</span></div><div class="big-emoji" aria-hidden="true">${fg(item)}</div>${extra||''}<div class="choice-grid">${opcoes.map(o=>`<button class="btn-choice" onclick="app.checarGenerica(this,'${o}','${certa}')">${o}</button>`).join('')}</div>`;falarPalavra(item)},
+      checarGenerica(btn,esc,certa){if(this.bloqueado)return;if(esc===certa)this.acertou();else this.errou()},
+      montarAtiv7(item){const vogais=['A','E','I','O','U'];const certa=(item.p.normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[aeiou]/i)||['A'])[0].toUpperCase();const op=embaralhar([certa,...embaralhar(vogais.filter(v=>v!==certa)).slice(0,3)]);this._tela(item,'Qual vogal você ouve na palavra?',op,certa)},
+      montarAtiv8(item){const certa=item.p.slice(-1).toUpperCase();const op=this._opcoes(item,certa,d=>d.p.slice(-1).toUpperCase());this._tela(item,'Qual é a última letra?',op,certa,`<div style="font-size:2.2rem;font-weight:900;letter-spacing:4px">${item.p.toUpperCase().slice(0,-1)}_</div>`)},
+      montarAtiv9(item){const fim=item.p.slice(-2).toLowerCase();const rima=D.find(d=>d.p!==item.p&&d.p.slice(-2).toLowerCase()===fim);const certa=(rima?rima.p:item.p).toUpperCase();const op=this._opcoes(item,certa,d=>d.p.toUpperCase());this._tela(item,'Qual palavra rima com esta?',op,certa)},
+      montarAtiv10(item){const certa=item.p.toUpperCase();const op=this._opcoes(item,certa,d=>d.p.toUpperCase());this._tela(item,'Complete a frase:',op,certa,`<div style="font-size:1.8rem;font-weight:800">Eu vejo ____ .</div>`)},
+      montarAtiv11(item){const certa=String(item.s.length);const op=embaralhar([certa,...['1','2','3','4'].filter(n=>n!==certa).slice(0,3)]);this._tela(item,'Quantas sílabas tem?',op,certa,`<div style="font-size:2rem;font-weight:900">${item.s.join(' · ')}</div>`)},
+      montarAtiv12(item){const certa=item.p.toUpperCase();const op=this._opcoes(item,certa,d=>d.p.toUpperCase());this._tela(item,'Memória: qual era a palavra da figura?',op,certa)},
+
       mostrarFim() {
         let estrelas = 1;
         if (this.acertos >= 10) estrelas = 5;
@@ -1361,7 +1414,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
             <div class="end-card">
               <span class="end-title">${elogio}</span>
               <div class="end-stars" aria-label="${estrelas} estrelas de 5">${this.renderEstrelas(estrelas)}</div>
-              <p class="end-score">📚 Palavras feitas: <strong>${this.palavrasFeitas().length}</strong> de <strong>32</strong></p>
+              <p class="end-score">📚 Palavras feitas: <strong>${this.palavrasFeitas().length}</strong> de <strong>${D.length}</strong></p>
               <p class="end-score">Você acertou <strong>${this.acertos}</strong> de <strong>${this.totalRodadas}</strong> rodadas!</p>
               <div class="end-buttons">
                 <button class="btn-action" onclick="app.iniciarAtividade(${this.atividadeAtual})">
@@ -1389,15 +1442,15 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
     window.__a32 = {
       D: D,
       iniciar: function(n) {
-        if (n >= 1 && n <= 6) {
+        if (n >= 1 && n <= 12) {
           app.iniciarAtividade(n);
         } else {
-          console.warn("Informe um número de 1 a 6");
+          console.warn("Informe um número de 1 a 12");
         }
       }
     };
   </script>
-<script>(function(){var m=location.search.match(/[?&]a=(\d)/);if(!m||+m[1]<1)return;function go(){setTimeout(function(){if(window.__a32)window.__a32.iniciar(+m[1])},150)}if(document.readyState==='complete')go();else window.addEventListener('load',go)})();</script>
+<script>(function(){var m=location.search.match(/[?&]a=(\d+)/);if(!m||+m[1]<1)return;function go(){setTimeout(function(){if(window.__a32)window.__a32.iniciar(+m[1])},150)}if(document.readyState==='complete')go();else window.addEventListener('load',go)})();</script>
 <script src="config.js?v=7"></script><script src="ident.js?v=6"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
 <script src="auto-tile.js?v=1"></script><script src="alf-pote.js?v=3"></script><script src="alf-teclado.js?v=1"></script>
 

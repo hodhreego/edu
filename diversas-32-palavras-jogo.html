@@ -156,7 +156,7 @@ h1{text-align:center;color:var(--azul);margin:6px 0 4px;font-size:clamp(1.4rem,4
 
 <section id="t-fim" class="tela">
   <div class="quadro fim">
-    <div style="font-size:3.2rem" id="x-emoji">🎉</div>
+    <div style="font-size:3.2rem" id="x-emoji">⭐</div>
     <h1 id="x-tit"></h1>
     <div class="grande" id="x-est"></div>
     <div id="x-premio"></div>
@@ -496,7 +496,7 @@ function fimFase(){clearTimeout(AUTO);
   b(T("📋 Fases"),"cz",function(){abreFases(ATV.indexOf(A))});
   tela("t-fim");fanfarra();confete();chuvaMoedas(est===5?40:est*6);setTimeout(function(){fala(T(est>=4?"Parabéns!":"Muito bem!"))},500);
 }
-function confete(){var e=["⭐","🎉","✨","🌟","🎈"];for(var i=0;i<26;i++){(function(i){setTimeout(function(){var s=document.createElement("span");s.className="confete";s.textContent=e[i%5];s.style.left=Math.random()*100+"vw";document.body.appendChild(s);setTimeout(function(){s.remove()},2600)},i*70)})(i)}}
+function confete(){var e=["⭐","⭐","✨","🌟","🎈"];for(var i=0;i<26;i++){(function(i){setTimeout(function(){var s=document.createElement("span");s.className="confete";s.textContent=e[i%5];s.style.left=Math.random()*100+"vw";document.body.appendChild(s);setTimeout(function(){s.remove()},2600)},i*70)})(i)}}
 buildATV();aplicaDados();aplicaEstatico();barraLang();irMenu();
 </script>
 <script src="diversas-i18n.js?v=2"></script><script src="config.js?v=7"></script><script src="ident.js?v=6"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
