@@ -567,6 +567,22 @@
     .btn-speak .t{font:600 .75rem Verdana,Arial,sans-serif;color:#667781;align-self:flex-end}
     .btn-speak.pulse{animation:zpulse 1.6s infinite}
     @keyframes zpulse{50%{box-shadow:0 0 0 6px rgba(37,211,102,.35)}}
+
+    .toolbar32{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:8px 0}
+    .btn-ouvir-grande{min-height:64px;padding:12px 26px;font-size:1.35rem;font-weight:900;border-radius:99px;border:3px solid #0b6e4f;background:#12b76a;color:#fff;cursor:pointer;box-shadow:0 4px 0 #0b6e4f}
+    .btn-ouvir-grande:active{transform:translateY(2px)}
+    .btn-efeitos{min-height:56px;padding:10px 18px;font-size:1.05rem;font-weight:800;border-radius:99px;border:3px solid #7a5af8;background:#fff;color:#3b2a8f;cursor:pointer}
+    .btn-efeitos[aria-pressed="false"]{background:#eee;color:#666;border-color:#999}
+    .prog32{font-weight:900;font-size:1.1rem;background:#fff7d6;border:2px solid #e3b505;border-radius:99px;padding:8px 16px}
+    #retornoVisual{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;pointer-events:none;z-index:80}
+    #retornoVisual.mostra{display:flex}
+    #retornoVisual .rv-emoji{font-size:7rem;line-height:1;animation:rvPula .9s ease-in-out infinite alternate;filter:drop-shadow(0 6px 8px #0005)}
+    #retornoVisual .rv-txt{font-size:1.6rem;font-weight:900;background:#fff;border:3px solid #12b76a;border-radius:99px;padding:6px 22px;margin-top:10px}
+    @keyframes rvPula{from{transform:translateY(0) scale(1)}to{transform:translateY(-26px) scale(1.12)}}
+    @media (prefers-reduced-motion:reduce){#retornoVisual .rv-emoji{animation:none}}
+    #loginBox32{display:none;align-items:center;gap:8px;font-weight:800}
+    #loginBox32 button{min-height:48px;padding:8px 20px;font-size:1.05rem;font-weight:900;border-radius:99px;border:3px solid #b42318;background:#fff;color:#b42318;cursor:pointer}
+    @media (max-width:480px){.btn-ouvir-grande{font-size:1.15rem;padding:12px 18px}#retornoVisual .rv-emoji{font-size:5.2rem}}
 </style>
 <script src="alf-gate.js?v=2"></script>
 <script src="alf-style.js?v=4"></script>
@@ -581,6 +597,7 @@
         <span class="header-sub">Ludopédia Alfabetização</span>
       </div>
     </div>
+    <span id="loginBox32"></span>
     <button id="btnVoltar" class="btn-top" style="display:none;" onclick="app.irMenu()" aria-label="Voltar para a tela inicial">
       ← Menu
     </button>
@@ -590,6 +607,7 @@
     <!-- O conteúdo será injetado pelo JavaScript -->
   </main>
 
+  <div id="retornoVisual" aria-hidden="true"><div class="rv-emoji"></div><div class="rv-txt"></div></div>
   <div id="ariaStatus" class="sr-only" aria-live="polite"></div>
 
   <script>
@@ -636,6 +654,14 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
       {"p":"zebra","s":["ZE","BRA"],"e":"🦓","f":["ZA","ZE","ZI","ZO","ZU"],"n":["ZEBRA","ZERO","AZUL","DOZE","ZINCO","COZINHA"]}
     ];
 
+
+    // EFEITOS: ligar/desligar guardado, volume mais baixo que a fala, retorno visual
+    const Efeitos32={
+      ligado:(function(){try{return localStorage.getItem('at32_efeitos')!=='0'}catch(e){return true}})(),
+      vol:0.45,
+      alternar(){this.ligado=!this.ligado;try{localStorage.setItem('at32_efeitos',this.ligado?'1':'0')}catch(e){}document.querySelectorAll('.btn-efeitos').forEach(b=>{b.setAttribute('aria-pressed',this.ligado);b.textContent=this.ligado?'🔔 Efeitos ligados':'🔕 Efeitos desligados'});return this.ligado}
+    };
+    function retornoVisual(emoji,txt){try{const r=document.getElementById('retornoVisual');if(!r)return;r.querySelector('.rv-emoji').textContent=emoji;r.querySelector('.rv-txt').textContent=txt||'';r.classList.remove('mostra');void r.offsetWidth;r.classList.add('mostra');clearTimeout(r._t);r._t=setTimeout(()=>r.classList.remove('mostra'),1600)}catch(e){}}
     // ÁUDIO SINTETIZADO (Web Audio API)
     const AudioEngine = {
       ctx: null,
@@ -649,6 +675,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
         } catch(e) {}
       },
       acerto() {
+        if(!Efeitos32.ligado)return;
         this.init();
         if (!this.ctx) return;
         try {
@@ -665,7 +692,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
           osc1.frequency.setValueAtTime(783.99, t + 0.24); // G5
           osc1.frequency.setValueAtTime(1046.50, t + 0.36); // C6
 
-          gain.gain.setValueAtTime(0.2, t);
+          gain.gain.setValueAtTime(0.2*Efeitos32.vol, t);
           gain.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
 
           osc1.connect(gain);
@@ -677,6 +704,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
         } catch(e){}
       },
       erro() {
+        if(!Efeitos32.ligado)return;
         this.init();
         if (!this.ctx) return;
         try {
@@ -684,11 +712,11 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
 
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(190, t);
-          osc.frequency.linearRampToValueAtTime(110, t + 0.25);
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(392, t);
+          osc.frequency.linearRampToValueAtTime(330, t + 0.3);
 
-          gain.gain.setValueAtTime(0.25, t);
+          gain.gain.setValueAtTime(0.14*Efeitos32.vol, t);
           gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
 
           osc.connect(gain);
@@ -713,8 +741,10 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
         utter.rate = 0.85; // fala um pouco mais pausada para crianças
         utter.pitch = 1.05;
         if (callback) {
-          utter.onend = callback;
-          utter.onerror = callback;
+          let feito=false;const fim=()=>{if(!feito){feito=true;callback()}};
+          utter.onend = fim;
+          utter.onerror = fim;
+          setTimeout(fim, 1200 + texto.length*220);
         }
         window.speechSynthesis.speak(utter);
       } catch (e) {
@@ -727,8 +757,8 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
     // Tocam DEPOIS da fala (TTS), nunca o nome do emoji.
     const SomEmoji={
       _n(){AudioEngine.init();return AudioEngine.ctx},
-      _tom(f0,f1,dur,tipo,vol,atraso){const c=this._n();if(!c)return;const t=c.currentTime+(atraso||0);const o=c.createOscillator(),g=c.createGain();o.type=tipo||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.16,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.02)},
-      _ruido(dur,vol,freq,atraso){const c=this._n();if(!c)return;const t=c.currentTime+(atraso||0);const b=c.createBuffer(1,c.sampleRate*dur,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const src=c.createBufferSource();src.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=freq||1200;const g=c.createGain();g.gain.setValueAtTime(vol||.18,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);src.connect(f);f.connect(g);g.connect(c.destination);src.start(t)},
+      _tom(f0,f1,dur,tipo,vol,atraso){const c=this._n();if(!c)return;const t=c.currentTime+(atraso||0);const o=c.createOscillator(),g=c.createGain();o.type=tipo||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime((vol||.16)*Efeitos32.vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.02)},
+      _ruido(dur,vol,freq,atraso){const c=this._n();if(!c)return;const t=c.currentTime+(atraso||0);const b=c.createBuffer(1,c.sampleRate*dur,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const src=c.createBufferSource();src.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=freq||1200;const g=c.createGain();g.gain.setValueAtTime((vol||.18)*Efeitos32.vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);src.connect(f);f.connect(g);g.connect(c.destination);src.start(t)},
       palmas(n){for(let i=0;i<(n||6);i++)this._ruido(.07,.20,1800,i*.13)},
       sino(){this._tom(1568,1568,.5,'sine',.14);this._tom(2093,2093,.4,'sine',.08,.02)},
       sininhos(){[1319,1568,2093,2637].forEach((f,i)=>this._tom(f,f,.35,'sine',.11,i*.09))},
@@ -736,8 +766,8 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
       boing(){this._tom(180,520,.28,'triangle',.16)},
       fanfarra(){[523,659,784,1047].forEach((f,i)=>this._tom(f,f,.22,'triangle',.15,i*.11))},
       torcida(){this.palmas(10);this.sininhos()},
-      recompensa(){const r=[()=>this.fanfarra(),()=>{this.pop();setTimeout(()=>this.sininhos(),120)},()=>this.boing(),()=>this.sininhos(),()=>this.palmas(7)];r[Math.floor(Math.random()*r.length)]()},
-      tocar(palavra){try{const m={
+      recompensa(){retornoVisual('🎉','Muito bem!');if(!Efeitos32.ligado)return;const r=[()=>this.fanfarra(),()=>{this.pop();setTimeout(()=>this.sininhos(),120)},()=>this.boing(),()=>this.sininhos(),()=>this.palmas(7)];r[Math.floor(Math.random()*r.length)]()},
+      tocar(palavra){try{const it=D.find(d=>d.p===palavra);retornoVisual(it?it.e:'🔊',palavra.toUpperCase());if(!Efeitos32.ligado)return;const m={
         'avião':()=>{this._ruido(.7,.10,600);this._tom(300,900,.6,'sawtooth',.04)},
         'bicicleta':()=>{this.sino();setTimeout(()=>this.sino(),220)},
         'bola':()=>{this._tom(220,70,.16,'sine',.25);setTimeout(()=>this._tom(220,70,.14,'sine',.18),240)},
@@ -802,6 +832,9 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
       listaPalavras: [],
       estadoRodada: {},
 
+      palavrasFeitas(){try{return JSON.parse(localStorage.getItem('at32_palavras')||'[]')}catch(e){return[]}},
+      marcarPalavra(p){try{const a=this.palavrasFeitas();if(!a.includes(p)){a.push(p);localStorage.setItem('at32_palavras',JSON.stringify(a))}return a.length}catch(e){return 0}},
+      ouvirDeNovo(){const item=this.listaPalavras[this.rodada-1];if(!item)return;AudioEngine.init();if(this.atividadeAtual===4&&this.estadoRodada.silabaAlvo){falar(this.estadoRodada.silabaAlvo,()=>retornoVisual('👂',this.estadoRodada.silabaAlvo))}else falarPalavra(item)},
       carregarProgresso() {
         try {
           const salvo = localStorage.getItem('at32_prog');
@@ -845,7 +878,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
           { id: 6, c: 'c6', icone: '✏️', nome: 'Ditado com letras' }
         ];
 
-        let html = `
+        let html = `<div class="toolbar32"><span class="prog32">📚 Palavras feitas: ${this.palavrasFeitas().length} de 32</span><button class="btn-efeitos" aria-pressed="${Efeitos32.ligado}" onclick="Efeitos32.alternar()">${Efeitos32.ligado?'🔔 Efeitos ligados':'🔕 Efeitos desligados'}</button></div>
           <div class="menu-grid" role="region" aria-label="Lista de atividades">
         `;
         infoAtivs.forEach(a => {
@@ -917,6 +950,11 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
             </div>
             <span class="score-badge">⭐ ${this.acertos}</span>
           </div>
+          <div class="toolbar32">
+            <button class="btn-ouvir-grande" onclick="app.ouvirDeNovo()" aria-label="Ouvir de novo a palavra e o som">🔊 Ouvir de novo</button>
+            <button class="btn-efeitos" aria-pressed="${Efeitos32.ligado}" onclick="Efeitos32.alternar()">${Efeitos32.ligado?'🔔 Efeitos ligados':'🔕 Efeitos desligados'}</button>
+            <span class="prog32" id="prog32">📚 ${this.palavrasFeitas().length} de 32 palavras</span>
+          </div>
           <div class="play-area" id="areaJogo">
             <div id="corpoAtividade" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>
             <div id="feedbackBanner" class="feedback-banner" aria-hidden="true"></div>
@@ -941,6 +979,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
         if (!this.errouNestaRodada) {
           this.acertos++;
         }
+        const _it=this.listaPalavras[this.rodada-1];if(_it){const _n=this.marcarPalavra(_it.p);const _el=document.getElementById('prog32');if(_el)_el.textContent='📚 '+_n+' de 32 palavras'}
         SomEmoji.recompensa();
         try{if(!this.errouNestaRodada)ALF_POTE.ganhar(2);else ALF_POTE.ganhar(1)}catch(e){}
         falarAria("Muito bem! Resposta certa.");
@@ -959,7 +998,11 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
       errou(msg) {
         this.errouNestaRodada = true;
         AudioEngine.erro();
-        falarAria("Tente de novo!");
+        const frases=['Quase lá! Você consegue! 💪','Boa tentativa! Tenta outra vez! 🌈','Você está aprendendo! De novo! ⭐','Respira e tenta de novo! 🐢'];
+        const frase=msg||frases[Math.floor(Math.random()*frases.length)];
+        retornoVisual('🌈',frase);
+        falar(frase.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,''));
+        falarAria(frase);
 
         const area = document.getElementById('areaJogo');
         const fb = document.getElementById('feedbackBanner');
@@ -971,10 +1014,10 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
         }
         if (fb) {
           fb.className = 'feedback-banner wrong';
-          fb.textContent = msg || 'Tente de novo! 🤔';
+          fb.textContent = frase;
           setTimeout(() => {
             if (fb) fb.className = 'feedback-banner';
-          }, 900);
+          }, 1600);
         }
       },
 
@@ -1318,6 +1361,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
             <div class="end-card">
               <span class="end-title">${elogio}</span>
               <div class="end-stars" aria-label="${estrelas} estrelas de 5">${this.renderEstrelas(estrelas)}</div>
+              <p class="end-score">📚 Palavras feitas: <strong>${this.palavrasFeitas().length}</strong> de <strong>32</strong></p>
               <p class="end-score">Você acertou <strong>${this.acertos}</strong> de <strong>${this.totalRodadas}</strong> rodadas!</p>
               <div class="end-buttons">
                 <button class="btn-action" onclick="app.iniciarAtividade(${this.atividadeAtual})">
@@ -1355,6 +1399,14 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
   </script>
 <script>(function(){var m=location.search.match(/[?&]a=(\d)/);if(!m||+m[1]<1)return;function go(){setTimeout(function(){if(window.__a32)window.__a32.iniciar(+m[1])},150)}if(document.readyState==='complete')go();else window.addEventListener('load',go)})();</script>
 <script src="config.js?v=7"></script><script src="ident.js?v=6"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
-<script src="auto-tile.js?v=1"></script><script src="alf-pote.js?v=2"></script><script src="alf-teclado.js?v=1"></script>
+<script src="auto-tile.js?v=1"></script><script src="alf-pote.js?v=3"></script><script src="alf-teclado.js?v=1"></script>
+
+<script>
+(function(){function mostra(){var b=document.getElementById('loginBox32');if(!b)return;var s=null;try{s=JSON.parse(localStorage.getItem('edu_sess')||'null')}catch(e){}
+ if(s&&s.login&&s.exp>Date.now()){b.style.display='inline-flex';b.innerHTML='✅ <span></span><button type="button">Sair</button>';b.querySelector('span').textContent=s.login;
+  b.querySelector('button').onclick=function(){try{localStorage.removeItem('edu_sess');localStorage.removeItem('edu_login');sessionStorage.removeItem('rbx_login');sessionStorage.removeItem('rbx_ok');sessionStorage.removeItem('rbx_master')}catch(e){}location.reload()}}
+ else{b.style.display='none'}}
+ if(document.readyState==='loading')addEventListener('DOMContentLoaded',mostra);else mostra()})();
+</script>
 </body>
 </html>
