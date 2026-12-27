@@ -593,7 +593,7 @@
   <div id="ariaStatus" class="sr-only" aria-live="polite"></div>
 
   <script>
-function zapFalar(b,t){b.classList.add('tocando');clearTimeout(b._z);b._z=setTimeout(function(){b.classList.remove('tocando')},2600);falar(t)}
+function zapFalar(b,t){b.classList.add('tocando');clearTimeout(b._z);b._z=setTimeout(function(){b.classList.remove('tocando')},2600);var it=(typeof D!=='undefined')?D.find(function(d){return d.p===t}):null;if(it)falarPalavra(it);else falar(t)}
 </script>
 <script>
 function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");if(k==="brinquedos")k="brinquedo";return ALF_FIG(k,"",null)||(it.e||"")}
@@ -721,6 +721,59 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
         if (callback) callback();
       }
     }
+
+
+    // SONS DO EMOJI/PALAVRA — sintetizados com WebAudio (criação própria, licença livre, sem download)
+    // Tocam DEPOIS da fala (TTS), nunca o nome do emoji.
+    const SomEmoji={
+      _n(){AudioEngine.init();return AudioEngine.ctx},
+      _tom(f0,f1,dur,tipo,vol,atraso){const c=this._n();if(!c)return;const t=c.currentTime+(atraso||0);const o=c.createOscillator(),g=c.createGain();o.type=tipo||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.16,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.02)},
+      _ruido(dur,vol,freq,atraso){const c=this._n();if(!c)return;const t=c.currentTime+(atraso||0);const b=c.createBuffer(1,c.sampleRate*dur,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const src=c.createBufferSource();src.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=freq||1200;const g=c.createGain();g.gain.setValueAtTime(vol||.18,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);src.connect(f);f.connect(g);g.connect(c.destination);src.start(t)},
+      palmas(n){for(let i=0;i<(n||6);i++)this._ruido(.07,.20,1800,i*.13)},
+      sino(){this._tom(1568,1568,.5,'sine',.14);this._tom(2093,2093,.4,'sine',.08,.02)},
+      sininhos(){[1319,1568,2093,2637].forEach((f,i)=>this._tom(f,f,.35,'sine',.11,i*.09))},
+      pop(){this._tom(500,120,.12,'sine',.22)},
+      boing(){this._tom(180,520,.28,'triangle',.16)},
+      fanfarra(){[523,659,784,1047].forEach((f,i)=>this._tom(f,f,.22,'triangle',.15,i*.11))},
+      torcida(){this.palmas(10);this.sininhos()},
+      recompensa(){const r=[()=>this.fanfarra(),()=>{this.pop();setTimeout(()=>this.sininhos(),120)},()=>this.boing(),()=>this.sininhos(),()=>this.palmas(7)];r[Math.floor(Math.random()*r.length)]()},
+      tocar(palavra){try{const m={
+        'avião':()=>{this._ruido(.7,.10,600);this._tom(300,900,.6,'sawtooth',.04)},
+        'bicicleta':()=>{this.sino();setTimeout(()=>this.sino(),220)},
+        'bola':()=>{this._tom(220,70,.16,'sine',.25);setTimeout(()=>this._tom(220,70,.14,'sine',.18),240)},
+        'brinquedos':()=>{this._tom(900,1400,.15,'square',.07);setTimeout(()=>this._tom(1400,900,.15,'square',.07),170)},
+        'cachorro':()=>{[0,.22].forEach(a=>{this._tom(420,180,.13,'square',.13,a)})},
+        'casa':()=>{this._tom(659,659,.25,'sine',.14);this._tom(523,523,.35,'sine',.14,.26)},
+        'cebola':()=>{this._ruido(.08,.16,2500);setTimeout(()=>this._ruido(.08,.16,2500),150)},
+        'chapéu':()=>this.pop(),
+        'dado':()=>{[0,.1,.2].forEach(a=>this._ruido(.04,.15,3000,a))},
+        'dragão':()=>this._tom(140,70,.6,'sawtooth',.14),
+        'enxada':()=>{this._ruido(.1,.18,900);this._tom(180,60,.15,'triangle',.15)},
+        'flor':()=>this.sininhos(),
+        'folha':()=>this._ruido(.45,.08,3500),
+        'galinha':()=>{[0,.16,.32].forEach(a=>this._tom(800,500,.1,'square',.08,a))},
+        'gelo':()=>{[0,.12,.24].forEach(a=>this._tom(2200,1800,.12,'sine',.09,a))},
+        'grama':()=>this._ruido(.4,.07,4000),
+        'guitarra':()=>{[330,415,494,659].forEach((f,i)=>this._tom(f,f,.4,'triangle',.13,i*.09))},
+        'livro':()=>this._ruido(.3,.10,2000),
+        'lua':()=>this._tom(880,1320,.5,'sine',.09),
+        'maçã':()=>{this._ruido(.07,.2,2800);setTimeout(()=>this._ruido(.07,.16,2400),180)},
+        'ovo':()=>{this._ruido(.05,.18,3200);setTimeout(()=>this.pop(),160)},
+        'pão':()=>this.pop(),
+        'pássaro':()=>{[0,.18,.36].forEach(a=>this._tom(1800,2600,.12,'sine',.10,a))},
+        'peixe':()=>{this._ruido(.35,.09,700);this._tom(600,300,.3,'sine',.06)},
+        'planta':()=>this.sininhos(),
+        'praia':()=>this._ruido(.8,.09,500),
+        'queijo':()=>this.pop(),
+        'rato':()=>{[0,.14].forEach(a=>this._tom(2400,3000,.09,'sine',.08,a))},
+        'sapo':()=>{[0,.25].forEach(a=>this._tom(300,150,.16,'square',.11,a))},
+        'sol':()=>this.sininhos(),
+        'trem':()=>{[0,.3].forEach(a=>this._tom(392,392,.25,'triangle',.13,a));[0,.15,.3,.45].forEach(a=>this._ruido(.05,.10,1000,a))},
+        'uvas':()=>this.pop(),
+        'zebra':()=>{[0,.2].forEach(a=>this._tom(700,450,.14,'square',.09,a))}
+      };(m[palavra]||(()=>this.pop()))()}catch(e){}}
+    };
+    function falarPalavra(item){falar(item.p,function(){SomEmoji.tocar(item.p)})}
 
     // UTILITÁRIOS
     function embaralhar(arr) {
@@ -888,7 +941,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
         if (!this.errouNestaRodada) {
           this.acertos++;
         }
-        AudioEngine.acerto();
+        SomEmoji.recompensa();
         try{if(!this.errouNestaRodada)ALF_POTE.ganhar(2);else ALF_POTE.ganhar(1)}catch(e){}
         falarAria("Muito bem! Resposta certa.");
 
@@ -945,7 +998,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
             `).join('')}
           </div>
         `;
-        falar(item.p);
+        falarPalavra(item);
       },
       checarAtiv1(escolhida, certa) {
         if (this.bloqueado) return;
@@ -969,7 +1022,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
         };
 
         this.renderAtiv2(item);
-        falar(item.p);
+        falarPalavra(item);
       },
       renderAtiv2(item) {
         const corpo = document.getElementById('corpoAtividade');
@@ -1065,7 +1118,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
             `).join('')}
           </div>
         `;
-        falar(item.p);
+        falarPalavra(item);
       },
       checarAtiv3(escolhida, certa) {
         if (this.bloqueado) return;
@@ -1143,7 +1196,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
             `).join('')}
           </div>
         `;
-        falar(item.p);
+        falarPalavra(item);
       },
       checarAtiv5(escolhida, certa) {
         if (this.bloqueado) return;
@@ -1175,7 +1228,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
         };
 
         this.renderAtiv6(item);
-        falar(item.p);
+        falarPalavra(item);
       },
       renderAtiv6(item) {
         const corpo = document.getElementById('corpoAtividade');
@@ -1277,7 +1330,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
             </div>
           </div>
         `;
-        falar(elogio);
+        falar(elogio,function(){SomEmoji.torcida()});
         falarAria(`Fim da atividade. Você ganhou ${estrelas} estrelas com ${this.acertos} acertos.`);
       }
     };

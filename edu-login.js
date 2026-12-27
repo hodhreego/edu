@@ -40,7 +40,7 @@
  function authOn(){try{return window.EDU_AUTH_ON===true||localStorage.getItem('edu_auth_teste')==='1'}catch(e){return false}}
  function sessOk(){try{var s=JSON.parse(localStorage.getItem('edu_sess')||'null');return s&&RE.test(s.login)&&s.exp>Date.now()?s:null}catch(e){return null}}
  window.EDU_LOGIN=function(){if(authOn()){var s=sessOk();return s?s.login:''}var l=ls('edu_login');return RE.test(l)?l:''};
- window.EDU_LOGIN_SAIR=function(){try{localStorage.removeItem('edu_login');sessionStorage.removeItem('rbx_login');sessionStorage.removeItem('rbx_ok')}catch(e){}};
+ window.EDU_LOGIN_SAIR=function(){try{localStorage.removeItem('edu_login');localStorage.removeItem('edu_sess');sessionStorage.removeItem('rbx_login');sessionStorage.removeItem('rbx_ok');sessionStorage.removeItem('rbx_master');sessionStorage.removeItem('edu_idok')}catch(e){}};
  function grava(l){ls('edu_login',l);try{sessionStorage.setItem('rbx_login',l);sessionStorage.setItem('rbx_ok','1');if(l==='mestre')sessionStorage.setItem('rbx_master','1')}catch(e){}}
  function gravaSess(s){try{localStorage.setItem('edu_sess',JSON.stringify(s))}catch(e){}grava(s.login);try{if(s.mestre)sessionStorage.setItem('rbx_master','1')}catch(e){}}
  function getJ(url,prog){var esp=[1500,3000,5000,8000],n=0;
@@ -67,6 +67,7 @@
     if(j&&!j.ok&&(j.net||j.tentar))return{ok:0,erro:'Não foi possível falar com o servidor agora. Espere alguns segundos e toque em Entrar de novo.'};
     return{ok:0,erro:(j&&j.erro)||'Não foi possível entrar.'}})});
  }
+ window.EDU_ENTRAR=function(u,p,prog){return entrarSrv(String(u||'').trim().toLowerCase(),p,prog)};
  document.addEventListener('click',function(e){
   if(e.target&&e.target.id==='demo')setTimeout(function(){
    try{if(sessionStorage.getItem('edu_demo')!=='1'&&window.EDU_DEMO_RESTAURAR)EDU_DEMO_RESTAURAR()}catch(err){}},0);
