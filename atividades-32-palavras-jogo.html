@@ -805,7 +805,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
       boing(){this._tom(180,520,.28,'triangle',.16)},
       fanfarra(){[523,659,784,1047].forEach((f,i)=>this._tom(f,f,.22,'triangle',.15,i*.11))},
       torcida(){this.palmas(10);this.sininhos()},
-      recompensa(){retornoVisual('⭐','Muito bem!');if(!Efeitos32.ligado)return;const r=[()=>this.fanfarra(),()=>{this.pop();setTimeout(()=>this.sininhos(),120)},()=>this.boing(),()=>this.sininhos(),()=>this.palmas(7)];r[Math.floor(Math.random()*r.length)]()},
+      recompensa(){if(!Efeitos32.ligado)return;const r=[()=>this.fanfarra(),()=>{this.pop();setTimeout(()=>this.sininhos(),120)},()=>this.boing(),()=>this.sininhos(),()=>this.palmas(7)];r[Math.floor(Math.random()*r.length)]()},
       tocar(palavra){try{const it=D.find(d=>d.p===palavra);retornoVisual(it?it.e:'🔊',palavra.toUpperCase());if(!Efeitos32.ligado)return;if(window.ALF_SONS_REAIS&&ALF_SONS_REAIS[palavra]){const a=new Audio(ALF_SONS_REAIS[palavra]);a.volume=.55*Efeitos32.vol;a.play().catch(()=>{});return}const m={
         'avião':()=>{this._ruido(.7,.10,600);this._tom(300,900,.6,'sawtooth',.04)},
         'bicicleta':()=>{this.sino();setTimeout(()=>this.sino(),220)},
@@ -994,7 +994,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
             <div class="progress-track" aria-hidden="true">
               <div class="progress-fill" style="width: ${perc}%;"></div>
             </div>
-            <span class="score-badge">⭐ ${this.acertos}</span>
+            <span class="score-badge">Acertos: ${this.acertos}</span>
           </div>
           <div class="toolbar32">
             <button class="btn-ouvir-grande" onclick="app.ouvirDeNovo()" aria-label="Ouvir de novo a palavra e o som">🔊 Ouvir de novo</button>
@@ -1039,7 +1039,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
         const fb = document.getElementById('feedbackBanner');
         if (fb) {
           fb.className = 'feedback-banner correct';
-          fb.textContent = '⭐ Muito bem!';
+          fb.textContent = 'Muito bem!';try{if(_it)ALF_NUVEM.mostrar(_it.p)}catch(e){}
         }
 
         this._tProx = setTimeout(() => {
@@ -1413,16 +1413,16 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
         this.salvarProgresso(this.atividadeAtual, estrelas);
 
         let elogio = 'Muito bem!';
-        if (estrelas >= 4) elogio = 'Sensacional! 🌟';
-        else if (estrelas >= 2) elogio = 'Parabéns! 👏';
-        else elogio = 'Bom esforço! Continue treinando! 💪';
+        if (estrelas >= 4) elogio = 'Sensacional!';
+        else if (estrelas >= 2) elogio = 'Parabéns!';
+        else elogio = 'Bom esforço! Continue treinando!';
 
         const main = document.getElementById('appMain');
         main.innerHTML = `
           <div class="play-area">
             <div class="end-card">
               <span class="end-title">${elogio}</span>
-              <div class="end-stars" aria-label="${estrelas} estrelas de 5">${this.renderEstrelas(estrelas)}</div>
+              
               <p class="end-score">📚 Palavras feitas: <strong>${this.palavrasFeitas().length}</strong> de <strong>${D.length}</strong></p>
               <p class="end-score">Você acertou <strong>${this.acertos}</strong> de <strong>${this.totalRodadas}</strong> rodadas!</p>
               <div class="end-buttons">
@@ -1461,7 +1461,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
   </script>
 <script>(function(){var m=location.search.match(/[?&]a=(\d+)/);if(!m||+m[1]<1)return;function go(){setTimeout(function(){if(window.__a32)window.__a32.iniciar(+m[1])},150)}if(document.readyState==='complete')go();else window.addEventListener('load',go)})();</script>
 <script src="config.js?v=7"></script><script src="ident.js?v=6"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
-<script src="auto-tile.js?v=1"></script><script src="alf-pote.js?v=3"></script><script src="alf-teclado.js?v=1"></script>
+<script src="auto-tile.js?v=1"></script><script src="alf-pote.js?v=4"></script><script src="alf-nuvem.js?v=1"></script><script src="alf-teclado.js?v=1"></script>
 
 <script>
 (function(){function mostra(){var b=document.getElementById('loginBox32');if(!b)return;var s=null;try{s=JSON.parse(localStorage.getItem('edu_sess')||'null')}catch(e){}

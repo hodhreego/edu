@@ -156,7 +156,7 @@ h1{text-align:center;color:var(--azul);margin:6px 0 4px;font-size:clamp(1.4rem,4
 
 <section id="t-fim" class="tela">
   <div class="quadro fim">
-    <div style="font-size:3.2rem" id="x-emoji">⭐</div>
+    <div style="font-size:3.2rem" id="x-emoji"></div>
     <h1 id="x-tit"></h1>
     <div class="grande" id="x-est"></div>
     <div id="x-premio"></div>
@@ -242,16 +242,14 @@ function tom(f,t,d){try{AC=AC||new (window.AudioContext||window.webkitAudioConte
 function fala(t){try{speechSynthesis.cancel();var m=new SpeechSynthesisUtterance(t);m.lang=langCode();m.rate=.8;speechSynthesis.speak(m)}catch(e){}}
 function fanfarra(){[523,659,784,1046].forEach(function(f,i){setTimeout(function(){tom(f,"triangle",.35)},i*150)})}
 var PROG={};try{PROG=JSON.parse(localStorage.getItem("div32_prog")||"{}")}catch(e){}
-var MOEDAS=0;try{MOEDAS=parseInt(localStorage.getItem("div32_moedas"))||0}catch(e){}
-function salvaM(){try{localStorage.setItem("div32_moedas",MOEDAS)}catch(e){}}
+var MOEDAS=0;function saldoM(){try{MOEDAS=ALF_POTE.saldo()}catch(e){}return MOEDAS}
 var MI=["m1","m50","m25","m10","m5"];function moedaImg(){return "url(img/aula47/"+MI[Math.floor(Math.random()*5)]+".webp)"}
 function moedasVoam(n){try{ALF_POTE.voar(n)}catch(e){}}
-function chuvaMoedas(n){for(var i=0;i<n;i++)(function(i){setTimeout(function(){var c=document.createElement("div");c.className="cn chuva";c.style.backgroundImage=moedaImg();c.style.left=Math.random()*96+"vw";c.style.top="0";$("dv-fx").appendChild(c);setTimeout(function(){c.remove()},2300)},i*70)})(i)}
+function chuvaMoedas(n){try{ALF_POTE.voar(Math.min(8,n))}catch(e){}}
 function moeda(d){
-  MOEDAS=Math.max(0,MOEDAS+d);salvaM();try{ALF_POTE.sync(MOEDAS)}catch(e){}var m=$("dv-moedas"),n=$("m-n");if(n)n.textContent=MOEDAS;
+  try{ALF_POTE.ganhar(d)}catch(e){}MOEDAS=saldoM();var m=$("dv-moedas"),n=$("m-n");if(n)n.textContent=MOEDAS;
   if(m){m.classList.remove("up","down");void m.offsetWidth;m.classList.add(d>0?"up":"down")}
   var v=document.createElement("div");v.className="voa "+(d>0?"mais":"menos");v.textContent=(d>0?"+":"−")+Math.abs(d);document.body.appendChild(v);setTimeout(function(){v.remove()},1300);
-  if(d>0)moedasVoam(d>=50?8:5)
 }
 var CERTO_SVG='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#22c55e"/><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     ERRO_SVG='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#ef4444"/><path d="M7.5 7.5l9 9M16.5 7.5l-9 9" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>';
@@ -370,7 +368,7 @@ function erra(el){
   ERROS++;ERROS_Q++;tom(160,"sawtooth",.2);resposta(false);var mc=$("dv-moedas");if(mc){mc.classList.remove("up","down");void mc.offsetWidth;mc.classList.add("down")}msg(T("Tente de novo!"),"ruim");
   if(el){el.classList.add("erro");setTimeout(function(){el.classList.remove("erro")},600)}
 }
-function acerta(txt,falar){
+function acerta(txt,falar){var _pal=(falar||txt||"").replace(/[!?.]/g,"").trim().split(" ").pop();try{if(_pal)ALF_NUVEM.mostrar(_pal)}catch(e){}
   TRAVA=true;tom(660,"sine",.2);moeda(15);resposta(true);msg(T("Muito bem!")+" "+(txt||""),"bom");if(falar)fala(T("Muito bem!")+" ... "+falar);
   setTimeout(function(){proxima()},falar?Math.max(2600,(falar.length+12)*95+700):1100);
 }
@@ -483,23 +481,23 @@ function fimFase(){clearTimeout(AUTO);
   var antes=figurinhas();
   var k=chave(A,FI);if(!PROG[k]||est>PROG[k]){PROG[k]=est;salva()}
   try{if(window.EduReport&&EduReport.enviar)EduReport.enviar({atividade:"Diversificadas: "+A.n+" fase "+(FI+1),nota:est+"/5"})}catch(e){}
-  $("x-tit").textContent=T(est===5?"Perfeito! 🌟":est>=3?"Muito bem! 👏":"Bom esforço! 💪");
+  $("x-tit").textContent=T(est===5?"Perfeito!":est>=3?"Muito bem!":"Bom esforço!");
   $("x-est").innerHTML=estrelas(est);
   $("x-txt").textContent=T(ERROS===1?"{n} de 5 estrelas — {e} erro.":"{n} de 5 estrelas — {e} erros.").replace("{n}",est).replace("{e}",ERROS);
   var dep=figurinhas(),px=$("x-premio");px.innerHTML="";
-  if(est===5){moeda(50);px.innerHTML='<div class="premio"><b>'+T("🏆 Fase perfeita! +50 moedas")+'</b></div>'}
-  if(dep>antes){var nw=W[dep-1];px.innerHTML+='<div class="premio"><b>'+T("🎁 Novo prêmio!")+'</b><br>'+ALF_FIG(nw.i,nw.p,130)+'<br><b>'+T("Figurinha:")+' '+nw.p.toUpperCase()+'</b></div>'}
+  if(est===5){moeda(50);px.innerHTML='<div class="premio"><b>'+T("Fase perfeita! +50 moedas")+'</b></div>'}
+  if(dep>antes){var nw=W[dep-1];px.innerHTML+='<div class="premio"><b>'+T("Novo prêmio!")+'</b><br>'+ALF_FIG(nw.i,nw.p,130)+'<br><b>'+T("Figurinha:")+' '+nw.p.toUpperCase()+'</b></div>'}
   var ac=$("x-acoes");ac.innerHTML="";
   var b=function(t,c,fn){var e=document.createElement("button");e.className="btn "+c;e.textContent=t;e.onclick=fn;ac.appendChild(e)};
   if(FI+1<A.f.length)b(T("Próxima fase ➡"),"vd",function(){inicia(FI+1)});
   b(T("🔁 Repetir"),"az",function(){inicia(FI)});
   b(T("📋 Fases"),"cz",function(){abreFases(ATV.indexOf(A))});
-  tela("t-fim");fanfarra();confete();chuvaMoedas(est===5?40:est*6);setTimeout(function(){fala(T(est>=4?"Parabéns!":"Muito bem!"))},500);
+  tela("t-fim");fanfarra();chuvaMoedas(est===5?8:5);setTimeout(function(){fala(T(est>=4?"Parabéns!":"Muito bem!"))},500);
 }
-function confete(){var e=["⭐","⭐","✨","🌟","🎈"];for(var i=0;i<26;i++){(function(i){setTimeout(function(){var s=document.createElement("span");s.className="confete";s.textContent=e[i%5];s.style.left=Math.random()*100+"vw";document.body.appendChild(s);setTimeout(function(){s.remove()},2600)},i*70)})(i)}}
+function confete(){}
 buildATV();aplicaDados();aplicaEstatico();barraLang();irMenu();
 </script>
 <script src="diversas-i18n.js?v=2"></script><script src="config.js?v=7"></script><script src="ident.js?v=6"></script><script src="catalogo.js?v=13"></script><script src="edu-report.js?v=10"></script><script src="menu.js?v=30"></script><script src="edu-lang.js?v=5"></script><script src="imprimir.js?v=13"></script><script src="anticheat.js?v=8"></script>
-<script src="auto-tile.js?v=1"></script><script src="alf-pote.js?v=3"></script><script src="alf-teclado.js?v=1"></script>
+<script src="auto-tile.js?v=1"></script><script src="alf-pote.js?v=4"></script><script src="alf-nuvem.js?v=1"></script><script src="alf-teclado.js?v=1"></script>
 </body>
 </html>
