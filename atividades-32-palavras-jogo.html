@@ -584,7 +584,7 @@
     #loginBox32 button{min-height:48px;padding:8px 20px;font-size:1.05rem;font-weight:900;border-radius:99px;border:3px solid #b42318;background:#fff;color:#b42318;cursor:pointer}
     @media (max-width:480px){.btn-ouvir-grande{font-size:1.15rem;padding:12px 18px}#retornoVisual .rv-emoji{font-size:5.2rem}}
 </style>
-<script src="alf-gate.js?v=2"></script>
+<script src="alf-sons-reais.js?v=1"></script><script src="alf-gate.js?v=2"></script>
 <script src="alf-style.js?v=4"></script>
 <script src="alf-a11y.js?v=1"></script>
 <script src="edu-aviso-ia.js?v=1"></script></head>
@@ -760,6 +760,14 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
     };
 
     // SÍNTESE DE VOZ PT-BR
+
+    const Voz32={
+      lista(){try{const vs=speechSynthesis.getVoices();const br=vs.filter(v=>/^pt[-_]BR/i.test(v.lang));const pt=vs.filter(v=>/^pt[-_]PT/i.test(v.lang));return br.map((v,i)=>({v,rotulo:'🇧🇷 Voz Brasil '+(i+1)+' · '+v.name})).concat(pt.map((v,i)=>({v,rotulo:'🇵🇹 Voz Portugal '+(i+1)+' · '+v.name})))}catch(e){return[]}},
+      escolhida(){const l=this.lista();let nome='';try{nome=localStorage.getItem('at32_voz')||''}catch(e){}return (l.find(x=>x.v.name===nome)||l[0]||{}).v||null},
+      escolher(nome){try{localStorage.setItem('at32_voz',nome)}catch(e){}falar('Olá! Vamos aprender a ler?')},
+      montarSelect(){const sel=document.getElementById('voz32');if(!sel)return;const l=this.lista();let nome='';try{nome=localStorage.getItem('at32_voz')||''}catch(e){}sel.innerHTML=l.length?l.map(x=>`<option value="${x.v.name.replace(/"/g,'')}" ${x.v.name===nome?'selected':''}>${x.rotulo}</option>`).join(''):'<option value="">Voz do aparelho</option>'}
+    };
+    try{speechSynthesis.onvoiceschanged=()=>Voz32.montarSelect()}catch(e){}
     function falar(texto, callback) {
       try {
         if (!('speechSynthesis' in window)) {
@@ -768,7 +776,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
         }
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(texto);
-        utter.lang = 'pt-BR';
+        const _voz=Voz32.escolhida();if(_voz){utter.voice=_voz;utter.lang=_voz.lang}else utter.lang='pt-BR';
         utter.rate = 0.85; // fala um pouco mais pausada para crianças
         utter.pitch = 1.05;
         if (callback) {
@@ -790,7 +798,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
       _n(){AudioEngine.init();return AudioEngine.ctx},
       _tom(f0,f1,dur,tipo,vol,atraso){const c=this._n();if(!c)return;const t=c.currentTime+(atraso||0);const o=c.createOscillator(),g=c.createGain();o.type=tipo||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime((vol||.16)*Efeitos32.vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.02)},
       _ruido(dur,vol,freq,atraso){const c=this._n();if(!c)return;const t=c.currentTime+(atraso||0);const b=c.createBuffer(1,c.sampleRate*dur,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const src=c.createBufferSource();src.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=freq||1200;const g=c.createGain();g.gain.setValueAtTime((vol||.18)*Efeitos32.vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);src.connect(f);f.connect(g);g.connect(c.destination);src.start(t)},
-      palmas(n){for(let i=0;i<(n||6);i++)this._ruido(.07,.20,1800,i*.13)},
+      palmas(n){if(window.ALF_SONS_REAIS&&ALF_SONS_REAIS.palmas){try{const a=new Audio(ALF_SONS_REAIS.palmas);a.volume=.5*Efeitos32.vol;a.play().catch(()=>{});return}catch(e){}}for(let i=0;i<(n||6);i++)this._ruido(.07,.20,1800,i*.13)},
       sino(){this._tom(1568,1568,.5,'sine',.14);this._tom(2093,2093,.4,'sine',.08,.02)},
       sininhos(){[1319,1568,2093,2637].forEach((f,i)=>this._tom(f,f,.35,'sine',.11,i*.09))},
       pop(){this._tom(500,120,.12,'sine',.22)},
@@ -798,7 +806,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
       fanfarra(){[523,659,784,1047].forEach((f,i)=>this._tom(f,f,.22,'triangle',.15,i*.11))},
       torcida(){this.palmas(10);this.sininhos()},
       recompensa(){retornoVisual('⭐','Muito bem!');if(!Efeitos32.ligado)return;const r=[()=>this.fanfarra(),()=>{this.pop();setTimeout(()=>this.sininhos(),120)},()=>this.boing(),()=>this.sininhos(),()=>this.palmas(7)];r[Math.floor(Math.random()*r.length)]()},
-      tocar(palavra){try{const it=D.find(d=>d.p===palavra);retornoVisual(it?it.e:'🔊',palavra.toUpperCase());if(!Efeitos32.ligado)return;const m={
+      tocar(palavra){try{const it=D.find(d=>d.p===palavra);retornoVisual(it?it.e:'🔊',palavra.toUpperCase());if(!Efeitos32.ligado)return;if(window.ALF_SONS_REAIS&&ALF_SONS_REAIS[palavra]){const a=new Audio(ALF_SONS_REAIS[palavra]);a.volume=.55*Efeitos32.vol;a.play().catch(()=>{});return}const m={
         'avião':()=>{this._ruido(.7,.10,600);this._tom(300,900,.6,'sawtooth',.04)},
         'bicicleta':()=>{this.sino();setTimeout(()=>this.sino(),220)},
         'bola':()=>{this._tom(220,70,.16,'sine',.25);setTimeout(()=>this._tom(220,70,.14,'sine',.18),240)},
@@ -915,7 +923,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
           { id: 12, c: 'c6', icone: '🧠', nome: 'Fase 6 · Memória das palavras' }
         ];
 
-        let html = `<div class="toolbar32"><span class="prog32">📚 Palavras feitas: ${this.palavrasFeitas().length} de ${D.length}</span><button class="btn-efeitos" aria-pressed="${Efeitos32.ligado}" onclick="Efeitos32.alternar()">${Efeitos32.ligado?'🔔 Efeitos ligados':'🔕 Efeitos desligados'}</button></div>
+        let html = `<div class="toolbar32"><span class="prog32">📚 Palavras feitas: ${this.palavrasFeitas().length} de ${D.length}</span><button class="btn-efeitos" aria-pressed="${Efeitos32.ligado}" onclick="Efeitos32.alternar()">${Efeitos32.ligado?'🔔 Efeitos ligados':'🔕 Efeitos desligados'}</button><label style="font-weight:900">🗣️ Voz <select id="voz32" aria-label="Escolher voz" onchange="Voz32.escolher(this.value)" style="min-height:56px;font-size:1rem;font-weight:800;border-radius:99px;padding:8px 14px;border:3px solid #12b76a"></select></label></div>
           <div class="menu-grid" role="region" aria-label="Lista de atividades">
         `;
         infoAtivs.forEach(a => {
@@ -940,6 +948,7 @@ function fg(it){var k=String(it.p||"").toLowerCase().normalize("NFD").replace(/[
         html += `</div>`;
 
         document.getElementById('appMain').innerHTML = html;
+        Voz32.montarSelect();
         falarAria('Tela inicial da Ludopédia. Escolha uma atividade.');
       },
 
